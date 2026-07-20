@@ -1,0 +1,127 @@
+# Requirements: Functions Todo
+
+**Defined:** 2026-07-20
+**Core Value:** An external AI Agent can reliably discover and invoke every advertised Todo function, and a human can clearly verify the resulting behavior in the app.
+
+## v1 Requirements
+
+### Todo Data
+
+- [ ] **TODO-01**: Each Todo has an opaque stable ID that remains unchanged for the lifetime of the item.
+- [ ] **TODO-02**: Each Todo stores a nonblank description, a calendar due date, and a completion status.
+- [ ] **TODO-03**: Todo data persists across application closure, process death, and device restart.
+- [ ] **TODO-04**: Duplicate Todo descriptions are allowed and remain independently addressable by stable ID.
+- [ ] **TODO-05**: Due-date inputs use a valid ISO `YYYY-MM-DD` calendar date without time-of-day or time-zone semantics.
+
+### Interactive UI
+
+- [ ] **UI-01**: A user can view persisted Todos in deterministic due-date-then-ID order.
+- [ ] **UI-02**: A user can create a Todo by entering a nonblank description and valid due date.
+- [ ] **UI-03**: A user can mark a pending Todo as completed.
+- [ ] **UI-04**: A user can change an existing Todo's due date.
+- [ ] **UI-05**: A user can delete an existing Todo.
+- [ ] **UI-06**: A user can view and copy each Todo's stable ID.
+- [ ] **UI-07**: The UI reactively reflects Todo mutations made through App Functions without requiring an application restart.
+
+### App Function Discovery
+
+- [ ] **DISC-01**: An authorized external Agent can discover all six advertised Todo App Functions through Android's standard App Functions API.
+- [ ] **DISC-02**: Every advertised function includes Agent-readable metadata describing when to use it and what it returns.
+- [ ] **DISC-03**: Every function parameter and response field includes Agent-readable metadata describing its format and semantics.
+- [ ] **DISC-04**: Generated App Function metadata explicitly documents stable-ID usage, ISO date format, exclusive deadline filtering, pending-only deadline results, and completed-inclusive partial search.
+- [ ] **DISC-05**: All six functions are globally available through a service-backed provider when the app UI is closed.
+
+### App Function Mutations
+
+- [ ] **FUNC-01**: An Agent can invoke `createTodo(description, dueDate)` to persist a Todo and receive its stable ID, description, due date, and completion status.
+- [ ] **FUNC-02**: `createTodo` rejects a blank description or invalid calendar date with an App Function invalid-argument error.
+- [ ] **FUNC-03**: An Agent can invoke `completeTodo(todoId)` to mark the identified Todo completed and receive the updated Todo.
+- [ ] **FUNC-04**: An Agent can invoke `deleteTodo(todoId)` to delete the identified Todo and receive the deleted Todo's stable ID and details.
+- [ ] **FUNC-05**: An Agent can invoke `changeTodoDueDate(todoId, dueDate)` to persist a valid new calendar due date and receive the updated Todo.
+- [ ] **FUNC-06**: Stable-ID mutation functions return an App Function element-not-found error when the Todo does not exist.
+- [ ] **FUNC-07**: `changeTodoDueDate` rejects an invalid calendar date with an App Function invalid-argument error.
+
+### App Function Queries
+
+- [ ] **QURY-01**: An Agent can invoke `listTodosBefore(date)` to receive pending Todos whose due date is strictly earlier than the supplied date.
+- [ ] **QURY-02**: `listTodosBefore` returns each matching Todo's stable ID, full description, due date, and completion status.
+- [ ] **QURY-03**: `listTodosBefore` returns results in deterministic due-date-then-ID order.
+- [ ] **QURY-04**: `listTodosBefore` rejects an invalid calendar date with an App Function invalid-argument error.
+- [ ] **QURY-05**: An Agent can invoke `searchTodos(query)` to perform case-insensitive partial matching against Todo descriptions.
+- [ ] **QURY-06**: `searchTodos` includes both pending and completed matching Todos.
+- [ ] **QURY-07**: `searchTodos` returns each matching Todo's stable ID, full description, due date, and completion status in deterministic due-date-then-ID order.
+- [ ] **QURY-08**: `searchTodos` rejects a blank query with an App Function invalid-argument error.
+- [ ] **QURY-09**: Query functions return a successful empty list when no Todos match.
+
+### Diagnostics
+
+- [ ] **DIAG-01**: Every App Function attempt persists an invocation record containing the function name, input values, outcome, and timestamp.
+- [ ] **DIAG-02**: Failed App Function attempts persist the typed error category and actionable error details.
+- [ ] **DIAG-03**: Invocation records persist across application closure and process death.
+- [ ] **DIAG-04**: A user can view invocation history in a dedicated diagnostics UI ordered newest first.
+- [ ] **DIAG-05**: A user can distinguish successful and failed invocations and inspect their inputs and outcomes.
+- [ ] **DIAG-06**: Direct UI operations are not misrepresented as external App Function invocations.
+- [ ] **DIAG-07**: The app includes an in-app contract reference describing all six functions and their date, filtering, search, error, and stable-ID semantics.
+
+### Verification
+
+- [ ] **VERI-01**: Automated repository tests verify stable IDs, persistence, CRUD behavior, date validation, exclusive deadline filtering, pending-only deadline results, completed-inclusive partial search, and deterministic ordering.
+- [ ] **VERI-02**: App Function integration tests verify generated metadata, serializable request/response types, successful execution, and typed error mapping.
+- [ ] **VERI-03**: UI tests verify direct Todo operations, reactive Agent-originated updates, visible stable IDs, diagnostics history, and contract reference access.
+- [ ] **VERI-04**: An installed API 36 build exposes all six expected functions through `adb shell cmd app_function` metadata inspection.
+- [ ] **VERI-05**: Device or emulator tests verify successful App Function execution and typed failure paths on Android 16/API 36.
+- [ ] **VERI-06**: Device or emulator tests verify App Functions execute after the app process is stopped and while no activity is open.
+- [ ] **VERI-07**: End-to-end UAT verifies the intended external AI Agent discovers and invokes all six functions and receives the documented results and errors.
+- [ ] **VERI-08**: End-to-end UAT verifies every Agent mutation becomes visible in the Todo UI and every Agent call becomes visible in diagnostics history.
+
+## v2 Requirements
+
+### Verification Controls
+
+- **CTRL-01**: A user can enable or disable individual App Functions at runtime to test availability-state behavior.
+- **CTRL-02**: A user can run an in-app metadata self-check and compare discovered functions with the expected contract.
+- **CTRL-03**: A user can export or copy invocation diagnostics for sharing outside the app.
+
+### Safety and Scale
+
+- **SAFE-01**: Destructive Agent actions can require an explicit user confirmation flow before execution.
+- **SAFE-02**: A user can clear or configure retention for invocation history.
+- **SCAL-01**: Query functions support bounded or paginated results for large Todo datasets.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| AI Agent application | It is an external consumer used to verify this provider app |
+| Accounts and authentication | Local App Functions verification does not require user identity |
+| Cloud synchronization | Adds network and conflict behavior outside the v1 verification goal |
+| Reminders and notifications | Introduces scheduling and permission behavior unrelated to the agreed contract |
+| Recurring Todos | Expands date and mutation semantics beyond v1 |
+| Shared lists and collaboration | Multi-user behavior is outside the local verification scenario |
+| Natural-language parsing inside the provider | The external Agent supplies typed function parameters |
+| Caller-specific function behavior | Functions should behave consistently for every authorized Agent |
+| Time-of-day and time-zone deadlines | v1 deliberately uses calendar-only dates |
+| Fuzzy or semantic Todo search | v1 requires deterministic case-insensitive substring matching |
+
+## Traceability
+
+Traceability is populated during roadmap creation. Each v1 requirement must map to exactly one phase.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| TODO-01 through TODO-05 | TBD | Pending |
+| UI-01 through UI-07 | TBD | Pending |
+| DISC-01 through DISC-05 | TBD | Pending |
+| FUNC-01 through FUNC-07 | TBD | Pending |
+| QURY-01 through QURY-09 | TBD | Pending |
+| DIAG-01 through DIAG-07 | TBD | Pending |
+| VERI-01 through VERI-08 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 48 total
+- Mapped to phases: 0
+- Unmapped: 48 ⚠️
+
+---
+*Requirements defined: 2026-07-20*
+*Last updated: 2026-07-20 after initial definition*
