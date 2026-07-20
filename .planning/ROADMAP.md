@@ -1,0 +1,119 @@
+# Roadmap: Functions Todo
+
+## Overview
+
+Functions Todo will grow through five vertical MVP phases. The first phase proves the experimental Android App Functions seam while delivering a persisted create-and-view Todo slice. Subsequent phases add stable-ID lifecycle operations, deterministic Agent queries, observable discovery and diagnostics, and finally authoritative Android 16 end-to-end verification with the intended external Agent.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+- [ ] **Phase 1: Create and See** - Create persisted Todos through UI or App Functions and see one shared state.
+- [ ] **Phase 2: Manage by Stable ID** - Complete, reschedule, and delete Todos deterministically through either entry point.
+- [ ] **Phase 3: Find and List** - Recover stable IDs through exact deadline and partial-description queries.
+- [ ] **Phase 4: Discover and Diagnose** - Expose the complete Agent-readable contract with persistent invocation evidence.
+- [ ] **Phase 5: Verify End to End** - Prove the repository, UI, installed provider, cold starts, typed failures, and intended Agent integration.
+
+## Phase Details
+
+### Phase 1: Create and See
+**Goal**: A user or Agent can create a valid Todo, receive its stable ID, and see the same persisted item in the Android UI.
+**Mode:** mvp
+**Depends on**: Nothing (first phase)
+**Requirements**: TODO-01, TODO-02, TODO-03, TODO-04, TODO-05, UI-01, UI-02, UI-07, FUNC-01, FUNC-02
+**Success Criteria** (what must be TRUE):
+  1. A user can create a dated Todo in the UI and see it remain after closing, restarting, or recreating the app process.
+  2. An authorized App Function caller can create a Todo while the activity is closed and receive the persisted item with an opaque stable ID.
+  3. The UI reactively displays Agent-created Todos in deterministic due-date-then-ID order.
+  4. Blank descriptions and invalid ISO calendar dates are rejected without persisting partial data.
+  5. Two Todos with the same description receive distinct stable IDs.
+**Plans**: 3 plans
+
+Plans:
+- [ ] 01-01: Scaffold the Android 16 project and prove the alpha10 generated-service walking skeleton
+- [ ] 01-02: Build the persisted Todo domain, stable identity, date validation, and repository
+- [ ] 01-03: Deliver create-and-view Compose UI plus `createTodo` end-to-end integration
+
+### Phase 2: Manage by Stable ID
+**Goal**: A human or Agent can complete, reschedule, and delete exactly the intended Todo using its stable ID.
+**Mode:** mvp
+**Depends on**: Phase 1
+**Requirements**: UI-03, UI-04, UI-05, UI-06, FUNC-03, FUNC-04, FUNC-05, FUNC-06, FUNC-07
+**Success Criteria** (what must be TRUE):
+  1. A user can view/copy a Todo ID and complete, reschedule, or delete that exact item from the UI.
+  2. An Agent can complete or reschedule a Todo by ID and receive the updated persisted Todo.
+  3. An Agent can delete a Todo by ID, receive the deleted item's identity/details, and no longer see it in the UI.
+  4. Unknown stable IDs return an element-not-found error without changing another Todo.
+  5. Rescheduling rejects invalid calendar dates and preserves the prior due date.
+**Plans**: 2 plans
+
+Plans:
+- [ ] 02-01: Deliver stable-ID lifecycle operations in the shared domain and interactive UI
+- [ ] 02-02: Expose complete, reschedule, and delete App Functions with typed errors
+
+### Phase 3: Find and List
+**Goal**: An Agent can deterministically recover Todo IDs using a deadline query or partial-description search.
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: QURY-01, QURY-02, QURY-03, QURY-04, QURY-05, QURY-06, QURY-07, QURY-08, QURY-09
+**Success Criteria** (what must be TRUE):
+  1. An Agent can list only pending Todos strictly before a valid boundary date and receive full Todo details including stable IDs.
+  2. An Agent can perform a case-insensitive partial-description search across pending and completed Todos.
+  3. Both query functions return deterministic due-date-then-ID ordering and a successful empty list when nothing matches.
+  4. Invalid deadline dates and blank search queries return invalid-argument errors.
+**Plans**: 2 plans
+
+Plans:
+- [ ] 03-01: Implement and test deterministic repository deadline and substring queries
+- [ ] 03-02: Expose typed `listTodosBefore` and `searchTodos` App Functions
+
+### Phase 4: Discover and Diagnose
+**Goal**: The complete six-function contract is discoverable and every invocation is visibly auditable.
+**Mode:** mvp
+**Depends on**: Phase 3
+**Requirements**: DISC-01, DISC-02, DISC-03, DISC-04, DISC-05, DIAG-01, DIAG-02, DIAG-03, DIAG-04, DIAG-05, DIAG-06, DIAG-07
+**Success Criteria** (what must be TRUE):
+  1. An authorized Agent discovers all six globally available functions with descriptions that accurately explain IDs, dates, filters, search, inputs, and results.
+  2. Successful and failed App Function attempts persist their function, inputs, outcome/error, and timestamp across process restarts.
+  3. A user can inspect newest-first successes and failures in a dedicated diagnostics UI without direct UI actions being mislabeled as Agent calls.
+  4. A user can open an in-app contract reference that matches the advertised metadata.
+  5. All functions remain available for execution while no activity is open.
+**Plans**: 3 plans
+
+Plans:
+- [ ] 04-01: Finalize alpha10 metadata, instructions, serializable DTOs, and global service contract
+- [ ] 04-02: Persist success/failure invocation audits around all six functions
+- [ ] 04-03: Deliver diagnostics history and in-app function contract UI
+
+### Phase 5: Verify End to End
+**Goal**: Automated tests and Android 16 UAT prove that the intended Agent can discover, execute, and visibly verify the complete contract.
+**Mode:** mvp
+**Depends on**: Phase 4
+**Requirements**: VERI-01, VERI-02, VERI-03, VERI-04, VERI-05, VERI-06, VERI-07, VERI-08
+**Success Criteria** (what must be TRUE):
+  1. Automated repository, App Function, and UI suites cover all agreed success, edge, error, persistence, metadata, and reactive-update behavior.
+  2. An installed API 36 build exposes exactly the six expected functions through platform metadata inspection.
+  3. All functions succeed or return the documented typed errors on an API 36 emulator/device, including after process stop with no open activity.
+  4. The intended external AI Agent discovers and invokes all six functions and receives the documented structured results.
+  5. Every Agent mutation becomes visible in the Todo UI and every attempted Agent call becomes visible in diagnostics.
+**Plans**: 3 plans
+
+Plans:
+- [ ] 05-01: Complete repository, AppFunctionTestRule, and Compose UI automated coverage
+- [ ] 05-02: Validate installed metadata, cold-start execution, and typed failures on API 36
+- [ ] 05-03: Run and document end-to-end UAT with the intended external AI Agent
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Create and See | 0/3 | Not started | - |
+| 2. Manage by Stable ID | 0/2 | Not started | - |
+| 3. Find and List | 0/2 | Not started | - |
+| 4. Discover and Diagnose | 0/3 | Not started | - |
+| 5. Verify End to End | 0/3 | Not started | - |

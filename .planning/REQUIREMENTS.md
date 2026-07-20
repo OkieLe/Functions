@@ -109,19 +109,60 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TODO-01 through TODO-05 | TBD | Pending |
-| UI-01 through UI-07 | TBD | Pending |
-| DISC-01 through DISC-05 | TBD | Pending |
-| FUNC-01 through FUNC-07 | TBD | Pending |
-| QURY-01 through QURY-09 | TBD | Pending |
-| DIAG-01 through DIAG-07 | TBD | Pending |
-| VERI-01 through VERI-08 | TBD | Pending |
+| TODO-01 | Phase 1 | Pending |
+| TODO-02 | Phase 1 | Pending |
+| TODO-03 | Phase 1 | Pending |
+| TODO-04 | Phase 1 | Pending |
+| TODO-05 | Phase 1 | Pending |
+| UI-01 | Phase 1 | Pending |
+| UI-02 | Phase 1 | Pending |
+| UI-03 | Phase 2 | Pending |
+| UI-04 | Phase 2 | Pending |
+| UI-05 | Phase 2 | Pending |
+| UI-06 | Phase 2 | Pending |
+| UI-07 | Phase 1 | Pending |
+| DISC-01 | Phase 4 | Pending |
+| DISC-02 | Phase 4 | Pending |
+| DISC-03 | Phase 4 | Pending |
+| DISC-04 | Phase 4 | Pending |
+| DISC-05 | Phase 4 | Pending |
+| FUNC-01 | Phase 1 | Pending |
+| FUNC-02 | Phase 1 | Pending |
+| FUNC-03 | Phase 2 | Pending |
+| FUNC-04 | Phase 2 | Pending |
+| FUNC-05 | Phase 2 | Pending |
+| FUNC-06 | Phase 2 | Pending |
+| FUNC-07 | Phase 2 | Pending |
+| QURY-01 | Phase 3 | Pending |
+| QURY-02 | Phase 3 | Pending |
+| QURY-03 | Phase 3 | Pending |
+| QURY-04 | Phase 3 | Pending |
+| QURY-05 | Phase 3 | Pending |
+| QURY-06 | Phase 3 | Pending |
+| QURY-07 | Phase 3 | Pending |
+| QURY-08 | Phase 3 | Pending |
+| QURY-09 | Phase 3 | Pending |
+| DIAG-01 | Phase 4 | Pending |
+| DIAG-02 | Phase 4 | Pending |
+| DIAG-03 | Phase 4 | Pending |
+| DIAG-04 | Phase 4 | Pending |
+| DIAG-05 | Phase 4 | Pending |
+| DIAG-06 | Phase 4 | Pending |
+| DIAG-07 | Phase 4 | Pending |
+| VERI-01 | Phase 5 | Pending |
+| VERI-02 | Phase 5 | Pending |
+| VERI-03 | Phase 5 | Pending |
+| VERI-04 | Phase 5 | Pending |
+| VERI-05 | Phase 5 | Pending |
+| VERI-06 | Phase 5 | Pending |
+| VERI-07 | Phase 5 | Pending |
+| VERI-08 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 48 total
-- Mapped to phases: 0
-- Unmapped: 48 ⚠️
+- Mapped to phases: 48
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-07-20*
-*Last updated: 2026-07-20 after initial definition*
+*Last updated: 2026-07-20 after roadmap creation*
