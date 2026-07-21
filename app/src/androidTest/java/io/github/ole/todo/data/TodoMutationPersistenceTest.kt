@@ -6,10 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDatabase
 import io.github.ole.todo.domain.Todo
 import io.github.ole.todo.domain.TodoRepository
-import java.lang.reflect.InvocationTargetException
 import java.util.UUID
-import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
-import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -47,7 +44,7 @@ class TodoMutationPersistenceTest {
             target = repository.createTodo("Duplicate", "2026-07-21")
             untouched = repository.createTodo("Duplicate", "2026-07-21")
 
-            val completed = repository.completeTodoForTest(target.id)
+            val completed = repository.completeTodo(target.id)
 
             assertEquals(target.copy(completed = true), completed)
             assertEquals(
@@ -75,13 +72,13 @@ class TodoMutationPersistenceTest {
         val repository = TodoRepository(database.todoDao()) { ids.next() }
         val first = repository.createTodo("First", "2026-07-21")
         val second = repository.createTodo("Second", "2026-07-22")
-        val completed = repository.completeTodoForTest(first.id)
+        val completed = repository.completeTodo(first.id)
 
-        assertEquals(completed, repository.completeTodoForTest(first.id))
+        assertEquals(completed, repository.completeTodo(first.id))
         assertEquals(listOf(completed, second), repository.observeTodos().first())
 
         val failure = expectFailure {
-            repository.completeTodoForTest("missing-id")
+            repository.completeTodo("missing-id")
         }
         assertEquals("TodoNotFound", failure::class.java.simpleName)
         assertTrue(failure.message.orEmpty().contains("missing-id"))
@@ -100,25 +97,6 @@ class TodoMutationPersistenceTest {
     private fun newDatabaseName(): String = "todo-mutation-${UUID.randomUUID()}.db".also {
         databaseNames += it
     }
-
-    private suspend fun TodoRepository.completeTodoForTest(todoId: String): Todo =
-        suspendCoroutineUninterceptedOrReturn { continuation ->
-            val method = javaClass.methods.singleOrNull { candidate ->
-                candidate.name == "completeTodo" &&
-                    candidate.parameterTypes.size == 3 &&
-                    candidate.parameterTypes.last().name == "kotlin.coroutines.Continuation"
-            } ?: throw AssertionError("TodoRepository.completeTodo is not implemented")
-            val origin = method.parameterTypes[1].enumConstants
-                ?.singleOrNull { (it as Enum<*>).name == "USER" }
-                ?: throw AssertionError("TodoMutationOrigin.USER is not implemented")
-
-            try {
-                val result = method.invoke(this, todoId, origin, continuation)
-                if (result === COROUTINE_SUSPENDED) COROUTINE_SUSPENDED else result as Todo
-            } catch (wrapped: InvocationTargetException) {
-                throw wrapped.targetException
-            }
-        }
 
     private suspend fun expectFailure(block: suspend () -> Unit): Throwable = try {
         block()
