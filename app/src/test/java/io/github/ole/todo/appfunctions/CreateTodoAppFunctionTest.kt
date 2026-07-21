@@ -50,8 +50,8 @@ class CreateTodoAppFunctionTest {
     }
 
     @Test
-    fun `metadata exposes only createTodo with its complete structured contract`() {
-        assertEquals(setOf(FUNCTION_ID), inventory.functionIdToMetadataMap.keys)
+    fun `metadata exposes the exact Phase 2 function inventory and shared result`() {
+        assertEquals(PHASE_2_FUNCTION_IDS, inventory.functionIdToMetadataMap.keys)
         val createTodo = inventory.functionIdToMetadataMap.getValue(FUNCTION_ID)
         assertEquals(listOf("description", "dueDate"), createTodo.parameters.map { it.name })
         assertTrue(createTodo.parameters.all { it.isRequired })
@@ -153,5 +153,11 @@ class CreateTodoAppFunctionTest {
     private companion object {
         const val FUNCTION_ID =
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#createTodo"
+        val PHASE_2_FUNCTION_IDS = setOf(
+            FUNCTION_ID,
+            "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#completeTodo",
+            "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#changeTodoDueDate",
+            "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#deleteTodo",
+        )
     }
 }
