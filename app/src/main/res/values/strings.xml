@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Todo - AI</string>
+    <string name="add_todo">Add todo</string>
+    <string name="description">Description</string>
+    <string name="description_required">Enter a description</string>
+    <string name="due_date">Due date</string>
+    <string name="choose_a_date">Choose a date</string>
+    <string name="choose_due_date">Choose due date</string>
+    <string name="create_todo">Create todo</string>
+    <string name="no_todos_yet">No todos yet</string>
+    <string name="empty_todo_guidance">Tap Add to create your first todo.</string>
+    <string name="create_failed">Couldn\'t create todo. Try again.</string>
+    <string name="use_date">Use date</string>
+    <string name="keep_current_date">Keep current date</string>
+</resources>

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 
 data class TodoUiState(
@@ -86,6 +87,8 @@ class TodoViewModel(
                 descriptionInteracted.value = false
                 dueDate.value = null
                 submission.value = SubmissionState(createdTodoId = created.id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 submission.value = SubmissionState(createError = true)
             } finally {
