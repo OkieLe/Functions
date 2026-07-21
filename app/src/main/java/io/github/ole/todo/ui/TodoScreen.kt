@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,11 +24,15 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +46,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ole.todo.R
@@ -58,20 +68,22 @@ import kotlin.math.roundToLong
 fun TodoScreen(viewModel: TodoViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val completionFailedMessage = androidx.compose.ui.res.stringResource(R.string.completion_failed)
     var showAddSheet by remember { mutableStateOf(false) }
 
-    LaunchedEffect(state.createdTodoId, state.todos) {
-        val createdId = state.createdTodoId ?: return@LaunchedEffect
-        val index = state.todos.indexOfFirst { it.id == createdId }
-        if (index >= 0) {
-            showAddSheet = false
-            listState.animateScrollToItem(index)
-            viewModel.consumeCreatedTodo(createdId)
+    LaunchedEffect(state.mutationError) {
+        if (state.mutationError) {
+            snackbarHostState.showSnackbar(
+                message = completionFailedMessage,
+            )
+            viewModel.consumeMutationError()
         }
     }
 
     val addTodoLabel = androidx.compose.ui.res.stringResource(R.string.add_todo)
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -113,6 +125,12 @@ fun TodoScreen(viewModel: TodoViewModel) {
                         todos = state.todos,
                         listState = listState,
                         agentHighlightedTodoId = state.agentHighlightedTodoId,
+                        createdTodoId = state.createdTodoId,
+                        onCreatedTodoConsumed = { id ->
+                            showAddSheet = false
+                            viewModel.consumeCreatedTodo(id)
+                        },
+                        onComplete = viewModel::completeTodo,
                         onAgentHighlightFinished = viewModel::consumeAgentHighlight,
                     )
                 }
@@ -167,14 +185,25 @@ private fun GroupedTodoList(
     todos: List<Todo>,
     listState: LazyListState,
     agentHighlightedTodoId: String?,
+    createdTodoId: String?,
+    onCreatedTodoConsumed: (String) -> Unit,
+    onComplete: (String) -> Unit,
     onAgentHighlightFinished: (String) -> Unit,
 ) {
     val today = LocalDate.now()
-    val groups = listOf(
-        R.string.overdue to todos.filter { it.dueDate.value.isBefore(today) },
-        R.string.today to todos.filter { it.dueDate.value == today },
-        R.string.upcoming to todos.filter { it.dueDate.value.isAfter(today) },
-    ).filter { (_, groupTodos) -> groupTodos.isNotEmpty() }
+    var completedExpanded by remember { mutableStateOf(false) }
+    val entries = buildTodoEntries(todos, today, completedExpanded)
+
+    LaunchedEffect(createdTodoId, entries) {
+        val createdId = createdTodoId ?: return@LaunchedEffect
+        val index = entries.indexOfFirst { entry ->
+            entry is TodoListEntry.Item && entry.todo.id == createdId
+        }
+        if (index >= 0) {
+            listState.animateScrollToItem(index)
+            onCreatedTodoConsumed(createdId)
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -184,23 +213,41 @@ private fun GroupedTodoList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        groups.forEach { (headingRes, groupTodos) ->
-            item(key = "heading_$headingRes") {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(headingRes),
+        items(items = entries, key = { entry -> entry.key }) { entry ->
+            when (entry) {
+                is TodoListEntry.PendingHeader -> Text(
+                    text = androidx.compose.ui.res.stringResource(entry.label),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
-            }
-            items(
-                items = groupTodos,
-                key = { todo -> todo.id },
-            ) { todo ->
-                TodoCard(
-                    todo = todo,
-                    overdue = todo.dueDate.value.isBefore(today),
-                    agentHighlighted = todo.id == agentHighlightedTodoId,
+                is TodoListEntry.CompletedHeader -> {
+                    val actionLabel = androidx.compose.ui.res.stringResource(
+                        if (completedExpanded) R.string.collapse_completed else R.string.expand_completed,
+                    )
+                    TextButton(
+                        onClick = { completedExpanded = !completedExpanded },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = 48.dp)
+                            .semantics { contentDescription = actionLabel },
+                    ) {
+                        Text(
+                            text = androidx.compose.ui.res.stringResource(
+                                R.string.completed_group,
+                                entry.count,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+                is TodoListEntry.Item -> TodoCard(
+                    todo = entry.todo,
+                    overdue = !entry.todo.completed && entry.todo.dueDate.value.isBefore(today),
+                    agentHighlighted = entry.todo.id == agentHighlightedTodoId,
+                    onComplete = onComplete,
                     onAgentHighlightFinished = onAgentHighlightFinished,
+                    modifier = Modifier.animateItem(),
                 )
             }
         }
@@ -212,13 +259,17 @@ private fun TodoCard(
     todo: Todo,
     overdue: Boolean,
     agentHighlighted: Boolean,
+    onComplete: (String) -> Unit,
     onAgentHighlightFinished: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val formatter = remember(Locale.getDefault()) {
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
     }
     val formattedDate = formatter.format(todo.dueDate.value)
-    val dueDate = if (overdue) {
+    val dueDate = if (todo.completed) {
+        androidx.compose.ui.res.stringResource(R.string.due_date_value, formattedDate)
+    } else if (overdue) {
         androidx.compose.ui.res.stringResource(R.string.overdue_date, formattedDate)
     } else {
         formattedDate
@@ -262,30 +313,97 @@ private fun TodoCard(
         onAgentHighlightFinished(todo.id)
     }
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .testTag("todo_${todo.id}"),
         colors = CardDefaults.cardColors(containerColor = cardColor.value),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Column(
+        Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = todo.description,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyLarge,
+            val checkboxLabel = androidx.compose.ui.res.stringResource(
+                if (todo.completed) R.string.todo_completed else R.string.mark_todo_complete,
+                todo.description,
             )
-            Text(
-                text = dueDate,
-                color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.testTag("todo_due_date"),
+            Checkbox(
+                checked = todo.completed,
+                onCheckedChange = if (todo.completed) null else { _ -> onComplete(todo.id) },
+                modifier = Modifier
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .semantics {
+                        contentDescription = checkboxLabel
+                        stateDescription = checkboxLabel
+                        if (todo.completed) toggleableState = ToggleableState.On
+                    },
             )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = todo.description,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = if (todo.completed) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    textDecoration = if (todo.completed) TextDecoration.LineThrough else null,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = dueDate,
+                    color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.testTag("todo_due_date"),
+                )
+            }
         }
+    }
+}
+
+private sealed interface TodoListEntry {
+    val key: String
+
+    data class PendingHeader(val label: Int) : TodoListEntry {
+        override val key: String = "heading_$label"
+    }
+
+    data class CompletedHeader(val count: Int) : TodoListEntry {
+        override val key: String = "heading_completed"
+    }
+
+    data class Item(val todo: Todo) : TodoListEntry {
+        override val key: String = todo.id
+    }
+}
+
+private fun buildTodoEntries(
+    todos: List<Todo>,
+    today: LocalDate,
+    completedExpanded: Boolean,
+): List<TodoListEntry> = buildList {
+    val pending = todos.filterNot(Todo::completed)
+    listOf(
+        R.string.overdue to pending.filter { it.dueDate.value.isBefore(today) },
+        R.string.today to pending.filter { it.dueDate.value == today },
+        R.string.upcoming to pending.filter { it.dueDate.value.isAfter(today) },
+    ).forEach { (label, groupTodos) ->
+        if (groupTodos.isNotEmpty()) {
+            add(TodoListEntry.PendingHeader(label))
+            groupTodos.forEach { add(TodoListEntry.Item(it)) }
+        }
+    }
+
+    val completed = todos.filter(Todo::completed)
+    if (completed.isNotEmpty()) {
+        add(TodoListEntry.CompletedHeader(completed.size))
+        if (completedExpanded) completed.forEach { add(TodoListEntry.Item(it)) }
     }
 }
 

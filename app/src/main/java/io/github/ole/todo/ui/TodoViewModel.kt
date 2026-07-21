@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.ole.todo.domain.Todo
 import io.github.ole.todo.domain.TodoCreationOrigin
 import io.github.ole.todo.domain.TodoDate
+import io.github.ole.todo.domain.TodoMutationOrigin
 import io.github.ole.todo.domain.TodoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +28,7 @@ data class TodoUiState(
     val createError: Boolean = false,
     val createdTodoId: String? = null,
     val agentHighlightedTodoId: String? = null,
+    val mutationError: Boolean = false,
 ) {
     val descriptionValid: Boolean = description.trim().isNotEmpty()
     val createEnabled: Boolean = descriptionValid && dueDate != null && !isSubmitting
@@ -65,6 +67,7 @@ class TodoViewModel(
             createError = currentSubmission.createError,
             createdTodoId = currentSubmission.createdTodoId,
             agentHighlightedTodoId = presentation.agentHighlightedTodoId,
+            mutationError = currentSubmission.mutationError,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -135,6 +138,23 @@ class TodoViewModel(
         }
     }
 
+    fun completeTodo(id: String) {
+        submission.value = submission.value.copy(mutationError = false)
+        viewModelScope.launch {
+            try {
+                repository.completeTodo(id, TodoMutationOrigin.USER)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                submission.value = submission.value.copy(mutationError = true)
+            }
+        }
+    }
+
+    fun consumeMutationError() {
+        submission.value = submission.value.copy(mutationError = false)
+    }
+
     private data class TodoPresentation(
         val todos: List<Todo>,
         val agentHighlightedTodoId: String?,
@@ -144,5 +164,6 @@ class TodoViewModel(
         val isSubmitting: Boolean = false,
         val createError: Boolean = false,
         val createdTodoId: String? = null,
+        val mutationError: Boolean = false,
     )
 }

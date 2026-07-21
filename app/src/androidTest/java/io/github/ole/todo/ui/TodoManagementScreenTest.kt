@@ -4,10 +4,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDao
@@ -48,11 +50,11 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
         composeRule.onNodeWithText("Completed (1)").performClick()
 
-        composeRule.onAllNodes(isToggleable())
-            .onFirst()
+        composeRule.onNode(hasContentDescription("Duplicate is completed"))
             .assertIsOn()
         composeRule.onNodeWithText("Due date", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Duplicate", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
     }
 
     @Test
@@ -73,8 +75,8 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText("Completed (2)").performClick()
         composeRule.onNodeWithText("Completed A").assertIsDisplayed()
         composeRule.onNodeWithText("Completed B").assertIsDisplayed()
-        composeRule.onAllNodes(isToggleable())[0].assertIsOn()
-        composeRule.onAllNodes(isToggleable())[1].assertIsOn()
+        composeRule.onNode(hasContentDescription("Completed A is completed")).assertIsOn()
+        composeRule.onNode(hasContentDescription("Completed B is completed")).assertIsOn()
     }
 
     private fun setTodoContent(dao: FakeTodoDao) {
@@ -95,6 +97,17 @@ class TodoManagementScreenTest {
 
         override suspend fun insert(todo: TodoEntity) {
             rows.value = (rows.value + todo).sortedWith(ENTITY_ORDER)
+        }
+
+        override suspend fun findById(todoId: String): TodoEntity? =
+            rows.value.singleOrNull { it.id == todoId }
+
+        override suspend fun update(todo: TodoEntity): Int {
+            if (rows.value.none { it.id == todo.id }) return 0
+            rows.value = rows.value
+                .map { current -> if (current.id == todo.id) todo else current }
+                .sortedWith(ENTITY_ORDER)
+            return 1
         }
     }
 

@@ -151,6 +151,17 @@ class TodoScreenTest {
             }
             rows.value = (rows.value + todo).sortedWith(ENTITY_ORDER)
         }
+
+        override suspend fun findById(todoId: String): TodoEntity? =
+            rows.value.singleOrNull { it.id == todoId }
+
+        override suspend fun update(todo: TodoEntity): Int {
+            if (rows.value.none { it.id == todo.id }) return 0
+            rows.value = rows.value
+                .map { current -> if (current.id == todo.id) todo else current }
+                .sortedWith(ENTITY_ORDER)
+            return 1
+        }
     }
 
     companion object {

@@ -17,8 +17,13 @@ class TodoRepository(
         replay = 0,
         extraBufferCapacity = 1,
     )
+    private val mutableMutationEvents = MutableSharedFlow<TodoMutationEvent>(
+        replay = 0,
+        extraBufferCapacity = 1,
+    )
 
     val createdEvents = mutableCreatedEvents.asSharedFlow()
+    val mutationEvents = mutableMutationEvents.asSharedFlow()
 
     fun observeTodos(): Flow<List<Todo>> = todoDao.observeAll().map { entities ->
         entities.map { it.toDomain() }
@@ -45,5 +50,20 @@ class TodoRepository(
         todoDao.create(todo.toEntity())
         mutableCreatedEvents.emit(TodoCreatedEvent(todo.id, origin))
         return todo
+    }
+
+    suspend fun completeTodo(
+        todoId: String,
+        origin: TodoMutationOrigin = TodoMutationOrigin.USER,
+    ): Todo {
+        val completed = todoDao.completeById(todoId)?.toDomain() ?: throw TodoNotFound(todoId)
+        mutableMutationEvents.emit(
+            TodoMutationEvent(
+                operation = TodoMutationOperation.COMPLETE,
+                todo = completed,
+                origin = origin,
+            ),
+        )
+        return completed
     }
 }

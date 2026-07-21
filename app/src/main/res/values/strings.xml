@@ -18,4 +18,10 @@
     <string name="upcoming">Upcoming</string>
     <string name="overdue_date">Overdue · %1$s</string>
     <string name="due_date_value">Due date · %1$s</string>
+    <string name="completed_group">Completed (%1$d)</string>
+    <string name="expand_completed">Expand completed todos</string>
+    <string name="collapse_completed">Collapse completed todos</string>
+    <string name="mark_todo_complete">Mark %1$s complete</string>
+    <string name="todo_completed">%1$s is completed</string>
+    <string name="completion_failed">Couldn\'t complete todo. Try again.</string>
 </resources>
