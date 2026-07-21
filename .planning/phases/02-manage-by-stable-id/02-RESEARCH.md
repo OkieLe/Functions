@@ -309,16 +309,15 @@ suspend fun completeTodo(todoId: String): TodoFunctionResult = try {
 |---|-------|---------|---------------|
 | — | No `[ASSUMED]` claims. All implementation recommendations were verified against locked context, current code/artifacts, or official Android documentation. | All | — |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Exact transient-effect state machine**
+1. **Exact transient-effect state machine — RESOLVED**
    - What we know: every successful live Agent call needs non-replaying snackbar plus operation-specific motion, and completion/reschedule require post-mutation scrolling. [VERIFIED: D-16–D-20]
-   - What's unclear: exact ViewModel/local Compose representation is deliberately discretionary.
-   - Recommendation: plan a replay-0 operation event plus screen-local active effect, processed sequentially with `collect`, and test back-to-back operations so no proof is cancelled. [VERIFIED: architecture analysis]
+   - Resolution: use one repository replay-0 operation event containing operation and snapshot, a ViewModel queue processed sequentially with `collect`, and one consumable screen-local active effect. Test back-to-back operations so no proof is cancelled. [VERIFIED: Plans 02-01 and 02-03]
 
-2. **Human completion auto-scroll**
+2. **Human completion auto-scroll — RESOLVED**
    - What we know: Agent completion must expand/reveal; human behavior is discretionary. [VERIFIED: context]
-   - Recommendation: do not auto-scroll for human completion in MVP unless the completed destination would otherwise make the action feel lost; the item movement animation and Completed count provide sufficient proof. [VERIFIED: MVP scope judgment]
+   - Resolution: do not auto-scroll for human completion. The Room-driven keyed movement and Completed count provide proof; automatic expansion, scrolling, and highlight remain specific to live Agent completion. [VERIFIED: Plans 02-01 and 02-03]
 
 ## Environment Availability
 
