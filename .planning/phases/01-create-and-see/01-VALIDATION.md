@@ -1,91 +1,99 @@
 ---
 phase: 1
 slug: create-and-see
-status: draft
-nyquist_compliant: false
+status: approved-for-planning
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-07-20
+updated: 2026-07-20
 ---
 
 # Phase 1 — Validation Strategy
 
-> Per-phase validation contract for feedback sampling during execution.
-
----
+> The plan set is structurally Nyquist-compliant. Execution evidence remains pending, and `wave_0_complete` stays false until Plan 01-01 establishes the build/test harness.
 
 ## Test Infrastructure
 
 | Property | Value |
-|----------|-------|
-| **Framework** | JUnit 4 + Kotlin coroutine test + Robolectric/AppFunctionTestRule + AndroidX Test/Room + Compose UI Test |
-| **Config file** | None — Wave 0 creates the greenfield Gradle project, test dependencies, and source sets |
-| **Quick run command** | `./gradlew :app:testDebugUnitTest` |
-| **Full suite command** | `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:assembleDebug` |
-| **Estimated runtime** | Quick suite under 30 seconds after dependency resolution; connected suite device-dependent |
-
----
+|---|---|
+| Framework | JUnit 4, coroutine test, Robolectric/AppFunctionTestRule, AndroidX Test/Room, Compose UI Test |
+| Wave 0 owner | 01-01 establishes Gradle/JDK/app test source sets; later plans create only their named tests |
+| Quick command | `./gradlew :app:testDebugUnitTest` |
+| Full command | `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:assembleDebug` |
+| Installed gate | 01-05 on one authorized API 36 target |
 
 ## Sampling Rate
 
-- **After every task commit:** Run the focused test class named by the task plus `./gradlew :app:assembleDebug`.
-- **After every plan wave:** Run `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest`.
-- **At the walking-skeleton checkpoint:** Install the API 36 build, inspect generated App Function metadata, and execute one `createTodo` while the activity is closed.
-- **Before `$gsd-verify-work`:** The full suite and installed API 36 checks must be green.
-- **Max feedback latency:** 30 seconds for local task checks after dependency resolution.
-
----
+- After each task, run its focused command plus `:app:assembleDebug` when the focused command does not already build.
+- After each plan, run every test class created or modified by that plan.
+- At 01-05, block on installed metadata, activity-closed create, reopen correlation, reboot, boot completion, and second reopen.
+- Before verification, run the full local/connected suite and review `01-INSTALLED-UAT.md`.
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 01-01-01 | 01 | 1 | FUNC-01 | T-01-01 | Generated service is protected by `BIND_APP_FUNCTION_SERVICE` and exposes only the intended function metadata | build/source assertion | `./gradlew :app:assembleDebug` | ❌ W0 | ⬜ pending |
-| 01-01-02 | 01 | 1 | TODO-03, UI-02 | UI-created row survives database close/reopen | device integration | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoPersistenceTest` | ❌ W0 | ⬜ pending |
-| 01-01-03 | 01 | 1 | FUNC-01 | T-01-01 | Installed API 36 service is discoverable and executes while the activity is closed | installed UAT | `adb shell cmd app_function help` followed by metadata listing and execution | ❌ W0 | ⬜ pending |
-| 01-02-01 | 02 | 2 | TODO-01, TODO-02, TODO-04 | T-01-03 | Parameterized Room APIs persist distinct opaque IDs and allow duplicate descriptions | device integration | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoRepositoryTest` | ❌ W0 | ⬜ pending |
-| 01-02-02 | 02 | 2 | TODO-05, FUNC-02 | T-01-02 | Blank descriptions and malformed/impossible dates fail before insertion | JVM unit | `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.domain.TodoDateTest` | ❌ W0 | ⬜ pending |
-| 01-02-03 | 02 | 2 | TODO-03, UI-01 | T-01-03 | File-backed rows persist and queries order by due date then ID | device integration | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoPersistenceTest` | ❌ W0 | ⬜ pending |
-| 01-03-01 | 03 | 3 | UI-01, UI-02 | — | Form validation, creation, grouping, ordering, and reveal behavior match the UI contract | Compose UI | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoScreenTest` | ❌ W0 | ⬜ pending |
-| 01-03-02 | 03 | 3 | FUNC-01, FUNC-02 | T-01-01, T-01-02 | Structured results are persisted; invalid arguments return typed errors without inserting rows | Robolectric integration | `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.appfunctions.CreateTodoAppFunctionTest` | ❌ W0 | ⬜ pending |
-| 01-03-03 | 03 | 3 | UI-07 | T-01-04 | Background App Function mutation appears reactively without logging Todo descriptions | integration + installed UAT | `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.appfunctions.CreateTodoReactiveTest` | ❌ W0 | ⬜ pending |
+| Task ID | Wave | Requirements/Decisions | Automated check or Wave 0 dependency | Execution |
+|---|---:|---|---|---|
+| 01-01-01 | 1 | toolchain research disposition | JDK 17 assertion plus complete Gradle 9.5 wrapper artifact/version checks | ⬜ pending |
+| 01-01-02 | 1 | UI-02 preparation; D-01–D-02 | JDK 17 and Gradle 9.5 assertions plus `./gradlew :app:assembleDebug` real-project build | ⬜ pending |
+| 01-02-01 | 2 | TODO-05 | `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.domain.TodoDateTest` | ⬜ pending |
+| 01-02-02 | 2 | TODO-01–TODO-05, UI-01; D-16/D-17 | `./gradlew :app:assembleDebug` | ⬜ pending |
+| 01-02-03 | 2 | TODO-01–TODO-05, UI-01 | `adb devices && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoPersistenceTest` | ⬜ pending |
+| 01-03-01 | 3 | TODO-03, UI-02; D-03–D-04 | `./gradlew :app:assembleDebug` | ⬜ pending |
+| 01-03-02 | 3 | UI-02; D-05–D-08, D-18 | `./gradlew :app:assembleDebug` | ⬜ pending |
+| 01-03-03 | 3 | TODO-03, UI-02; D-17/D-20 | `adb devices && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoWalkingSkeletonTest` | ⬜ pending |
+| 01-04-01 | 4 | FUNC-01; D-19 | `./gradlew :app:compileDebugKotlin` after annotated provider/result source exists | ⬜ pending |
+| 01-04-02 | 4 | FUNC-01, FUNC-02; D-20 | Exact generated `TodoAppFunctionService.kt`/`todo_app_functions.xml`/merged-manifest assertions, then `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.appfunctions.CreateTodoAppFunctionTest` | ⬜ pending |
+| 01-05-01 | 5 | TODO-03, FUNC-01; D-19/D-20 | `bash -n scripts/verify-installed-phase1.sh` plus evidence-template field assertion | ⬜ pending |
+| 01-05-02 | 5 | TODO-03, FUNC-01; D-19/D-20 | Independent PASS assertions; non-placeholder UUID and returned details; exact ID/description/dueDate/completed equality after first reopen and reboot | ⬜ pending |
+| 01-06-01 | 6 | UI-01, UI-02; D-09–D-11, D-13–D-16 | `./gradlew :app:compileDebugAndroidTestKotlin`; behavioral run follows implementation in the same plan | ⬜ pending |
+| 01-06-02 | 6 | UI-01, UI-02; D-09–D-16 | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoScreenTest` | ⬜ pending |
+| 01-06-03 | 6 | D-04 and UI contract | `TodoScreenTest` plus `:app:assembleDebug` | ⬜ pending |
+| 01-07-01 | 7 | UI-07; D-12 | `./gradlew :app:compileDebugUnitTestKotlin`; behavioral run follows implementation in the same plan | ⬜ pending |
+| 01-07-02 | 7 | UI-07; D-12 | Focused reactive class plus full unit/connected/build suite | ⬜ pending |
 
-*Threat references: T-01-01 unprivileged binding; T-01-02 malformed input; T-01-03 SQL manipulation; T-01-04 diagnostic data leakage.*
+*Status legend: ⬜ pending · ✅ green · ❌ failed · ⚠ flaky.*
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+## Wave 0 Dependencies
 
----
+- [ ] Official JDK 17 selected and recorded.
+- [ ] Gradle 9.5 wrapper and root/app build files resolve.
+- [ ] API 36 SDK and Android test runner are available.
+- [ ] One API 36 emulator/device is available before the first connected task.
+- [ ] App Functions alpha10/Room/Compose test dependencies resolve before their named tests are created.
 
-## Wave 0 Requirements
+These are owned by Plan 01-01 or explicit device preflights. Test files are not falsely claimed to exist before their owning tasks execute.
 
-- [ ] Gradle 9.5 wrapper, root settings/build files, version catalog, and `app` module.
-- [ ] `TodoDateTest.kt` for exact date grammar and calendar validity.
-- [ ] `TodoRepositoryTest.kt` and `TodoPersistenceTest.kt` for IDs, duplicates, ordering, atomic rejection, and reopen.
-- [ ] `CreateTodoAppFunctionTest.kt` with `AppFunctionTestRule`, metadata assertions, execution, and typed failures.
-- [ ] `CreateTodoReactiveTest.kt` for repository-to-UI background mutation propagation.
-- [ ] `TodoScreenTest.kt` for form validation, creation, grouping/order, restored rows, and reactive update.
-- [ ] API 36 installed-UAT checklist capturing service availability, metadata, execution result, stable ID, and visible persisted row.
+## Installed API 36 Blocking Proof
 
----
+Plan 01-05 must record:
 
-## Manual-Only Verifications
+1. supported API level, authorized serial, fingerprint, and `sys.boot_completed=1`;
+2. successful `app_function` shell-service preflight and generated metadata listing;
+3. activity-closed `createTodo` input and returned stable ID/details;
+4. matching row/details after reopening Todo - AI;
+5. `adb reboot`, wait-for-device, boot-completion wait, and matching row/details after the second reopen.
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| Generated provider is exposed by the real Android 16 App Functions service | FUNC-01 | Local `AppFunctionTestRule` simulates cross-app behavior and cannot prove installed platform registration | Install the debug APK on API 36, run `adb shell cmd app_function help`, list the package metadata, and record the generated function ID |
-| Background execution persists and is visible after reopening | TODO-03, FUNC-01 | Requires a booted platform service and activity lifecycle boundary | Close the activity, execute `createTodo` with the exact listed ID, capture the structured result, reopen **Todo - AI**, and confirm the same stable ID's row is visible |
-| Visible Agent insertion receives the transient tonal highlight | UI-07 | Animation timing and process interaction require observation on the target device | Keep the list visible, invoke `createTodo`, confirm immediate sorted insertion, brief `primaryContainer` highlight, and return to neutral styling |
-| Process/device lifecycle persistence | TODO-03 | Device restart and ordinary process recreation are platform lifecycle behaviors | Create a Todo, recreate/kill the app process without clearing data, reopen, reboot the device, and confirm the row remains |
+The intended external Agent's privilege is an environment precondition outside this provider repository. Phase 1 uses shell/harness proof; real Agent E2E remains Phase 5.
 
----
+## Manual Verifications
+
+| Behavior | Why human review remains useful |
+|---|---|
+| Installed service registration and background execution | Local AppFunctionTestRule cannot prove real platform registration. |
+| Reboot/reopen persistence | Requires a real target lifecycle and visible correlation. |
+| Transient Agent tonal highlight | Timing, placement, and animation-scale behavior benefit from observation after automated state tests. |
+| Landscape, large font, keyboard, TalkBack, light/dark | Compose assertions cover semantics/layout constraints; final presentation still needs end-of-phase observation. |
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verification or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verification
-- [ ] Wave 0 covers all missing test references
-- [ ] No watch-mode flags
-- [ ] Local feedback latency is below 30 seconds after dependency resolution
-- [ ] Installed API 36 App Functions gate passes
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] Every actual plan task maps to a focused automated check or explicit Wave 0 dependency.
+- [x] No bare-negation expected-red command can accept an infrastructure failure.
+- [x] No three consecutive tasks lack automated verification.
+- [x] All referenced test/evidence files have one owning task.
+- [x] Installed activity-closed and device-reboot proof is blocking.
+- [x] `nyquist_compliant: true` reflects structural planning compliance.
+- [ ] Wave 0 has executed successfully.
+- [ ] All task checks are green.
+- [ ] Installed API 36 evidence is approved.
 
-**Approval:** pending
+**Approval:** Approved for planning; execution boxes and installed evidence remain pending.

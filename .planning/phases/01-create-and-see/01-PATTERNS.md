@@ -40,7 +40,6 @@ The most authoritative implementation references are:
 | `app/src/main/java/io/github/ole/todo/data/local/TodoDao.kt` | store | CRUD/streaming | None | no analog |
 | `app/src/main/java/io/github/ole/todo/domain/Todo.kt` | model | transform | None | no analog |
 | `app/src/main/java/io/github/ole/todo/domain/TodoDate.kt` | utility/model | validation/transform | None | no analog |
-| `app/src/main/java/io/github/ole/todo/domain/CreateOrigin.kt` | model | event-driven | None | no analog |
 | `app/src/main/java/io/github/ole/todo/domain/TodoRepository.kt` | service/store | CRUD/streaming/event-driven | None | no analog |
 | `app/src/main/java/io/github/ole/todo/appfunctions/TodoFunctionResult.kt` | model | request-response/transform | None | no analog |
 | `app/src/main/java/io/github/ole/todo/appfunctions/BaseTodoAppFunctionService.kt` | service/controller | request-response/CRUD | None | no analog |
@@ -56,8 +55,7 @@ The most authoritative implementation references are:
 | `app/src/test/java/io/github/ole/todo/domain/TodoDateTest.kt` | test | validation/transform | None | no analog |
 | `app/src/test/java/io/github/ole/todo/appfunctions/CreateTodoAppFunctionTest.kt` | test | request-response/CRUD | None | no analog |
 | `app/src/test/java/io/github/ole/todo/appfunctions/CreateTodoReactiveTest.kt` | test | streaming/event-driven | None | no analog |
-| `app/src/androidTest/java/io/github/ole/todo/data/TodoRepositoryTest.kt` | test | CRUD | None | no analog |
-| `app/src/androidTest/java/io/github/ole/todo/data/TodoPersistenceTest.kt` | test | file-I/O/CRUD | None | no analog |
+| `app/src/androidTest/java/io/github/ole/todo/data/TodoPersistenceTest.kt` | test | file-I/O/CRUD, including repository identity/order cases | None | no analog |
 | `app/src/androidTest/java/io/github/ole/todo/ui/TodoScreenTest.kt` | test | event-driven/streaming | None | no analog |
 | Phase 1 installed API 36 UAT checklist/artifact | test | request-response/file-I/O | None | no analog |
 
@@ -125,7 +123,7 @@ Preserve these concrete patterns:
 
 ### Domain and repository files
 
-**Files:** `Todo.kt`, `TodoDate.kt`, `CreateOrigin.kt`, `TodoRepository.kt`
+**Files:** `Todo.kt`, `TodoDate.kt`, `TodoRepository.kt` (including the creation-origin event contract)
 
 **Role/data flow:** model, validation utility, service/store; CRUD, streaming, and transient events.
 
@@ -212,8 +210,7 @@ Enable Android dynamic colors and use the approved indigo fallback roles. Keep a
 The planner should create test infrastructure with the production seams rather than defer all tests:
 
 - `TodoDateTest`: exact-width ISO dates, leap dates, malformed strings, and impossible dates.
-- `TodoRepositoryTest`: stable IDs, field persistence, duplicate descriptions with distinct IDs, deterministic ordering, and atomic invalid rejection.
-- `TodoPersistenceTest`: close/reopen a file-backed database and recover the same ID/row.
+- `TodoPersistenceTest`: consolidated repository coverage for stable IDs, field persistence, duplicate descriptions with distinct IDs, deterministic ordering, atomic invalid rejection, and file-backed close/reopen recovery.
 - `CreateTodoAppFunctionTest`: `AppFunctionTestRule`, generated metadata, structured execution result, typed invalid-argument failures, and no insert on failure.
 - `CreateTodoReactiveTest`: repository/App Function insert updates the observable list without activity restart.
 - `TodoScreenTest`: validation, date picker/form flow, grouping/order, create success/failure, restoration, and reactive appearance.
@@ -282,4 +279,3 @@ Every planned file has no close repository match. In particular:
 **Implementation files scanned:** 1 (`README.md`, empty)  
 **Project skill indexes found:** 0  
 **Pattern extraction date:** 2026-07-20
-

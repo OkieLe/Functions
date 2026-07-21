@@ -243,7 +243,7 @@ app/src/main/java/io/github/ole/todo/
 │   ├── Todo.kt
 │   ├── TodoRepository.kt
 │   ├── TodoDate.kt
-│   └── CreateOrigin.kt
+│   └── TodoRepository.kt       # repository plus creation-origin event contract
 ├── appfunctions/
 │   ├── BaseTodoAppFunctionService.kt # annotated abstract generated-service entry point
 │   └── TodoFunctionResult.kt          # transport DTO only
@@ -507,7 +507,7 @@ Use Room `Flow` for every durable screen state and `collectAsStateWithLifecycle(
 
 | Req ID | Behavior | Test type | Automated command | File exists? |
 |--------|----------|-----------|-------------------|--------------|
-| TODO-01 | Created ID is nonblank and unchanged after reload | repository/device integration | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoRepositoryTest` | ❌ Wave 0 |
+| TODO-01 | Created ID is nonblank and unchanged after reload | repository/device integration | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoPersistenceTest` | ❌ Wave 0 |
 | TODO-02 | Description/date/completed=false persist | repository/device integration | same repository class command | ❌ Wave 0 |
 | TODO-03 | File-backed row survives DB close/reopen; installed UAT covers process/device lifecycle | integration + manual API 36 | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoPersistenceTest` | ❌ Wave 0 |
 | TODO-04 | Duplicate descriptions yield distinct IDs and two rows | repository/device integration | repository class command | ❌ Wave 0 |
@@ -545,7 +545,7 @@ Read the installed metadata first and use its exact generated function ID. Then 
 
 - [ ] Gradle 9.5 wrapper, root settings/build files, version catalog, and `app` module.
 - [ ] `TodoDateTest.kt` for exact date grammar and calendar validity.
-- [ ] `TodoRepositoryTest.kt` and `TodoPersistenceTest.kt` for IDs, duplicates, ordering, atomic invalid-input rejection, and reopen.
+- [ ] `TodoPersistenceTest.kt` consolidates IDs, duplicates, ordering, atomic invalid-input rejection, and file reopen.
 - [ ] `CreateTodoAppFunctionTest.kt` with `AppFunctionTestRule`, metadata assertions, execution, and typed failures.
 - [ ] `TodoScreenTest.kt` for form validation, creation, grouping/order, restored rows, and reactive update.
 - [ ] API 36 installed-UAT checklist capturing `help`, metadata, execution result, and visible persisted row.
@@ -593,22 +593,19 @@ The external Agent's privilege is an environment precondition, not something the
 
 **Missing dependencies with fallback:** Gradle wrapper, JDK 17, and command-line SDK tooling can be provisioned in Wave 0; adb work can run outside the restricted sandbox.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Does the installed target expose the expected shell service and alpha10 metadata schema?**
+1. **RESOLVED — Does the installed target expose the expected shell service and alpha10 metadata schema?**
    - Known: official docs define the commands and the API 36 service contract. `[VERIFIED]`
-   - Unknown: no compatible target was running in this research environment.
-   - Recommendation: make `adb shell cmd app_function help` the first installed checkpoint.
+   - Planning disposition: no compatible target was running during research, so `adb shell cmd app_function help` and installed metadata inspection are the first blocking installed checkpoint. Execution evidence remains pending until that checkpoint runs.
 
-2. **Can the intended external AI Agent hold the required cross-package permissions on the target build?**
+2. **RESOLVED — Can the intended external AI Agent hold the required cross-package permissions on the target build?**
    - Known: ordinary apps cannot assume these permissions. `[VERIFIED]`
-   - Unknown: the Agent build/environment is outside this repository.
-   - Recommendation: keep shell/harness proof in Phase 1 and record Agent-environment verification for the final E2E phase.
+   - Planning disposition: the Agent build and privilege environment are an external precondition outside this provider repository. Phase 1 proves the provider through shell/harness execution; the real Agent integration remains mapped to Phase 5.
 
-3. **Will AGP 9.3 + built-in Kotlin + KSP 2.3.4 + both processors resolve cleanly on this machine?**
+3. **RESOLVED — Will AGP 9.3 + built-in Kotlin + KSP 2.3.4 + both processors resolve cleanly on this machine?**
    - Known: every coordinate/version is documented officially. `[VERIFIED]`
-   - Unknown: the exact greenfield dependency graph has not built and Gradle 9.5 is not cached.
-   - Recommendation: isolate scaffolding/code-generation proof in the first plan and do not begin refined UI work until it is green.
+   - Planning disposition: Wave 0 provisions or selects official JDK 17 and Gradle 9.5, then requires the first clean build before implementation proceeds. This is an adopted gate, not a claim that the build has already succeeded.
 
 ## Assumptions Log
 
