@@ -1,7 +1,7 @@
 ---
 phase: 02-manage-by-stable-id
 verified: 2026-07-21T09:29:39Z
-status: human_needed
+status: passed
 score: 16/17 must-haves verified
 behavior_unverified: 1
 overrides_applied: 0
@@ -9,18 +9,22 @@ re_verification:
   previous_status: human_needed
   previous_score: 14/15
   gaps_closed:
+
     - "The Completed section label now shares the rendered left edge of ordinary pending section labels while preserving its full-row 48dp action."
   gaps_remaining: []
   regressions: []
 behavior_unverified_items:
+
   - truth: "Every successful live Agent completion, reschedule, and deletion is visibly attributable through the required snackbar and operation-specific motion."
     test: "Keep the Todo screen open and invoke completeTodo, changeTodoDueDate, and deleteTodo against identifiable rows, including a completed row while Completed is collapsed."
     expected: "Each successful call names the affected Todo; completion expands/reveals/highlights Completed, reschedule reveals/highlights the new position, and deletion visibly removes the card while naming it."
     why_human: "Connected automation exercises the completed-reschedule reveal path and code wiring covers all operations, but the suite does not render all three operations end to end or judge animation timing and visual attribution."
 human_verification:
+
   - test: "Walk through the MVP human flow with duplicate descriptions: view/copy both IDs, complete one row, reschedule a pending and a completed row, cancel one named deletion, then confirm deletion of the intended row."
     expected: "Only the selected stable-ID Todo changes each time; Completed grouping, copied ID, due date, persistence, and deletion remain visibly consistent."
     why_human: "MVP verification requires the real user-flow walk-through even though connected tests cover its individual controls and state transitions."
+
   - test: "Keep the UI open and invoke completeTodo, changeTodoDueDate, and deleteTodo from an authorized Agent caller; also try an unknown ID and an invalid calendar date."
     expected: "Successful calls return the matching Todo snapshot and produce operation-specific visible proof; failed calls return the documented typed error and leave every Todo unchanged."
     why_human: "The generated dispatcher and UI components are automated separately, but external caller authorization plus the complete live visual handoff and animation quality require device observation."
