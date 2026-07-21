@@ -1,0 +1,49 @@
+package io.github.ole.todo.domain
+
+import io.github.ole.todo.data.local.TodoDao
+import io.github.ole.todo.data.local.toDomain
+import io.github.ole.todo.data.local.toEntity
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.map
+
+class TodoRepository(
+    private val todoDao: TodoDao,
+    private val idFactory: () -> String = { UUID.randomUUID().toString() },
+) {
+    private val mutableCreatedEvents = MutableSharedFlow<TodoCreatedEvent>(
+        replay = 0,
+        extraBufferCapacity = 1,
+    )
+
+    val createdEvents = mutableCreatedEvents.asSharedFlow()
+
+    fun observeTodos(): Flow<List<Todo>> = todoDao.observeAll().map { entities ->
+        entities.map { it.toDomain() }
+    }
+
+    suspend fun createTodo(
+        description: String,
+        dueDate: String,
+        origin: TodoCreationOrigin = TodoCreationOrigin.USER,
+    ): Todo {
+        val canonicalDescription = description.trim()
+        if (canonicalDescription.isBlank()) {
+            throw InvalidDescription()
+        }
+
+        val canonicalDueDate = TodoDate.parse(dueDate)
+        val todo = Todo(
+            id = idFactory(),
+            description = canonicalDescription,
+            dueDate = canonicalDueDate,
+            completed = false,
+        )
+
+        todoDao.create(todo.toEntity())
+        mutableCreatedEvents.tryEmit(TodoCreatedEvent(todo.id, origin))
+        return todo
+    }
+}
