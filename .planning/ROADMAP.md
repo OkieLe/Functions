@@ -78,7 +78,7 @@ Plans:
   4. Unknown stable IDs return an element-not-found error without changing another Todo.
   5. Rescheduling rejects invalid calendar dates and preserves the prior due date.
 
-**Plans**: 3/3 plans complete
+**Plans**: 4/4 plans complete
 
 Plans:
 **Wave 1**
@@ -92,6 +92,10 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 
 - [x] 02-03-PLAN.md — Expose stable-ID App Functions with unmistakable live Agent feedback
+
+**Wave 4** *(gap closure after UAT)*
+
+- [x] 02-04-PLAN.md — Align the Completed label while preserving its accessible full-row target
 
 ### Phase 3: Find and List
 
@@ -165,7 +169,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
-| 2. Manage by Stable ID | 3/3 | Complete   | 2026-07-21 |
+| 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 0/2 | Not started | - |
 | 4. Discover and Diagnose | 0/3 | Not started | - |
 | 5. Verify End to End | 0/3 | Not started | - |
