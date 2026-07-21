@@ -221,15 +221,20 @@ private fun GroupedTodoList(
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
                 is TodoListEntry.CompletedHeader -> {
-                    val actionLabel = androidx.compose.ui.res.stringResource(
-                        if (completedExpanded) R.string.collapse_completed else R.string.expand_completed,
+                    val actionLabel = androidx.compose.ui.res.pluralStringResource(
+                        if (completedExpanded) R.plurals.collapse_completed else R.plurals.expand_completed,
+                        entry.count,
+                        entry.count,
                     )
                     TextButton(
                         onClick = { completedExpanded = !completedExpanded },
                         modifier = Modifier
                             .fillMaxWidth()
                             .sizeIn(minHeight = 48.dp)
-                            .semantics { contentDescription = actionLabel },
+                            .semantics {
+                                contentDescription = actionLabel
+                                stateDescription = actionLabel
+                            },
                     ) {
                         Text(
                             text = androidx.compose.ui.res.stringResource(

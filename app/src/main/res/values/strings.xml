@@ -19,8 +19,14 @@
     <string name="overdue_date">Overdue · %1$s</string>
     <string name="due_date_value">Due date · %1$s</string>
     <string name="completed_group">Completed (%1$d)</string>
-    <string name="expand_completed">Expand completed todos</string>
-    <string name="collapse_completed">Collapse completed todos</string>
+    <plurals name="expand_completed">
+        <item quantity="one">Expand completed todos, %1$d item</item>
+        <item quantity="other">Expand completed todos, %1$d items</item>
+    </plurals>
+    <plurals name="collapse_completed">
+        <item quantity="one">Collapse completed todos, %1$d item</item>
+        <item quantity="other">Collapse completed todos, %1$d items</item>
+    </plurals>
     <string name="mark_todo_complete">Mark %1$s complete</string>
     <string name="todo_completed">%1$s is completed</string>
     <string name="completion_failed">Couldn\'t complete todo. Try again.</string>

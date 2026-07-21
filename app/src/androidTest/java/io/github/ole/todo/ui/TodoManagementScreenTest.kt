@@ -1,6 +1,7 @@
 package io.github.ole.todo.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
@@ -48,10 +49,13 @@ class TodoManagementScreenTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
+        composeRule.onNode(hasContentDescription("Expand completed todos, 1 item"))
+            .assertIsDisplayed()
         composeRule.onNodeWithText("Completed (1)").performClick()
 
         composeRule.onNode(hasContentDescription("Duplicate is completed"))
             .assertIsOn()
+            .assertHasNoClickAction()
         composeRule.onNodeWithText("Due date", substring = true).assertIsDisplayed()
         composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
         composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
@@ -69,6 +73,8 @@ class TodoManagementScreenTest {
         setTodoContent(dao)
 
         composeRule.onNodeWithText("Completed (2)").assertIsDisplayed()
+        composeRule.onNode(hasContentDescription("Expand completed todos, 2 items"))
+            .assertIsDisplayed()
         composeRule.onNodeWithText("Completed A").assertDoesNotExist()
         composeRule.onNodeWithText("Completed B").assertDoesNotExist()
 
@@ -77,6 +83,17 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText("Completed B").assertIsDisplayed()
         composeRule.onNode(hasContentDescription("Completed A is completed")).assertIsOn()
         composeRule.onNode(hasContentDescription("Completed B is completed")).assertIsOn()
+
+        composeRule.onNode(hasContentDescription("Mark Pending complete")).performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodes(hasText("Completed (3)"))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Completed A").assertIsDisplayed()
+        composeRule.onNodeWithText("Completed B").assertIsDisplayed()
+        composeRule.onNodeWithText("Pending").assertIsDisplayed()
+        composeRule.onNode(hasContentDescription("Collapse completed todos, 3 items"))
+            .assertIsDisplayed()
     }
 
     private fun setTodoContent(dao: FakeTodoDao) {
