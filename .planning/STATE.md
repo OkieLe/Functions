@@ -6,14 +6,14 @@ current_phase: 01
 current_phase_name: Create and See
 status: executing
 stopped_at: Completed 01-05-PLAN.md
-last_updated: "2026-07-21T03:50:28.890Z"
+last_updated: "2026-07-21T05:42:53.248Z"
 last_activity: 2026-07-21
 last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 ## Current Position
 
 Phase: 01 (Create and See) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Ready to execute
 Last activity: 2026-07-21 — Phase 01 execution started
 
@@ -60,6 +60,7 @@ Progress: [██████░░░░] 57%
 | Phase 01 P03 | 14 min | 3 tasks | 9 files |
 | Phase 01 P04 | 24 min | 2 tasks | 4 files |
 | Phase 01 P05 | 45 min | 2 tasks | 2 files |
+| Phase 01 P06 | 18 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Test the real generated TodoAppFunctionService directly because alpha10 AppFunctionTestRule produced an empty same-pass aggregate inventory. — The generated-service harness exercises the production dispatcher and avoids a duplicate test-only provider.
 - [Phase 01]: Treat resources/assets/todo_app_functions.xml as the authoritative packaged alpha10 metadata output. — This is the exact compiler output and APK asset path observed from alpha10.
 - [Phase 01]: Treat installed shell discovery/execution as provider proof only; external AI Agent visibility and privilege remain a Phase 5 environment precondition. — This phase verifies the provider through authorized platform shell tooling without claiming the separate Agent application has trusted execution privilege.
+- [Phase 01]: Classify Todos using the device calendar while preserving repository order within each group. — Keeps calendar grouping presentation-only and deterministic.
+- [Phase 01]: Keep responsive width, localized copy, accessibility semantics, and visual tokens in their owning UI/resource layers. — Prevents one-off screen values and keeps the UI contract maintainable.
 
 ### Pending Todos
 
@@ -100,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T03:50:28.886Z
+Last session: 2026-07-21T05:42:34.575Z
 Stopped at: Completed 01-05-PLAN.md
 Resume file: None
