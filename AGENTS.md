@@ -30,7 +30,7 @@ The app exposes structured Todo operations, stable item identifiers, determinist
 
 | Technology | Version | Purpose | Why Recommended |
 |------------|---------|---------|-----------------|
-| Android SDK | compile/target 36, min 36 | Android 16 platform and App Functions runtime | The product explicitly targets Android 16+, and the official guide requires compileSdk 36 or newer |
+| Android SDK | compile 37, target/min 36 | Android 16 runtime floor with the current App Functions build surface | App Functions alpha10 and Lifecycle 2.11 require compile SDK 37; target/min remain 36 so the product contract stays Android 16+ |
 | Kotlin | AGP 9.3 built-in Kotlin | Application language | App Functions' type-safe provider API, coroutines, KSP generation, Compose, and Room are Kotlin-first |
 | Android Gradle Plugin | 9.3.0 | Android build system | Current stable release; supports API 37, Gradle 9.5, and JDK 17 while retaining API 36 support |
 | Gradle | 9.5.0 | Build runtime | Required/default Gradle version for AGP 9.3 |
@@ -43,7 +43,7 @@ The app exposes structured Todo operations, stable item identifiers, determinist
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| `androidx.appfunctions:appfunctions-service` | 1.0.0-alpha10 | Provider-side service APIs | Required for the generated App Function service |
+| `androidx.appfunctions:appfunctions` | 1.0.0-alpha10 | Provider annotations, service APIs, and runtime bridge | Alpha10 publishes the provider APIs in the main artifact; there is no separate `appfunctions-service` artifact |
 | `androidx.appfunctions:appfunctions-compiler` | 1.0.0-alpha10 | KSP metadata/service generation | Required in `ksp` and `kspTest` configurations |
 | `androidx.appfunctions:appfunctions-testing` | 1.0.0-alpha10 | Local/Robolectric discovery and execution tests | Validate metadata and typed invocation without a device |
 | AndroidX Lifecycle/ViewModel | current stable compatible with AGP 9.3 | UI state and lifecycle | Expose repository `Flow`s to Compose |
@@ -91,7 +91,7 @@ The app exposes structured Todo operations, stable item identifiers, determinist
 
 | Package A | Compatible With | Notes |
 |-----------|-----------------|-------|
-| AppFunctions 1.0.0-alpha10 | compileSdk 36+ and KSP | Experimental preview; API can change before stable |
+| AppFunctions 1.0.0-alpha10 | compileSdk 37 and KSP | Published AAR metadata requires compile SDK 37; experimental preview APIs can change before stable |
 | AGP 9.3.0 | Gradle 9.5.0, JDK 17 | Official AGP 9.3 compatibility matrix |
 | Compose 1.11.4 / Material 3 1.4.0 | Current stable Android toolchain | Prefer the stable Compose BOM selected at scaffolding time |
 | Room 2.8.4 | KSP | Stable Android-only persistence choice |

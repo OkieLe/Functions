@@ -96,7 +96,7 @@ The phase is not complete when local tests pass. `AppFunctionTestRule` simulates
 
 ## Project Constraints (from AGENTS.md)
 
-- Target Android 16+ with `compileSdk`, `targetSdk`, and `minSdk` 36. `[VERIFIED: AGENTS.md and Phase boundary]`
+- Target Android 16+ with `compileSdk` 37 and `targetSdk`/`minSdk` 36. App Functions alpha10 and Lifecycle 2.11 require the newer compile surface without changing the runtime boundary. `[VERIFIED: resolved Maven AAR metadata and user-approved architecture decision]`
 - Persist Todo state locally; do not use an in-memory store as the source of truth. `[VERIFIED: AGENTS.md]`
 - Existing-item identity is an opaque stable ID; Phase 1 must create and return that ID. `[VERIFIED: AGENTS.md and TODO-01]`
 - Treat due dates as calendar dates without time-of-day or time-zone semantics. `[VERIFIED: AGENTS.md and TODO-05]`
@@ -113,7 +113,7 @@ The phase is not complete when local tests pass. `AppFunctionTestRule` simulates
 
 | Library/tool | Version | Purpose | Why standard |
 |--------------|---------|---------|--------------|
-| Android SDK | API 36 | Platform contract and installed App Functions runtime | `AppFunctionService` requires API 36; this is the product boundary. `[VERIFIED: AppFunctionService API reference]` |
+| Android SDK | compile 37, target/min 36 | API 37 compile surface with Android 16 App Functions runtime boundary | Current alpha10 dependencies require compile SDK 37, while `AppFunctionService` and the product runtime floor remain API 36. `[VERIFIED: resolved Maven AAR metadata and AppFunctionService API reference]` |
 | Android Gradle Plugin | 9.3.0 | Android build and built-in Kotlin | AGP 9.3 supports API 37 maximum, Gradle 9.5.0, Build Tools 36.0.0, and JDK 17 baseline. `[VERIFIED: https://developer.android.com/build/releases/agp-9-3-0-release-notes]` |
 | Gradle | 9.5.0 | Build runtime and wrapper | This is AGP 9.3's minimum/default version. `[VERIFIED: AGP 9.3 release notes]` |
 | JDK | 17 toolchain | Build JVM | This is AGP 9.3's minimum/default JDK. `[VERIFIED: AGP 9.3 release notes]` |
@@ -127,7 +127,6 @@ The phase is not complete when local tests pass. `AppFunctionTestRule` simulates
 | Library | Version | Purpose | When to use |
 |---------|---------|---------|-------------|
 | `androidx.appfunctions:appfunctions` | 1.0.0-alpha10 | Annotations, DTO metadata, manager, typed exceptions | Main and test code. `[VERIFIED: App Functions release page]` |
-| `androidx.appfunctions:appfunctions-service` | 1.0.0-alpha10 | Provider/service bridge | Main provider implementation. `[VERIFIED: App Functions release page]` |
 | `androidx.appfunctions:appfunctions-compiler` | 1.0.0-alpha10 | Generated service and XML | `ksp` and `kspTest`. `[VERIFIED: App Functions release page and AppFunctionTestRule reference]` |
 | `androidx.appfunctions:appfunctions-testing` | 1.0.0-alpha10 | Local/Robolectric discovery and execution | Fast provider contract tests. `[VERIFIED: AppFunctionTestRule reference]` |
 | `androidx.room:room-runtime`, `room-ktx`, `room-compiler` | 2.8.4 | Room runtime, coroutines/Flow, KSP | Domain persistence. `[VERIFIED: Room release and async-query pages]` |
@@ -147,7 +146,7 @@ plugins {
 
 android {
     namespace = "io.github.ole.todo"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "io.github.ole.todo"
         minSdk = 36
@@ -157,7 +156,6 @@ android {
 
 dependencies {
     implementation("androidx.appfunctions:appfunctions:1.0.0-alpha10")
-    implementation("androidx.appfunctions:appfunctions-service:1.0.0-alpha10")
     ksp("androidx.appfunctions:appfunctions-compiler:1.0.0-alpha10")
     testImplementation("androidx.appfunctions:appfunctions-testing:1.0.0-alpha10")
     kspTest("androidx.appfunctions:appfunctions-compiler:1.0.0-alpha10")
