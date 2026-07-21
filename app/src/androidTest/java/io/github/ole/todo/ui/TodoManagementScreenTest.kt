@@ -1,0 +1,115 @@
+package io.github.ole.todo.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.ole.todo.data.local.TodoDao
+import io.github.ole.todo.data.local.TodoEntity
+import io.github.ole.todo.domain.TodoRepository
+import io.github.ole.todo.ui.theme.TodoTheme
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class TodoManagementScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun pendingCheckboxCompletesExactCardAndCompletedGroupExpandsOnDemand() {
+        val dao = FakeTodoDao(
+            listOf(
+                entity("target-id", "Duplicate"),
+                entity("untouched-id", "Duplicate"),
+            ),
+        )
+        setTodoContent(dao)
+
+        composeRule.onAllNodes(isToggleable())
+            .onFirst()
+            .assertIsOff()
+            .performClick()
+
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodes(hasText("Completed (1)"))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
+        composeRule.onNodeWithText("Completed (1)").performClick()
+
+        composeRule.onAllNodes(isToggleable())
+            .onFirst()
+            .assertIsOn()
+        composeRule.onNodeWithText("Due date", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Duplicate", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun completedGroupStartsCollapsedAndReportsAccurateCount() {
+        val dao = FakeTodoDao(
+            listOf(
+                entity("pending-id", "Pending"),
+                entity("completed-a", "Completed A", completed = true),
+                entity("completed-b", "Completed B", completed = true),
+            ),
+        )
+        setTodoContent(dao)
+
+        composeRule.onNodeWithText("Completed (2)").assertIsDisplayed()
+        composeRule.onNodeWithText("Completed A").assertDoesNotExist()
+        composeRule.onNodeWithText("Completed B").assertDoesNotExist()
+
+        composeRule.onNodeWithText("Completed (2)").performClick()
+        composeRule.onNodeWithText("Completed A").assertIsDisplayed()
+        composeRule.onNodeWithText("Completed B").assertIsDisplayed()
+        composeRule.onAllNodes(isToggleable())[0].assertIsOn()
+        composeRule.onAllNodes(isToggleable())[1].assertIsOn()
+    }
+
+    private fun setTodoContent(dao: FakeTodoDao) {
+        val viewModel = TodoViewModel(TodoRepository(dao))
+        composeRule.setContent {
+            TodoTheme(dynamicColor = false) {
+                TodoScreen(viewModel)
+            }
+        }
+    }
+
+    private class FakeTodoDao(initial: List<TodoEntity>) : TodoDao {
+        private val rows = MutableStateFlow(initial.sortedWith(ENTITY_ORDER))
+
+        override fun observeAll(): Flow<List<TodoEntity>> = rows
+
+        override suspend fun count(): Int = rows.value.size
+
+        override suspend fun insert(todo: TodoEntity) {
+            rows.value = (rows.value + todo).sortedWith(ENTITY_ORDER)
+        }
+    }
+
+    companion object {
+        private val ENTITY_ORDER = compareBy<TodoEntity>({ it.dueDate }, { it.id })
+
+        private fun entity(
+            id: String,
+            description: String,
+            completed: Boolean = false,
+        ) = TodoEntity(
+            id = id,
+            description = description,
+            dueDate = LocalDate.of(2026, 7, 21).toString(),
+            completed = completed,
+        )
+    }
+}
