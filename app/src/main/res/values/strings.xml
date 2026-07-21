@@ -41,4 +41,7 @@
     <string name="todo_id">Todo ID</string>
     <string name="copy_todo_id">Copy ID</string>
     <string name="todo_id_copied">Todo ID copied</string>
+    <string name="agent_completed_todo">Agent completed %1$s</string>
+    <string name="agent_rescheduled_todo">Agent rescheduled %1$s</string>
+    <string name="agent_deleted_todo">Agent deleted %1$s</string>
 </resources>

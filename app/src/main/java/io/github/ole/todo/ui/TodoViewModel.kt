@@ -6,11 +6,13 @@ import io.github.ole.todo.domain.Todo
 import io.github.ole.todo.domain.TodoCreationOrigin
 import io.github.ole.todo.domain.TodoDate
 import io.github.ole.todo.domain.TodoMutationOrigin
+import io.github.ole.todo.domain.TodoMutationOperation
 import io.github.ole.todo.domain.TodoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -28,12 +30,18 @@ data class TodoUiState(
     val createError: Boolean = false,
     val createdTodoId: String? = null,
     val agentHighlightedTodoId: String? = null,
+    val agentMutationEffect: AgentMutationEffect? = null,
     val mutationError: Boolean = false,
     val isMutating: Boolean = false,
 ) {
     val descriptionValid: Boolean = description.trim().isNotEmpty()
     val createEnabled: Boolean = descriptionValid && dueDate != null && !isSubmitting
 }
+
+data class AgentMutationEffect(
+    val operation: TodoMutationOperation,
+    val todo: Todo,
+)
 
 class TodoViewModel(
     private val repository: TodoRepository,
@@ -43,14 +51,16 @@ class TodoViewModel(
     private val dueDate = MutableStateFlow<TodoDate?>(null)
     private val submission = MutableStateFlow(SubmissionState())
     private val agentHighlightedTodoId = MutableStateFlow<String?>(null)
+    private val agentMutationEffect = MutableStateFlow<AgentMutationEffect?>(null)
     private val submissionMutex = Mutex()
     private val mutationMutex = Mutex()
 
     private val todoPresentation = combine(
         repository.observeTodos(),
         agentHighlightedTodoId,
-    ) { todos, highlightedId ->
-        TodoPresentation(todos, highlightedId)
+        agentMutationEffect,
+    ) { todos, highlightedId, mutationEffect ->
+        TodoPresentation(todos, highlightedId, mutationEffect)
     }
 
     val uiState: StateFlow<TodoUiState> = combine(
@@ -69,6 +79,7 @@ class TodoViewModel(
             createError = currentSubmission.createError,
             createdTodoId = currentSubmission.createdTodoId,
             agentHighlightedTodoId = presentation.agentHighlightedTodoId,
+            agentMutationEffect = presentation.agentMutationEffect,
             mutationError = currentSubmission.mutationError,
             isMutating = currentSubmission.isMutating,
         )
@@ -87,6 +98,30 @@ class TodoViewModel(
                         todos.any { todo -> todo.id == event.todoId }
                     }
                     agentHighlightedTodoId.value = event.todoId
+                }
+        }
+        viewModelScope.launch {
+            repository.mutationEvents
+                .filter { it.origin == TodoMutationOrigin.APP_FUNCTION }
+                .collect { event ->
+                    repository.observeTodos().first { todos ->
+                        when (event.operation) {
+                            TodoMutationOperation.COMPLETE -> todos.any { todo ->
+                                todo.id == event.todo.id && todo.completed
+                            }
+                            TodoMutationOperation.RESCHEDULE -> todos.any { todo ->
+                                todo.id == event.todo.id && todo.dueDate == event.todo.dueDate
+                            }
+                            TodoMutationOperation.DELETE -> todos.none { todo ->
+                                todo.id == event.todo.id
+                            }
+                        }
+                    }
+                    if (event.operation != TodoMutationOperation.DELETE) {
+                        agentHighlightedTodoId.value = event.todo.id
+                    }
+                    agentMutationEffect.value = AgentMutationEffect(event.operation, event.todo)
+                    agentMutationEffect.first { it == null }
                 }
         }
     }
@@ -141,6 +176,12 @@ class TodoViewModel(
         }
     }
 
+    fun consumeAgentMutationEffect(effect: AgentMutationEffect) {
+        if (agentMutationEffect.value == effect) {
+            agentMutationEffect.value = null
+        }
+    }
+
     fun completeTodo(id: String) {
         mutate { repository.completeTodo(id, TodoMutationOrigin.USER) }
     }
@@ -178,6 +219,7 @@ class TodoViewModel(
     private data class TodoPresentation(
         val todos: List<Todo>,
         val agentHighlightedTodoId: String?,
+        val agentMutationEffect: AgentMutationEffect?,
     )
 
     private data class SubmissionState(

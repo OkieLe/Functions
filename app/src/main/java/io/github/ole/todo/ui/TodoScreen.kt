@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ole.todo.R
 import io.github.ole.todo.domain.Todo
+import io.github.ole.todo.domain.TodoMutationOperation
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -80,6 +81,15 @@ fun TodoScreen(viewModel: TodoViewModel) {
     val scope = rememberCoroutineScope()
     val completionFailedMessage = androidx.compose.ui.res.stringResource(R.string.mutation_failed)
     val idCopiedMessage = androidx.compose.ui.res.stringResource(R.string.todo_id_copied)
+    val agentCompletedMessage = state.agentMutationEffect?.todo?.let {
+        androidx.compose.ui.res.stringResource(R.string.agent_completed_todo, it.description)
+    }
+    val agentRescheduledMessage = state.agentMutationEffect?.todo?.let {
+        androidx.compose.ui.res.stringResource(R.string.agent_rescheduled_todo, it.description)
+    }
+    val agentDeletedMessage = state.agentMutationEffect?.todo?.let {
+        androidx.compose.ui.res.stringResource(R.string.agent_deleted_todo, it.description)
+    }
     var showAddSheet by remember { mutableStateOf(false) }
     var rescheduleTodo by remember { mutableStateOf<Todo?>(null) }
     var deleteTodo by remember { mutableStateOf<Todo?>(null) }
@@ -92,6 +102,17 @@ fun TodoScreen(viewModel: TodoViewModel) {
             )
             viewModel.consumeMutationError()
         }
+    }
+
+    LaunchedEffect(state.agentMutationEffect) {
+        val effect = state.agentMutationEffect ?: return@LaunchedEffect
+        val message = when (effect.operation) {
+            TodoMutationOperation.COMPLETE -> checkNotNull(agentCompletedMessage)
+            TodoMutationOperation.RESCHEDULE -> checkNotNull(agentRescheduledMessage)
+            TodoMutationOperation.DELETE -> checkNotNull(agentDeletedMessage)
+        }
+        snackbarHostState.showSnackbar(message)
+        viewModel.consumeAgentMutationEffect(effect)
     }
 
     val addTodoLabel = androidx.compose.ui.res.stringResource(R.string.add_todo)
@@ -143,6 +164,7 @@ fun TodoScreen(viewModel: TodoViewModel) {
                         todos = state.todos,
                         listState = listState,
                         agentHighlightedTodoId = state.agentHighlightedTodoId,
+                        agentMutationEffect = state.agentMutationEffect,
                         createdTodoId = state.createdTodoId,
                         onCreatedTodoConsumed = { id ->
                             showAddSheet = false
@@ -259,6 +281,7 @@ private fun GroupedTodoList(
     todos: List<Todo>,
     listState: LazyListState,
     agentHighlightedTodoId: String?,
+    agentMutationEffect: AgentMutationEffect?,
     createdTodoId: String?,
     onCreatedTodoConsumed: (String) -> Unit,
     onComplete: (String) -> Unit,
@@ -281,6 +304,22 @@ private fun GroupedTodoList(
             listState.animateScrollToItem(index)
             onCreatedTodoConsumed(createdId)
         }
+    }
+
+
+    LaunchedEffect(agentMutationEffect, completedExpanded, entries) {
+        val effect = agentMutationEffect ?: return@LaunchedEffect
+        val needsCompletedExpansion = effect.todo.completed &&
+            effect.operation != TodoMutationOperation.DELETE
+        if (needsCompletedExpansion && !completedExpanded) {
+            completedExpanded = true
+            return@LaunchedEffect
+        }
+        if (effect.operation == TodoMutationOperation.DELETE) return@LaunchedEffect
+        val index = entries.indexOfFirst { entry ->
+            entry is TodoListEntry.Item && entry.todo.id == effect.todo.id
+        }
+        if (index >= 0) listState.animateScrollToItem(index)
     }
 
     LazyColumn(
@@ -408,7 +447,9 @@ private fun TodoCard(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .testTag("todo_${todo.id}"),
+            .testTag(
+                if (agentHighlighted) "agent_highlight_${todo.id}" else "todo_${todo.id}",
+            ),
         colors = CardDefaults.cardColors(containerColor = cardColor.value),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {

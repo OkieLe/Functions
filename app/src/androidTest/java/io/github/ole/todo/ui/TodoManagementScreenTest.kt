@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDao
 import io.github.ole.todo.data.local.TodoEntity
 import io.github.ole.todo.domain.TodoRepository
+import io.github.ole.todo.domain.TodoMutationOrigin
 import io.github.ole.todo.ui.theme.TodoTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -27,6 +28,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.assertEquals
@@ -188,8 +190,41 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText("Todo ID copied").assertIsDisplayed()
     }
 
+    @Test
+    fun agentRescheduleOfCompletedTodoExpandsRevealsHighlightsAndLeavesExpanded() {
+        val dao = FakeTodoDao(
+            listOf(entity("completed-agent-id", "Agent target", completed = true)),
+        )
+        val repository = TodoRepository(dao)
+        setTodoContent(repository)
+
+        composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
+        composeRule.onNodeWithText("Agent target").assertDoesNotExist()
+
+        runBlocking {
+            repository.changeTodoDueDate(
+                "completed-agent-id",
+                "2026-07-25",
+                TodoMutationOrigin.APP_FUNCTION,
+            )
+        }
+
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodes(hasText("Agent rescheduled Agent target"))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("agent_highlight_completed-agent-id").assertIsDisplayed()
+        composeRule.onNode(hasContentDescription("Collapse completed todos, 1 item"))
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Agent rescheduled Agent target").assertIsDisplayed()
+    }
+
     private fun setTodoContent(dao: FakeTodoDao) {
-        val viewModel = TodoViewModel(TodoRepository(dao))
+        setTodoContent(TodoRepository(dao))
+    }
+
+    private fun setTodoContent(repository: TodoRepository) {
+        val viewModel = TodoViewModel(repository)
         composeRule.setContent {
             TodoTheme(dynamicColor = false) {
                 TodoScreen(viewModel)
