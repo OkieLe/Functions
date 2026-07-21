@@ -4,7 +4,7 @@
 
 Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
 
-Phase 1 now exposes a discoverable `createTodo` function with stable identifiers, strict calendar dates, shared Room persistence, and visible reactive feedback. Later phases extend that proven slice with lifecycle mutations, deterministic queries, and persistent invocation history.
+Phases 1 and 2 now expose discoverable create, complete, reschedule, and delete functions with stable identifiers, strict calendar dates, shared Room persistence, typed failures, and visible reactive feedback. Later phases extend that proven lifecycle with deterministic queries and persistent invocation history.
 
 ## Core Value
 
@@ -19,17 +19,16 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 - ✓ `createTodo(description, dueDate)` is discoverable and executable while the activity is closed and returns the created Todo with its stable ID — Phase 1.
 - ✓ Blank descriptions and invalid ISO calendar dates fail without persisting partial data — Phase 1.
 - ✓ Agent-created Todos appear reactively in deterministic order with transient, non-replaying visual feedback — Phase 1.
+- ✓ A user can create, view, complete, reschedule, and delete persisted Todos through the Android UI — Phase 2.
+- ✓ An Agent can complete, reschedule, or delete exactly the intended Todo by stable ID and receive authoritative Todo details — Phase 2.
+- ✓ Unknown stable IDs and invalid reschedule dates return typed App Function errors without changing another Todo — Phase 2.
+- ✓ App Function lifecycle mutations persist and become visibly attributable in the open Todo UI — Phase 2.
 
 ### Active
 
-- [ ] A user can create, view, complete, reschedule, and delete persisted Todo items through the Android UI.
-- [ ] An Agent can discover and invoke `completeTodo(todoId)` using a stable Todo ID.
-- [ ] An Agent can discover and invoke `deleteTodo(todoId)` using a stable Todo ID.
-- [ ] An Agent can discover and invoke `changeTodoDueDate(todoId, dueDate)` using a stable Todo ID and a calendar date.
 - [ ] An Agent can discover and invoke `listTodosBefore(date)` to receive pending Todos due strictly before the supplied calendar date, including their stable IDs.
 - [ ] An Agent can discover and invoke `searchTodos(query)` to perform a case-insensitive partial-description search across pending and completed Todos.
 - [ ] App Function calls return structured success results or actionable structured errors.
-- [ ] Todo changes made through App Functions persist and are reflected immediately in the UI.
 - [ ] A persistent invocation history records each App Function name, inputs, outcome, and timestamp.
 
 ### Out of Scope
@@ -72,6 +71,8 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 | Keep a persistent App Function invocation history | Makes execution, inputs, results, failures, and timing visibly verifiable | — Pending |
 | Compile against SDK 37 while retaining minSdk/targetSdk 36 | App Functions alpha10 and Lifecycle require the API 37 compile surface without changing the Android 16+ runtime floor | ✓ Build and installed API 36 execution validated in Phase 1 |
 | Keep durable rows in Room Flow and creation origin in a replay-0 event | Persistence must survive recreation while transient Agent styling must not replay | ✓ Reactive and no-replay behavior validated in Phase 1 |
+| Mutate existing Todos only through exact stable-ID Room transactions | Duplicate descriptions and list movement must never redirect an operation to another row | ✓ Complete, reschedule, delete, idempotence, and missing-ID behavior validated in Phase 2 |
+| Keep Agent mutation feedback in a sequential replay-0 event stream | Every committed mutation needs visible attribution without replacing earlier feedback or polluting durable state | ✓ Live completion, reschedule, delete, and failure UAT validated in Phase 2 |
 
 ## Evolution
 
@@ -91,4 +92,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-21 after Phase 1*
+*Last updated: 2026-07-21 after Phase 2*
