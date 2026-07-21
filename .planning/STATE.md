@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 02
 current_phase_name: manage-by-stable-id
-status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-07-21T08:16:27.677Z"
+status: verifying
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-07-21T08:29:47.094Z"
 last_activity: 2026-07-21
 last_activity_desc: Phase 02 execution started
 progress:
   total_phases: 5
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 10
-  completed_plans: 9
-  percent: 20
+  completed_plans: 10
+  percent: 40
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 
 Phase: 02 (manage-by-stable-id) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-21 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -64,6 +64,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 01 P07 | 18 min | 2 tasks | 5 files |
 | Phase 02 P01 | 17 min | 3 tasks | 9 files |
 | Phase 02 P02 | 6 min | 3 tasks | 10 files |
+| Phase 02 P03 | 10 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -95,6 +96,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Validate and canonicalize reschedule dates before entering the DAO transaction, then return the transaction's authoritative snapshot. — Invalid calendar input cannot touch storage and successful calls expose committed truth.
 - [Phase 02]: Retain the selected Todo snapshot in screen state across menu, picker, dialog, and sheet interactions. — Duplicate descriptions never affect stable-ID targeting.
 - [Phase 02]: Use LocalClipboard from a coroutine and the screen's single polite-live-region SnackbarHostState. — Copy remains exact, transient, and accessible without dismissing the ID sheet.
+- [Phase 02]: Keep the generated provider thin: pass APP_FUNCTION origin to the shared exact-ID repository and translate only TodoNotFound or due-date validation failures.
+- [Phase 02]: Process mutation effects with sequential collect and keep each effect active until its snackbar proof completes, preventing later calls from replacing earlier visible evidence.
+- [Phase 02]: Expand Completed before deriving the rendered flattened-list index for completed Agent mutations, then leave the group expanded.
 
 ### Pending Todos
 
@@ -114,6 +118,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T08:16:27.673Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-07-21T08:29:47.090Z
+Stopped at: Completed 02-03-PLAN.md
 Resume file: None

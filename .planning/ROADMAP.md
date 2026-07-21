@@ -12,7 +12,7 @@ Functions Todo will grow through five vertical MVP phases. The first phase prove
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
 - [x] **Phase 1: Create and See** - Create persisted Todos through UI or App Functions and see one shared state. (completed 2026-07-21)
-- [ ] **Phase 2: Manage by Stable ID** - Complete, reschedule, and delete Todos deterministically through either entry point.
+- [x] **Phase 2: Manage by Stable ID** - Complete, reschedule, and delete Todos deterministically through either entry point. (completed 2026-07-21)
 - [ ] **Phase 3: Find and List** - Recover stable IDs through exact deadline and partial-description queries.
 - [ ] **Phase 4: Discover and Diagnose** - Expose the complete Agent-readable contract with persistent invocation evidence.
 - [ ] **Phase 5: Verify End to End** - Prove the repository, UI, installed provider, cold starts, typed failures, and intended Agent integration.
@@ -78,7 +78,7 @@ Plans:
   4. Unknown stable IDs return an element-not-found error without changing another Todo.
   5. Rescheduling rejects invalid calendar dates and preserves the prior due date.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -91,7 +91,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-03-PLAN.md — Expose stable-ID App Functions with unmistakable live Agent feedback
+- [x] 02-03-PLAN.md — Expose stable-ID App Functions with unmistakable live Agent feedback
 
 ### Phase 3: Find and List
 
@@ -165,7 +165,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
-| 2. Manage by Stable ID | 2/3 | In Progress|  |
+| 2. Manage by Stable ID | 3/3 | Complete   | 2026-07-21 |
 | 3. Find and List | 0/2 | Not started | - |
 | 4. Discover and Diagnose | 0/3 | Not started | - |
 | 5. Verify End to End | 0/3 | Not started | - |

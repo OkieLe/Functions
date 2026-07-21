@@ -35,11 +35,11 @@
 
 - [x] **FUNC-01**: An Agent can invoke `createTodo(description, dueDate)` to persist a Todo and receive its stable ID, description, due date, and completion status.
 - [x] **FUNC-02**: `createTodo` rejects a blank description or invalid calendar date with an App Function invalid-argument error.
-- [ ] **FUNC-03**: An Agent can invoke `completeTodo(todoId)` to mark the identified Todo completed and receive the updated Todo.
-- [ ] **FUNC-04**: An Agent can invoke `deleteTodo(todoId)` to delete the identified Todo and receive the deleted Todo's stable ID and details.
-- [ ] **FUNC-05**: An Agent can invoke `changeTodoDueDate(todoId, dueDate)` to persist a valid new calendar due date and receive the updated Todo.
-- [ ] **FUNC-06**: Stable-ID mutation functions return an App Function element-not-found error when the Todo does not exist.
-- [ ] **FUNC-07**: `changeTodoDueDate` rejects an invalid calendar date with an App Function invalid-argument error.
+- [x] **FUNC-03**: An Agent can invoke `completeTodo(todoId)` to mark the identified Todo completed and receive the updated Todo.
+- [x] **FUNC-04**: An Agent can invoke `deleteTodo(todoId)` to delete the identified Todo and receive the deleted Todo's stable ID and details.
+- [x] **FUNC-05**: An Agent can invoke `changeTodoDueDate(todoId, dueDate)` to persist a valid new calendar due date and receive the updated Todo.
+- [x] **FUNC-06**: Stable-ID mutation functions return an App Function element-not-found error when the Todo does not exist.
+- [x] **FUNC-07**: `changeTodoDueDate` rejects an invalid calendar date with an App Function invalid-argument error.
 
 ### App Function Queries
 
@@ -128,11 +128,11 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | DISC-05 | Phase 4 | Pending |
 | FUNC-01 | Phase 1 | Complete |
 | FUNC-02 | Phase 1 | Complete |
-| FUNC-03 | Phase 2 | Pending |
-| FUNC-04 | Phase 2 | Pending |
-| FUNC-05 | Phase 2 | Pending |
-| FUNC-06 | Phase 2 | Pending |
-| FUNC-07 | Phase 2 | Pending |
+| FUNC-03 | Phase 2 | Complete |
+| FUNC-04 | Phase 2 | Complete |
+| FUNC-05 | Phase 2 | Complete |
+| FUNC-06 | Phase 2 | Complete |
+| FUNC-07 | Phase 2 | Complete |
 | QURY-01 | Phase 3 | Pending |
 | QURY-02 | Phase 3 | Pending |
 | QURY-03 | Phase 3 | Pending |
