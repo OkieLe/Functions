@@ -1,5 +1,9 @@
 package io.github.ole.todo.ui
 
+import android.provider.Settings
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +50,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlin.math.roundToLong
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,6 +112,8 @@ fun TodoScreen(viewModel: TodoViewModel) {
                     GroupedTodoList(
                         todos = state.todos,
                         listState = listState,
+                        agentHighlightedTodoId = state.agentHighlightedTodoId,
+                        onAgentHighlightFinished = viewModel::consumeAgentHighlight,
                     )
                 }
             }
@@ -157,6 +166,8 @@ private fun EmptyTodoState(modifier: Modifier = Modifier) {
 private fun GroupedTodoList(
     todos: List<Todo>,
     listState: LazyListState,
+    agentHighlightedTodoId: String?,
+    onAgentHighlightFinished: (String) -> Unit,
 ) {
     val today = LocalDate.now()
     val groups = listOf(
@@ -185,14 +196,24 @@ private fun GroupedTodoList(
                 items = groupTodos,
                 key = { todo -> todo.id },
             ) { todo ->
-                TodoCard(todo = todo, overdue = todo.dueDate.value.isBefore(today))
+                TodoCard(
+                    todo = todo,
+                    overdue = todo.dueDate.value.isBefore(today),
+                    agentHighlighted = todo.id == agentHighlightedTodoId,
+                    onAgentHighlightFinished = onAgentHighlightFinished,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun TodoCard(todo: Todo, overdue: Boolean) {
+private fun TodoCard(
+    todo: Todo,
+    overdue: Boolean,
+    agentHighlighted: Boolean,
+    onAgentHighlightFinished: (String) -> Unit,
+) {
     val formatter = remember(Locale.getDefault()) {
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
     }
@@ -202,12 +223,50 @@ private fun TodoCard(todo: Todo, overdue: Boolean) {
     } else {
         formattedDate
     }
+    val neutralColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val highlightColor = MaterialTheme.colorScheme.primaryContainer
+    val context = LocalContext.current
+    val motionScale = remember(context) {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ).coerceAtLeast(0f)
+    }
+    val cardColor = remember(todo.id, neutralColor) {
+        Animatable(
+            if (agentHighlighted && motionScale > 0f) highlightColor else neutralColor,
+        )
+    }
+
+    LaunchedEffect(agentHighlighted, highlightColor, neutralColor, motionScale) {
+        if (!agentHighlighted) {
+            cardColor.snapTo(neutralColor)
+            return@LaunchedEffect
+        }
+        if (motionScale == 0f) {
+            cardColor.snapTo(neutralColor)
+            onAgentHighlightFinished(todo.id)
+            return@LaunchedEffect
+        }
+
+        cardColor.snapTo(highlightColor)
+        delay((AGENT_HIGHLIGHT_HOLD_MILLIS * motionScale).roundToLong())
+        cardColor.animateTo(
+            targetValue = neutralColor,
+            animationSpec = tween(
+                durationMillis = AGENT_HIGHLIGHT_FADE_MILLIS,
+                easing = FastOutSlowInEasing,
+            ),
+        )
+        onAgentHighlightFinished(todo.id)
+    }
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .testTag("todo_${todo.id}"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = cardColor.value),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
@@ -224,7 +283,11 @@ private fun TodoCard(todo: Todo, overdue: Boolean) {
                 text = dueDate,
                 color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.testTag("todo_due_date"),
             )
         }
     }
 }
+
+private const val AGENT_HIGHLIGHT_HOLD_MILLIS = 400L
+private const val AGENT_HIGHLIGHT_FADE_MILLIS = 800

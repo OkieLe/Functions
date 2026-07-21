@@ -43,7 +43,7 @@ class TodoRepository(
         )
 
         todoDao.create(todo.toEntity())
-        mutableCreatedEvents.tryEmit(TodoCreatedEvent(todo.id, origin))
+        mutableCreatedEvents.emit(TodoCreatedEvent(todo.id, origin))
         return todo
     }
 }

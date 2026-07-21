@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
@@ -23,6 +26,7 @@ data class TodoUiState(
     val isSubmitting: Boolean = false,
     val createError: Boolean = false,
     val createdTodoId: String? = null,
+    val agentHighlightedTodoId: String? = null,
 ) {
     val descriptionValid: Boolean = description.trim().isNotEmpty()
     val createEnabled: Boolean = descriptionValid && dueDate != null && !isSubmitting
@@ -35,29 +39,51 @@ class TodoViewModel(
     private val descriptionInteracted = MutableStateFlow(false)
     private val dueDate = MutableStateFlow<TodoDate?>(null)
     private val submission = MutableStateFlow(SubmissionState())
+    private val agentHighlightedTodoId = MutableStateFlow<String?>(null)
     private val submissionMutex = Mutex()
 
-    val uiState: StateFlow<TodoUiState> = combine(
+    private val todoPresentation = combine(
         repository.observeTodos(),
+        agentHighlightedTodoId,
+    ) { todos, highlightedId ->
+        TodoPresentation(todos, highlightedId)
+    }
+
+    val uiState: StateFlow<TodoUiState> = combine(
+        todoPresentation,
         description,
         descriptionInteracted,
         dueDate,
         submission,
-    ) { todos, currentDescription, interacted, currentDueDate, currentSubmission ->
+    ) { presentation, currentDescription, interacted, currentDueDate, currentSubmission ->
         TodoUiState(
-            todos = todos,
+            todos = presentation.todos,
             description = currentDescription,
             descriptionInteracted = interacted,
             dueDate = currentDueDate,
             isSubmitting = currentSubmission.isSubmitting,
             createError = currentSubmission.createError,
             createdTodoId = currentSubmission.createdTodoId,
+            agentHighlightedTodoId = presentation.agentHighlightedTodoId,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = TodoUiState(),
     )
+
+    init {
+        viewModelScope.launch {
+            repository.createdEvents
+                .filter { it.origin == TodoCreationOrigin.APP_FUNCTION }
+                .collectLatest { event ->
+                    repository.observeTodos().first { todos ->
+                        todos.any { todo -> todo.id == event.todoId }
+                    }
+                    agentHighlightedTodoId.value = event.todoId
+                }
+        }
+    }
 
     fun updateDescription(value: String) {
         description.value = value
@@ -102,6 +128,17 @@ class TodoViewModel(
             submission.value = submission.value.copy(createdTodoId = null)
         }
     }
+
+    fun consumeAgentHighlight(id: String) {
+        if (agentHighlightedTodoId.value == id) {
+            agentHighlightedTodoId.value = null
+        }
+    }
+
+    private data class TodoPresentation(
+        val todos: List<Todo>,
+        val agentHighlightedTodoId: String?,
+    )
 
     private data class SubmissionState(
         val isSubmitting: Boolean = false,

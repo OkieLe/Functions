@@ -57,12 +57,18 @@ class TodoWalkingSkeletonTest {
             composeRule.onAllNodes(hasText(description)).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onAllNodes(hasTestTag("description_field")).assertCountEquals(0)
-        composeRule.onNodeWithText(description).assertIsDisplayed()
-        composeRule.onNodeWithText(localizedDate).assertIsDisplayed()
+        assertTodoDisplayed(description, localizedDate)
 
         composeRule.activityRule.scenario.recreate()
 
+        assertTodoDisplayed(description, localizedDate)
+    }
+
+    private fun assertTodoDisplayed(description: String, localizedDate: String) {
         composeRule.onNodeWithText(description).assertIsDisplayed()
-        composeRule.onNodeWithText(localizedDate).assertIsDisplayed()
+        composeRule.onAllNodes(
+            hasText(localizedDate, substring = true) and hasTestTag("todo_due_date"),
+            useUnmergedTree = true,
+        ).onFirst().assertIsDisplayed()
     }
 }
