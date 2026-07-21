@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 01
 current_phase_name: Create and See
 status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-07-21T02:26:09.607Z"
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-07-21T02:50:21.723Z"
 last_activity: 2026-07-21
 last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 7
-  completed_plans: 3
-  percent: 43
+  completed_plans: 4
+  percent: 57
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 ## Current Position
 
 Phase: 01 (Create and See) — EXECUTING
-Plan: 4 of 7
+Plan: 5 of 7
 Status: Ready to execute
 Last activity: 2026-07-21 — Phase 01 execution started
 
-Progress: [████░░░░░░] 43%
+Progress: [██████░░░░] 57%
 
 ## Performance Metrics
 
@@ -58,6 +58,7 @@ Progress: [████░░░░░░] 43%
 | Phase 01 P01 | 18 min | 2 tasks | 14 files |
 | Phase 01 P02 | 9 min | 3 tasks | 9 files |
 | Phase 01 P03 | 14 min | 3 tasks | 9 files |
+| Phase 01 P04 | 24 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Keep durable rows in Room Flow and creation origin in a separate no-replay event stream. — Persistence survives process recreation without replaying transient Agent UI effects.
 - [Phase 01]: Own the Room database and TodoRepository at Application lifetime, then inject that same repository into the UI ViewModel with a small factory. — The UI and App Functions provider must share one durable source of truth without adding a DI framework.
 - [Phase 01]: Convert Material DatePicker UTC epoch values to LocalDate at UTC before repository submission. — Calendar-only semantics must not shift with the device time zone.
+- [Phase 01]: Test the real generated TodoAppFunctionService directly because alpha10 AppFunctionTestRule produced an empty same-pass aggregate inventory. — The generated-service harness exercises the production dispatcher and avoids a duplicate test-only provider.
+- [Phase 01]: Treat resources/assets/todo_app_functions.xml as the authoritative packaged alpha10 metadata output. — This is the exact compiler output and APK asset path observed from alpha10.
 
 ### Pending Todos
 
@@ -95,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T02:25:27.879Z
-Stopped at: Completed 01-03-PLAN.md
+Last session: 2026-07-21T02:49:48.734Z
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None

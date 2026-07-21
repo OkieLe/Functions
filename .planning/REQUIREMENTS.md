@@ -33,8 +33,8 @@
 
 ### App Function Mutations
 
-- [ ] **FUNC-01**: An Agent can invoke `createTodo(description, dueDate)` to persist a Todo and receive its stable ID, description, due date, and completion status.
-- [ ] **FUNC-02**: `createTodo` rejects a blank description or invalid calendar date with an App Function invalid-argument error.
+- [x] **FUNC-01**: An Agent can invoke `createTodo(description, dueDate)` to persist a Todo and receive its stable ID, description, due date, and completion status.
+- [x] **FUNC-02**: `createTodo` rejects a blank description or invalid calendar date with an App Function invalid-argument error.
 - [ ] **FUNC-03**: An Agent can invoke `completeTodo(todoId)` to mark the identified Todo completed and receive the updated Todo.
 - [ ] **FUNC-04**: An Agent can invoke `deleteTodo(todoId)` to delete the identified Todo and receive the deleted Todo's stable ID and details.
 - [ ] **FUNC-05**: An Agent can invoke `changeTodoDueDate(todoId, dueDate)` to persist a valid new calendar due date and receive the updated Todo.
@@ -126,8 +126,8 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | DISC-03 | Phase 4 | Pending |
 | DISC-04 | Phase 4 | Pending |
 | DISC-05 | Phase 4 | Pending |
-| FUNC-01 | Phase 1 | Pending |
-| FUNC-02 | Phase 1 | Pending |
+| FUNC-01 | Phase 1 | Complete |
+| FUNC-02 | Phase 1 | Complete |
 | FUNC-03 | Phase 2 | Pending |
 | FUNC-04 | Phase 2 | Pending |
 | FUNC-05 | Phase 2 | Pending |
