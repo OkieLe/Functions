@@ -7,13 +7,13 @@ import io.github.ole.todo.domain.Todo
 @AppFunctionSerializable
 @AppFunctionInstruction("A persisted Todo returned after creation.")
 data class TodoFunctionResult(
-    @AppFunctionInstruction("Opaque stable ID used to address this Todo.")
+    @param:AppFunctionInstruction("Opaque stable ID used to address this Todo.")
     val todoId: String,
-    @AppFunctionInstruction("The persisted Todo description.")
+    @param:AppFunctionInstruction("The persisted Todo description.")
     val description: String,
-    @AppFunctionInstruction("Calendar due date in ISO YYYY-MM-DD format.")
+    @param:AppFunctionInstruction("Calendar due date in ISO YYYY-MM-DD format.")
     val dueDate: String,
-    @AppFunctionInstruction("Whether the Todo is completed.")
+    @param:AppFunctionInstruction("Whether the Todo is completed.")
     val completed: Boolean,
 )
 
