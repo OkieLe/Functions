@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 01
 current_phase_name: Create and See
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-07-21T01:58:47.737Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-07-21T02:10:01.626Z"
 last_activity: 2026-07-21
 last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 7
-  completed_plans: 1
-  percent: 0
+  completed_plans: 2
+  percent: 29
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 ## Current Position
 
 Phase: 01 (Create and See) — EXECUTING
-Plan: 2 of 7
+Plan: 3 of 7
 Status: Ready to execute
 Last activity: 2026-07-21 — Phase 01 execution started
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 29%
 
 ## Performance Metrics
 
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 01 P01 | 18 min | 2 tasks | 14 files |
+| Phase 01 P02 | 9 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,9 @@ Recent decisions affecting current work:
 - Initialization: Use stable IDs and ISO calendar dates at the Agent boundary.
 - [Phase 01]: Compile against SDK 37 while retaining minSdk and targetSdk 36. — App Functions alpha10 and Lifecycle 2.11 require the API 37 compile surface; the Android 16 runtime boundary remains unchanged.
 - [Phase 01]: Use the main App Functions alpha10 artifact for provider APIs. — Google Maven does not publish a separate appfunctions-service alpha10 artifact.
+- [Phase 01]: Represent validated due dates as a TodoDate value class over LocalDate and persist only canonical YYYY-MM-DD text. — This rejects invalid text before storage while keeping transport and persistence deterministic.
+- [Phase 01]: Generate UUID identity only after validation, then insert once through the transactional DAO boundary. — Invalid requests cannot consume identity or create partial rows.
+- [Phase 01]: Keep durable rows in Room Flow and creation origin in a separate no-replay event stream. — Persistence survives process recreation without replaying transient Agent UI effects.
 
 ### Pending Todos
 
@@ -88,6 +92,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T01:58:47.734Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-07-21T02:09:33.575Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None

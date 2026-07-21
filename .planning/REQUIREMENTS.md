@@ -7,15 +7,15 @@
 
 ### Todo Data
 
-- [ ] **TODO-01**: Each Todo has an opaque stable ID that remains unchanged for the lifetime of the item.
-- [ ] **TODO-02**: Each Todo stores a nonblank description, a calendar due date, and a completion status.
-- [ ] **TODO-03**: Todo data persists across application closure, process death, and device restart.
-- [ ] **TODO-04**: Duplicate Todo descriptions are allowed and remain independently addressable by stable ID.
-- [ ] **TODO-05**: Due-date inputs use a valid ISO `YYYY-MM-DD` calendar date without time-of-day or time-zone semantics.
+- [x] **TODO-01**: Each Todo has an opaque stable ID that remains unchanged for the lifetime of the item.
+- [x] **TODO-02**: Each Todo stores a nonblank description, a calendar due date, and a completion status.
+- [x] **TODO-03**: Todo data persists across application closure, process death, and device restart.
+- [x] **TODO-04**: Duplicate Todo descriptions are allowed and remain independently addressable by stable ID.
+- [x] **TODO-05**: Due-date inputs use a valid ISO `YYYY-MM-DD` calendar date without time-of-day or time-zone semantics.
 
 ### Interactive UI
 
-- [ ] **UI-01**: A user can view persisted Todos in deterministic due-date-then-ID order.
+- [x] **UI-01**: A user can view persisted Todos in deterministic due-date-then-ID order.
 - [x] **UI-02**: A user can create a Todo by entering a nonblank description and valid due date.
 - [ ] **UI-03**: A user can mark a pending Todo as completed.
 - [ ] **UI-04**: A user can change an existing Todo's due date.
@@ -109,12 +109,12 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TODO-01 | Phase 1 | Pending |
-| TODO-02 | Phase 1 | Pending |
-| TODO-03 | Phase 1 | Pending |
-| TODO-04 | Phase 1 | Pending |
-| TODO-05 | Phase 1 | Pending |
-| UI-01 | Phase 1 | Pending |
+| TODO-01 | Phase 1 | Complete |
+| TODO-02 | Phase 1 | Complete |
+| TODO-03 | Phase 1 | Complete |
+| TODO-04 | Phase 1 | Complete |
+| TODO-05 | Phase 1 | Complete |
+| UI-01 | Phase 1 | Complete |
 | UI-02 | Phase 1 | Complete |
 | UI-03 | Phase 2 | Pending |
 | UI-04 | Phase 2 | Pending |
