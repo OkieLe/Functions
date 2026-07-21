@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDatabase
 import io.github.ole.todo.domain.Todo
 import io.github.ole.todo.domain.TodoRepository
+import io.github.ole.todo.domain.TodoMutationOrigin
 import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -85,6 +86,83 @@ class TodoMutationPersistenceTest {
         assertEquals(listOf(completed, second), repository.observeTodos().first())
     }
 
+    @Test
+    fun rescheduleMutatesOnlyTheSuppliedStableIdAndSurvivesReopen() = runBlocking {
+        val databaseName = newDatabaseName()
+        val firstDatabase = TodoDatabase.open(context, databaseName)
+        val pending: Todo
+        val completed: Todo
+        val untouched: Todo
+        try {
+            val ids = listOf("pending-id", "completed-id", "untouched-id").iterator()
+            val repository = TodoRepository(firstDatabase.todoDao()) { ids.next() }
+            pending = repository.createTodo("Duplicate", "2026-07-21")
+            completed = repository.completeTodo(
+                repository.createTodo("Duplicate", "2026-07-22").id,
+            )
+            untouched = repository.createTodo("Duplicate", "2026-07-23")
+
+            assertEquals(
+                pending.copy(dueDate = io.github.ole.todo.domain.TodoDate.parse("2026-08-01")),
+                repository.changeTodoDueDate(pending.id, "2026-08-01"),
+            )
+            val movedCompleted = repository.changeTodoDueDate(completed.id, "2026-07-20")
+            assertEquals(
+                completed.copy(dueDate = io.github.ole.todo.domain.TodoDate.parse("2026-07-20")),
+                movedCompleted,
+            )
+            assertEquals(movedCompleted, repository.changeTodoDueDate(completed.id, "2026-07-20"))
+            assertEquals(
+                listOf(movedCompleted, untouched, pending.copy(dueDate = io.github.ole.todo.domain.TodoDate.parse("2026-08-01"))),
+                repository.observeTodos().first(),
+            )
+        } finally {
+            firstDatabase.close()
+        }
+
+        val reopenedDatabase = TodoDatabase.open(context, databaseName)
+        try {
+            assertEquals(
+                listOf("completed-id", "untouched-id", "pending-id"),
+                TodoRepository(reopenedDatabase.todoDao()).observeTodos().first().map(Todo::id),
+            )
+        } finally {
+            reopenedDatabase.close()
+        }
+    }
+
+    @Test
+    fun invalidDateAndUnknownReschedulePreserveEveryRow() = withDatabase { database ->
+        val repository = TodoRepository(database.todoDao()) { "target-id" }
+        val target = repository.createTodo("Target", "2026-07-21")
+        val before = repository.observeTodos().first()
+
+        assertEquals("InvalidDueDate", expectFailure {
+            repository.changeTodoDueDate(target.id, "2026-02-30")
+        }::class.java.simpleName)
+        assertEquals(before, repository.observeTodos().first())
+
+        assertEquals("TodoNotFound", expectFailure {
+            repository.changeTodoDueDate("missing-id", "2026-08-01")
+        }::class.java.simpleName)
+        assertEquals(before, repository.observeTodos().first())
+    }
+
+    @Test
+    fun deleteReturnsPreDeleteSnapshotAndRemovesOnlyTheSuppliedStableId() = withDatabase { database ->
+        val ids = listOf("target-id", "untouched-id").iterator()
+        val repository = TodoRepository(database.todoDao()) { ids.next() }
+        val target = repository.createTodo("Duplicate", "2026-07-21")
+        val untouched = repository.createTodo("Duplicate", "2026-07-21")
+
+        assertEquals(target, repository.deleteTodo(target.id))
+        assertEquals(listOf(untouched), repository.observeTodos().first())
+        assertEquals("TodoNotFound", expectFailure {
+            repository.deleteTodo("missing-id")
+        }::class.java.simpleName)
+        assertEquals(listOf(untouched), repository.observeTodos().first())
+    }
+
     private fun withDatabase(block: suspend (TodoDatabase) -> Unit) = runBlocking {
         val database = TodoDatabase.open(context, newDatabaseName())
         try {
@@ -106,3 +184,16 @@ class TodoMutationPersistenceTest {
         error
     }
 }
+
+// Compile-safe RED seams: production member functions shadow these extensions as soon as
+// the lifecycle mutations are implemented in Task 02-02-02.
+private suspend fun TodoRepository.changeTodoDueDate(
+    todoId: String,
+    dueDate: String,
+    origin: TodoMutationOrigin = TodoMutationOrigin.USER,
+): Todo = error("changeTodoDueDate is not implemented: $todoId $dueDate $origin")
+
+private suspend fun TodoRepository.deleteTodo(
+    todoId: String,
+    origin: TodoMutationOrigin = TodoMutationOrigin.USER,
+): Todo = error("deleteTodo is not implemented: $todoId $origin")

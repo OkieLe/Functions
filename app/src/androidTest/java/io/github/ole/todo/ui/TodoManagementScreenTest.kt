@@ -1,5 +1,7 @@
 package io.github.ole.todo.ui
 
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOff
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDao
 import io.github.ole.todo.data.local.TodoEntity
@@ -94,6 +97,77 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText("Pending").assertIsDisplayed()
         composeRule.onNode(hasContentDescription("Collapse completed todos, 3 items"))
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun rescheduleMenuRetainsTheSelectedStableId() {
+        val dao = FakeTodoDao(
+            listOf(
+                entity("target-id", "Duplicate"),
+                entity("untouched-id", "Duplicate"),
+            ),
+        )
+        setTodoContent(dao)
+
+        composeRule.onNodeWithTag("todo_menu_target-id").performClick()
+        composeRule.onNodeWithTag("reschedule_target-id").performClick()
+        composeRule.onNodeWithTag("date_picker").assertIsDisplayed()
+        composeRule.onNodeWithTag("keep_current_date_button").performClick()
+
+        composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+    }
+
+    @Test
+    fun deleteCancelIsInertAndConfirmDeletesOnlyTheNamedStableId() {
+        val dao = FakeTodoDao(
+            listOf(
+                entity("target-id", "Duplicate"),
+                entity("untouched-id", "Duplicate"),
+            ),
+        )
+        setTodoContent(dao)
+
+        composeRule.onNodeWithTag("todo_menu_target-id").performClick()
+        composeRule.onNodeWithTag("delete_target-id").performClick()
+        composeRule.onNodeWithText("Delete Duplicate?").assertIsDisplayed()
+        composeRule.onNodeWithTag("cancel_delete_button").performClick()
+        composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("todo_menu_target-id").performClick()
+        composeRule.onNodeWithTag("delete_target-id").performClick()
+        composeRule.onNodeWithTag("confirm_delete_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodes(hasText("Completed (0)"))
+                .fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithTag("todo_target-id").assertDoesNotExist()
+        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+    }
+
+    @Test
+    fun viewIdCopiesOnlyTheFullIdAndKeepsTheSheetOpen() {
+        val todoId = "opaque-target-id-0123456789-abcdefghijklmnopqrstuvwxyz"
+        val dao = FakeTodoDao(listOf(entity(todoId, "Duplicate")))
+        val clipboard = ApplicationProvider.getApplicationContext<Context>()
+            .getSystemService(ClipboardManager::class.java)
+        clipboard.clearPrimaryClip()
+        setTodoContent(dao)
+
+        composeRule.onNodeWithTag("todo_menu_$todoId").performClick()
+        composeRule.onNodeWithTag("view_id_$todoId").performClick()
+        composeRule.onNodeWithTag("todo_id_sheet").assertIsDisplayed()
+        composeRule.onNodeWithText("Duplicate").assertIsDisplayed()
+        composeRule.onNodeWithText(todoId).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("copy_todo_id").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            clipboard.primaryClip?.getItemAt(0)?.text?.toString() == todoId
+        }
+        composeRule.onNodeWithTag("todo_id_sheet").assertIsDisplayed()
+        composeRule.onNodeWithText(todoId).assertIsDisplayed()
+        composeRule.onNodeWithText("Todo ID copied").assertIsDisplayed()
     }
 
     private fun setTodoContent(dao: FakeTodoDao) {
