@@ -66,7 +66,7 @@ Plans:
 
 ### Phase 2: Manage by Stable ID
 
-**Goal**: A human or Agent can complete, reschedule, and delete exactly the intended Todo using its stable ID.
+**Goal:** As a human or AI agent, I want to complete, reschedule, and delete exactly the intended Todo using its stable ID, so that the correct Todo is changed reliably and the result is visibly verifiable.
 **Mode:** mvp
 **Depends on**: Phase 1
 **Requirements**: UI-03, UI-04, UI-05, UI-06, FUNC-03, FUNC-04, FUNC-05, FUNC-06, FUNC-07
