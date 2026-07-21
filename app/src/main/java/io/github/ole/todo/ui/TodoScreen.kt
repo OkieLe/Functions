@@ -5,11 +5,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ole.todo.R
 import io.github.ole.todo.domain.Todo
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -80,23 +86,26 @@ fun TodoScreen(viewModel: TodoViewModel) {
             )
         },
     ) { scaffoldPadding ->
-        if (state.todos.isEmpty()) {
-            EmptyTodoState(modifier = Modifier.padding(scaffoldPadding))
-        } else {
-            LazyColumn(
-                state = listState,
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(scaffoldPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(scaffoldPadding)
-                    .testTag("todo_list"),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .widthIn(max = 600.dp)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .testTag("todo_content"),
             ) {
-                itemsIndexed(
-                    items = state.todos,
-                    key = { _, todo -> todo.id },
-                ) { _, todo ->
-                    TodoCard(todo)
+                if (state.todos.isEmpty()) {
+                    EmptyTodoState()
+                } else {
+                    GroupedTodoList(
+                        todos = state.todos,
+                        listState = listState,
+                    )
                 }
             }
         }
@@ -116,7 +125,9 @@ fun TodoScreen(viewModel: TodoViewModel) {
 @Composable
 private fun EmptyTodoState(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -143,9 +154,53 @@ private fun EmptyTodoState(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TodoCard(todo: Todo) {
+private fun GroupedTodoList(
+    todos: List<Todo>,
+    listState: LazyListState,
+) {
+    val today = LocalDate.now()
+    val groups = listOf(
+        R.string.overdue to todos.filter { it.dueDate.value.isBefore(today) },
+        R.string.today to todos.filter { it.dueDate.value == today },
+        R.string.upcoming to todos.filter { it.dueDate.value.isAfter(today) },
+    ).filter { (_, groupTodos) -> groupTodos.isNotEmpty() }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("todo_list"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        groups.forEach { (headingRes, groupTodos) ->
+            item(key = "heading_$headingRes") {
+                Text(
+                    text = androidx.compose.ui.res.stringResource(headingRes),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                )
+            }
+            items(
+                items = groupTodos,
+                key = { todo -> todo.id },
+            ) { todo ->
+                TodoCard(todo = todo, overdue = todo.dueDate.value.isBefore(today))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodoCard(todo: Todo, overdue: Boolean) {
     val formatter = remember(Locale.getDefault()) {
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
+    }
+    val formattedDate = formatter.format(todo.dueDate.value)
+    val dueDate = if (overdue) {
+        androidx.compose.ui.res.stringResource(R.string.overdue_date, formattedDate)
+    } else {
+        formattedDate
     }
     Card(
         modifier = Modifier
@@ -166,7 +221,8 @@ private fun TodoCard(todo: Todo) {
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                text = formatter.format(todo.dueDate.value),
+                text = dueDate,
+                color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
         }

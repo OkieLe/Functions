@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -60,85 +63,101 @@ fun AddTodoSheet(
     val keyboard = LocalSoftwareKeyboardController.current
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .navigationBarsPadding(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Text(
-                text = androidx.compose.ui.res.stringResource(R.string.add_todo),
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
-            )
-            val descriptionError = state.descriptionInteracted && !state.descriptionValid
-            OutlinedTextField(
-                value = state.description,
-                onValueChange = onDescriptionChange,
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .testTag("description_field"),
-                label = { Text(androidx.compose.ui.res.stringResource(R.string.description)) },
-                singleLine = true,
-                isError = descriptionError,
-                supportingText = if (descriptionError) {
-                    { Text(androidx.compose.ui.res.stringResource(R.string.description_required)) }
-                } else {
-                    null
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onNext = {
-                    keyboard?.hide()
-                    showDatePicker = true
-                }),
-                enabled = !state.isSubmitting,
-            )
-
-            val dateFormatter = remember(Locale.getDefault()) {
-                DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
-            }
-            val dueDateText = state.dueDate?.value?.let(dateFormatter::format)
-                ?: androidx.compose.ui.res.stringResource(R.string.choose_a_date)
-            val chooseDueDate = androidx.compose.ui.res.stringResource(R.string.choose_due_date)
-            OutlinedButton(
-                onClick = {
-                    keyboard?.hide()
-                    showDatePicker = true
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = chooseDueDate }
-                    .testTag("due_date_button"),
-                enabled = !state.isSubmitting,
+                    .widthIn(max = 600.dp)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text("${androidx.compose.ui.res.stringResource(R.string.due_date)} · $dueDateText")
-            }
-
-            if (state.createError) {
                 Text(
-                    text = androidx.compose.ui.res.stringResource(R.string.create_failed),
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                    text = androidx.compose.ui.res.stringResource(R.string.add_todo),
+                    style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
                 )
-            }
+                val descriptionError = state.descriptionInteracted && !state.descriptionValid
+                OutlinedTextField(
+                    value = state.description,
+                    onValueChange = onDescriptionChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        .testTag("description_field"),
+                    label = { Text(androidx.compose.ui.res.stringResource(R.string.description)) },
+                    singleLine = true,
+                    isError = descriptionError,
+                    supportingText = if (descriptionError) {
+                        { Text(androidx.compose.ui.res.stringResource(R.string.description_required)) }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = {
+                        keyboard?.hide()
+                        showDatePicker = true
+                    }),
+                    enabled = !state.isSubmitting,
+                )
 
-            Button(
-                onClick = onCreate,
-                enabled = state.createEnabled,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("create_todo_button"),
-            ) {
-                if (state.isSubmitting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.padding(2.dp),
-                        strokeWidth = 2.dp,
+                val dateFormatter = remember(Locale.getDefault()) {
+                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
+                }
+                val dueDateText = state.dueDate?.value?.let(dateFormatter::format)
+                    ?: androidx.compose.ui.res.stringResource(R.string.choose_a_date)
+                val dueDateLabel = androidx.compose.ui.res.stringResource(R.string.due_date_value, dueDateText)
+                val chooseDueDate = androidx.compose.ui.res.stringResource(R.string.choose_due_date)
+                OutlinedButton(
+                    onClick = {
+                        keyboard?.hide()
+                        showDatePicker = true
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .sizeIn(minHeight = 48.dp)
+                        .semantics {
+                            contentDescription = if (state.dueDate == null) chooseDueDate else dueDateLabel
+                        }
+                        .testTag("due_date_button"),
+                    enabled = !state.isSubmitting,
+                ) {
+                    Text(dueDateLabel)
+                }
+
+                if (state.createError) {
+                    val createFailed = androidx.compose.ui.res.stringResource(R.string.create_failed)
+                    Text(
+                        text = createFailed,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics {
+                            liveRegion = LiveRegionMode.Assertive
+                            contentDescription = createFailed
+                        },
                     )
-                } else {
-                    Text(androidx.compose.ui.res.stringResource(R.string.create_todo))
+                }
+
+                Button(
+                    onClick = onCreate,
+                    enabled = state.createEnabled,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .sizeIn(minHeight = 48.dp)
+                        .testTag("create_todo_button"),
+                ) {
+                    if (state.isSubmitting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.padding(2.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text(androidx.compose.ui.res.stringResource(R.string.create_todo))
+                    }
                 }
             }
         }

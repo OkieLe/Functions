@@ -66,9 +66,9 @@ class TodoScreenTest {
             "Upcoming",
             "Upcoming B",
         )
-        composeRule.onNodeWithText(
-            "Overdue · ${formatDate(TODAY.minusDays(1))}",
-        ).assertIsDisplayed()
+        composeRule.onAllNodes(
+            hasText("Overdue · ${formatDate(TODAY.minusDays(1))}"),
+        ).onFirst().assertIsDisplayed()
     }
 
     @Test

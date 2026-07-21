@@ -13,4 +13,9 @@
     <string name="create_failed">Couldn\'t create todo. Try again.</string>
     <string name="use_date">Use date</string>
     <string name="keep_current_date">Keep current date</string>
+    <string name="overdue">Overdue</string>
+    <string name="today">Today</string>
+    <string name="upcoming">Upcoming</string>
+    <string name="overdue_date">Overdue · %1$s</string>
+    <string name="due_date_value">Due date · %1$s</string>
 </resources>
