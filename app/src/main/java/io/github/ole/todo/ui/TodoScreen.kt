@@ -345,6 +345,7 @@ private fun GroupedTodoList(
                     )
                     TextButton(
                         onClick = { completedExpanded = !completedExpanded },
+                        contentPadding = PaddingValues(0.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .sizeIn(minHeight = 48.dp)
