@@ -4,7 +4,7 @@
 
 Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
 
-The app exposes structured Todo operations, stable item identifiers, deterministic queries, structured results and errors, and a persistent invocation history for diagnosing Agent-driven calls.
+Phase 1 now exposes a discoverable `createTodo` function with stable identifiers, strict calendar dates, shared Room persistence, and visible reactive feedback. Later phases extend that proven slice with lifecycle mutations, deterministic queries, and persistent invocation history.
 
 ## Core Value
 
@@ -14,13 +14,15 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ A user or authorized App Function caller can create a valid dated Todo and see the same Room-persisted item in the Android UI — Phase 1.
+- ✓ Each Todo has an opaque stable ID, description, calendar due date, and completion status; duplicate descriptions receive distinct IDs — Phase 1.
+- ✓ `createTodo(description, dueDate)` is discoverable and executable while the activity is closed and returns the created Todo with its stable ID — Phase 1.
+- ✓ Blank descriptions and invalid ISO calendar dates fail without persisting partial data — Phase 1.
+- ✓ Agent-created Todos appear reactively in deterministic order with transient, non-replaying visual feedback — Phase 1.
 
 ### Active
 
 - [ ] A user can create, view, complete, reschedule, and delete persisted Todo items through the Android UI.
-- [ ] Each Todo has an opaque stable ID, description, calendar due date, and completion status.
-- [ ] An Agent can discover and invoke `createTodo(description, dueDate)` and receive the created Todo with its stable ID.
 - [ ] An Agent can discover and invoke `completeTodo(todoId)` using a stable Todo ID.
 - [ ] An Agent can discover and invoke `deleteTodo(todoId)` using a stable Todo ID.
 - [ ] An Agent can discover and invoke `changeTodoDueDate(todoId, dueDate)` using a stable Todo ID and a calendar date.
@@ -61,13 +63,15 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Build a fully interactive Todo UI in addition to App Functions | Human verification should be immediate, and the app should work as a standalone test fixture | — Pending |
-| Use opaque stable IDs for all existing-item mutations | Descriptions may be duplicated or changed; IDs provide deterministic addressing | — Pending |
-| Return IDs from creation and query functions | The Agent needs a supported way to obtain IDs before mutations | — Pending |
-| Use calendar-only due dates | Simpler, deterministic contract without time-zone ambiguity | — Pending |
+| Build a fully interactive Todo UI in addition to App Functions | Human verification should be immediate, and the app should work as a standalone test fixture | ✓ Create-and-view slice validated in Phase 1 |
+| Use opaque stable IDs for all existing-item mutations | Descriptions may be duplicated or changed; IDs provide deterministic addressing | ✓ Identity model validated in Phase 1 |
+| Return IDs from creation and query functions | The Agent needs a supported way to obtain IDs before mutations | Creation validated in Phase 1; query results remain Phase 3 |
+| Use calendar-only due dates | Simpler, deterministic contract without time-zone ambiguity | ✓ Strict ISO boundary and localized display validated in Phase 1 |
 | Make `listTodosBefore` exclusive and pending-only | Matches the function name literally and focuses on outstanding work | — Pending |
 | Use case-insensitive partial matching for `searchTodos` | Lets the Agent recover IDs without knowing an exact full description | — Pending |
 | Keep a persistent App Function invocation history | Makes execution, inputs, results, failures, and timing visibly verifiable | — Pending |
+| Compile against SDK 37 while retaining minSdk/targetSdk 36 | App Functions alpha10 and Lifecycle require the API 37 compile surface without changing the Android 16+ runtime floor | ✓ Build and installed API 36 execution validated in Phase 1 |
+| Keep durable rows in Room Flow and creation origin in a replay-0 event | Persistence must survive recreation while transient Agent styling must not replay | ✓ Reactive and no-replay behavior validated in Phase 1 |
 
 ## Evolution
 
@@ -87,4 +91,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-20 after initialization*
+*Last updated: 2026-07-21 after Phase 1*
