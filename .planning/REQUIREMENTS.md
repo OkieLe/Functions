@@ -17,7 +17,7 @@
 
 - [x] **UI-01**: A user can view persisted Todos in deterministic due-date-then-ID order.
 - [x] **UI-02**: A user can create a Todo by entering a nonblank description and valid due date.
-- [ ] **UI-03**: A user can mark a pending Todo as completed.
+- [x] **UI-03**: A user can mark a pending Todo as completed.
 - [ ] **UI-04**: A user can change an existing Todo's due date.
 - [ ] **UI-05**: A user can delete an existing Todo.
 - [ ] **UI-06**: A user can view and copy each Todo's stable ID.
@@ -116,7 +116,7 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | TODO-05 | Phase 1 | Complete |
 | UI-01 | Phase 1 | Complete |
 | UI-02 | Phase 1 | Complete |
-| UI-03 | Phase 2 | Pending |
+| UI-03 | Phase 2 | Complete |
 | UI-04 | Phase 2 | Pending |
 | UI-05 | Phase 2 | Pending |
 | UI-06 | Phase 2 | Pending |

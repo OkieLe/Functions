@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 2
-current_phase_name: Manage by Stable ID
+current_phase: 02
+current_phase_name: manage-by-stable-id
 status: executing
-stopped_at: Phase 2 context gathered
-last_updated: "2026-07-21T07:44:43.251Z"
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-07-21T08:04:06.431Z"
 last_activity: 2026-07-21
-last_activity_desc: Phase 01 complete, transitioned to Phase 2
+last_activity_desc: Phase 02 execution started
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 10
+  completed_plans: 8
   percent: 20
 ---
 
@@ -24,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-21)
 
 **Core value:** An external AI Agent can reliably discover and invoke every advertised Todo function, and a human can clearly verify the resulting behavior in the app.
-**Current focus:** Phase 2 — Manage by Stable ID
+**Current focus:** Phase 02 — manage-by-stable-id
 
 ## Current Position
 
-Phase: 2 — Manage by Stable ID
-Plan: Not started
+Phase: 02 (manage-by-stable-id) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-07-21 — Phase 01 complete, transitioned to Phase 2
+Last activity: 2026-07-21 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
 
@@ -62,6 +62,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 01 P05 | 45 min | 2 tasks | 2 files |
 | Phase 01 P06 | 18 min | 3 tasks | 7 files |
 | Phase 01 P07 | 18 min | 2 tasks | 5 files |
+| Phase 02 P01 | 17 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Keep responsive width, localized copy, accessibility semantics, and visual tokens in their owning UI/resource layers. — Prevents one-off screen values and keeps the UI contract maintainable.
 - [Phase 01]: Keep successful creation origin in a replay-0 process event emitted only after Room insertion. — Durable rows must survive recreation while transient Agent presentation must never replay.
 - [Phase 01]: Correlate Agent insertion feedback by stable ID and consume it after the matching card returns to neutral. — This prevents race conditions, cross-row styling, and presentation state leaking into storage.
+- [Phase 02]: Complete by bound primary-key ID inside one Room transaction with exactly-one-row enforcement. — Provides exact-row atomicity and idempotent committed snapshots.
+- [Phase 02]: Keep mutation snapshots in a replay-0 event stream while Room remains durable truth. — Separates transient Agent presentation from persisted Todo state.
+- [Phase 02]: Render pending and Completed from one flattened stable-key list. — Keeps grouping, animation, and scroll indices consistent.
 
 ### Pending Todos
 
@@ -106,6 +110,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T06:54:12.011Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-manage-by-stable-id/02-CONTEXT.md
+Last session: 2026-07-21T08:04:06.428Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None
