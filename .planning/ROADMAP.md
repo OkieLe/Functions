@@ -33,7 +33,7 @@ Functions Todo will grow through five vertical MVP phases. The first phase prove
   4. Blank descriptions and invalid ISO calendar dates are rejected without persisting partial data.
   5. Two Todos with the same description receive distinct stable IDs.
 
-**Plans**: 2/7 plans executed
+**Plans**: 3/7 plans executed
 
 Plans:
 **Wave 1**
@@ -46,7 +46,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — Complete the direct UI-to-Room walking-skeleton path
+- [x] 01-03-PLAN.md — Complete the direct UI-to-Room walking-skeleton path
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -156,7 +156,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Create and See | 2/7 | In Progress|  |
+| 1. Create and See | 3/7 | In Progress|  |
 | 2. Manage by Stable ID | 0/2 | Not started | - |
 | 3. Find and List | 0/2 | Not started | - |
 | 4. Discover and Diagnose | 0/3 | Not started | - |

@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 01
 current_phase_name: Create and See
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-07-21T02:10:01.626Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-07-21T02:26:09.607Z"
 last_activity: 2026-07-21
 last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 7
-  completed_plans: 2
-  percent: 29
+  completed_plans: 3
+  percent: 43
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 ## Current Position
 
 Phase: 01 (Create and See) — EXECUTING
-Plan: 3 of 7
+Plan: 4 of 7
 Status: Ready to execute
 Last activity: 2026-07-21 — Phase 01 execution started
 
-Progress: [███░░░░░░░] 29%
+Progress: [████░░░░░░] 43%
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: [███░░░░░░░] 29%
 *Updated after each plan completion*
 | Phase 01 P01 | 18 min | 2 tasks | 14 files |
 | Phase 01 P02 | 9 min | 3 tasks | 9 files |
+| Phase 01 P03 | 14 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Represent validated due dates as a TodoDate value class over LocalDate and persist only canonical YYYY-MM-DD text. — This rejects invalid text before storage while keeping transport and persistence deterministic.
 - [Phase 01]: Generate UUID identity only after validation, then insert once through the transactional DAO boundary. — Invalid requests cannot consume identity or create partial rows.
 - [Phase 01]: Keep durable rows in Room Flow and creation origin in a separate no-replay event stream. — Persistence survives process recreation without replaying transient Agent UI effects.
+- [Phase 01]: Own the Room database and TodoRepository at Application lifetime, then inject that same repository into the UI ViewModel with a small factory. — The UI and App Functions provider must share one durable source of truth without adding a DI framework.
+- [Phase 01]: Convert Material DatePicker UTC epoch values to LocalDate at UTC before repository submission. — Calendar-only semantics must not shift with the device time zone.
 
 ### Pending Todos
 
@@ -92,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T02:09:33.575Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-07-21T02:25:27.879Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
