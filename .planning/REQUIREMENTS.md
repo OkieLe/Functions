@@ -21,7 +21,7 @@
 - [ ] **UI-04**: A user can change an existing Todo's due date.
 - [ ] **UI-05**: A user can delete an existing Todo.
 - [ ] **UI-06**: A user can view and copy each Todo's stable ID.
-- [ ] **UI-07**: The UI reactively reflects Todo mutations made through App Functions without requiring an application restart.
+- [x] **UI-07**: The UI reactively reflects Todo mutations made through App Functions without requiring an application restart.
 
 ### App Function Discovery
 
@@ -120,7 +120,7 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | UI-04 | Phase 2 | Pending |
 | UI-05 | Phase 2 | Pending |
 | UI-06 | Phase 2 | Pending |
-| UI-07 | Phase 1 | Pending |
+| UI-07 | Phase 1 | Complete |
 | DISC-01 | Phase 4 | Pending |
 | DISC-02 | Phase 4 | Pending |
 | DISC-03 | Phase 4 | Pending |

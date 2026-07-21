@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 01
 current_phase_name: Create and See
-status: executing
-stopped_at: Completed 01-05-PLAN.md
-last_updated: "2026-07-21T05:42:53.248Z"
+status: verifying
+stopped_at: Completed 01-07-PLAN.md
+last_updated: "2026-07-21T06:08:03.813Z"
 last_activity: 2026-07-21
 last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 7
-  completed_plans: 6
-  percent: 0
+  completed_plans: 7
+  percent: 20
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 
 Phase: 01 (Create and See) — EXECUTING
 Plan: 7 of 7
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-21 — Phase 01 execution started
 
 Progress: [██████░░░░] 57%
@@ -61,6 +61,7 @@ Progress: [██████░░░░] 57%
 | Phase 01 P04 | 24 min | 2 tasks | 4 files |
 | Phase 01 P05 | 45 min | 2 tasks | 2 files |
 | Phase 01 P06 | 18 min | 3 tasks | 7 files |
+| Phase 01 P07 | 18 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Treat installed shell discovery/execution as provider proof only; external AI Agent visibility and privilege remain a Phase 5 environment precondition. — This phase verifies the provider through authorized platform shell tooling without claiming the separate Agent application has trusted execution privilege.
 - [Phase 01]: Classify Todos using the device calendar while preserving repository order within each group. — Keeps calendar grouping presentation-only and deterministic.
 - [Phase 01]: Keep responsive width, localized copy, accessibility semantics, and visual tokens in their owning UI/resource layers. — Prevents one-off screen values and keeps the UI contract maintainable.
+- [Phase 01]: Keep successful creation origin in a replay-0 process event emitted only after Room insertion. — Durable rows must survive recreation while transient Agent presentation must never replay.
+- [Phase 01]: Correlate Agent insertion feedback by stable ID and consume it after the matching card returns to neutral. — This prevents race conditions, cross-row styling, and presentation state leaking into storage.
 
 ### Pending Todos
 
@@ -103,6 +106,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T05:42:34.575Z
-Stopped at: Completed 01-05-PLAN.md
+Last session: 2026-07-21T06:08:03.809Z
+Stopped at: Completed 01-07-PLAN.md
 Resume file: None

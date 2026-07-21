@@ -11,7 +11,7 @@ Functions Todo will grow through five vertical MVP phases. The first phase prove
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Create and See** - Create persisted Todos through UI or App Functions and see one shared state.
+- [x] **Phase 1: Create and See** - Create persisted Todos through UI or App Functions and see one shared state. (completed 2026-07-21)
 - [ ] **Phase 2: Manage by Stable ID** - Complete, reschedule, and delete Todos deterministically through either entry point.
 - [ ] **Phase 3: Find and List** - Recover stable IDs through exact deadline and partial-description queries.
 - [ ] **Phase 4: Discover and Diagnose** - Expose the complete Agent-readable contract with persistent invocation evidence.
@@ -33,7 +33,7 @@ Functions Todo will grow through five vertical MVP phases. The first phase prove
   4. Blank descriptions and invalid ISO calendar dates are rejected without persisting partial data.
   5. Two Todos with the same description receive distinct stable IDs.
 
-**Plans**: 6/7 plans executed
+**Plans**: 7/7 plans complete
 
 Plans:
 **Wave 1**
@@ -62,7 +62,7 @@ Plans:
 
 **Wave 7** *(blocked on Wave 6 completion)*
 
-- [ ] 01-07-PLAN.md — Add reactive non-replaying Agent insertion feedback
+- [x] 01-07-PLAN.md — Add reactive non-replaying Agent insertion feedback
 
 ### Phase 2: Manage by Stable ID
 
@@ -156,7 +156,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Create and See | 6/7 | In Progress|  |
+| 1. Create and See | 7/7 | Complete   | 2026-07-21 |
 | 2. Manage by Stable ID | 0/2 | Not started | - |
 | 3. Find and List | 0/2 | Not started | - |
 | 4. Discover and Diagnose | 0/3 | Not started | - |
