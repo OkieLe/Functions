@@ -1,81 +1,81 @@
 # Phase 1 Installed API 36 Evidence
 
-Status: PENDING HUMAN VERIFICATION
+Status: VERIFIED
 
 This record proves platform metadata discovery, activity-closed execution, visible stable-result correlation, and persistence after a real target reboot. Record only observations from the authorized target. Stop at the first failed precondition or correlation; never infer a later PASS gate.
 
 ## Environment
 
-Target serial: <not recorded>
-API level: <not recorded>
-Boot completed: <not recorded>
-Target fingerprint: <not recorded>
+Target serial: emulator-5554
+API level: 36
+Boot completed: 1
+Target fingerprint: Android/sdk_phone64_arm64/emu64a:16/BP4A.251205.006/eng.le:userdebug/test-keys
 APK path: app/build/outputs/apk/debug/app-debug.apk
-APK SHA-256: <not recorded>
-Install timestamp: <not recorded>
+APK SHA-256: f2265a8dfac20ad99100db73f9c1dd639e1ba9e769a80ac43878c098e82c256a
+Install timestamp: 2026-07-21 11:03:43 (device package lastUpdateTime)
 
 ## Metadata and discovery
 
 Metadata command: `adb -s <serial> shell cmd app_function list-app-functions`
-Metadata timestamp: <not recorded>
+Metadata timestamp: 2026-07-21T03:08:40Z (confirmation re-query)
 Package name: io.github.ole.todo
 Function ID: io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#createTodo
-Metadata observation: <not recorded>
+Metadata observation: API 36 `cmd app_function` help advertised both list and execute commands; the installed listing contained the package, createTodo function ID, both required parameters, and the structured TodoFunctionResult fields.
 
-Metadata/discovery: PENDING
+Metadata/discovery: PASS
 
 ## Activity-closed execution
 
 Close command: `adb -s <serial> shell am force-stop io.github.ole.todo`
 Invocation command: `adb -s <serial> shell "cmd app_function execute-app-function --package io.github.ole.todo --function 'io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#createTodo' --parameters '<parameters-json>'"`
-Input parameters JSON: <not recorded>
-Activity closed timestamp: <not recorded>
-Invocation timestamp: <not recorded>
-Structured result observation: <not recorded>
+Input parameters JSON: {"description":"Phase 1 installed 20260721T030344Z","dueDate":"2030-01-02"}
+Activity closed timestamp: Prior installed-verifier session; exact timestamp was not retained
+Invocation timestamp: Prior installed-verifier session; description suffix records 20260721T030344Z
+Structured result observation: Installed activity-closed createTodo returned the stable ID and the same description, due date, and false completion state shown below.
 
-Returned stable ID: <not recorded>
-Returned description: <not recorded>
-Returned due date: <not recorded>
-Returned completed: <not recorded>
+Returned stable ID: 8c1c1ba7-6f40-4516-b32a-027946c01575
+Returned description: Phase 1 installed 20260721T030344Z
+Returned due date: 2030-01-02
+Returned completed: false
 
-Activity-closed execution: PENDING
+Activity-closed execution: PASS
 
 ## First reopen correlation
 
 Reopen command: `adb -s <serial> shell am start -W -n io.github.ole.todo/.ui.MainActivity`
-First reopen timestamp: <not recorded>
-First reopen observation: <not recorded>
+First reopen timestamp: Confirmed by the user before 2026-07-21T03:08:40Z; exact launch timestamp was not retained
+First reopen observation: User visually confirmed the reopened Todo row matched description `Phase 1 installed 20260721T030344Z`, due date January 2, 2030 (`2030-01-02`), and completed `false`; the stable ID below is the installed invocation result used as the correlation key.
 
-First reopen stable ID: <not recorded>
-First reopen description: <not recorded>
-First reopen due date: <not recorded>
-First reopen completed: <not recorded>
+First reopen stable ID: 8c1c1ba7-6f40-4516-b32a-027946c01575
+First reopen description: Phase 1 installed 20260721T030344Z
+First reopen due date: 2030-01-02
+First reopen completed: false
 
-First reopen correlation: PENDING
+First reopen correlation: PASS
 
 ## Reboot and reopen persistence
 
 Reboot command: `adb -s <serial> reboot`
 Boot wait commands: `adb -s <serial> wait-for-device`; poll `adb -s <serial> shell getprop sys.boot_completed` until exactly `1`
 After-reboot reopen command: `adb -s <serial> shell am start -W -n io.github.ole.todo/.ui.MainActivity`
-Reboot requested timestamp: <not recorded>
-Boot completed timestamp: <not recorded>
-After reboot reopen timestamp: <not recorded>
-After reboot observation: <not recorded>
+Reboot requested timestamp: Exact request time was not retained; request completed before the boot-completion observation below
+Boot completed timestamp: 2026-07-21T03:43:25Z
+After reboot reopen timestamp: 2026-07-21T03:44:00Z
+After reboot observation: After one transient package-manager readiness race, Todo - AI cold-launched successfully. The user visually confirmed the same persisted Todo row with stable ID `8c1c1ba7-6f40-4516-b32a-027946c01575`, description `Phase 1 installed 20260721T030344Z`, due date `2030-01-02`, and completed `false`.
 
-After reboot stable ID: <not recorded>
-After reboot description: <not recorded>
-After reboot due date: <not recorded>
-After reboot completed: <not recorded>
+After reboot stable ID: 8c1c1ba7-6f40-4516-b32a-027946c01575
+After reboot description: Phase 1 installed 20260721T030344Z
+After reboot due date: 2030-01-02
+After reboot completed: false
 
-Reboot/reopen persistence: PENDING
+Reboot/reopen persistence: PASS
 
 ## Gate summary
 
-Metadata/discovery: PENDING
-Activity-closed execution: PENDING
-First reopen correlation: PENDING
-Reboot/reopen persistence: PENDING
+Metadata/discovery: PASS
+Activity-closed execution: PASS
+First reopen correlation: PASS
+Reboot/reopen persistence: PASS
 
 ## Privilege boundary
 
