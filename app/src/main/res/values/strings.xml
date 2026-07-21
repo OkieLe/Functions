@@ -30,4 +30,11 @@
     <string name="mark_todo_complete">Mark %1$s complete</string>
     <string name="todo_completed">%1$s is completed</string>
     <string name="completion_failed">Couldn\'t complete todo. Try again.</string>
+    <string name="mutation_failed">Couldn\'t update todo. Try again.</string>
+    <string name="todo_actions">Actions for %1$s</string>
+    <string name="reschedule_todo">Reschedule</string>
+    <string name="delete_todo">Delete</string>
+    <string name="delete_todo_title">Delete %1$s?</string>
+    <string name="delete_todo_message">This todo will be permanently deleted.</string>
+    <string name="cancel">Cancel</string>
 </resources>

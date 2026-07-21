@@ -6,7 +6,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDatabase
 import io.github.ole.todo.domain.Todo
 import io.github.ole.todo.domain.TodoRepository
-import io.github.ole.todo.domain.TodoMutationOrigin
 import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -184,16 +183,3 @@ class TodoMutationPersistenceTest {
         error
     }
 }
-
-// Compile-safe RED seams: production member functions shadow these extensions as soon as
-// the lifecycle mutations are implemented in Task 02-02-02.
-private suspend fun TodoRepository.changeTodoDueDate(
-    todoId: String,
-    dueDate: String,
-    origin: TodoMutationOrigin = TodoMutationOrigin.USER,
-): Todo = error("changeTodoDueDate is not implemented: $todoId $dueDate $origin")
-
-private suspend fun TodoRepository.deleteTodo(
-    todoId: String,
-    origin: TodoMutationOrigin = TodoMutationOrigin.USER,
-): Todo = error("deleteTodo is not implemented: $todoId $origin")

@@ -44,6 +44,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import io.github.ole.todo.R
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -181,11 +182,17 @@ fun AddTodoSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TodoDatePickerDialog(
+internal fun TodoDatePickerDialog(
+    initialDate: LocalDate? = null,
     onDismiss: () -> Unit,
     onDateSelected: (String) -> Unit,
 ) {
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = null)
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate
+            ?.atStartOfDay(ZoneOffset.UTC)
+            ?.toInstant()
+            ?.toEpochMilli(),
+    )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -204,7 +211,10 @@ private fun TodoDatePickerDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("keep_current_date_button"),
+            ) {
                 Text(androidx.compose.ui.res.stringResource(R.string.keep_current_date))
             }
         },

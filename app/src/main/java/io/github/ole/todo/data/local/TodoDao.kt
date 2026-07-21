@@ -25,6 +25,9 @@ interface TodoDao {
     @Update
     suspend fun update(todo: TodoEntity): Int
 
+    @Query("DELETE FROM todos WHERE id = :todoId")
+    suspend fun deleteRowById(todoId: String): Int
+
     @Transaction
     suspend fun create(todo: TodoEntity) {
         insert(todo)
@@ -38,5 +41,22 @@ interface TodoDao {
         val completed = current.copy(completed = true)
         check(update(completed) == 1) { "Completion must update exactly one Todo" }
         return completed
+    }
+
+    @Transaction
+    suspend fun rescheduleById(todoId: String, dueDate: String): TodoEntity? {
+        val current = findById(todoId) ?: return null
+        if (current.dueDate == dueDate) return current
+
+        val rescheduled = current.copy(dueDate = dueDate)
+        check(update(rescheduled) == 1) { "Reschedule must update exactly one Todo" }
+        return rescheduled
+    }
+
+    @Transaction
+    suspend fun deleteById(todoId: String): TodoEntity? {
+        val current = findById(todoId) ?: return null
+        check(deleteRowById(todoId) == 1) { "Deletion must remove exactly one Todo" }
+        return current
     }
 }

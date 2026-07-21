@@ -29,6 +29,7 @@ data class TodoUiState(
     val createdTodoId: String? = null,
     val agentHighlightedTodoId: String? = null,
     val mutationError: Boolean = false,
+    val isMutating: Boolean = false,
 ) {
     val descriptionValid: Boolean = description.trim().isNotEmpty()
     val createEnabled: Boolean = descriptionValid && dueDate != null && !isSubmitting
@@ -43,6 +44,7 @@ class TodoViewModel(
     private val submission = MutableStateFlow(SubmissionState())
     private val agentHighlightedTodoId = MutableStateFlow<String?>(null)
     private val submissionMutex = Mutex()
+    private val mutationMutex = Mutex()
 
     private val todoPresentation = combine(
         repository.observeTodos(),
@@ -68,6 +70,7 @@ class TodoViewModel(
             createdTodoId = currentSubmission.createdTodoId,
             agentHighlightedTodoId = presentation.agentHighlightedTodoId,
             mutationError = currentSubmission.mutationError,
+            isMutating = currentSubmission.isMutating,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -139,14 +142,31 @@ class TodoViewModel(
     }
 
     fun completeTodo(id: String) {
+        mutate { repository.completeTodo(id, TodoMutationOrigin.USER) }
+    }
+
+    fun changeTodoDueDate(id: String, isoDate: String) {
+        mutate { repository.changeTodoDueDate(id, isoDate, TodoMutationOrigin.USER) }
+    }
+
+    fun deleteTodo(id: String) {
+        mutate { repository.deleteTodo(id, TodoMutationOrigin.USER) }
+    }
+
+    private fun mutate(block: suspend () -> Unit) {
+        if (!mutationMutex.tryLock()) return
         submission.value = submission.value.copy(mutationError = false)
+        submission.value = submission.value.copy(isMutating = true)
         viewModelScope.launch {
             try {
-                repository.completeTodo(id, TodoMutationOrigin.USER)
+                block()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 submission.value = submission.value.copy(mutationError = true)
+            } finally {
+                submission.value = submission.value.copy(isMutating = false)
+                mutationMutex.unlock()
             }
         }
     }
@@ -165,5 +185,6 @@ class TodoViewModel(
         val createError: Boolean = false,
         val createdTodoId: String? = null,
         val mutationError: Boolean = false,
+        val isMutating: Boolean = false,
     )
 }

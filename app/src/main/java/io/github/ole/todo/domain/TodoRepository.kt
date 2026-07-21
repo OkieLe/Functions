@@ -66,4 +66,38 @@ class TodoRepository(
         )
         return completed
     }
+
+    suspend fun changeTodoDueDate(
+        todoId: String,
+        dueDate: String,
+        origin: TodoMutationOrigin = TodoMutationOrigin.USER,
+    ): Todo {
+        val canonicalDueDate = TodoDate.parse(dueDate)
+        val rescheduled = todoDao.rescheduleById(todoId, canonicalDueDate.toString())
+            ?.toDomain()
+            ?: throw TodoNotFound(todoId)
+        mutableMutationEvents.emit(
+            TodoMutationEvent(
+                operation = TodoMutationOperation.RESCHEDULE,
+                todo = rescheduled,
+                origin = origin,
+            ),
+        )
+        return rescheduled
+    }
+
+    suspend fun deleteTodo(
+        todoId: String,
+        origin: TodoMutationOrigin = TodoMutationOrigin.USER,
+    ): Todo {
+        val deleted = todoDao.deleteById(todoId)?.toDomain() ?: throw TodoNotFound(todoId)
+        mutableMutationEvents.emit(
+            TodoMutationEvent(
+                operation = TodoMutationOperation.DELETE,
+                todo = deleted,
+                origin = origin,
+            ),
+        )
+        return deleted
+    }
 }

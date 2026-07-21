@@ -25,8 +25,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -69,8 +73,10 @@ fun TodoScreen(viewModel: TodoViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val completionFailedMessage = androidx.compose.ui.res.stringResource(R.string.completion_failed)
+    val completionFailedMessage = androidx.compose.ui.res.stringResource(R.string.mutation_failed)
     var showAddSheet by remember { mutableStateOf(false) }
+    var rescheduleTodo by remember { mutableStateOf<Todo?>(null) }
+    var deleteTodo by remember { mutableStateOf<Todo?>(null) }
 
     LaunchedEffect(state.mutationError) {
         if (state.mutationError) {
@@ -131,6 +137,9 @@ fun TodoScreen(viewModel: TodoViewModel) {
                             viewModel.consumeCreatedTodo(id)
                         },
                         onComplete = viewModel::completeTodo,
+                        actionsEnabled = !state.isMutating,
+                        onReschedule = { rescheduleTodo = it },
+                        onDelete = { deleteTodo = it },
                         onAgentHighlightFinished = viewModel::consumeAgentHighlight,
                     )
                 }
@@ -145,6 +154,49 @@ fun TodoScreen(viewModel: TodoViewModel) {
             onDueDateSelected = viewModel::selectDueDate,
             onCreate = viewModel::createTodo,
             onDismiss = { if (!state.isSubmitting) showAddSheet = false },
+        )
+    }
+
+
+    rescheduleTodo?.let { selectedTodo ->
+        TodoDatePickerDialog(
+            initialDate = selectedTodo.dueDate.value,
+            onDismiss = { rescheduleTodo = null },
+            onDateSelected = { isoDate ->
+                rescheduleTodo = null
+                viewModel.changeTodoDueDate(selectedTodo.id, isoDate)
+            },
+        )
+    }
+
+    deleteTodo?.let { selectedTodo ->
+        AlertDialog(
+            onDismissRequest = { if (!state.isMutating) deleteTodo = null },
+            title = {
+                Text(androidx.compose.ui.res.stringResource(R.string.delete_todo_title, selectedTodo.description))
+            },
+            text = { Text(androidx.compose.ui.res.stringResource(R.string.delete_todo_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deleteTodo = null
+                        viewModel.deleteTodo(selectedTodo.id)
+                    },
+                    enabled = !state.isMutating,
+                    modifier = Modifier.testTag("confirm_delete_button"),
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(R.string.delete_todo))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { deleteTodo = null },
+                    enabled = !state.isMutating,
+                    modifier = Modifier.testTag("cancel_delete_button"),
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(R.string.cancel))
+                }
+            },
         )
     }
 }
@@ -188,6 +240,9 @@ private fun GroupedTodoList(
     createdTodoId: String?,
     onCreatedTodoConsumed: (String) -> Unit,
     onComplete: (String) -> Unit,
+    actionsEnabled: Boolean,
+    onReschedule: (Todo) -> Unit,
+    onDelete: (Todo) -> Unit,
     onAgentHighlightFinished: (String) -> Unit,
 ) {
     val today = LocalDate.now()
@@ -251,6 +306,9 @@ private fun GroupedTodoList(
                     overdue = !entry.todo.completed && entry.todo.dueDate.value.isBefore(today),
                     agentHighlighted = entry.todo.id == agentHighlightedTodoId,
                     onComplete = onComplete,
+                    actionsEnabled = actionsEnabled,
+                    onReschedule = onReschedule,
+                    onDelete = onDelete,
                     onAgentHighlightFinished = onAgentHighlightFinished,
                     modifier = Modifier.animateItem(),
                 )
@@ -265,9 +323,13 @@ private fun TodoCard(
     overdue: Boolean,
     agentHighlighted: Boolean,
     onComplete: (String) -> Unit,
+    actionsEnabled: Boolean,
+    onReschedule: (Todo) -> Unit,
+    onDelete: (Todo) -> Unit,
     onAgentHighlightFinished: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var menuExpanded by remember(todo.id) { mutableStateOf(false) }
     val formatter = remember(Locale.getDefault()) {
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
     }
@@ -367,6 +429,42 @@ private fun TodoCard(
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.testTag("todo_due_date"),
                 )
+            }
+            Box {
+                val menuLabel = androidx.compose.ui.res.stringResource(
+                    R.string.todo_actions,
+                    todo.description,
+                )
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    enabled = actionsEnabled,
+                    modifier = Modifier
+                        .semantics { contentDescription = menuLabel }
+                        .testTag("todo_menu_${todo.id}"),
+                ) {
+                    Text("⋮", style = MaterialTheme.typography.titleLarge)
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(androidx.compose.ui.res.stringResource(R.string.reschedule_todo)) },
+                        onClick = {
+                            menuExpanded = false
+                            onReschedule(todo)
+                        },
+                        modifier = Modifier.testTag("reschedule_${todo.id}"),
+                    )
+                    DropdownMenuItem(
+                        text = { Text(androidx.compose.ui.res.stringResource(R.string.delete_todo)) },
+                        onClick = {
+                            menuExpanded = false
+                            onDelete(todo)
+                        },
+                        modifier = Modifier.testTag("delete_${todo.id}"),
+                    )
+                }
             }
         }
     }

@@ -162,6 +162,12 @@ class TodoScreenTest {
                 .sortedWith(ENTITY_ORDER)
             return 1
         }
+
+        override suspend fun deleteRowById(todoId: String): Int {
+            if (rows.value.none { it.id == todoId }) return 0
+            rows.value = rows.value.filterNot { it.id == todoId }
+            return 1
+        }
     }
 
     companion object {

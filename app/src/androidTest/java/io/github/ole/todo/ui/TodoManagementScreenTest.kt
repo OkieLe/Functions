@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
@@ -21,10 +22,14 @@ import io.github.ole.todo.data.local.TodoEntity
 import io.github.ole.todo.domain.TodoRepository
 import io.github.ole.todo.ui.theme.TodoTheme
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertEquals
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
@@ -112,10 +117,23 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithTag("todo_menu_target-id").performClick()
         composeRule.onNodeWithTag("reschedule_target-id").performClick()
         composeRule.onNodeWithTag("date_picker").assertIsDisplayed()
-        composeRule.onNodeWithTag("keep_current_date_button").performClick()
+        val selectedDate = LocalDate.of(2026, 7, 25)
+        val pickerLabel = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
+            .withLocale(Locale.getDefault())
+            .format(selectedDate)
+        composeRule.onAllNodes(hasText(pickerLabel) and hasClickAction(), useUnmergedTree = true)
+            .onFirst()
+            .performClick()
+        composeRule.onNodeWithTag("use_date_button").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            dao.currentRows().single { it.id == "target-id" }.dueDate == selectedDate.toString()
+        }
 
         composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
         composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+        assertEquals(selectedDate.toString(), dao.currentRows().single { it.id == "target-id" }.dueDate)
+        assertEquals("2026-07-21", dao.currentRows().single { it.id == "untouched-id" }.dueDate)
     }
 
     @Test
@@ -200,6 +218,14 @@ class TodoManagementScreenTest {
                 .sortedWith(ENTITY_ORDER)
             return 1
         }
+
+        override suspend fun deleteRowById(todoId: String): Int {
+            if (rows.value.none { it.id == todoId }) return 0
+            rows.value = rows.value.filterNot { it.id == todoId }
+            return 1
+        }
+
+        fun currentRows(): List<TodoEntity> = rows.value
     }
 
     companion object {
