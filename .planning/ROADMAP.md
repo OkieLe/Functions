@@ -78,7 +78,7 @@ Plans:
   4. Unknown stable IDs return an element-not-found error without changing another Todo.
   5. Rescheduling rejects invalid calendar dates and preserves the prior due date.
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
@@ -87,7 +87,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02-PLAN.md — Complete direct-human reschedule, delete, and stable-ID copying
+- [x] 02-02-PLAN.md — Complete direct-human reschedule, delete, and stable-ID copying
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -165,7 +165,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
-| 2. Manage by Stable ID | 1/3 | In Progress|  |
+| 2. Manage by Stable ID | 2/3 | In Progress|  |
 | 3. Find and List | 0/2 | Not started | - |
 | 4. Discover and Diagnose | 0/3 | Not started | - |
 | 5. Verify End to End | 0/3 | Not started | - |

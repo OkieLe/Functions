@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 02
 current_phase_name: manage-by-stable-id
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-07-21T08:04:06.431Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-07-21T08:16:27.677Z"
 last_activity: 2026-07-21
 last_activity_desc: Phase 02 execution started
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 9
   percent: 20
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 ## Current Position
 
 Phase: 02 (manage-by-stable-id) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-07-21 — Phase 02 execution started
 
@@ -63,6 +63,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 01 P06 | 18 min | 3 tasks | 7 files |
 | Phase 01 P07 | 18 min | 2 tasks | 5 files |
 | Phase 02 P01 | 17 min | 3 tasks | 9 files |
+| Phase 02 P02 | 6 min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Complete by bound primary-key ID inside one Room transaction with exactly-one-row enforcement. — Provides exact-row atomicity and idempotent committed snapshots.
 - [Phase 02]: Keep mutation snapshots in a replay-0 event stream while Room remains durable truth. — Separates transient Agent presentation from persisted Todo state.
 - [Phase 02]: Render pending and Completed from one flattened stable-key list. — Keeps grouping, animation, and scroll indices consistent.
+- [Phase 02]: Validate and canonicalize reschedule dates before entering the DAO transaction, then return the transaction's authoritative snapshot. — Invalid calendar input cannot touch storage and successful calls expose committed truth.
+- [Phase 02]: Retain the selected Todo snapshot in screen state across menu, picker, dialog, and sheet interactions. — Duplicate descriptions never affect stable-ID targeting.
+- [Phase 02]: Use LocalClipboard from a coroutine and the screen's single polite-live-region SnackbarHostState. — Copy remains exact, transient, and accessible without dismissing the ID sheet.
 
 ### Pending Todos
 
@@ -110,6 +114,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T08:04:06.428Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-07-21T08:16:27.673Z
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
