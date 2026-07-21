@@ -3,6 +3,7 @@ package io.github.ole.todo.ui
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDao
@@ -32,6 +34,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
@@ -104,6 +107,67 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText("Pending").assertIsDisplayed()
         composeRule.onNode(hasContentDescription("Collapse completed todos, 3 items"))
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun completedHeaderAlignsWithPendingHeaderAndKeepsFullRowTarget() {
+        val today = LocalDate.now()
+        val dao = FakeTodoDao(
+            listOf(
+                entity("pending-alignment-id", "Pending alignment", dueDate = today),
+                entity(
+                    "completed-alignment-id",
+                    "Completed alignment",
+                    completed = true,
+                    dueDate = today,
+                ),
+            ),
+        )
+        setTodoContent(dao)
+
+        val ordinaryLabelBounds = composeRule
+            .onNodeWithText("Today", useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot
+        val completedLabelBounds = composeRule
+            .onNodeWithText("Completed (1)", useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot
+        val completedInset = completedLabelBounds.left - ordinaryLabelBounds.left
+        val expectedMaterialInset = with(composeRule.density) { 12.dp.toPx() }
+        val halfDp = with(composeRule.density) { 0.5.dp.toPx() }
+        if (kotlin.math.abs(completedInset) > 0.5f) {
+            assertEquals(
+                "Pre-fix Completed inset must match Material TextButton padding",
+                expectedMaterialInset,
+                completedInset,
+                halfDp,
+            )
+        }
+
+        val completedAction = composeRule.onNode(
+            hasContentDescription("Expand completed todos, 1 item"),
+        )
+        completedAction.assert(hasClickAction())
+        val completedActionBounds = completedAction.fetchSemanticsNode().boundsInRoot
+        val pendingCardBounds = composeRule
+            .onNodeWithTag("todo_pending-alignment-id")
+            .fetchSemanticsNode()
+            .boundsInRoot
+        assertEquals(pendingCardBounds.left, completedActionBounds.left, 0.5f)
+        assertEquals(pendingCardBounds.right, completedActionBounds.right, 0.5f)
+        val minimumTargetHeight = with(composeRule.density) { 48.dp.toPx() }
+        assertTrue(
+            "Completed action must retain a minimum 48dp target",
+            completedActionBounds.height >= minimumTargetHeight - 0.5f,
+        )
+
+        assertEquals(
+            "Completed label horizontal inset",
+            ordinaryLabelBounds.left,
+            completedLabelBounds.left,
+            0.5f,
+        )
     }
 
     @Test
@@ -270,10 +334,11 @@ class TodoManagementScreenTest {
             id: String,
             description: String,
             completed: Boolean = false,
+            dueDate: LocalDate = LocalDate.of(2026, 7, 21),
         ) = TodoEntity(
             id = id,
             description = description,
-            dueDate = LocalDate.of(2026, 7, 21).toString(),
+            dueDate = dueDate.toString(),
             completed = completed,
         )
     }
