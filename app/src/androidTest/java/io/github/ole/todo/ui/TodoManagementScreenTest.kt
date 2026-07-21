@@ -176,7 +176,7 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithTag("todo_menu_$todoId").performClick()
         composeRule.onNodeWithTag("view_id_$todoId").performClick()
         composeRule.onNodeWithTag("todo_id_sheet").assertIsDisplayed()
-        composeRule.onNodeWithText("Duplicate").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_id_description").assertIsDisplayed()
         composeRule.onNodeWithText(todoId).assertIsDisplayed()
 
         composeRule.onNodeWithTag("copy_todo_id").performClick()

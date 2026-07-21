@@ -43,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +68,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToLong
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,10 +77,13 @@ fun TodoScreen(viewModel: TodoViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val completionFailedMessage = androidx.compose.ui.res.stringResource(R.string.mutation_failed)
+    val idCopiedMessage = androidx.compose.ui.res.stringResource(R.string.todo_id_copied)
     var showAddSheet by remember { mutableStateOf(false) }
     var rescheduleTodo by remember { mutableStateOf<Todo?>(null) }
     var deleteTodo by remember { mutableStateOf<Todo?>(null) }
+    var idTodo by remember { mutableStateOf<Todo?>(null) }
 
     LaunchedEffect(state.mutationError) {
         if (state.mutationError) {
@@ -89,7 +96,12 @@ fun TodoScreen(viewModel: TodoViewModel) {
 
     val addTodoLabel = androidx.compose.ui.res.stringResource(R.string.add_todo)
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -140,6 +152,7 @@ fun TodoScreen(viewModel: TodoViewModel) {
                         actionsEnabled = !state.isMutating,
                         onReschedule = { rescheduleTodo = it },
                         onDelete = { deleteTodo = it },
+                        onViewId = { idTodo = it },
                         onAgentHighlightFinished = viewModel::consumeAgentHighlight,
                     )
                 }
@@ -157,6 +170,15 @@ fun TodoScreen(viewModel: TodoViewModel) {
         )
     }
 
+    idTodo?.let { selectedTodo ->
+        TodoIdSheet(
+            todo = selectedTodo,
+            onCopy = {
+                scope.launch { snackbarHostState.showSnackbar(idCopiedMessage) }
+            },
+            onDismiss = { idTodo = null },
+        )
+    }
 
     rescheduleTodo?.let { selectedTodo ->
         TodoDatePickerDialog(
@@ -243,6 +265,7 @@ private fun GroupedTodoList(
     actionsEnabled: Boolean,
     onReschedule: (Todo) -> Unit,
     onDelete: (Todo) -> Unit,
+    onViewId: (Todo) -> Unit,
     onAgentHighlightFinished: (String) -> Unit,
 ) {
     val today = LocalDate.now()
@@ -309,6 +332,7 @@ private fun GroupedTodoList(
                     actionsEnabled = actionsEnabled,
                     onReschedule = onReschedule,
                     onDelete = onDelete,
+                    onViewId = onViewId,
                     onAgentHighlightFinished = onAgentHighlightFinished,
                     modifier = Modifier.animateItem(),
                 )
@@ -326,6 +350,7 @@ private fun TodoCard(
     actionsEnabled: Boolean,
     onReschedule: (Todo) -> Unit,
     onDelete: (Todo) -> Unit,
+    onViewId: (Todo) -> Unit,
     onAgentHighlightFinished: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -463,6 +488,14 @@ private fun TodoCard(
                             onDelete(todo)
                         },
                         modifier = Modifier.testTag("delete_${todo.id}"),
+                    )
+                    DropdownMenuItem(
+                        text = { Text(androidx.compose.ui.res.stringResource(R.string.view_todo_id)) },
+                        onClick = {
+                            menuExpanded = false
+                            onViewId(todo)
+                        },
+                        modifier = Modifier.testTag("view_id_${todo.id}"),
                     )
                 }
             }

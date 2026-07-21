@@ -37,4 +37,8 @@
     <string name="delete_todo_title">Delete %1$s?</string>
     <string name="delete_todo_message">This todo will be permanently deleted.</string>
     <string name="cancel">Cancel</string>
+    <string name="view_todo_id">View ID</string>
+    <string name="todo_id">Todo ID</string>
+    <string name="copy_todo_id">Copy ID</string>
+    <string name="todo_id_copied">Todo ID copied</string>
 </resources>
