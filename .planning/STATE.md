@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 04
 current_phase_name: Discover and Diagnose
-status: executing
-stopped_at: Completed 04-04-PLAN.md
-last_updated: "2026-07-22T05:24:01.030Z"
+status: verifying
+stopped_at: Completed 04-05-PLAN.md
+last_updated: "2026-07-22T05:38:10.752Z"
 last_activity: 2026-07-22
 last_activity_desc: Phase 04 execution started
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 18
-  completed_plans: 17
-  percent: 60
+  completed_plans: 18
+  percent: 80
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 
 Phase: 04 (Discover and Diagnose) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-22 — Phase 04 execution started
 
 Progress: [██████░░░░] 60%
@@ -73,6 +73,7 @@ Progress: [██████░░░░] 60%
 | Phase 04 P02 | 21 min | 3 tasks | 9 files |
 | Phase 04 P03 | 8 min | 2 tasks | 4 files |
 | Phase 04 P04 | 50 min | 3 tasks | 8 files |
+| Phase 04 P05 | 11min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -124,6 +125,8 @@ Recent decisions affecting current work:
 - [Phase 04]: Use Android ICU relative-time formatting and a localized exact formatter with injected locale, zone, and now for deterministic tests. — Platform-localized wording remains deterministic under fixed test context.
 - [Phase 04]: Keep navigation as an activity-owned closed Todo/Diagnostics state and recreate Diagnostics on entry so History is always selected. — The app has exactly two destinations and must reset tab state on every entry.
 - [Phase 04]: Render every persisted input and outcome field directly, deriving only the collapsed row summary from exact structured values. — Complete detail evidence must never depend on lossy summary text.
+- [Phase 04]: Render Contract cards directly from TodoFunctionContract.functions and localize only presentation headings, so Agent-visible semantics retain one source of truth.
+- [Phase 04]: Keep six bounded cards in one scrollable column with entry-local expansion state and stable semantics tags for complete connected proof.
 
 ### Pending Todos
 
@@ -143,6 +146,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T05:24:01.026Z
-Stopped at: Completed 04-04-PLAN.md
+Last session: 2026-07-22T05:38:10.748Z
+Stopped at: Completed 04-05-PLAN.md
 Resume file: None

@@ -14,7 +14,7 @@ Functions Todo will grow through five vertical MVP phases. The first phase prove
 - [x] **Phase 1: Create and See** - Create persisted Todos through UI or App Functions and see one shared state. (completed 2026-07-21)
 - [x] **Phase 2: Manage by Stable ID** - Complete, reschedule, and delete Todos deterministically through either entry point. (completed 2026-07-21)
 - [x] **Phase 3: Find and List** - Recover stable IDs through exact deadline and partial-description queries. (completed 2026-07-22)
-- [ ] **Phase 4: Discover and Diagnose** - Expose the complete Agent-readable contract with persistent invocation evidence.
+- [x] **Phase 4: Discover and Diagnose** - Expose the complete Agent-readable contract with persistent invocation evidence. (completed 2026-07-22)
 - [ ] **Phase 5: Verify End to End** - Prove the repository, UI, installed provider, cold starts, typed failures, and intended Agent integration.
 
 ## Phase Details
@@ -135,7 +135,7 @@ Plans:
   4. A user can open an in-app contract reference that matches the advertised metadata.
   5. All functions remain available for execution while no activity is open.
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans complete
 
 Plans:
 
@@ -157,7 +157,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 04-05-PLAN.md — Integrate and verify the shared six-function Contract reference
+- [x] 04-05-PLAN.md — Integrate and verify the shared six-function Contract reference
 
 ### Phase 5: Verify End to End
 
@@ -191,5 +191,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
-| 4. Discover and Diagnose | 4/5 | In Progress|  |
+| 4. Discover and Diagnose | 5/5 | Complete   | 2026-07-22 |
 | 5. Verify End to End | 0/3 | Not started | - |
