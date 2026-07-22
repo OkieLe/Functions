@@ -173,7 +173,7 @@ Plans:
   4. Authorized `adb shell cmd app_function` discovers and invokes all six functions on API 36 and receives the documented structured results and typed errors; intended external-AI-Agent UAT remains explicitly deferred.
   5. Every mutation made through the authorized App Functions shell caller becomes visible in the Todo UI, and all six lifecycle calls become visible with stable-ID continuity in diagnostics.
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 
 Plans:
 
@@ -183,7 +183,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 05-02-PLAN.md — Execute one clean full installed API 36 verification gate
+- [x] 05-02-PLAN.md — Execute one clean full installed API 36 verification gate
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -204,4 +204,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
 | 4. Discover and Diagnose | 5/5 | Complete    | 2026-07-22 |
-| 5. Verify End to End | 1/4 | In Progress | - |
+| 5. Verify End to End | 2/4 | In Progress|  |

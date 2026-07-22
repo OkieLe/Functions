@@ -68,10 +68,10 @@
 - [x] **VERI-01**: Automated repository tests verify stable IDs, persistence, CRUD behavior, date validation, exclusive deadline filtering, pending-only deadline results, completed-inclusive partial search, and deterministic ordering.
 - [x] **VERI-02**: App Function integration tests verify generated metadata, serializable request/response types, successful execution, and typed error mapping.
 - [x] **VERI-03**: UI tests verify direct Todo operations, reactive Agent-originated updates, visible stable IDs, diagnostics history, and contract reference access.
-- [ ] **VERI-04**: An installed API 36 build exposes all six expected functions through `adb shell cmd app_function` metadata inspection.
-- [ ] **VERI-05**: Device or emulator tests verify successful App Function execution and typed failure paths on Android 16/API 36.
-- [ ] **VERI-06**: Device or emulator tests verify App Functions execute after the app process is stopped and while no activity is open.
-- [ ] **VERI-07**: End-to-end verification on Android 16/API 36 uses authorized `adb shell cmd app_function` to discover and invoke all six functions and assert the documented structured results and typed errors; UAT through the intended external AI Agent is explicitly deferred.
+- [x] **VERI-04**: An installed API 36 build exposes all six expected functions through `adb shell cmd app_function` metadata inspection.
+- [x] **VERI-05**: Device or emulator tests verify successful App Function execution and typed failure paths on Android 16/API 36.
+- [x] **VERI-06**: Device or emulator tests verify App Functions execute after the app process is stopped and while no activity is open.
+- [x] **VERI-07**: End-to-end verification on Android 16/API 36 uses authorized `adb shell cmd app_function` to discover and invoke all six functions and assert the documented structured results and typed errors; UAT through the intended external AI Agent is explicitly deferred.
 - [ ] **VERI-08**: Human UAT verifies every mutation invoked through the authorized App Functions shell caller becomes visible in the Todo UI and all six lifecycle calls become visible with stable-ID continuity in diagnostics history; this evidence does not certify the intended external AI Agent.
 
 ## v2 Requirements
@@ -152,10 +152,10 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | VERI-01 | Phase 5 | Complete |
 | VERI-02 | Phase 5 | Complete |
 | VERI-03 | Phase 5 | Complete |
-| VERI-04 | Phase 5 | Pending |
-| VERI-05 | Phase 5 | Pending |
-| VERI-06 | Phase 5 | Pending |
-| VERI-07 | Phase 5 | Pending |
+| VERI-04 | Phase 5 | Complete |
+| VERI-05 | Phase 5 | Complete |
+| VERI-06 | Phase 5 | Complete |
+| VERI-07 | Phase 5 | Complete |
 | VERI-08 | Phase 5 | Pending |
 
 **Coverage:**

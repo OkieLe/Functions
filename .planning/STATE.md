@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 05
 current_phase_name: Verify End to End
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-07-22T07:27:44.253Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-07-22T08:00:17.738Z"
 last_activity: 2026-07-22
 last_activity_desc: Phase 05 Plan 01 completed
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 22
-  completed_plans: 19
-  percent: 86
+  completed_plans: 20
+  percent: 80
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 ## Current Position
 
 Phase: 05 (Verify End to End) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-07-22 — Phase 05 Plan 01 completed
 
@@ -76,6 +76,7 @@ Progress: [█████████████████░░░] 19/22 p
 | Phase 04 P04 | 50 min | 3 tasks | 8 files |
 | Phase 04 P05 | 11min | 2 tasks | 4 files |
 | Phase 05 P01 | 10min | 2 tasks | 6 files |
+| Phase 05 P02 | 31min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -132,6 +133,9 @@ Recent decisions affecting current work:
 - [Phase 05]: Keep installed, human visual, and deferred external-Agent evidence as distinct matrix dispositions. — Evidence types have different authorities and must not satisfy one another's gates.
 - [Phase 05]: Authorized adb on API 36 is Phase 5 provider proof; intended external-Agent UAT remains deferred. — This preserves truthful milestone evidence while retaining the future integration obligation.
 - [Phase 05]: Reuse the focused VERI-01 through VERI-03 assertions because the behavior-level audit found no test gap. — Focused existing tests provide exact proof without adding a duplicate monolithic suite.
+- [Phase 05]: Treat nonzero installed shell exits as expected typed-failure transport only when exact documented category or platform code is present. — This preserves fail-closed infrastructure behavior while validating Android shell's typed-error contract.
+- [Phase 05]: Verify fresh installation by checking package absence after uninstall. — Device uninstall prose varies, while package state is the authoritative precondition.
+- [Phase 05]: Preserve the earlier development-attempt disclosure in normalized evidence. — A passing fresh-install sequence must not be presented as the only development attempt.
 
 ### Pending Todos
 
@@ -152,6 +156,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T07:27:25.275Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-07-22T07:59:55.826Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None
