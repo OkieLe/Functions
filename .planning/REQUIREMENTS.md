@@ -65,9 +65,9 @@
 
 ### Verification
 
-- [ ] **VERI-01**: Automated repository tests verify stable IDs, persistence, CRUD behavior, date validation, exclusive deadline filtering, pending-only deadline results, completed-inclusive partial search, and deterministic ordering.
-- [ ] **VERI-02**: App Function integration tests verify generated metadata, serializable request/response types, successful execution, and typed error mapping.
-- [ ] **VERI-03**: UI tests verify direct Todo operations, reactive Agent-originated updates, visible stable IDs, diagnostics history, and contract reference access.
+- [x] **VERI-01**: Automated repository tests verify stable IDs, persistence, CRUD behavior, date validation, exclusive deadline filtering, pending-only deadline results, completed-inclusive partial search, and deterministic ordering.
+- [x] **VERI-02**: App Function integration tests verify generated metadata, serializable request/response types, successful execution, and typed error mapping.
+- [x] **VERI-03**: UI tests verify direct Todo operations, reactive Agent-originated updates, visible stable IDs, diagnostics history, and contract reference access.
 - [ ] **VERI-04**: An installed API 36 build exposes all six expected functions through `adb shell cmd app_function` metadata inspection.
 - [ ] **VERI-05**: Device or emulator tests verify successful App Function execution and typed failure paths on Android 16/API 36.
 - [ ] **VERI-06**: Device or emulator tests verify App Functions execute after the app process is stopped and while no activity is open.
@@ -149,9 +149,9 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | DIAG-05 | Phase 4 | Complete |
 | DIAG-06 | Phase 4 | Complete |
 | DIAG-07 | Phase 4 | Complete |
-| VERI-01 | Phase 5 | Pending |
-| VERI-02 | Phase 5 | Pending |
-| VERI-03 | Phase 5 | Pending |
+| VERI-01 | Phase 5 | Complete |
+| VERI-02 | Phase 5 | Complete |
+| VERI-03 | Phase 5 | Complete |
 | VERI-04 | Phase 5 | Pending |
 | VERI-05 | Phase 5 | Pending |
 | VERI-06 | Phase 5 | Pending |
