@@ -54,4 +54,22 @@
         <item quantity="other">Agent searchTodos found %1$d Todos</item>
     </plurals>
     <string name="agent_search_todos_invalid_query">Agent searchTodos requires a nonblank query</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="open_diagnostics">Open diagnostics</string>
+    <string name="back_to_todos">Back to todos</string>
+    <string name="history">History</string>
+    <string name="contract">Contract</string>
+    <string name="no_app_function_calls">No App Function calls yet</string>
+    <string name="empty_history_guidance">Invoke a function through an authorized Agent to see its result here.</string>
+    <string name="status">Status</string>
+    <string name="invoked_at">Invoked at</string>
+    <string name="inputs">Inputs</string>
+    <string name="result">Result</string>
+    <string name="result_count">Count</string>
+    <string name="completed">Completed</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="error">Error</string>
+    <string name="error_category">Category</string>
+    <string name="error_message">Message</string>
 </resources>
