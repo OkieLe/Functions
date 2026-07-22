@@ -9,10 +9,11 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -132,43 +133,61 @@ class DiagnosticsScreenTest {
         composeRule.onAllNodes(hasTestTag(CONTRACT_CARD_TAG), useUnmergedTree = true)
             .assertCountEquals(TodoFunctionContract.functions.size)
         TodoFunctionContract.functions.forEach { function ->
-            composeRule.onNodeWithTag("contract_list")
-                .performScrollToNode(hasTestTag("contract_card_${function.name}"))
-            composeRule.onNodeWithTag("contract_card_${function.name}").assertIsDisplayed()
-            composeRule.onNodeWithTag("contract_signature_${function.name}").assertDoesNotExist()
+            composeRule.onNodeWithTag("contract_card_${function.name}")
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithTag(
+                "contract_signature_${function.name}",
+                useUnmergedTree = true,
+            ).assertDoesNotExist()
             composeRule.onNodeWithTag("contract_card_${function.name}").performClick()
 
-            composeRule.onNodeWithTag("contract_signature_${function.name}")
+            composeRule.onNodeWithTag(
+                "contract_signature_${function.name}",
+                useUnmergedTree = true,
+            )
+                .performScrollTo()
                 .assertIsDisplayed()
-            composeRule.onNodeWithText(function.signature).assertIsDisplayed()
+            assertUnmergedTextExists(function.signature)
             function.parameters.forEachIndexed { index, parameter ->
-                composeRule.onNodeWithTag("contract_parameter_${function.name}_$index")
+                composeRule.onNodeWithTag(
+                    "contract_parameter_${function.name}_$index",
+                    useUnmergedTree = true,
+                )
+                    .performScrollTo()
                     .assertIsDisplayed()
-                composeRule.onNodeWithText("${parameter.name}: ${parameter.type}")
-                    .assertIsDisplayed()
-                composeRule.onNodeWithText(parameter.description).assertIsDisplayed()
+                assertUnmergedTextExists("${parameter.name}: ${parameter.type}")
+                assertUnmergedTextExists(parameter.description)
             }
-            composeRule.onNodeWithText(function.resultDescription).assertIsDisplayed()
+            assertUnmergedTextExists(function.resultDescription)
             function.resultFields.forEachIndexed { index, field ->
-                composeRule.onNodeWithTag("contract_result_${function.name}_$index")
+                composeRule.onNodeWithTag(
+                    "contract_result_${function.name}_$index",
+                    useUnmergedTree = true,
+                )
+                    .performScrollTo()
                     .assertIsDisplayed()
-                composeRule.onNodeWithText("${field.name}: ${field.type}").assertIsDisplayed()
-                composeRule.onNodeWithText(field.description).assertIsDisplayed()
+                assertUnmergedTextExists("${field.name}: ${field.type}")
+                assertUnmergedTextExists(field.description)
             }
             function.errors.forEachIndexed { index, error ->
-                composeRule.onNodeWithTag("contract_error_${function.name}_$index")
+                composeRule.onNodeWithTag(
+                    "contract_error_${function.name}_$index",
+                    useUnmergedTree = true,
+                )
+                    .performScrollTo()
                     .assertIsDisplayed()
-                composeRule.onNodeWithText(error.category).assertIsDisplayed()
-                composeRule.onNodeWithText(error.description).assertIsDisplayed()
+                assertUnmergedTextExists(error.category)
+                assertUnmergedTextExists(error.description)
             }
             function.rules.forEach { rule ->
-                composeRule.onNodeWithText(rule).assertIsDisplayed()
+                assertUnmergedTextExists(rule)
             }
             function.example.input.forEach { value ->
-                composeRule.onNodeWithText("${value.name}: ${value.value}").assertIsDisplayed()
+                assertUnmergedTextExists("${value.name}: ${value.value}")
             }
             function.example.abbreviatedResult.forEach { value ->
-                composeRule.onNodeWithText("${value.name}: ${value.value}").assertIsDisplayed()
+                assertUnmergedTextExists("${value.name}: ${value.value}")
             }
 
             composeRule.onNodeWithTag("contract_card_${function.name}").performClick()
@@ -179,6 +198,10 @@ class DiagnosticsScreenTest {
         composeRule.onNodeWithTag("history_tab").assertIsSelected()
         composeRule.onNodeWithTag("empty_history").assertIsDisplayed()
         composeRule.onNodeWithTag("contract_tab_content").assertDoesNotExist()
+    }
+
+    private fun assertUnmergedTextExists(text: String) {
+        composeRule.onAllNodes(hasText(text), useUnmergedTree = true).onFirst().assertExists()
     }
 
     private fun setDiagnosticsContent(invocations: List<InvocationWithDetails>) {

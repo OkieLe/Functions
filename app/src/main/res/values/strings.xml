@@ -59,6 +59,16 @@
     <string name="back_to_todos">Back to todos</string>
     <string name="history">History</string>
     <string name="contract">Contract</string>
+    <string name="contract_collapsed">Collapsed</string>
+    <string name="contract_expanded">Expanded</string>
+    <string name="signature">Signature</string>
+    <string name="parameters">Parameters</string>
+    <string name="returns">Returns</string>
+    <string name="result_fields">Result fields</string>
+    <string name="possible_errors">Possible errors</string>
+    <string name="rules">Rules</string>
+    <string name="example_input">Valid input example</string>
+    <string name="example_result">Abbreviated success result</string>
     <string name="no_app_function_calls">No App Function calls yet</string>
     <string name="empty_history_guidance">Invoke a function through an authorized Agent to see its result here.</string>
     <string name="status">Status</string>

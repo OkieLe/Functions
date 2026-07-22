@@ -52,7 +52,7 @@ import kotlinx.coroutines.delay
 fun DiagnosticsScreen(
     viewModel: DiagnosticsViewModel,
     onBack: () -> Unit,
-    contractContent: @Composable () -> Unit = {},
+    contractContent: @Composable () -> Unit = { ContractReference() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by remember { mutableIntStateOf(HISTORY_TAB) }
