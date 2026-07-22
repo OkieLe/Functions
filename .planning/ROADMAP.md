@@ -2,7 +2,7 @@
 
 ## Overview
 
-Functions Todo will grow through five vertical MVP phases. The first phase proves the experimental Android App Functions seam while delivering a persisted create-and-view Todo slice. Subsequent phases add stable-ID lifecycle operations, deterministic Agent queries, observable discovery and diagnostics, and finally authoritative Android 16 end-to-end verification with the intended external Agent.
+Functions Todo will grow through five vertical MVP phases. The first phase proves the experimental Android App Functions seam while delivering a persisted create-and-view Todo slice. Subsequent phases add stable-ID lifecycle operations, deterministic Agent queries, observable discovery and diagnostics, and finally authoritative installed Android 16 provider verification through authorized adb. End-to-end UAT through the intended external Agent remains a later integration obligation.
 
 ## Phases
 
@@ -15,7 +15,7 @@ Functions Todo will grow through five vertical MVP phases. The first phase prove
 - [x] **Phase 2: Manage by Stable ID** - Complete, reschedule, and delete Todos deterministically through either entry point. (completed 2026-07-21)
 - [x] **Phase 3: Find and List** - Recover stable IDs through exact deadline and partial-description queries. (completed 2026-07-22)
 - [x] **Phase 4: Discover and Diagnose** - Expose the complete Agent-readable contract with persistent invocation evidence. (completed 2026-07-22)
-- [ ] **Phase 5: Verify End to End** - Prove the repository, UI, installed provider, cold starts, typed failures, and intended Agent integration.
+- [ ] **Phase 5: Verify End to End** - Prove the repository, UI, installed provider, cold starts, typed failures, and authorized adb caller boundary without claiming deferred external-Agent UAT.
 
 ## Phase Details
 
@@ -161,7 +161,7 @@ Plans:
 
 ### Phase 5: Verify End to End
 
-**Goal**: Automated tests and Android 16 UAT prove that the intended Agent can discover, execute, and visibly verify the complete contract.
+**Goal**: As a developer verifying the Todo provider, I want to run the complete six-function contract through authorized adb on Android 16 and inspect its UI evidence, so that I can trust provider behavior without claiming deferred external-Agent proof.
 **Mode:** mvp
 **Depends on**: Phase 4
 **Requirements**: VERI-01, VERI-02, VERI-03, VERI-04, VERI-05, VERI-06, VERI-07, VERI-08
@@ -170,8 +170,8 @@ Plans:
   1. Automated repository, App Function, and UI suites cover all agreed success, edge, error, persistence, metadata, and reactive-update behavior.
   2. An installed API 36 build exposes exactly the six expected functions through platform metadata inspection.
   3. All functions succeed or return the documented typed errors on an API 36 emulator/device, including after process stop with no open activity.
-  4. The intended external AI Agent discovers and invokes all six functions and receives the documented structured results.
-  5. Every Agent mutation becomes visible in the Todo UI and every attempted Agent call becomes visible in diagnostics.
+  4. Authorized `adb shell cmd app_function` discovers and invokes all six functions on API 36 and receives the documented structured results and typed errors; intended external-AI-Agent UAT remains explicitly deferred.
+  5. Every mutation made through the authorized App Functions shell caller becomes visible in the Todo UI, and all six lifecycle calls become visible with stable-ID continuity in diagnostics.
 
 **Plans**: 4 plans
 

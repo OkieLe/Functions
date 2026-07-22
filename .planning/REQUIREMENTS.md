@@ -71,8 +71,8 @@
 - [ ] **VERI-04**: An installed API 36 build exposes all six expected functions through `adb shell cmd app_function` metadata inspection.
 - [ ] **VERI-05**: Device or emulator tests verify successful App Function execution and typed failure paths on Android 16/API 36.
 - [ ] **VERI-06**: Device or emulator tests verify App Functions execute after the app process is stopped and while no activity is open.
-- [ ] **VERI-07**: End-to-end UAT verifies the intended external AI Agent discovers and invokes all six functions and receives the documented results and errors.
-- [ ] **VERI-08**: End-to-end UAT verifies every Agent mutation becomes visible in the Todo UI and every Agent call becomes visible in diagnostics history.
+- [ ] **VERI-07**: End-to-end verification on Android 16/API 36 uses authorized `adb shell cmd app_function` to discover and invoke all six functions and assert the documented structured results and typed errors; UAT through the intended external AI Agent is explicitly deferred.
+- [ ] **VERI-08**: Human UAT verifies every mutation invoked through the authorized App Functions shell caller becomes visible in the Todo UI and all six lifecycle calls become visible with stable-ID continuity in diagnostics history; this evidence does not certify the intended external AI Agent.
 
 ## v2 Requirements
 
@@ -92,7 +92,7 @@
 
 | Feature | Reason |
 |---------|--------|
-| AI Agent application | It is an external consumer used to verify this provider app |
+| AI Agent application | It remains an external consumer; end-to-end UAT through that intended application is deferred beyond this provider-only v1 milestone |
 | Accounts and authentication | Local App Functions verification does not require user identity |
 | Cloud synchronization | Adds network and conflict behavior outside the v1 verification goal |
 | Reminders and notifications | Introduces scheduling and permission behavior unrelated to the agreed contract |

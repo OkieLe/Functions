@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 5
+current_phase: 05
 current_phase_name: Verify End to End
 status: executing
 stopped_at: Phase 5 context gathered
-last_updated: "2026-07-22T07:14:29.486Z"
+last_updated: "2026-07-22T07:16:50.846Z"
 last_activity: 2026-07-22
-last_activity_desc: Phase 04 complete, transitioned to Phase 5
+last_activity_desc: Phase 05 execution started
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 18
+  total_plans: 22
   completed_plans: 18
   percent: 80
 ---
@@ -24,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-22)
 
 **Core value:** An external AI Agent can reliably discover and invoke every advertised Todo function, and a human can clearly verify the resulting behavior in the app.
-**Current focus:** Phase 5 — Verify End to End
+**Current focus:** Phase 05 — Verify End to End
 
 ## Current Position
 
-Phase: 5 — Verify End to End
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-22 — Phase 04 complete, transitioned to Phase 5
+Phase: 05 (Verify End to End) — EXECUTING
+Plan: 1 of 4
+Status: Executing Phase 05
+Last activity: 2026-07-22 — Phase 05 execution started
 
 Progress: [████████████████████] 18/18 plans (100%)
 
@@ -136,7 +136,7 @@ None yet.
 ### Blockers/Concerns
 
 - [Phase 5] App Functions remains an experimental preview; pin installed verification to the implemented alpha10 contract.
-- [Phase 5] Cross-app discovery/execution requires the intended trusted/system-privileged Agent environment.
+- [Phase 5] Authorized `adb shell cmd app_function` on API 36 is the approved milestone caller boundary; it does not certify the intended external AI Agent application.
 
 ## Deferred Items
 
@@ -144,6 +144,7 @@ None yet.
 |----------|------|--------|-------------|
 | Verification controls | Runtime enable/disable, self-check, diagnostics export | v2 | Initialization |
 | Safety and scale | Delete confirmation, history retention, query pagination | v2 | Initialization |
+| External integration proof | End-to-end discovery and invocation through the intended external AI Agent application | Deferred beyond v1 | Phase 5 |
 
 ## Session Continuity
 

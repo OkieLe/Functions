@@ -4,7 +4,7 @@
 
 Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
 
-Phases 1 through 4 now expose the complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and an in-app diagnostics and contract reference UI. Phase 5 completes installed and external-Agent end-to-end verification.
+Phases 1 through 4 now expose the complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and an in-app diagnostics and contract reference UI. Phase 5 completes installed end-to-end provider verification through authorized `adb shell cmd app_function` on Android 16/API 36; end-to-end UAT through the intended external AI Agent remains explicitly deferred.
 
 ## Core Value
 
@@ -31,7 +31,7 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 
 ### Active
 
-- [ ] Installed and external-Agent end-to-end verification covers all six functions and documented results on Android 16.
+- [ ] Installed end-to-end verification through authorized `adb shell cmd app_function` covers all six functions, documented results and errors, closed-activity execution, and visible Todo/Diagnostics evidence on Android 16/API 36.
 
 ### Out of Scope
 
@@ -78,6 +78,7 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 | Own query selection and due-date-then-ID ordering in Room, then apply NFC/full Unicode case-folded literal search without reordering candidates | Query results must be deterministic while matching Unicode descriptions consistently | ✓ Deadline and search semantics validated in Phase 3 |
 | Return query results through one `TodoQueryResult` wrapper containing full Todo snapshots and count | Both query functions need one stable, typed result shape that exposes IDs | ✓ Installed calls validated in Phase 3 |
 | Carry only closed operation/outcome values through replay-0 query feedback | Live proof must be visible without retaining caller inputs, Todo IDs, or row presentation state | ✓ Live feedback and no-replay behavior validated in Phase 3 |
+| Use authorized `adb shell cmd app_function` as the Phase 5 caller boundary | The repository can prove the installed provider on API 36 without misrepresenting an unavailable separate Agent application | ◻ Phase 5 verification in progress; intended external-Agent UAT remains deferred |
 
 ## Evolution
 
