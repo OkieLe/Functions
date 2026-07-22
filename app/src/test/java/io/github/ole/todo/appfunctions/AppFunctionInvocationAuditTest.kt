@@ -111,6 +111,7 @@ class AppFunctionInvocationAuditTest {
                 assertEquals(listOf(queryFirst.todoId, querySecond.todoId).sorted(), search.todos.map { it.todoId })
             }
         }
+        Unit
     }
 
     @Test
@@ -133,8 +134,11 @@ class AppFunctionInvocationAuditTest {
                 InvocationErrorCategory.INVALID_ARGUMENT -> assertTrue(error is AppFunctionInvalidArgumentException)
                 InvocationErrorCategory.ELEMENT_NOT_FOUND -> assertTrue(error is AppFunctionElementNotFoundException)
             }
-            val record = application.invocationHistoryRepository.observeNewestFirst().first().first()
-            assertEquals(index + 1, application.invocationHistoryRepository.observeNewestFirst().first().size)
+            val records = application.invocationHistoryRepository.observeNewestFirst().first()
+            assertEquals(index + 1, records.size)
+            val record = records.single { candidate ->
+                candidate.inputs.map { it.name to it.value } == call.inputs
+            }
             assertEquals(call.functionId.substringAfter('#'), record.functionName)
             assertEquals(call.inputs, record.inputs.map { it.name to it.value })
             assertEquals(InvocationStatus.FAILURE, record.status)

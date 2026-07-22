@@ -13,6 +13,10 @@ import io.github.ole.todo.domain.TodoMutationOrigin
 import io.github.ole.todo.domain.TodoNotFound
 import io.github.ole.todo.domain.TodoRepository
 import io.github.ole.todo.domain.TodoValidationException
+import io.github.ole.todo.diagnostics.InvocationErrorCategory
+import io.github.ole.todo.diagnostics.InvocationHistoryRepository
+import io.github.ole.todo.diagnostics.InvocationInput
+import io.github.ole.todo.diagnostics.InvocationTodo
 
 @AppFunctionServiceEntryPoint(
     serviceName = "TodoAppFunctionService",
@@ -22,6 +26,9 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     private val repository: TodoRepository
         get() = (application as TodoApplication).todoRepository
 
+    private val invocationHistoryRepository: InvocationHistoryRepository
+        get() = (application as TodoApplication).invocationHistoryRepository
+
     @AppFunction
     @AppFunctionInstruction(TodoFunctionContract.CREATE_INSTRUCTION)
     suspend fun createTodo(
@@ -30,16 +37,31 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
         @AppFunctionInstruction(TodoFunctionContract.DUE_DATE_PARAMETER_DESCRIPTION)
         dueDate: String,
     ): @AppFunctionInstruction(TodoFunctionContract.CREATE_RESULT_DESCRIPTION)
-    TodoFunctionResult = try {
-        repository.createTodo(
-            description = description,
-            dueDate = dueDate,
-            origin = TodoCreationOrigin.APP_FUNCTION,
-        ).toFunctionResult()
-    } catch (error: TodoValidationException) {
-        throw AppFunctionInvalidArgumentException(
-            error.message ?: "Invalid Todo input",
+    TodoFunctionResult {
+        val invocation = invocationHistoryRepository.beginInvocation(
+            functionName = "createTodo",
+            inputs = listOf(
+                InvocationInput("description", description),
+                InvocationInput("dueDate", dueDate),
+            ),
         )
+        return try {
+            val result = repository.createTodo(
+                description = description,
+                dueDate = dueDate,
+                origin = TodoCreationOrigin.APP_FUNCTION,
+            ).toFunctionResult()
+            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
+            result
+        } catch (error: TodoValidationException) {
+            val message = error.message ?: "Invalid Todo input"
+            invocationHistoryRepository.recordFailure(
+                invocation,
+                InvocationErrorCategory.INVALID_ARGUMENT,
+                message,
+            )
+            throw AppFunctionInvalidArgumentException(message)
+        }
     }
 
     /** Completes the Todo addressed by [todoId]. */
@@ -49,13 +71,27 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
         @AppFunctionInstruction(TodoFunctionContract.TODO_ID_PARAMETER_DESCRIPTION)
         todoId: String,
     ): @AppFunctionInstruction(TodoFunctionContract.COMPLETE_RESULT_DESCRIPTION)
-    TodoFunctionResult = try {
-        repository.completeTodo(
-            todoId = todoId,
-            origin = TodoMutationOrigin.APP_FUNCTION,
-        ).toFunctionResult()
-    } catch (error: TodoNotFound) {
-        throw AppFunctionElementNotFoundException(error.message ?: "Todo not found: $todoId")
+    TodoFunctionResult {
+        val invocation = invocationHistoryRepository.beginInvocation(
+            functionName = "completeTodo",
+            inputs = listOf(InvocationInput("todoId", todoId)),
+        )
+        return try {
+            val result = repository.completeTodo(
+                todoId = todoId,
+                origin = TodoMutationOrigin.APP_FUNCTION,
+            ).toFunctionResult()
+            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
+            result
+        } catch (error: TodoNotFound) {
+            val message = error.message ?: "Todo not found: $todoId"
+            invocationHistoryRepository.recordFailure(
+                invocation,
+                InvocationErrorCategory.ELEMENT_NOT_FOUND,
+                message,
+            )
+            throw AppFunctionElementNotFoundException(message)
+        }
     }
 
     /** Permanently deletes the Todo addressed by [todoId] without confirmation. */
@@ -65,13 +101,27 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
         @AppFunctionInstruction(TodoFunctionContract.TODO_ID_PARAMETER_DESCRIPTION)
         todoId: String,
     ): @AppFunctionInstruction(TodoFunctionContract.DELETE_RESULT_DESCRIPTION)
-    TodoFunctionResult = try {
-        repository.deleteTodo(
-            todoId = todoId,
-            origin = TodoMutationOrigin.APP_FUNCTION,
-        ).toFunctionResult()
-    } catch (error: TodoNotFound) {
-        throw AppFunctionElementNotFoundException(error.message ?: "Todo not found: $todoId")
+    TodoFunctionResult {
+        val invocation = invocationHistoryRepository.beginInvocation(
+            functionName = "deleteTodo",
+            inputs = listOf(InvocationInput("todoId", todoId)),
+        )
+        return try {
+            val result = repository.deleteTodo(
+                todoId = todoId,
+                origin = TodoMutationOrigin.APP_FUNCTION,
+            ).toFunctionResult()
+            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
+            result
+        } catch (error: TodoNotFound) {
+            val message = error.message ?: "Todo not found: $todoId"
+            invocationHistoryRepository.recordFailure(
+                invocation,
+                InvocationErrorCategory.ELEMENT_NOT_FOUND,
+                message,
+            )
+            throw AppFunctionElementNotFoundException(message)
+        }
     }
 
     /** Changes the calendar due date of the Todo addressed by [todoId]. */
@@ -83,18 +133,39 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
         @AppFunctionInstruction(TodoFunctionContract.DUE_DATE_PARAMETER_DESCRIPTION)
         dueDate: String,
     ): @AppFunctionInstruction(TodoFunctionContract.CHANGE_DUE_DATE_RESULT_DESCRIPTION)
-    TodoFunctionResult = try {
-        repository.changeTodoDueDate(
-            todoId = todoId,
-            dueDate = dueDate,
-            origin = TodoMutationOrigin.APP_FUNCTION,
-        ).toFunctionResult()
-    } catch (error: TodoNotFound) {
-        throw AppFunctionElementNotFoundException(error.message ?: "Todo not found: $todoId")
-    } catch (error: TodoValidationException) {
-        throw AppFunctionInvalidArgumentException(
-            error.message ?: "Invalid Todo due date: $dueDate",
+    TodoFunctionResult {
+        val invocation = invocationHistoryRepository.beginInvocation(
+            functionName = "changeTodoDueDate",
+            inputs = listOf(
+                InvocationInput("todoId", todoId),
+                InvocationInput("dueDate", dueDate),
+            ),
         )
+        return try {
+            val result = repository.changeTodoDueDate(
+                todoId = todoId,
+                dueDate = dueDate,
+                origin = TodoMutationOrigin.APP_FUNCTION,
+            ).toFunctionResult()
+            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
+            result
+        } catch (error: TodoNotFound) {
+            val message = error.message ?: "Todo not found: $todoId"
+            invocationHistoryRepository.recordFailure(
+                invocation,
+                InvocationErrorCategory.ELEMENT_NOT_FOUND,
+                message,
+            )
+            throw AppFunctionElementNotFoundException(message)
+        } catch (error: TodoValidationException) {
+            val message = error.message ?: "Invalid Todo due date: $dueDate"
+            invocationHistoryRepository.recordFailure(
+                invocation,
+                InvocationErrorCategory.INVALID_ARGUMENT,
+                message,
+            )
+            throw AppFunctionInvalidArgumentException(message)
+        }
     }
 
     /** Lists pending Todos due strictly before [date]. */
@@ -104,12 +175,29 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
         @AppFunctionInstruction(TodoFunctionContract.DEADLINE_PARAMETER_DESCRIPTION)
         date: String,
     ): @AppFunctionInstruction(TodoFunctionContract.QUERY_RESULT_DESCRIPTION)
-    TodoQueryResult = try {
-        repository.listTodosBefore(date).toQueryResult()
-    } catch (error: TodoValidationException) {
-        throw AppFunctionInvalidArgumentException(
-            error.message ?: "listTodosBefore requires a valid ISO YYYY-MM-DD calendar date",
+    TodoQueryResult {
+        val invocation = invocationHistoryRepository.beginInvocation(
+            functionName = "listTodosBefore",
+            inputs = listOf(InvocationInput("date", date)),
         )
+        return try {
+            val result = repository.listTodosBefore(date).toQueryResult()
+            invocationHistoryRepository.recordSuccess(
+                invocation,
+                result.todos.map(TodoFunctionResult::toInvocationTodo),
+                result.count,
+            )
+            result
+        } catch (error: TodoValidationException) {
+            val message = error.message
+                ?: "listTodosBefore requires a valid ISO YYYY-MM-DD calendar date"
+            invocationHistoryRepository.recordFailure(
+                invocation,
+                InvocationErrorCategory.INVALID_ARGUMENT,
+                message,
+            )
+            throw AppFunctionInvalidArgumentException(message)
+        }
     }
 
     /** Searches Todo descriptions using literal Unicode-aware partial matching. */
@@ -119,11 +207,34 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
         @AppFunctionInstruction(TodoFunctionContract.QUERY_PARAMETER_DESCRIPTION)
         query: String,
     ): @AppFunctionInstruction(TodoFunctionContract.QUERY_RESULT_DESCRIPTION)
-    TodoQueryResult = try {
-        repository.searchTodos(query).toQueryResult()
-    } catch (error: InvalidSearchQuery) {
-        throw AppFunctionInvalidArgumentException(
-            error.message ?: "searchTodos requires a nonblank query",
+    TodoQueryResult {
+        val invocation = invocationHistoryRepository.beginInvocation(
+            functionName = "searchTodos",
+            inputs = listOf(InvocationInput("query", query)),
         )
+        return try {
+            val result = repository.searchTodos(query).toQueryResult()
+            invocationHistoryRepository.recordSuccess(
+                invocation,
+                result.todos.map(TodoFunctionResult::toInvocationTodo),
+                result.count,
+            )
+            result
+        } catch (error: InvalidSearchQuery) {
+            val message = error.message ?: "searchTodos requires a nonblank query"
+            invocationHistoryRepository.recordFailure(
+                invocation,
+                InvocationErrorCategory.INVALID_ARGUMENT,
+                message,
+            )
+            throw AppFunctionInvalidArgumentException(message)
+        }
     }
 }
+
+private fun TodoFunctionResult.toInvocationTodo(): InvocationTodo = InvocationTodo(
+    todoId = todoId,
+    description = description,
+    dueDate = dueDate,
+    completed = completed,
+)

@@ -6,12 +6,19 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [TodoEntity::class],
-    version = 1,
+    entities = [
+        TodoEntity::class,
+        InvocationEntity::class,
+        InvocationInputEntity::class,
+        InvocationResultTodoEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 abstract class TodoDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao
+
+    abstract fun invocationDao(): InvocationDao
 
     companion object {
         const val DEFAULT_NAME = "todo.db"
