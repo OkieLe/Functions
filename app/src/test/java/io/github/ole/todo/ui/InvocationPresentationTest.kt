@@ -61,7 +61,7 @@ class InvocationPresentationTest {
     @Test
     fun exactTimeUsesInjectedLocaleAndTimeZone() {
         assertEquals(
-            "Jul 22, 2026, 5:00:00 AM",
+            "Jul 22, 2026, 5:00:00\u202fAM",
             formatter.exactTime(Instant.parse("2026-07-22T12:00:00Z").toEpochMilli()),
         )
     }
