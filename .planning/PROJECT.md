@@ -4,7 +4,7 @@
 
 Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
 
-Phases 1 through 3 now expose discoverable create, complete, reschedule, delete, deadline-list, and partial-search functions with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, and visible reactive feedback. Later phases add complete discovery diagnostics and persistent invocation history.
+Phases 1 through 4 now expose the complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and an in-app diagnostics and contract reference UI. Phase 5 completes installed and external-Agent end-to-end verification.
 
 ## Core Value
 
@@ -26,10 +26,12 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 - ✓ An Agent can discover and invoke `listTodosBefore(date)` to receive pending Todos due strictly before the supplied calendar date, including their stable IDs — Phase 3.
 - ✓ An Agent can discover and invoke `searchTodos(query)` to perform a Unicode-aware, case-insensitive partial-description search across pending and completed Todos — Phase 3.
 - ✓ Query App Function calls return structured successes or actionable invalid-argument errors, with deterministic due-date-then-ID results — Phase 3.
+- ✓ A persistent invocation history records each App Function name, exact inputs, outcome or typed error, and timestamp across process restarts — Phase 4.
+- ✓ A developer can inspect newest-first invocation details and the complete shared six-function contract in the Android diagnostics UI — Phase 4.
 
 ### Active
 
-- [ ] A persistent invocation history records each App Function name, inputs, outcome, and timestamp.
+- [ ] Installed and external-Agent end-to-end verification covers all six functions and documented results on Android 16.
 
 ### Out of Scope
 
@@ -68,7 +70,7 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 | Use calendar-only due dates | Simpler, deterministic contract without time-zone ambiguity | ✓ Strict ISO boundary and localized display validated in Phase 1 |
 | Make `listTodosBefore` exclusive and pending-only | Matches the function name literally and focuses on outstanding work | ✓ Validated in Phase 3 |
 | Use case-insensitive partial matching for `searchTodos` | Lets the Agent recover IDs without knowing an exact full description | ✓ Unicode-aware literal matching validated in Phase 3 |
-| Keep a persistent App Function invocation history | Makes execution, inputs, results, failures, and timing visibly verifiable | — Pending |
+| Keep a persistent App Function invocation history | Makes execution, inputs, results, failures, and timing visibly verifiable | ✓ Persistence, diagnostics, and installed closed-activity UAT validated in Phase 4 |
 | Compile against SDK 37 while retaining minSdk/targetSdk 36 | App Functions alpha10 and Lifecycle require the API 37 compile surface without changing the Android 16+ runtime floor | ✓ Build and installed API 36 execution validated in Phase 1 |
 | Keep durable rows in Room Flow and creation origin in a replay-0 event | Persistence must survive recreation while transient Agent styling must not replay | ✓ Reactive and no-replay behavior validated in Phase 1 |
 | Mutate existing Todos only through exact stable-ID Room transactions | Duplicate descriptions and list movement must never redirect an operation to another row | ✓ Complete, reschedule, delete, idempotence, and missing-ID behavior validated in Phase 2 |
@@ -95,4 +97,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-22 after Phase 3*
+*Last updated: 2026-07-22 after Phase 4*

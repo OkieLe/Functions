@@ -123,7 +123,7 @@ Plans:
 
 ### Phase 4: Discover and Diagnose
 
-**Goal**: The complete six-function contract is discoverable and every invocation is visibly auditable.
+**Goal:** As a developer building an AI Agent, I want to view the complete six-function contract and audit every invocation in the Todo app, so that I can develop and verify the results of App Function calls to the Todo app.
 **Mode:** mvp
 **Depends on**: Phase 3
 **Requirements**: DISC-01, DISC-02, DISC-03, DISC-04, DISC-05, DIAG-01, DIAG-02, DIAG-03, DIAG-04, DIAG-05, DIAG-06, DIAG-07
@@ -191,5 +191,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
-| 4. Discover and Diagnose | 5/5 | Complete   | 2026-07-22 |
+| 4. Discover and Diagnose | 5/5 | Complete    | 2026-07-22 |
 | 5. Verify End to End | 0/3 | Not started | - |
