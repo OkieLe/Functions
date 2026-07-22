@@ -1,20 +1,21 @@
 ---
-status: pending
+status: complete
 phase: 05-verify-end-to-end
 source: [05-INSTALLED-REPORT.md, 05-TEST-MATRIX.md]
-started: null
+started: 2026-07-22
 updated: 2026-07-22
 caller_boundary: authorized adb on Android 16/API 36
 external_agent_uat: deferred
+stable_id: 1b60e2c0-f531-4e1b-bffa-921dc99ebcb2
 ---
 
 ## Current Test
 
-[awaiting Plan 05-04 executor-driven installed visual verification]
+Complete — all five human-visible checkpoints passed.
 
 ## Evidence Boundary
 
-- This checklist is the pending human-visible half of VERI-07/VERI-08. It does not replace or alter the installed machine report, whose status remains **PASS WITH EXECUTION-HISTORY CAVEAT**.
+- This checklist is the completed human-visible half of VERI-07/VERI-08. It does not replace or alter the installed machine report, whose status remains **PASS WITH EXECUTION-HISTORY CAVEAT**.
 - The executor performs every build, install, metadata, `adb`, App Function, activity-open, and activity-close action. The human only judges the requested visible Todo or Diagnostics state and replies `pass` or describes the mismatch.
 - The caller is authorized `adb shell cmd app_function` on Android 16/API 36. Discovery or invocation through the intended external AI Agent application remains explicitly deferred and is not certified by this UAT.
 - Use only the synthetic values below. Record text observations only; screenshots, screen recordings, raw device logs, and unrelated device data are not required.
@@ -67,43 +68,42 @@ No App Function call may be retried. Opening or closing the activity is not an A
 ### 1. Created Todo is visibly pending with the returned stable ID
 
 expected: After Call 1, the Todo UI shows exactly one lifecycle Todo named `P5 lifecycle stable ID`, due `2030-02-20`, in a pending section. Opening its ID detail shows the full opaque value recorded as `STABLE_ID`, exactly equal to the ID returned by `createTodo`.
-result: pending
-observed: pending
+result: pass
+observed: Human PASS — exactly one pending `P5 lifecycle stable ID` Todo was visible with due date `2030-02-20`; its full ID was `1b60e2c0-f531-4e1b-bffa-921dc99ebcb2`, matching the ID returned by `createTodo`.
 
 ### 2. Reschedule visibly changes only the same stable-ID Todo
 
 expected: After Call 2, the Todo UI shows `P5 lifecycle stable ID` still pending, now due `2030-03-01`; its full ID is still exactly `STABLE_ID`. No second lifecycle Todo exists and no unrelated Todo was changed.
-result: pending
-observed: pending
+result: pass
+observed: Human PASS — exactly one pending `P5 lifecycle stable ID` Todo remained visible with due date `2030-03-01`; its full ID remained `1b60e2c0-f531-4e1b-bffa-921dc99ebcb2`, with no duplicate or unrelated change visible.
 
 ### 3. Completion visibly moves the same stable-ID Todo to Completed
 
 expected: After Calls 3 and 4, the pending lifecycle card is absent and the Completed section contains `P5 lifecycle stable ID`, due `2030-03-01`, with completed state visible. Its full ID remains exactly `STABLE_ID`.
-result: pending
-observed: pending
+result: pass
+observed: Human PASS — `P5 lifecycle stable ID` was absent from pending and visible in Completed with due date `2030-03-01` and completed state; its full ID remained `1b60e2c0-f531-4e1b-bffa-921dc99ebcb2`.
 
 ### 4. Deletion visibly removes the same stable-ID Todo
 
 expected: After Calls 5 and 6, no Todo card with description `P5 lifecycle stable ID` or full ID `STABLE_ID` appears in pending or Completed. No unrelated Todo is present because this UAT began from a fresh install.
-result: pending
-observed: pending
+result: pass
+observed: Human PASS — `P5 lifecycle stable ID` and full ID `1b60e2c0-f531-4e1b-bffa-921dc99ebcb2` were absent from both Pending and Completed, with no unrelated Todo visible.
 
 ### 5. Diagnostics visibly contains the exact six-call stable-ID history
 
 expected: Diagnostics > History shows exactly six newest records from this fresh UAT, newest first in this reverse lifecycle order: `deleteTodo`, `searchTodos`, `completeTodo`, `listTodosBefore`, `changeTodoDueDate`, `createTodo`. Each record is successful and has a visible timestamp. Expanded details show the exact inputs above and complete structured outcomes: create returns pending `STABLE_ID`; reschedule returns the same pending ID/date; list contains that ID; complete returns the same completed ID; search contains that completed ID; delete returns its complete pre-delete snapshot. No typed-failure, setup, or direct-UI operation appears among the six records.
-result: pending
-observed: pending
+result: pass
+observed: Human PASS — Diagnostics showed exactly six newest successful records in reverse lifecycle order: `deleteTodo`, `searchTodos`, `completeTodo`, `listTodosBefore`, `changeTodoDueDate`, `createTodo`. Every record had a visible timestamp; expanded exact inputs and structured results preserved stable ID `1b60e2c0-f531-4e1b-bffa-921dc99ebcb2`, due dates `2030-02-20` then `2030-03-01`, and pending/completed continuity. No failure, setup, or direct-UI record appeared.
 
 ## Summary
 
 total: 5
-passed: 0
+passed: 5
 issues: 0
-pending: 5
+pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
 
-- Pending execution in Plan 05-04.
 - End-to-end discovery and invocation through the intended external AI Agent application remains deferred beyond v1.
