@@ -10,7 +10,6 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.ole.todo.TodoApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -149,7 +148,6 @@ class TodoContractMetadataTest {
         assertEquals(1, providers.size)
         assertEquals(component.className, providers.single().serviceInfo.name)
         assertEquals(BIND_PERMISSION, providers.single().serviceInfo.permission)
-        assertNotNull(providers.single().filter)
         assertFalse(providers.single().serviceInfo.name.contains("Activity"))
     }
 

@@ -5,15 +5,15 @@ import androidx.appfunctions.AppFunctionSerializable
 import io.github.ole.todo.domain.Todo
 
 @AppFunctionSerializable
-@AppFunctionInstruction("A persisted Todo snapshot returned after creation or mutation.")
+@AppFunctionInstruction(TodoFunctionContract.TODO_RESULT_TYPE_DESCRIPTION)
 data class TodoFunctionResult(
-    @param:AppFunctionInstruction("Opaque stable ID used to address this Todo.")
+    @param:AppFunctionInstruction(TodoFunctionContract.TODO_ID_FIELD_DESCRIPTION)
     val todoId: String,
-    @param:AppFunctionInstruction("The persisted Todo description.")
+    @param:AppFunctionInstruction(TodoFunctionContract.DESCRIPTION_FIELD_DESCRIPTION)
     val description: String,
-    @param:AppFunctionInstruction("Calendar due date in ISO YYYY-MM-DD format.")
+    @param:AppFunctionInstruction(TodoFunctionContract.DUE_DATE_FIELD_DESCRIPTION)
     val dueDate: String,
-    @param:AppFunctionInstruction("Whether the Todo is completed.")
+    @param:AppFunctionInstruction(TodoFunctionContract.COMPLETED_FIELD_DESCRIPTION)
     val completed: Boolean,
 )
 

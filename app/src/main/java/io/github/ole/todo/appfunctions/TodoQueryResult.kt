@@ -5,13 +5,11 @@ import androidx.appfunctions.AppFunctionSerializable
 import io.github.ole.todo.domain.Todo
 
 @AppFunctionSerializable
-@AppFunctionInstruction("The deterministic result of a Todo query.")
+@AppFunctionInstruction(TodoFunctionContract.QUERY_RESULT_TYPE_DESCRIPTION)
 data class TodoQueryResult(
-    @param:AppFunctionInstruction(
-        "Full matching Todo snapshots in due-date-then-ID order; empty when nothing matches.",
-    )
+    @param:AppFunctionInstruction(TodoFunctionContract.TODOS_FIELD_DESCRIPTION)
     val todos: List<TodoFunctionResult>,
-    @param:AppFunctionInstruction("Number of matching Todos; always equal to todos.size.")
+    @param:AppFunctionInstruction(TodoFunctionContract.COUNT_FIELD_DESCRIPTION)
     val count: Int,
 )
 
