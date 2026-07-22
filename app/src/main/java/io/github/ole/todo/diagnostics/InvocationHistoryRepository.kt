@@ -16,11 +16,11 @@ class InvocationHistoryRepository(
     private val clockMillis: () -> Long = System::currentTimeMillis,
 ) {
     fun beginInvocation(
-        functionName: String,
+        function: InvocationFunction,
         inputs: List<InvocationInput>,
     ): InvocationDraft = InvocationDraft(
         invocationId = idFactory(),
-        functionName = functionName,
+        function = function,
         capturedAtMillis = clockMillis(),
         inputs = inputs.toList(),
     )
@@ -70,7 +70,7 @@ class InvocationHistoryRepository(
             InvocationAggregateEntity(
                 invocation = InvocationEntity(
                     invocationId = draft.invocationId,
-                    functionName = draft.functionName,
+                    functionName = draft.function.functionName,
                     status = status.name,
                     capturedAtMillis = draft.capturedAtMillis,
                     errorCategory = errorCategory?.name,
@@ -101,7 +101,7 @@ class InvocationHistoryRepository(
 
     private fun toDomain(aggregate: InvocationWithDetails): InvocationRecord = InvocationRecord(
         invocationId = aggregate.invocation.invocationId,
-        functionName = aggregate.invocation.functionName,
+        function = InvocationFunction.fromFunctionName(aggregate.invocation.functionName),
         status = InvocationStatus.valueOf(aggregate.invocation.status),
         capturedAtMillis = aggregate.invocation.capturedAtMillis,
         inputs = aggregate.inputs.sortedBy { it.ordinal }.map { input ->

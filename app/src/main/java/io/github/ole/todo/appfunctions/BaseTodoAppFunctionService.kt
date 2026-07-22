@@ -14,6 +14,7 @@ import io.github.ole.todo.domain.TodoNotFound
 import io.github.ole.todo.domain.TodoRepository
 import io.github.ole.todo.domain.TodoValidationException
 import io.github.ole.todo.diagnostics.InvocationErrorCategory
+import io.github.ole.todo.diagnostics.InvocationFunction
 import io.github.ole.todo.diagnostics.InvocationHistoryRepository
 import io.github.ole.todo.diagnostics.InvocationInput
 import io.github.ole.todo.diagnostics.InvocationTodo
@@ -39,7 +40,7 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     ): @AppFunctionInstruction(TodoFunctionContract.CREATE_RESULT_DESCRIPTION)
     TodoFunctionResult {
         val invocation = invocationHistoryRepository.beginInvocation(
-            functionName = "createTodo",
+            function = InvocationFunction.CREATE_TODO,
             inputs = listOf(
                 InvocationInput("description", description),
                 InvocationInput("dueDate", dueDate),
@@ -73,7 +74,7 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     ): @AppFunctionInstruction(TodoFunctionContract.COMPLETE_RESULT_DESCRIPTION)
     TodoFunctionResult {
         val invocation = invocationHistoryRepository.beginInvocation(
-            functionName = "completeTodo",
+            function = InvocationFunction.COMPLETE_TODO,
             inputs = listOf(InvocationInput("todoId", todoId)),
         )
         return try {
@@ -103,7 +104,7 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     ): @AppFunctionInstruction(TodoFunctionContract.DELETE_RESULT_DESCRIPTION)
     TodoFunctionResult {
         val invocation = invocationHistoryRepository.beginInvocation(
-            functionName = "deleteTodo",
+            function = InvocationFunction.DELETE_TODO,
             inputs = listOf(InvocationInput("todoId", todoId)),
         )
         return try {
@@ -135,7 +136,7 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     ): @AppFunctionInstruction(TodoFunctionContract.CHANGE_DUE_DATE_RESULT_DESCRIPTION)
     TodoFunctionResult {
         val invocation = invocationHistoryRepository.beginInvocation(
-            functionName = "changeTodoDueDate",
+            function = InvocationFunction.CHANGE_TODO_DUE_DATE,
             inputs = listOf(
                 InvocationInput("todoId", todoId),
                 InvocationInput("dueDate", dueDate),
@@ -177,7 +178,7 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     ): @AppFunctionInstruction(TodoFunctionContract.QUERY_RESULT_DESCRIPTION)
     TodoQueryResult {
         val invocation = invocationHistoryRepository.beginInvocation(
-            functionName = "listTodosBefore",
+            function = InvocationFunction.LIST_TODOS_BEFORE,
             inputs = listOf(InvocationInput("date", date)),
         )
         return try {
@@ -209,7 +210,7 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     ): @AppFunctionInstruction(TodoFunctionContract.QUERY_RESULT_DESCRIPTION)
     TodoQueryResult {
         val invocation = invocationHistoryRepository.beginInvocation(
-            functionName = "searchTodos",
+            function = InvocationFunction.SEARCH_TODOS,
             inputs = listOf(InvocationInput("query", query)),
         )
         return try {
