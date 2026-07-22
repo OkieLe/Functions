@@ -11,7 +11,7 @@
 | `COMPILE-ANDROID` | `JAVA_HOME=/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home ./gradlew :app:compileDebugAndroidTestKotlin` | Android-test source compilation used in Plan 05-01 |
 | `INSTALLED` | `scripts/verify-installed-phase5.sh` | Non-interactive build/install/discovery/execution gate; the final fresh-install evidence sequence completed without an intra-run retry after earlier development attempts disclosed in `REPORT` |
 | `REPORT` | `.planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md` | Normalized asserted machine evidence with an explicit execution-history caveat |
-| `UAT` | `.planning/phases/05-verify-end-to-end/05-UAT.md` | Separate five-observation human checklist delivered by Plans 05-03 and 05-04 |
+| `UAT` | `.planning/phases/05-verify-end-to-end/05-UAT.md` | Canonical pending five-observation executor-driven/human-judged checklist prepared in Plan 05-03 and completed only in Plan 05-04 |
 
 ## Exact Behavior Matrix
 
@@ -37,8 +37,8 @@
 | VERI-05 | Installed execution rejects blank create description, invalid create date, unknown complete/delete/reschedule IDs, invalid reschedule date, invalid list date, and blank search with exact typed categories and no unintended mutation | Plan 05-02 eight-call failure table and before/after snapshot assertions in `REPORT` | `INSTALLED` then inspect `REPORT` | installed authorized-adb proof | PASS; all eight categories and state-preservation comparisons recorded |
 | VERI-05 | Installed edges prove distinct IDs for duplicates, exclusive/pending-only deadlines, completed-inclusive search, empty successes, and due-date-then-ID ordering | Plan 05-02 edge assertions in `REPORT` | `INSTALLED` then inspect `REPORT` | installed authorized-adb proof | PASS; all six contract edges recorded |
 | VERI-06 | Every installed invocation force-stops `io.github.ole.todo` immediately before the call and executes with no activity open | Plan 05-02 single invocation helper and force-stop assertion summary in `REPORT` | `INSTALLED` then inspect `REPORT` | installed authorized-adb proof | PASS; 43 final-run calls used the single force-stop helper |
-| VERI-07 | Authorized `adb shell cmd app_function` discovers and invokes all six functions on API 36 and returns the documented structured successes/errors | VERI-04–06 rows, lifecycle/error/edge tables in `REPORT`, and Plan 05-04 UAT call sequence | `INSTALLED` + `UAT` | installed authorized-adb + procedural proof | Installed provider portion PASS with disclosed caveat; Plan 05-04 visual UAT pending; external-Agent UAT deferred |
-| VERI-08 | Create, reschedule, complete, and delete are visibly applied to the same stable-ID Todo; final Diagnostics shows the six newest lifecycle calls in reverse chronological order with inputs, outcomes, timestamps, and stable-ID continuity | Existing Compose support in the VERI-03 rows plus five explicit observations in `UAT` | Plan 05-04 blocking human checkpoint | human visual judgment supported by automated UI tests | Planned; human pass required and cannot be replaced by machine assertions |
+| VERI-07 | Authorized `adb shell cmd app_function` discovers and invokes all six functions on API 36 and returns the documented structured successes/errors | VERI-04–06 rows, lifecycle/error/edge tables in `REPORT`, and the exact pending six-call sequence in `UAT` | `INSTALLED` + Plan 05-04 `UAT` | installed authorized-adb + procedural proof | Installed provider portion PASS with disclosed caveat; canonical Plan 05-04 visual UAT is prepared but pending; external-Agent UAT deferred |
+| VERI-08 | Create, reschedule, complete, and delete are visibly applied to the same stable-ID Todo; final Diagnostics shows the six newest lifecycle calls in reverse chronological order with inputs, outcomes, timestamps, and stable-ID continuity | Existing Compose support in the VERI-03 rows plus five explicit pending observations in `UAT` | Plan 05-04 blocking human checkpoint | human visual judgment supported by automated UI tests | Prepared in `05-UAT.md`; all five results remain pending and machine assertions cannot mark them passed |
 
 ## Coverage Decision
 
@@ -46,4 +46,4 @@ The line-by-line audit found substantive existing assertions for every VERI-01 t
 
 ## Deferred Proof
 
-End-to-end discovery and invocation through the intended external AI Agent application is deferred beyond this milestone. Authorized adb exercises the Android platform App Functions service and proves the provider boundary, but it does not prove that a separate Agent application has the required discovery or execution privileges.
+End-to-end discovery and invocation through the intended external AI Agent application is deferred beyond this milestone. Authorized adb exercises the Android platform App Functions service and proves the provider boundary, but it does not prove that a separate Agent application has the required discovery or execution privileges. The pending `05-UAT.md` adds only human-visible Todo and Diagnostics judgment and does not change that boundary.

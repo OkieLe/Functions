@@ -42,7 +42,7 @@ created: 2026-07-22
 | 05-01-02 | 01 | 1 | VERI-01–03, VERI-07–08 | T-05-02 | Existing focused coverage is mapped exactly without false completeness claims | audit + unit + compile | `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin` | ✅ tests and matrix | ✅ green |
 | 05-02-01 | 02 | 2 | VERI-04–07 | T-05-04, T-05-05, T-05-07 | Exact API/device/function inventory, fixed fixtures, no dynamic evaluation, typed failures preserve state | shell syntax + structural checks | `bash -n scripts/verify-installed-phase5.sh` | ✅ verifier | ✅ green |
 | 05-02-02 | 02 | 2 | VERI-04–07 | T-05-04–T-05-09 | The final fresh-install evidence sequence runs without an intra-run retry; the report preserves the earlier development-attempt caveat | installed E2E + report inspection | `test -f .planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md &amp;&amp; rg -n "Final status|PASS WITH EXECUTION-HISTORY CAVEAT" .planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md` | ✅ normalized report | ✅ green |
-| 05-03-01 | 03 | 3 | VERI-07–08 | T-05-10–T-05-12 | Canonical pending UAT separates human judgment from the non-interactive verifier | artifact structure | `test -f .planning/phases/05-verify-end-to-end/05-UAT.md &amp;&amp; rg -n "pending|Diagnostics|stable ID" .planning/phases/05-verify-end-to-end/05-UAT.md` | ❌ planned artifact | ⬜ pending |
+| 05-03-01 | 03 | 3 | VERI-07–08 | T-05-10–T-05-12 | Canonical pending UAT separates human judgment from the non-interactive verifier | artifact structure | `test -f .planning/phases/05-verify-end-to-end/05-UAT.md &amp;&amp; rg -n "pending|Diagnostics|stable ID" .planning/phases/05-verify-end-to-end/05-UAT.md` | ✅ pending UAT contract | ✅ green |
 | 05-04-01 | 04 | 4 | VERI-07–08 | T-05-13–T-05-15 | Executor drives adb; human records five explicit visual results and external-Agent proof stays deferred | blocking human checkpoint + artifact inspection | `rg -n "status: complete|result: pass" .planning/phases/05-verify-end-to-end/05-UAT.md` after all five human passes | ❌ depends on 05-03 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -81,4 +81,4 @@ No new test framework or shared fixture library is required.
 - [x] The final fresh-install App Function assertion sequence completed without an intra-run retry; `05-INSTALLED-REPORT.md` preserves the earlier development-attempt caveat.
 - [x] `nyquist_compliant: true` reflects complete planning-time task coverage; `wave_0_complete` remains false until execution creates the verifier, matrix, and report.
 
-**Approval:** Plan 05-02 runtime gates passed with the documented execution-history caveat; human UAT remains pending in Plans 05-03 and 05-04.
+**Approval:** Plan 05-02 runtime gates passed with the documented execution-history caveat. Plan 05-03 prepared the canonical five-observation contract; every human result remains pending for Plan 05-04.
