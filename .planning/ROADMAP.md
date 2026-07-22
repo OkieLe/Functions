@@ -113,8 +113,12 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
+**Wave 1**
 
 - [ ] 03-01-PLAN.md — Deliver the typed deadline query and transient live proof end to end
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 03-02-PLAN.md — Deliver literal Unicode partial search and complete Phase 3 validation
 
 ### Phase 4: Discover and Diagnose
