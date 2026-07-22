@@ -58,8 +58,8 @@
 - [x] **DIAG-01**: Every App Function attempt persists an invocation record containing the function name, input values, outcome, and timestamp.
 - [x] **DIAG-02**: Failed App Function attempts persist the typed error category and actionable error details.
 - [x] **DIAG-03**: Invocation records persist across application closure and process death.
-- [ ] **DIAG-04**: A user can view invocation history in a dedicated diagnostics UI ordered newest first.
-- [ ] **DIAG-05**: A user can distinguish successful and failed invocations and inspect their inputs and outcomes.
+- [x] **DIAG-04**: A user can view invocation history in a dedicated diagnostics UI ordered newest first.
+- [x] **DIAG-05**: A user can distinguish successful and failed invocations and inspect their inputs and outcomes.
 - [x] **DIAG-06**: Direct UI operations are not misrepresented as external App Function invocations.
 - [x] **DIAG-07**: The app includes an in-app contract reference describing all six functions and their date, filtering, search, error, and stable-ID semantics.
 
@@ -145,8 +145,8 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | DIAG-01 | Phase 4 | Complete |
 | DIAG-02 | Phase 4 | Complete |
 | DIAG-03 | Phase 4 | Complete |
-| DIAG-04 | Phase 4 | Pending |
-| DIAG-05 | Phase 4 | Pending |
+| DIAG-04 | Phase 4 | Complete |
+| DIAG-05 | Phase 4 | Complete |
 | DIAG-06 | Phase 4 | Complete |
 | DIAG-07 | Phase 4 | Complete |
 | VERI-01 | Phase 5 | Pending |
