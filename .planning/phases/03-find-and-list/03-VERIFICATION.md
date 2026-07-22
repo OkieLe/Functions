@@ -1,11 +1,12 @@
 ---
 phase: 03-find-and-list
 verified: 2026-07-22T02:14:11Z
-status: human_needed
+status: passed
 score: 8/8 must-haves verified
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
+
   - test: "With the Todo UI open on an installed API 36 build, invoke listTodosBefore and searchTodos from an authorized external App Functions caller, including one invalid input for each function, then reopen the activity."
     expected: "The caller receives the documented ordered TodoQueryResult or typed invalid-argument error; the active UI shows one input-free function/count or actionable error message per call, changes no Todo row, and replays no prior query message after reopening."
     why_human: "Generated dispatch and connected Compose behavior are independently automated, but no single automated test crosses the installed external caller, platform authorization, generated service, repository event, and human-perceived UI boundary."
