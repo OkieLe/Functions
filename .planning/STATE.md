@@ -2,17 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 4
+current_phase: 04
 current_phase_name: Discover and Diagnose
 status: executing
-stopped_at: Phase 4 planned — ready to execute
-last_updated: "2026-07-22T03:39:18.171Z"
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-07-22T03:52:44.941Z"
 last_activity: 2026-07-22
+last_activity_desc: Phase 04 execution started
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 18
-  completed_plans: 13
+  completed_plans: 14
   percent: 60
 ---
 
@@ -27,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 
 ## Current Position
 
-Phase: 4 — Discover and Diagnose
-Plan: Not started
+Phase: 04 (Discover and Diagnose) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-07-22
+Last activity: 2026-07-22 — Phase 04 execution started
 
 Progress: [██████░░░░] 60%
 
@@ -68,6 +69,7 @@ Progress: [██████░░░░] 60%
 | Phase 02 P03 | 10 min | 3 tasks | 9 files |
 | Phase 03 P01 | 29 min | 3 tasks | 14 files |
 | Phase 03 P02 | 9 min | 2 tasks | 14 files |
+| Phase 04 P01 | 7 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -108,6 +110,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Normalize search text with NFC, Android ICU full default case fold, then NFC before literal contains matching.
 - [Phase 03]: Read all search candidates through one fixed due-date-then-ID Room query and preserve storage order during in-process filtering.
 - [Phase 03]: Reuse the replay-zero sanitized query event and snackbar pipeline without carrying raw input, IDs, or row presentation state.
+- [Phase 04]: Order the authoritative catalog and generated inventory as create, complete, delete, change due date, list before, then search. — One deterministic order serves discovery tests and the human Contract reference.
+- [Phase 04]: Keep all Agent-visible semantics in compile-time constants that also populate immutable UI descriptors. — The generated metadata and in-app reference cannot silently diverge.
 
 ### Pending Todos
 
@@ -127,6 +131,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T03:39:18.167Z
-Stopped at: Phase 4 planned — ready to execute
-Resume file: .planning/phases/04-discover-and-diagnose/04-01-PLAN.md
+Last session: 2026-07-22T03:52:22.342Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None

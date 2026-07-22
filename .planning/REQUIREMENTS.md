@@ -25,11 +25,11 @@
 
 ### App Function Discovery
 
-- [ ] **DISC-01**: An authorized external Agent can discover all six advertised Todo App Functions through Android's standard App Functions API.
-- [ ] **DISC-02**: Every advertised function includes Agent-readable metadata describing when to use it and what it returns.
-- [ ] **DISC-03**: Every function parameter and response field includes Agent-readable metadata describing its format and semantics.
-- [ ] **DISC-04**: Generated App Function metadata explicitly documents stable-ID usage, ISO date format, exclusive deadline filtering, pending-only deadline results, and completed-inclusive partial search.
-- [ ] **DISC-05**: All six functions are globally available through a service-backed provider when the app UI is closed.
+- [x] **DISC-01**: An authorized external Agent can discover all six advertised Todo App Functions through Android's standard App Functions API.
+- [x] **DISC-02**: Every advertised function includes Agent-readable metadata describing when to use it and what it returns.
+- [x] **DISC-03**: Every function parameter and response field includes Agent-readable metadata describing its format and semantics.
+- [x] **DISC-04**: Generated App Function metadata explicitly documents stable-ID usage, ISO date format, exclusive deadline filtering, pending-only deadline results, and completed-inclusive partial search.
+- [x] **DISC-05**: All six functions are globally available through a service-backed provider when the app UI is closed.
 
 ### App Function Mutations
 
@@ -61,7 +61,7 @@
 - [ ] **DIAG-04**: A user can view invocation history in a dedicated diagnostics UI ordered newest first.
 - [ ] **DIAG-05**: A user can distinguish successful and failed invocations and inspect their inputs and outcomes.
 - [ ] **DIAG-06**: Direct UI operations are not misrepresented as external App Function invocations.
-- [ ] **DIAG-07**: The app includes an in-app contract reference describing all six functions and their date, filtering, search, error, and stable-ID semantics.
+- [x] **DIAG-07**: The app includes an in-app contract reference describing all six functions and their date, filtering, search, error, and stable-ID semantics.
 
 ### Verification
 
@@ -121,11 +121,11 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | UI-05 | Phase 2 | Complete |
 | UI-06 | Phase 2 | Complete |
 | UI-07 | Phase 1 | Complete |
-| DISC-01 | Phase 4 | Pending |
-| DISC-02 | Phase 4 | Pending |
-| DISC-03 | Phase 4 | Pending |
-| DISC-04 | Phase 4 | Pending |
-| DISC-05 | Phase 4 | Pending |
+| DISC-01 | Phase 4 | Complete |
+| DISC-02 | Phase 4 | Complete |
+| DISC-03 | Phase 4 | Complete |
+| DISC-04 | Phase 4 | Complete |
+| DISC-05 | Phase 4 | Complete |
 | FUNC-01 | Phase 1 | Complete |
 | FUNC-02 | Phase 1 | Complete |
 | FUNC-03 | Phase 2 | Complete |
@@ -148,7 +148,7 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | DIAG-04 | Phase 4 | Pending |
 | DIAG-05 | Phase 4 | Pending |
 | DIAG-06 | Phase 4 | Pending |
-| DIAG-07 | Phase 4 | Pending |
+| DIAG-07 | Phase 4 | Complete |
 | VERI-01 | Phase 5 | Pending |
 | VERI-02 | Phase 5 | Pending |
 | VERI-03 | Phase 5 | Pending |
