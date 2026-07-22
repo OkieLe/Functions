@@ -43,15 +43,15 @@
 
 ### App Function Queries
 
-- [ ] **QURY-01**: An Agent can invoke `listTodosBefore(date)` to receive pending Todos whose due date is strictly earlier than the supplied date.
-- [ ] **QURY-02**: `listTodosBefore` returns each matching Todo's stable ID, full description, due date, and completion status.
-- [ ] **QURY-03**: `listTodosBefore` returns results in deterministic due-date-then-ID order.
-- [ ] **QURY-04**: `listTodosBefore` rejects an invalid calendar date with an App Function invalid-argument error.
+- [x] **QURY-01**: An Agent can invoke `listTodosBefore(date)` to receive pending Todos whose due date is strictly earlier than the supplied date.
+- [x] **QURY-02**: `listTodosBefore` returns each matching Todo's stable ID, full description, due date, and completion status.
+- [x] **QURY-03**: `listTodosBefore` returns results in deterministic due-date-then-ID order.
+- [x] **QURY-04**: `listTodosBefore` rejects an invalid calendar date with an App Function invalid-argument error.
 - [ ] **QURY-05**: An Agent can invoke `searchTodos(query)` to perform case-insensitive partial matching against Todo descriptions.
 - [ ] **QURY-06**: `searchTodos` includes both pending and completed matching Todos.
 - [ ] **QURY-07**: `searchTodos` returns each matching Todo's stable ID, full description, due date, and completion status in deterministic due-date-then-ID order.
 - [ ] **QURY-08**: `searchTodos` rejects a blank query with an App Function invalid-argument error.
-- [ ] **QURY-09**: Query functions return a successful empty list when no Todos match.
+- [x] **QURY-09**: Query functions return a successful empty list when no Todos match.
 
 ### Diagnostics
 
@@ -133,15 +133,15 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | FUNC-05 | Phase 2 | Complete |
 | FUNC-06 | Phase 2 | Complete |
 | FUNC-07 | Phase 2 | Complete |
-| QURY-01 | Phase 3 | Pending |
-| QURY-02 | Phase 3 | Pending |
-| QURY-03 | Phase 3 | Pending |
-| QURY-04 | Phase 3 | Pending |
+| QURY-01 | Phase 3 | Complete |
+| QURY-02 | Phase 3 | Complete |
+| QURY-03 | Phase 3 | Complete |
+| QURY-04 | Phase 3 | Complete |
 | QURY-05 | Phase 3 | Pending |
 | QURY-06 | Phase 3 | Pending |
 | QURY-07 | Phase 3 | Pending |
 | QURY-08 | Phase 3 | Pending |
-| QURY-09 | Phase 3 | Pending |
+| QURY-09 | Phase 3 | Complete |
 | DIAG-01 | Phase 4 | Pending |
 | DIAG-02 | Phase 4 | Pending |
 | DIAG-03 | Phase 4 | Pending |

@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 3
 current_phase_name: Find and List
 status: executing
-stopped_at: Phase 3 context gathered
-last_updated: "2026-07-22T01:11:19.506Z"
-last_activity: 2026-07-21
-last_activity_desc: Phase 02 complete, transitioned to Phase 3
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-07-22T01:53:47.855Z"
+last_activity: 2026-07-22
+last_activity_desc: Completed 03-01 typed deadline query and live proof
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 13
+  completed_plans: 12
   percent: 40
 ---
 
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 ## Current Position
 
 Phase: 3 — Find and List
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-21 — Phase 02 complete, transitioned to Phase 3
+Plan: 02 of 02
+Status: In Progress
+Last activity: 2026-07-22 — Completed 03-01 typed deadline query and live proof
 
-Progress: [████░░░░░░] 40%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -66,6 +66,7 @@ Progress: [████░░░░░░] 40%
 | Phase 02 P01 | 17 min | 3 tasks | 9 files |
 | Phase 02 P02 | 6 min | 3 tasks | 10 files |
 | Phase 02 P03 | 10 min | 3 tasks | 9 files |
+| Phase 03 P01 | 29 min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Keep the generated provider thin: pass APP_FUNCTION origin to the shared exact-ID repository and translate only TodoNotFound or due-date validation failures.
 - [Phase 02]: Process mutation effects with sequential collect and keep each effect active until its snackbar proof completes, preventing later calls from replacing earlier visible evidence.
 - [Phase 02]: Expand Completed before deriving the rendered flattened-list index for completed Agent mutations, then leave the group expanded.
+- [Phase 03]: Validate and canonicalize the exclusive deadline before invoking one fixed bound Room query, preserving storage-owned due-date-then-ID order.
+- [Phase 03]: Represent live query proof as closed operation/outcome values that cannot carry caller input or Todo IDs.
+- [Phase 03]: Queue query feedback independently from mutation feedback and acknowledge it only after the existing polite snackbar finishes.
 
 ### Pending Todos
 
@@ -119,6 +123,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-21T09:54:20.211Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-find-and-list/03-CONTEXT.md
+Last session: 2026-07-22T01:52:16.241Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None

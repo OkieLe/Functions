@@ -110,12 +110,12 @@ Plans:
   3. Both query functions return deterministic due-date-then-ID ordering and a successful empty list when nothing matches.
   4. Invalid deadline dates and blank search queries return invalid-argument errors.
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — Deliver the typed deadline query and transient live proof end to end
+- [x] 03-01-PLAN.md — Deliver the typed deadline query and transient live proof end to end
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -174,6 +174,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
-| 3. Find and List | 0/2 | Not started | - |
+| 3. Find and List | 1/2 | In Progress|  |
 | 4. Discover and Diagnose | 0/3 | Not started | - |
 | 5. Verify End to End | 0/3 | Not started | - |
