@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 05
-status: completed
-stopped_at: Phase 05 verified; milestone v1.0 complete
-last_updated: "2026-07-22T08:37:31.573Z"
+current_phase: 05.1
+current_phase_name: Address milestone audit tech debt
+status: planning
+stopped_at: Phase 05.1 context gathered
+last_updated: "2026-07-22T09:22:32.433Z"
 last_activity: 2026-07-22
 last_activity_desc: Phase 05 verified; milestone v1.0 complete
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 5
   total_plans: 22
   completed_plans: 22
-  percent: 100
-current_phase_name: Verify End to End
+  percent: 83
 ---
 
 # Project State
@@ -24,13 +24,13 @@ current_phase_name: Verify End to End
 See: .planning/PROJECT.md (updated 2026-07-22)
 
 **Core value:** An external AI Agent can reliably discover and invoke every advertised Todo function, and a human can clearly verify the resulting behavior in the app.
-**Current focus:** Milestone v1.0 complete — ready for milestone audit
+**Current focus:** Phase 05.1 — Address milestone audit tech debt
 
 ## Current Position
 
-Phase: 05 — Verify End to End
-Plan: 4 of 4 (complete)
-Status: Milestone complete — ready for audit
+Phase: 05.1 — Address milestone audit tech debt
+Plan: Not planned
+Status: Ready to plan
 Last activity: 2026-07-22 — Phase 05 verified; milestone v1.0 complete
 
 Progress: [████████████████████] 22/22 plans (100%)
@@ -153,6 +153,10 @@ None yet.
 - [Phase 5] App Functions remains an experimental preview; pin installed verification to the implemented alpha10 contract.
 - [Phase 5] Authorized `adb shell cmd app_function` on API 36 is the approved milestone caller boundary; it does not certify the intended external AI Agent application.
 
+### Roadmap Evolution
+
+- Phase 05.1 inserted after Phase 5: Address milestone audit tech debt (URGENT)
+
 ## Deferred Items
 
 | Category | Item | Status | Deferred At |
@@ -163,6 +167,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T08:29:28.846Z
-Stopped at: Completed 05-04-PLAN.md
-Resume file: None
+Last session: 2026-07-22T09:22:32.429Z
+Stopped at: Phase 05.1 context gathered
+Resume file: .planning/phases/05.1-address-milestone-audit-tech-debt/05.1-CONTEXT.md
