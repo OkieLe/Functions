@@ -31,6 +31,10 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
+
     packaging {
         resources.excludes += setOf(
             "/META-INF/AL2.0",
@@ -54,6 +58,9 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.coroutines.android)
+
+    // Room's migration bundle serializers require the matching 1.8 runtime on device.
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)

@@ -41,7 +41,7 @@ class TodoDatabaseMigrationTest {
         migrationHelper.createDatabase(databaseName, 1).apply {
             execSQL(
                 "INSERT INTO todos (id, description, dueDate, completed) VALUES (?, ?, ?, ?)",
-                arrayOf("stable-v1-id", "Preserve this exactly", "2026-08-17", 1),
+                arrayOf<Any>("stable-v1-id", "Preserve this exactly", "2026-08-17", 1),
             )
             close()
         }
