@@ -114,8 +114,8 @@ Plans:
 
 Plans:
 
-- [ ] 03-01: Implement and test deterministic repository deadline and substring queries
-- [ ] 03-02: Expose typed `listTodosBefore` and `searchTodos` App Functions
+- [ ] 03-01-PLAN.md — Deliver the typed deadline query and transient live proof end to end
+- [ ] 03-02-PLAN.md — Deliver literal Unicode partial search and complete Phase 3 validation
 
 ### Phase 4: Discover and Diagnose
 
