@@ -4,7 +4,7 @@
 
 Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
 
-Phases 1 and 2 now expose discoverable create, complete, reschedule, and delete functions with stable identifiers, strict calendar dates, shared Room persistence, typed failures, and visible reactive feedback. Later phases extend that proven lifecycle with deterministic queries and persistent invocation history.
+Phases 1 through 3 now expose discoverable create, complete, reschedule, delete, deadline-list, and partial-search functions with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, and visible reactive feedback. Later phases add complete discovery diagnostics and persistent invocation history.
 
 ## Core Value
 
@@ -23,12 +23,12 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 - ✓ An Agent can complete, reschedule, or delete exactly the intended Todo by stable ID and receive authoritative Todo details — Phase 2.
 - ✓ Unknown stable IDs and invalid reschedule dates return typed App Function errors without changing another Todo — Phase 2.
 - ✓ App Function lifecycle mutations persist and become visibly attributable in the open Todo UI — Phase 2.
+- ✓ An Agent can discover and invoke `listTodosBefore(date)` to receive pending Todos due strictly before the supplied calendar date, including their stable IDs — Phase 3.
+- ✓ An Agent can discover and invoke `searchTodos(query)` to perform a Unicode-aware, case-insensitive partial-description search across pending and completed Todos — Phase 3.
+- ✓ Query App Function calls return structured successes or actionable invalid-argument errors, with deterministic due-date-then-ID results — Phase 3.
 
 ### Active
 
-- [ ] An Agent can discover and invoke `listTodosBefore(date)` to receive pending Todos due strictly before the supplied calendar date, including their stable IDs.
-- [ ] An Agent can discover and invoke `searchTodos(query)` to perform a case-insensitive partial-description search across pending and completed Todos.
-- [ ] App Function calls return structured success results or actionable structured errors.
 - [ ] A persistent invocation history records each App Function name, inputs, outcome, and timestamp.
 
 ### Out of Scope
@@ -64,15 +64,18 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 |----------|-----------|---------|
 | Build a fully interactive Todo UI in addition to App Functions | Human verification should be immediate, and the app should work as a standalone test fixture | ✓ Create-and-view slice validated in Phase 1 |
 | Use opaque stable IDs for all existing-item mutations | Descriptions may be duplicated or changed; IDs provide deterministic addressing | ✓ Identity model validated in Phase 1 |
-| Return IDs from creation and query functions | The Agent needs a supported way to obtain IDs before mutations | Creation validated in Phase 1; query results remain Phase 3 |
+| Return IDs from creation and query functions | The Agent needs a supported way to obtain IDs before mutations | ✓ Creation validated in Phase 1; query results validated in Phase 3 |
 | Use calendar-only due dates | Simpler, deterministic contract without time-zone ambiguity | ✓ Strict ISO boundary and localized display validated in Phase 1 |
-| Make `listTodosBefore` exclusive and pending-only | Matches the function name literally and focuses on outstanding work | — Pending |
-| Use case-insensitive partial matching for `searchTodos` | Lets the Agent recover IDs without knowing an exact full description | — Pending |
+| Make `listTodosBefore` exclusive and pending-only | Matches the function name literally and focuses on outstanding work | ✓ Validated in Phase 3 |
+| Use case-insensitive partial matching for `searchTodos` | Lets the Agent recover IDs without knowing an exact full description | ✓ Unicode-aware literal matching validated in Phase 3 |
 | Keep a persistent App Function invocation history | Makes execution, inputs, results, failures, and timing visibly verifiable | — Pending |
 | Compile against SDK 37 while retaining minSdk/targetSdk 36 | App Functions alpha10 and Lifecycle require the API 37 compile surface without changing the Android 16+ runtime floor | ✓ Build and installed API 36 execution validated in Phase 1 |
 | Keep durable rows in Room Flow and creation origin in a replay-0 event | Persistence must survive recreation while transient Agent styling must not replay | ✓ Reactive and no-replay behavior validated in Phase 1 |
 | Mutate existing Todos only through exact stable-ID Room transactions | Duplicate descriptions and list movement must never redirect an operation to another row | ✓ Complete, reschedule, delete, idempotence, and missing-ID behavior validated in Phase 2 |
 | Keep Agent mutation feedback in a sequential replay-0 event stream | Every committed mutation needs visible attribution without replacing earlier feedback or polluting durable state | ✓ Live completion, reschedule, delete, and failure UAT validated in Phase 2 |
+| Own query selection and due-date-then-ID ordering in Room, then apply NFC/full Unicode case-folded literal search without reordering candidates | Query results must be deterministic while matching Unicode descriptions consistently | ✓ Deadline and search semantics validated in Phase 3 |
+| Return query results through one `TodoQueryResult` wrapper containing full Todo snapshots and count | Both query functions need one stable, typed result shape that exposes IDs | ✓ Installed calls validated in Phase 3 |
+| Carry only closed operation/outcome values through replay-0 query feedback | Live proof must be visible without retaining caller inputs, Todo IDs, or row presentation state | ✓ Live feedback and no-replay behavior validated in Phase 3 |
 
 ## Evolution
 
@@ -92,4 +95,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-21 after Phase 2*
+*Last updated: 2026-07-22 after Phase 3*
