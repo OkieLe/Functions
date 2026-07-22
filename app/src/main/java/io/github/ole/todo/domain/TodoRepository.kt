@@ -21,9 +21,14 @@ class TodoRepository(
         replay = 0,
         extraBufferCapacity = 1,
     )
+    private val mutableQueryEvents = MutableSharedFlow<TodoQueryEvent>(
+        replay = 0,
+        extraBufferCapacity = 1,
+    )
 
     val createdEvents = mutableCreatedEvents.asSharedFlow()
     val mutationEvents = mutableMutationEvents.asSharedFlow()
+    val queryEvents = mutableQueryEvents.asSharedFlow()
 
     fun observeTodos(): Flow<List<Todo>> = todoDao.observeAll().map { entities ->
         entities.map { it.toDomain() }
@@ -99,5 +104,28 @@ class TodoRepository(
             ),
         )
         return deleted
+    }
+
+    suspend fun listTodosBefore(date: String): List<Todo> {
+        val exclusiveDate = try {
+            TodoDate.parse(date)
+        } catch (error: InvalidDueDate) {
+            mutableQueryEvents.emit(
+                TodoQueryEvent(
+                    operation = TodoQueryOperation.LIST_TODOS_BEFORE,
+                    outcome = TodoQueryOutcome.InvalidDate,
+                ),
+            )
+            throw error
+        }
+
+        val todos = todoDao.listPendingBefore(exclusiveDate.toString()).map { it.toDomain() }
+        mutableQueryEvents.emit(
+            TodoQueryEvent(
+                operation = TodoQueryOperation.LIST_TODOS_BEFORE,
+                outcome = TodoQueryOutcome.Success(todos.size),
+            ),
+        )
+        return todos
     }
 }

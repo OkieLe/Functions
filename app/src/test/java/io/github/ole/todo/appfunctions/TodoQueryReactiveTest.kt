@@ -68,7 +68,13 @@ class TodoQueryReactiveTest {
             delivered,
         )
         assertFalse(delivered.toString().contains("2026-02-30"))
-        assertEquals(setOf("operation", "outcome"), TodoQueryEvent::class.java.declaredFields.map { it.name }.toSet())
+        assertEquals(
+            setOf("operation", "outcome"),
+            TodoQueryEvent::class.java.declaredFields
+                .filterNot { it.isSynthetic || it.name.startsWith("$") }
+                .map { it.name }
+                .toSet(),
+        )
     }
 
     @Test

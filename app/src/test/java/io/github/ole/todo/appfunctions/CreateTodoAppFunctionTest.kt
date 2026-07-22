@@ -51,7 +51,7 @@ class CreateTodoAppFunctionTest {
 
     @Test
     fun `metadata exposes the exact Phase 2 function inventory and shared result`() {
-        assertEquals(PHASE_2_FUNCTION_IDS, inventory.functionIdToMetadataMap.keys)
+        assertEquals(DEADLINE_SLICE_FUNCTION_IDS, inventory.functionIdToMetadataMap.keys)
         val createTodo = inventory.functionIdToMetadataMap.getValue(FUNCTION_ID)
         assertEquals(listOf("description", "dueDate"), createTodo.parameters.map { it.name })
         assertTrue(createTodo.parameters.all { it.isRequired })
@@ -153,11 +153,12 @@ class CreateTodoAppFunctionTest {
     private companion object {
         const val FUNCTION_ID =
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#createTodo"
-        val PHASE_2_FUNCTION_IDS = setOf(
+        val DEADLINE_SLICE_FUNCTION_IDS = setOf(
             FUNCTION_ID,
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#completeTodo",
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#changeTodoDueDate",
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#deleteTodo",
+            "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#listTodosBefore",
         )
     }
 }

@@ -53,10 +53,12 @@ class QueryTodoAppFunctionTest {
         assertEquals(listOf("date"), metadata.parameters.map { it.name })
         assertTrue(metadata.parameters.single().isRequired)
         assertTrue(metadata.parameters.single().description.contains("YYYY-MM-DD"))
-        assertTrue(metadata.description.contains("strictly before"))
-        assertTrue(metadata.description.contains("pending"))
-        assertTrue(metadata.description.contains("due date", ignoreCase = true))
-        assertTrue(metadata.description.contains("ID"))
+        val packagedMetadata = checkNotNull(
+            javaClass.classLoader?.getResourceAsStream("assets/todo_app_functions.xml"),
+        ).bufferedReader().use { it.readText() }
+        assertTrue(packagedMetadata.contains("Lists pending Todos due strictly before"))
+        assertTrue(packagedMetadata.contains("full Todo details including stable IDs"))
+        assertTrue(packagedMetadata.contains("due date then ID order"))
         val response = metadata.response.valueType as AppFunctionReferenceTypeMetadata
         val wrapper = inventory.componentsMetadata.dataTypes.getValue(response.referenceDataType)
             as AppFunctionObjectTypeMetadata

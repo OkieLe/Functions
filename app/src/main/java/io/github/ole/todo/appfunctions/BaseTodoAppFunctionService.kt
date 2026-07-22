@@ -44,6 +44,25 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
         )
     }
 
+    /** Lists pending Todos due strictly before [date]. */
+    @AppFunction
+    @AppFunctionInstruction(
+        "Lists pending Todos due strictly before the supplied exclusive calendar date. " +
+            "Returns full Todo details including stable IDs in due date then ID order; " +
+            "no matches is a successful empty result.",
+    )
+    suspend fun listTodosBefore(
+        @AppFunctionInstruction("Valid exclusive calendar boundary in ISO YYYY-MM-DD format.")
+        date: String,
+    ): @AppFunctionInstruction("The ordered full Todo snapshots and their count.")
+    TodoQueryResult = try {
+        repository.listTodosBefore(date).toQueryResult()
+    } catch (error: TodoValidationException) {
+        throw AppFunctionInvalidArgumentException(
+            error.message ?: "listTodosBefore requires a valid ISO YYYY-MM-DD calendar date",
+        )
+    }
+
     /** Completes the Todo addressed by [todoId]. */
     @AppFunction
     @AppFunctionInstruction(

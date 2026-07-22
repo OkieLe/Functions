@@ -34,6 +34,24 @@ data class TodoMutationEvent(
     val origin: TodoMutationOrigin,
 )
 
+enum class TodoQueryOperation {
+    LIST_TODOS_BEFORE,
+    SEARCH_TODOS,
+}
+
+sealed interface TodoQueryOutcome {
+    data class Success(val count: Int) : TodoQueryOutcome
+
+    data object InvalidDate : TodoQueryOutcome
+
+    data object InvalidQuery : TodoQueryOutcome
+}
+
+data class TodoQueryEvent(
+    val operation: TodoQueryOperation,
+    val outcome: TodoQueryOutcome,
+)
+
 class TodoNotFound(val todoId: String) :
     NoSuchElementException("Todo not found for ID: $todoId")
 

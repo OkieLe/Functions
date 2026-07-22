@@ -22,6 +22,13 @@ interface TodoDao {
     @Query("SELECT * FROM todos WHERE id = :todoId LIMIT 1")
     suspend fun findById(todoId: String): TodoEntity?
 
+    @Query(
+        "SELECT * FROM todos " +
+            "WHERE completed = 0 AND dueDate < :exclusiveDate " +
+            "ORDER BY dueDate ASC, id ASC",
+    )
+    suspend fun listPendingBefore(exclusiveDate: String): List<TodoEntity>
+
     @Update
     suspend fun update(todo: TodoEntity): Int
 
