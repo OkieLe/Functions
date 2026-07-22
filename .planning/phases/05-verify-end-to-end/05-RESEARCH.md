@@ -161,7 +161,7 @@ scripts/
 .planning/phases/05-verify-end-to-end/
 ├── 05-TEST-MATRIX.md                   # VERI-01..08 -> exact proof and command
 ├── 05-INSTALLED-REPORT.md              # concise normalized result from one clean run
-└── 05-UAT.md                           # native GSD manual observations, produced/finished in verify-work
+└── 05-UAT.md                           # canonical GSD manual observations, scaffolded pending then completed through verify-work-compatible checkpoints
 ```
 
 Names are recommendations within the agent's discretion; the planner may choose equivalent names while keeping the roles separate. `[VERIFIED: 05-CONTEXT.md discretion and D-14 through D-17]`
@@ -323,9 +323,9 @@ The exact prose is planning work, but all five artifacts—PROJECT, REQUIREMENTS
 |---|-------|---------|---------------|
 | — | None. All planning-relevant claims were verified against the repository/current device or cited from official Android documentation. | — | — |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-None requiring user input. The exact platform JSON field used for an installed typed error should be captured once during script implementation and encoded in a fail-closed parser; the contract category expectations are already fixed by D-11 and the alpha10 tests. `[VERIFIED: D-11; AppFunctionInvocationAuditTest.kt]`
+**RESOLVED:** No question requires user input. During verifier implementation, capture the platform typed-error JSON field once from the API 36 boundary, encode that observed shape in the fail-closed parser, and assert only the fixed D-11 categories already established by the alpha10 tests. Any absent, renamed, malformed, or unexpected category field fails the run instead of triggering a fallback parser. `[VERIFIED: D-11; AppFunctionInvocationAuditTest.kt]`
 
 ## Environment Availability
 

@@ -173,13 +173,25 @@ Plans:
   4. The intended external AI Agent discovers and invokes all six functions and receives the documented structured results.
   5. Every Agent mutation becomes visible in the Todo UI and every attempted Agent call becomes visible in diagnostics.
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
 
-- [ ] 05-01: Complete repository, AppFunctionTestRule, and Compose UI automated coverage
-- [ ] 05-02: Validate installed metadata, cold-start execution, and typed failures on API 36
-- [ ] 05-03: Run and document end-to-end UAT with the intended external AI Agent
+**Wave 1**
+
+- [ ] 05-01-PLAN.md — Reconcile the approved adb boundary and publish the exact VERI proof matrix
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 05-02-PLAN.md — Execute one clean full installed API 36 verification gate
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 05-03-PLAN.md — Prepare the separate six-call human-visible UAT contract
+
+**Wave 4** *(blocking human checkpoint after Wave 3)*
+
+- [ ] 05-04-PLAN.md — Conduct and record the final Todo and Diagnostics visual UAT
 
 ## Progress
 
@@ -192,4 +204,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
 | 4. Discover and Diagnose | 5/5 | Complete    | 2026-07-22 |
-| 5. Verify End to End | 0/3 | Not started | - |
+| 5. Verify End to End | 0/4 | Not started | - |

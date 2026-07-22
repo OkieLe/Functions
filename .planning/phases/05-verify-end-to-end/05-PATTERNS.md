@@ -16,7 +16,7 @@
 | `.planning/ROADMAP.md` | config / roadmap | transform | existing Phase 5 goal, criteria, and plan list | exact in-file pattern |
 | `.planning/PROJECT.md` | config / product contract | transform | existing overview/current-state/deferred wording | exact in-file pattern |
 | `.planning/STATE.md` | config / workflow state | event-driven | existing decisions and blockers sections | exact in-file pattern |
-| `.planning/phases/05-verify-end-to-end/05-UAT.md` (created later by verify-work) | test / manual checklist | event-driven | `.planning/phases/04-discover-and-diagnose/04-UAT.md` | exact role/data-flow match |
+| `.planning/phases/05-verify-end-to-end/05-UAT.md` (scaffolded by Plan 05-03, completed through the Plan 05-04 / verify-work-compatible checkpoint) | test / manual checklist | event-driven | `.planning/phases/04-discover-and-diagnose/04-UAT.md` | exact role/data-flow match |
 | Optional focused JVM App Function test(s), only if the matrix finds a gap | test | request-response + CRUD | `TodoContractMetadataTest.kt`, `AppFunctionInvocationAuditTest.kt` | exact test-tier match |
 | Optional focused Android UI test(s), only if the matrix finds a gap | test | event-driven | `TodoManagementScreenTest.kt`, `DiagnosticsScreenTest.kt` | exact test-tier match |
 
@@ -282,7 +282,7 @@ expected: ...
 result: pass
 ```
 
-Let `$gsd-verify-work 5` own creation/progression of `05-UAT.md`; do not have the non-interactive verifier prompt the human or write pass observations. Phase 5's checklist should separately cover create, reschedule, complete, delete, and the final ordered six-record Diagnostics inspection.
+Use canonical `05-UAT.md`: Plan 05-03 scaffolds its pending tests in the established GSD format, and the blocking Plan 05-04 checkpoint progresses it compatibly with `$gsd-verify-work 5`. The non-interactive verifier must never prompt the human or write pass observations. The checklist separately covers create, reschedule, complete, delete, and the final ordered six-record Diagnostics inspection.
 
 ## Shared Patterns
 
@@ -327,4 +327,3 @@ None. Every expected Phase 5 artifact has a strong repository-local analog. The 
 **Primary analog files inspected:** 7 (`verify-installed-phase1.sh`, two JVM App Function tests, two Android UI tests, Phase 4 verification, Phase 4 UAT).
 
 **Pattern extraction date:** 2026-07-22
-

@@ -1,8 +1,8 @@
 ---
 phase: 05
 slug: verify-end-to-end
-status: draft
-nyquist_compliant: false
+status: ready
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-07-22
 ---
@@ -20,7 +20,7 @@ created: 2026-07-22
 | **Framework** | JUnit 4, Robolectric/App Functions testing, AndroidX Test/Room, Compose UI Test, and installed `adb` verifier |
 | **Config file** | `app/build.gradle.kts`, `gradle/libs.versions.toml`, and KSP configuration |
 | **Quick run command** | `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :app:testDebugUnitTest` |
-| **Full suite command** | `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:assembleDebug`, followed by `scripts/verify-installed-phase5.sh` |
+| **Full suite command** | `scripts/verify-installed-phase5.sh` (internally runs unit, connected, assemble, fresh install, and installed assertions exactly once for final evidence) |
 | **Estimated runtime** | ~5–10 minutes including emulator execution |
 
 ---
@@ -38,11 +38,12 @@ created: 2026-07-22
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 05-01-01 | 01 | 1 | VERI-01–03 | — | Existing focused coverage is mapped without false completeness claims | audit + unit + connected | `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest` | ✅ tests / ❌ matrix | ⬜ pending |
-| 05-01-02 | 01 | 1 | VERI-07–08 | — | Project artifacts identify `adb` as approved caller and preserve external-Agent UAT as deferred | source assertions | `rg -n "VERI-07|VERI-08|external Agent|adb" .planning` | ✅ context / ❌ reconciled docs | ⬜ pending |
-| 05-02-01 | 02 | 2 | VERI-04–06 | V4/V5/V7 | Exact API/device/function inventory; fixed fixtures; no `eval`; typed failures preserve state | shell syntax + parser tests | `bash -n scripts/verify-installed-phase5.sh` | ❌ W0 | ⬜ pending |
-| 05-02-02 | 02 | 2 | VERI-04–07 | V4/V5/V7 | Every installed call force-stops first and emits only normalized asserted evidence | installed E2E | `scripts/verify-installed-phase5.sh` | ❌ W0 | ⬜ pending |
-| 05-03-01 | 03 | 3 | VERI-08 | — | Human observations are separate from non-interactive automation | manual UAT | `$gsd-verify-work 5` | ❌ W0 | ⬜ pending |
+| 05-01-01 | 01 | 1 | VERI-07–08 | T-05-01 | Canonical artifacts name authorized adb proof and preserve external-Agent UAT as deferred | source assertions | `rg -n "authorized.*adb|VERI-07|VERI-08|defer" .planning/PROJECT.md .planning/REQUIREMENTS.md .planning/ROADMAP.md .planning/STATE.md` | ✅ context / ❌ reconciled docs | ⬜ pending |
+| 05-01-02 | 01 | 1 | VERI-01–03, VERI-07–08 | T-05-02 | Existing focused coverage is mapped exactly without false completeness claims | audit + unit + compile | `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin` | ✅ tests / ❌ matrix | ⬜ pending |
+| 05-02-01 | 02 | 2 | VERI-04–07 | T-05-04, T-05-05, T-05-07 | Exact API/device/function inventory, fixed fixtures, no dynamic evaluation, typed failures preserve state | shell syntax + structural checks | `bash -n scripts/verify-installed-phase5.sh` | ❌ Wave 0 | ⬜ pending |
+| 05-02-02 | 02 | 2 | VERI-04–07 | T-05-04–T-05-09 | The action runs the full verifier exactly once; automated verification inspects only its normalized report | installed E2E + report inspection | `test -f .planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md &amp;&amp; rg -n "Final status|PASS" .planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md` | ❌ Wave 0 | ⬜ pending |
+| 05-03-01 | 03 | 3 | VERI-07–08 | T-05-10–T-05-12 | Canonical pending UAT separates human judgment from the non-interactive verifier | artifact structure | `test -f .planning/phases/05-verify-end-to-end/05-UAT.md &amp;&amp; rg -n "pending|Diagnostics|stable ID" .planning/phases/05-verify-end-to-end/05-UAT.md` | ❌ planned artifact | ⬜ pending |
+| 05-04-01 | 04 | 4 | VERI-07–08 | T-05-13–T-05-15 | Executor drives adb; human records five explicit visual results and external-Agent proof stays deferred | blocking human checkpoint + artifact inspection | `rg -n "status: complete|result: pass" .planning/phases/05-verify-end-to-end/05-UAT.md` after all five human passes | ❌ depends on 05-03 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -72,12 +73,12 @@ No new test framework or shared fixture library is required.
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verification or explicit manual-only justification.
-- [ ] Sampling continuity: no three consecutive tasks without automated verification.
+- [x] All six planned tasks/checkpoints have `<automated>` verification or an explicit human-judgment checkpoint.
+- [x] Sampling continuity: no three consecutive tasks lack automated verification.
 - [ ] Wave 0 produces the verifier, matrix, and report artifacts.
-- [ ] No watch-mode flags are used.
+- [x] No watch-mode flags are used.
 - [ ] Feedback latency remains below 10 minutes for the complete gate.
 - [ ] One clean full run completes without retry.
-- [ ] `nyquist_compliant: true` and `wave_0_complete: true` are set after plans and Wave 0 are finalized.
+- [x] `nyquist_compliant: true` reflects complete planning-time task coverage; `wave_0_complete` remains false until execution creates the verifier, matrix, and report.
 
-**Approval:** pending
+**Approval:** ready for execution; runtime gates remain pending.
