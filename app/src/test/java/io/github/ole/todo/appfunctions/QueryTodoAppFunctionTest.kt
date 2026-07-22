@@ -66,6 +66,15 @@ class QueryTodoAppFunctionTest {
         assertEquals(listOf("todos", "count"), wrapper.required)
         assertTrue(wrapper.properties.getValue("todos").description.contains("full", ignoreCase = true))
         assertTrue(wrapper.properties.getValue("count").description.contains("todos.size"))
+
+        val search = requiredMetadata(SEARCH_ID)
+        assertEquals(listOf("query"), search.parameters.map { it.name })
+        assertTrue(search.parameters.single().isRequired)
+        assertTrue(search.parameters.single().description.contains("literal", ignoreCase = true))
+        val searchResponse = search.response.valueType as AppFunctionReferenceTypeMetadata
+        assertEquals(response.referenceDataType, searchResponse.referenceDataType)
+        assertTrue(packagedMetadata.contains("literal Unicode-aware partial description"))
+        assertTrue(packagedMetadata.contains("pending and completed Todos"))
     }
 
     @Test
@@ -110,6 +119,39 @@ class QueryTodoAppFunctionTest {
         assertEquals(listOf(existing.todoId), rows.map { it.id })
         assertEquals("2026-07-21", rows.single().dueDate.toString())
         assertFalse(rows.single().completed)
+    }
+
+    @Test
+    fun `generated search returns both states in canonical full snapshots`() = runBlocking {
+        val later = create("Plan STRASSE launch", "2026-07-23")
+        val completed = create("Straße duplicate", "2026-07-20")
+        success(execute(COMPLETE_ID, mapOf("todoId" to completed.todoId)))
+        val pending = create("Straße duplicate", "2026-07-20")
+        create("Unmatched", "2026-07-19")
+
+        val result = success(execute(SEARCH_ID, mapOf("query" to "  strasse  ")))
+        val todos = checkNotNull(result.getAppFunctionDataList("todos")).map { it.toResult() }
+
+        assertEquals(
+            listOf(pending.todoId, completed.todoId).sorted() + later.todoId,
+            todos.map(TodoFunctionResult::todoId),
+        )
+        assertEquals(todos.size, result.getInt("count"))
+        assertEquals(listOf(false, true).sorted(), todos.take(2).map(TodoFunctionResult::completed).sorted())
+        assertEquals(listOf("2026-07-20", "2026-07-20", "2026-07-23"), todos.map(TodoFunctionResult::dueDate))
+    }
+
+    @Test
+    fun `generated search returns empty wrapper and blank typed error without mutation`() = runBlocking {
+        val existing = create("Untouched", "2026-07-21")
+        val empty = success(execute(SEARCH_ID, mapOf("query" to "missing")))
+        assertEquals(emptyList<AppFunctionData>(), checkNotNull(empty.getAppFunctionDataList("todos")))
+        assertEquals(0, empty.getInt("count"))
+
+        val response = execute(SEARCH_ID, mapOf("query" to " \t\n "))
+        assertTrue(response is ExecuteAppFunctionResponse.Error)
+        assertTrue((response as ExecuteAppFunctionResponse.Error).error is AppFunctionInvalidArgumentException)
+        assertEquals(listOf(existing.todoId), application.todoRepository.observeTodos().first().map { it.id })
     }
 
     private suspend fun create(description: String, dueDate: String): TodoFunctionResult =
@@ -158,5 +200,6 @@ class QueryTodoAppFunctionTest {
         const val CREATE_ID = "${PREFIX}createTodo"
         const val COMPLETE_ID = "${PREFIX}completeTodo"
         const val LIST_BEFORE_ID = "${PREFIX}listTodosBefore"
+        const val SEARCH_ID = "${PREFIX}searchTodos"
     }
 }

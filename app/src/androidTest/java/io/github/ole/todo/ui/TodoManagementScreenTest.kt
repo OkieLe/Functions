@@ -380,6 +380,85 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
     }
 
+    @Test
+    fun agentSearchShowsSanitizedCountWithoutChangingPendingOrCompletedRows() {
+        val rawQuery = "private needle"
+        val dao = FakeTodoDao(
+            listOf(
+                entity("pending-search-id", "private needle pending"),
+                entity("completed-search-id", "PRIVATE NEEDLE completed", completed = true),
+            ),
+        )
+        val repository = TodoRepository(dao)
+        setTodoContent(repository)
+
+        runBlocking { repository.searchTodos(rawQuery) }
+
+        composeRule.onNodeWithText("Agent searchTodos found 2 Todos").assertIsDisplayed()
+        composeRule.onNodeWithText(rawQuery, substring = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("todo_pending-search-id").assertIsDisplayed()
+        composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
+        composeRule.onNodeWithText("PRIVATE NEEDLE completed").assertDoesNotExist()
+        composeRule.onNodeWithTag("agent_highlight_pending-search-id").assertDoesNotExist()
+        assertEquals(listOf("completed-search-id", "pending-search-id").sorted(), dao.currentRows().map(TodoEntity::id).sorted())
+    }
+
+    @Test
+    fun invalidAgentSearchShowsActionableInputFreeFeedbackWithoutRowEffects() {
+        val rawQuery = " \t\n "
+        val dao = FakeTodoDao(listOf(entity("existing-search-id", "Existing")))
+        val repository = TodoRepository(dao)
+        setTodoContent(repository)
+
+        runBlocking {
+            try {
+                repository.searchTodos(rawQuery)
+            } catch (_: IllegalArgumentException) {
+                // The App Function boundary translates this domain failure for the caller.
+            }
+        }
+
+        composeRule.onNodeWithText("Agent searchTodos requires a nonblank query").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_existing-search-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("agent_highlight_existing-search-id").assertDoesNotExist()
+        assertEquals(0, dao.searchReads)
+    }
+
+    @Test
+    fun backToBackAgentSearchFeedbackRemainsSequential() {
+        val repository = TodoRepository(FakeTodoDao(listOf(entity("search-id", "Needle"))))
+        setTodoContent(repository)
+
+        runBlocking {
+            repository.searchTodos("needle")
+            try {
+                repository.searchTodos("  ")
+            } catch (_: IllegalArgumentException) {
+                // The invalid outcome is still delivered to the active UI.
+            }
+        }
+
+        composeRule.onNodeWithText("Agent searchTodos found 1 Todo").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodes(hasText("Agent searchTodos requires a nonblank query"))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Agent searchTodos requires a nonblank query").assertIsDisplayed()
+        composeRule.onNodeWithTag("agent_highlight_search-id").assertDoesNotExist()
+    }
+
+    @Test
+    fun newScreenDoesNotReplayPriorSearchFeedback() {
+        val repository = TodoRepository(FakeTodoDao(listOf(entity("search-id", "Needle"))))
+        runBlocking { repository.searchTodos("needle") }
+
+        setTodoContent(repository)
+
+        composeRule.onNodeWithText("Agent searchTodos found 1 Todo").assertDoesNotExist()
+        composeRule.onNodeWithTag("todo_search-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("agent_highlight_search-id").assertDoesNotExist()
+    }
+
     private fun setTodoContent(dao: FakeTodoDao) {
         setTodoContent(TodoRepository(dao))
     }
@@ -395,6 +474,8 @@ class TodoManagementScreenTest {
 
     private class FakeTodoDao(initial: List<TodoEntity>) : TodoDao {
         private val rows = MutableStateFlow(initial.sortedWith(ENTITY_ORDER))
+        var searchReads: Int = 0
+            private set
 
         override fun observeAll(): Flow<List<TodoEntity>> = rows
 
@@ -409,6 +490,11 @@ class TodoManagementScreenTest {
 
         override suspend fun listPendingBefore(exclusiveDate: String): List<TodoEntity> =
             rows.value.filter { !it.completed && it.dueDate < exclusiveDate }
+
+        override suspend fun listAllOrdered(): List<TodoEntity> {
+            searchReads += 1
+            return rows.value
+        }
 
         override suspend fun update(todo: TodoEntity): Int {
             if (rows.value.none { it.id == todo.id }) return 0

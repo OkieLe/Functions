@@ -77,6 +77,48 @@ class TodoQueryRepositoryTest {
         assertEquals(listOf("existing"), dao.currentRows().map(TodoEntity::id))
     }
 
+    @Test
+    fun `search includes both states duplicates and preserves canonical order`() = withDatabase { database ->
+        val dao = database.todoDao()
+        listOf(
+            entity("later", "Plan RELEASE notes", "2026-07-23"),
+            entity("same-b", "release duplicate", "2026-07-20", completed = true),
+            entity("same-a", "Release duplicate", "2026-07-20"),
+            entity("unmatched", "Something else", "2026-07-19"),
+        ).forEach { dao.insert(it) }
+
+        val matches = TodoRepository(dao).searchTodos("  ReLeAsE  ")
+
+        assertEquals(listOf("same-a", "same-b", "later"), matches.map(Todo::id))
+        assertEquals(listOf(false, true, false), matches.map(Todo::completed))
+        assertEquals(4, dao.count())
+    }
+
+    @Test
+    fun `search returns empty success and treats internal whitespace and symbols literally`() =
+        withDatabase { database ->
+            val dao = database.todoDao()
+            dao.insert(entity("literal", "Keep  50%_\\\tline\nnext", "2026-07-21"))
+            val repository = TodoRepository(dao)
+
+            assertEquals(listOf("literal"), repository.searchTodos("  50%_\\\tline\nnext  ").map(Todo::id))
+            assertEquals(emptyList<Todo>(), repository.searchTodos("50X"))
+            assertEquals(1, dao.count())
+        }
+
+    @Test
+    fun `blank search is rejected before candidate read and preserves rows`() = runBlocking {
+        val dao = RecordingTodoDao(listOf(entity("existing", "Existing", "2026-07-21")))
+        val repository = TodoRepository(dao)
+
+        assertThrows(InvalidSearchQuery::class.java) {
+            runBlocking { repository.searchTodos(" \t\n ") }
+        }
+
+        assertEquals(0, dao.searchReads)
+        assertEquals(listOf("existing"), dao.currentRows().map(TodoEntity::id))
+    }
+
     private fun withDatabase(block: suspend (TodoDatabase) -> Unit) = runBlocking {
         val database = TodoDatabase.open(context, newDatabaseName())
         try {
@@ -94,6 +136,8 @@ class TodoQueryRepositoryTest {
         private val rows = MutableStateFlow(initial.sortedWith(ENTITY_ORDER))
         var deadlineReads: Int = 0
             private set
+        var searchReads: Int = 0
+            private set
 
         override fun observeAll(): Flow<List<TodoEntity>> = rows
 
@@ -109,6 +153,11 @@ class TodoQueryRepositoryTest {
         override suspend fun listPendingBefore(exclusiveDate: String): List<TodoEntity> {
             deadlineReads += 1
             return rows.value.filter { !it.completed && it.dueDate < exclusiveDate }
+        }
+
+        override suspend fun listAllOrdered(): List<TodoEntity> {
+            searchReads += 1
+            return rows.value
         }
 
         override suspend fun update(todo: TodoEntity): Int {
