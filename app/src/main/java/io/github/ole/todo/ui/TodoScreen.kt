@@ -76,7 +76,10 @@ import kotlin.math.roundToLong
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodoScreen(viewModel: TodoViewModel) {
+fun TodoScreen(
+    viewModel: TodoViewModel,
+    onOpenDiagnostics: () -> Unit = {},
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -164,6 +167,20 @@ fun TodoScreen(viewModel: TodoViewModel) {
                         text = androidx.compose.ui.res.stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,
                     )
+                },
+                actions = {
+                    val diagnosticsLabel = androidx.compose.ui.res.stringResource(
+                        R.string.open_diagnostics,
+                    )
+                    IconButton(
+                        onClick = onOpenDiagnostics,
+                        modifier = Modifier
+                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                            .semantics { contentDescription = diagnosticsLabel }
+                            .testTag("open_diagnostics"),
+                    ) {
+                        Text("ⓘ", style = MaterialTheme.typography.titleLarge)
+                    }
                 },
             )
         },

@@ -19,10 +19,26 @@ class MainActivity : ComponentActivity() {
             val todoViewModel: TodoViewModel = viewModel(
                 factory = TodoViewModelFactory(application),
             )
+            val diagnosticsViewModel: DiagnosticsViewModel = viewModel(
+                factory = DiagnosticsViewModelFactory(application),
+            )
             TodoTheme {
-                TodoScreen(viewModel = todoViewModel)
+                TodoApp(
+                    todoViewModel = todoViewModel,
+                    diagnosticsViewModel = diagnosticsViewModel,
+                )
             }
         }
+    }
+}
+
+private class DiagnosticsViewModelFactory(
+    private val application: TodoApplication,
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        require(modelClass.isAssignableFrom(DiagnosticsViewModel::class.java))
+        return DiagnosticsViewModel(application.invocationHistoryRepository) as T
     }
 }
 
