@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 05
 current_phase_name: Verify End to End
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-07-22T08:00:17.738Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-07-22T08:08:56.291Z"
 last_activity: 2026-07-22
 last_activity_desc: Phase 05 Plan 01 completed
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 22
-  completed_plans: 20
+  completed_plans: 21
   percent: 80
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 ## Current Position
 
 Phase: 05 (Verify End to End) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-07-22 — Phase 05 Plan 01 completed
 
@@ -77,6 +77,7 @@ Progress: [█████████████████░░░] 19/22 p
 | Phase 04 P05 | 11min | 2 tasks | 4 files |
 | Phase 05 P01 | 10min | 2 tasks | 6 files |
 | Phase 05 P02 | 31min | 2 tasks | 4 files |
+| Phase 05 P03 | 4min | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -136,6 +137,9 @@ Recent decisions affecting current work:
 - [Phase 05]: Treat nonzero installed shell exits as expected typed-failure transport only when exact documented category or platform code is present. — This preserves fail-closed infrastructure behavior while validating Android shell's typed-error contract.
 - [Phase 05]: Verify fresh installation by checking package absence after uninstall. — Device uninstall prose varies, while package state is the authoritative precondition.
 - [Phase 05]: Preserve the earlier development-attempt disclosure in normalized evidence. — A passing fresh-install sequence must not be presented as the only development attempt.
+- [Phase 05]: Reuse the fixed Plan 05-02 lifecycle fixture and D-06 order while requiring a separate fresh installation for visual UAT. — Machine and human evidence tell the same auditable story without sharing state.
+- [Phase 05]: Keep all five human observations pending until Plan 05-04 and preserve intended external-Agent proof as deferred. — Checklist preparation cannot substitute for human judgment or external-Agent integration.
+- [Phase 05]: Do not mark VERI-08 complete when preparing its checklist. — Only explicit Plan 05-04 human passes may close the requirement.
 
 ### Pending Todos
 
@@ -156,6 +160,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T07:59:55.826Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-07-22T08:08:56.287Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None
