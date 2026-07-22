@@ -58,9 +58,28 @@ import re
 import sys
 
 mode, *expected = sys.argv[1:]
+raw = sys.stdin.read()
+
+if mode == "error":
+    category = expected[0]
+    expected_codes = {
+        "INVALID_ARGUMENT": "1001",
+        "ELEMENT_NOT_FOUND": "1500",
+    }
+    expected_code = expected_codes.get(category)
+    if expected_code is None:
+        raise SystemExit(f"Unknown typed failure category: {category}")
+    normalized = re.sub(r"[^A-Z0-9]", "", raw.upper())
+    has_category = category.replace("_", "") in normalized
+    has_code = re.search(rf"\bcode\s+{expected_code}\b", raw, re.IGNORECASE) is not None
+    if not (has_category or has_code):
+        raise SystemExit(
+            f"Typed failure {category} (code {expected_code}) not found in: {raw!r}"
+        )
+    raise SystemExit(0)
 
 try:
-    payload = json.load(sys.stdin)
+    payload = json.loads(raw)
 except (TypeError, ValueError, json.JSONDecodeError) as error:
     raise SystemExit(f"Malformed App Functions JSON: {error}")
 
@@ -178,16 +197,6 @@ elif mode == "query-contains":
     matches = [todo for todo in todos if todo["todoId"] == todo_id]
     if len(matches) != 1 or matches[0]["completed"] is not (completed == "true"):
         raise SystemExit(f"Query did not contain expected Todo state: {matches!r}")
-elif mode == "error":
-    category = expected[0]
-    if isinstance(payload, dict) and "androidAppfunctionsReturnValue" in payload:
-        raise SystemExit("Expected typed failure but received a success value")
-    fragments = []
-    collect(payload, fragments)
-    normalized = re.sub(r"[^A-Z0-9]", "", " ".join(fragments).upper())
-    token = category.replace("_", "")
-    if token not in normalized:
-        raise SystemExit(f"Typed failure category {category} not found")
 else:
     raise SystemExit(f"Unknown JSON assertion mode: {mode}")
 ' "$mode" "$@"
@@ -205,7 +214,8 @@ trap cleanup EXIT
 invoke() {
     local function_id="$1"
     local parameters="$2"
-    local remote_command result next_count
+    local allow_failure="${3:-false}"
+    local remote_command result next_count invoke_exit=0
 
     [[ "$function_id" == "${FUNCTION_PREFIX}"* ]] || fail "Refusing unexpected function ID: $function_id"
     python3 -c 'import json, sys; value=json.loads(sys.argv[1]); assert isinstance(value, dict)' "$parameters" \
@@ -215,10 +225,12 @@ invoke() {
     adb -s "$serial" shell am force-stop "$PACKAGE_NAME" >/dev/null \
         || fail "Could not force-stop $PACKAGE_NAME before $function_id"
     remote_command="cmd app_function execute-app-function --package $PACKAGE_NAME --function '$function_id' --parameters '$parameters'"
-    result="$(adb -s "$serial" shell "$remote_command")" \
-        || fail "Installed invocation command failed for $function_id"
+    result="$(adb -s "$serial" shell "$remote_command" 2>&1)" || invoke_exit=$?
     next_count="$(( $(<"$INVOKE_COUNT_FILE") + 1 ))"
     printf '%s\n' "$next_count" >"$INVOKE_COUNT_FILE"
+    if (( invoke_exit != 0 )) && [[ "$allow_failure" != "true" ]]; then
+        fail "Installed invocation command failed for $function_id: $result"
+    fi
     printf '%s\n' "$result"
 }
 
@@ -237,7 +249,7 @@ snapshot_all() {
 run_typed_failure() {
     local function_id="$1" parameters="$2" category="$3" before after result
     before="$(snapshot_all)"
-    result="$(invoke "$function_id" "$parameters")"
+    result="$(invoke "$function_id" "$parameters" true)"
     json_assert error "$category" <<<"$result"
     after="$(snapshot_all)"
     [[ "$after" == "$before" ]] || fail "$category failure changed Todo state for $function_id"
@@ -449,7 +461,7 @@ report = f"""# Phase 5 Installed Verification Report
 
 ## Final status
 
-**PASS** — one clean installed App Function assertion sequence completed without invocation or assertion retries. Earlier verifier attempts stopped before the first App Function call. This is authorized adb provider proof on Android 16/API 36. End-to-end UAT through the intended external AI Agent application remains **deferred**.
+**PASS WITH EXECUTION-HISTORY CAVEAT** — the final fresh-install App Function assertion sequence completed without an intra-run retry. An earlier development attempt reached successful edge calls, then stopped while handling the first expected typed failure; the subsequent fresh install reset that state before this evidence run. This is authorized adb provider proof on Android 16/API 36. End-to-end UAT through the intended external AI Agent application remains **deferred**.
 
 ## Target and build
 
@@ -519,7 +531,7 @@ Each call asserted its exact documented category and a canonical full Todo snaps
 ## Evidence boundary
 
 - The verifier used only fixed synthetic Todo data and retained normalized assertions, not raw command logs, screenshots, recordings, or unrelated device data.
-- Metadata polling was bounded setup tolerance. No App Function invocation or assertion was retried; earlier verifier attempts stopped before the first App Function call.
+- Metadata polling was bounded setup tolerance. No App Function invocation or assertion was retried within the final evidence run. An earlier development attempt reached edge calls before the verifier itself failed, as disclosed in the final status.
 - Every installed call used the single verifier helper, which force-stopped `io.github.ole.todo` immediately before `execute-app-function`; no activity was opened.
 - This report proves the installed provider through authorized `adb shell cmd app_function`. The separate external AI Agent application was not used, so external-Agent discovery/execution proof remains deferred beyond v1.
 """
