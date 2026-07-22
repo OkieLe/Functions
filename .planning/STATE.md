@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 05
 current_phase_name: Verify End to End
-status: executing
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-07-22T08:08:56.291Z"
+status: verifying
+stopped_at: Completed 05-04-PLAN.md
+last_updated: "2026-07-22T08:29:46.146Z"
 last_activity: 2026-07-22
-last_activity_desc: Phase 05 Plan 01 completed
+last_activity_desc: Phase 05 Plan 04 completed
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 22
-  completed_plans: 21
-  percent: 80
+  completed_plans: 22
+  percent: 100
 ---
 
 # Project State
@@ -28,12 +28,12 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 
 ## Current Position
 
-Phase: 05 (Verify End to End) — EXECUTING
+Phase: 05 (Verify End to End) — VERIFYING
 Plan: 4 of 4
-Status: Ready to execute
-Last activity: 2026-07-22 — Phase 05 Plan 01 completed
+Status: Phase complete — ready for verification
+Last activity: 2026-07-22 — Phase 05 Plan 04 completed
 
-Progress: [█████████████████░░░] 19/22 plans (86%)
+Progress: [████████████████████] 22/22 plans (100%)
 
 ## Performance Metrics
 
@@ -78,6 +78,7 @@ Progress: [█████████████████░░░] 19/22 p
 | Phase 05 P01 | 10min | 2 tasks | 6 files |
 | Phase 05 P02 | 31min | 2 tasks | 4 files |
 | Phase 05 P03 | 4min | 1 tasks | 3 files |
+| Phase 05 P04 | 8min | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -140,6 +141,7 @@ Recent decisions affecting current work:
 - [Phase 05]: Reuse the fixed Plan 05-02 lifecycle fixture and D-06 order while requiring a separate fresh installation for visual UAT. — Machine and human evidence tell the same auditable story without sharing state.
 - [Phase 05]: Keep all five human observations pending until Plan 05-04 and preserve intended external-Agent proof as deferred. — Checklist preparation cannot substitute for human judgment or external-Agent integration.
 - [Phase 05]: Do not mark VERI-08 complete when preparing its checklist. — Only explicit Plan 05-04 human passes may close the requirement.
+- [Phase 05]: Close VERI-07 and VERI-08 at the approved authorized-adb boundary only; intended external-Agent UAT remains deferred. — All installed assertions and five human-visible checkpoints passed, but authorized adb does not prove privileges or behavior of the separate intended Agent application.
 
 ### Pending Todos
 
@@ -160,6 +162,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T08:08:56.287Z
-Stopped at: Completed 05-03-PLAN.md
+Last session: 2026-07-22T08:29:28.846Z
+Stopped at: Completed 05-04-PLAN.md
 Resume file: None

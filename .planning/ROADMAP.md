@@ -15,7 +15,7 @@ Functions Todo will grow through five vertical MVP phases. The first phase prove
 - [x] **Phase 2: Manage by Stable ID** - Complete, reschedule, and delete Todos deterministically through either entry point. (completed 2026-07-21)
 - [x] **Phase 3: Find and List** - Recover stable IDs through exact deadline and partial-description queries. (completed 2026-07-22)
 - [x] **Phase 4: Discover and Diagnose** - Expose the complete Agent-readable contract with persistent invocation evidence. (completed 2026-07-22)
-- [ ] **Phase 5: Verify End to End** - Prove the repository, UI, installed provider, cold starts, typed failures, and authorized adb caller boundary without claiming deferred external-Agent UAT.
+- [x] **Phase 5: Verify End to End** - Prove the repository, UI, installed provider, cold starts, typed failures, and authorized adb caller boundary without claiming deferred external-Agent UAT. (completed 2026-07-22)
 
 ## Phase Details
 
@@ -173,7 +173,7 @@ Plans:
   4. Authorized `adb shell cmd app_function` discovers and invokes all six functions on API 36 and receives the documented structured results and typed errors; intended external-AI-Agent UAT remains explicitly deferred.
   5. Every mutation made through the authorized App Functions shell caller becomes visible in the Todo UI, and all six lifecycle calls become visible with stable-ID continuity in diagnostics.
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans complete
 
 Plans:
 
@@ -191,7 +191,7 @@ Plans:
 
 **Wave 4** *(blocking human checkpoint after Wave 3)*
 
-- [ ] 05-04-PLAN.md — Conduct and record the final Todo and Diagnostics visual UAT
+- [x] 05-04-PLAN.md — Conduct and record the final Todo and Diagnostics visual UAT
 
 ## Progress
 
@@ -204,4 +204,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
 | 4. Discover and Diagnose | 5/5 | Complete    | 2026-07-22 |
-| 5. Verify End to End | 3/4 | In Progress|  |
+| 5. Verify End to End | 4/4 | Complete   | 2026-07-22 |
