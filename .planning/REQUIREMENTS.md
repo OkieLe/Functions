@@ -47,10 +47,10 @@
 - [x] **QURY-02**: `listTodosBefore` returns each matching Todo's stable ID, full description, due date, and completion status.
 - [x] **QURY-03**: `listTodosBefore` returns results in deterministic due-date-then-ID order.
 - [x] **QURY-04**: `listTodosBefore` rejects an invalid calendar date with an App Function invalid-argument error.
-- [ ] **QURY-05**: An Agent can invoke `searchTodos(query)` to perform case-insensitive partial matching against Todo descriptions.
-- [ ] **QURY-06**: `searchTodos` includes both pending and completed matching Todos.
-- [ ] **QURY-07**: `searchTodos` returns each matching Todo's stable ID, full description, due date, and completion status in deterministic due-date-then-ID order.
-- [ ] **QURY-08**: `searchTodos` rejects a blank query with an App Function invalid-argument error.
+- [x] **QURY-05**: An Agent can invoke `searchTodos(query)` to perform case-insensitive partial matching against Todo descriptions.
+- [x] **QURY-06**: `searchTodos` includes both pending and completed matching Todos.
+- [x] **QURY-07**: `searchTodos` returns each matching Todo's stable ID, full description, due date, and completion status in deterministic due-date-then-ID order.
+- [x] **QURY-08**: `searchTodos` rejects a blank query with an App Function invalid-argument error.
 - [x] **QURY-09**: Query functions return a successful empty list when no Todos match.
 
 ### Diagnostics
@@ -137,10 +137,10 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | QURY-02 | Phase 3 | Complete |
 | QURY-03 | Phase 3 | Complete |
 | QURY-04 | Phase 3 | Complete |
-| QURY-05 | Phase 3 | Pending |
-| QURY-06 | Phase 3 | Pending |
-| QURY-07 | Phase 3 | Pending |
-| QURY-08 | Phase 3 | Pending |
+| QURY-05 | Phase 3 | Complete |
+| QURY-06 | Phase 3 | Complete |
+| QURY-07 | Phase 3 | Complete |
+| QURY-08 | Phase 3 | Complete |
 | QURY-09 | Phase 3 | Complete |
 | DIAG-01 | Phase 4 | Pending |
 | DIAG-02 | Phase 4 | Pending |

@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 3
 current_phase_name: Find and List
-status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-07-22T01:53:47.855Z"
+status: verifying
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-07-22T02:07:25.638Z"
 last_activity: 2026-07-22
 last_activity_desc: Completed 03-01 typed deadline query and live proof
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 13
-  completed_plans: 12
-  percent: 40
+  completed_plans: 13
+  percent: 60
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 
 Phase: 3 — Find and List
 Plan: 02 of 02
-Status: In Progress
+Status: Phase complete — ready for verification
 Last activity: 2026-07-22 — Completed 03-01 typed deadline query and live proof
 
 Progress: [█████████░] 92%
@@ -67,6 +67,7 @@ Progress: [█████████░] 92%
 | Phase 02 P02 | 6 min | 3 tasks | 10 files |
 | Phase 02 P03 | 10 min | 3 tasks | 9 files |
 | Phase 03 P01 | 29 min | 3 tasks | 14 files |
+| Phase 03 P02 | 9 min | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Validate and canonicalize the exclusive deadline before invoking one fixed bound Room query, preserving storage-owned due-date-then-ID order.
 - [Phase 03]: Represent live query proof as closed operation/outcome values that cannot carry caller input or Todo IDs.
 - [Phase 03]: Queue query feedback independently from mutation feedback and acknowledge it only after the existing polite snackbar finishes.
+- [Phase 03]: Normalize search text with NFC, Android ICU full default case fold, then NFC before literal contains matching.
+- [Phase 03]: Read all search candidates through one fixed due-date-then-ID Room query and preserve storage order during in-process filtering.
+- [Phase 03]: Reuse the replay-zero sanitized query event and snackbar pipeline without carrying raw input, IDs, or row presentation state.
 
 ### Pending Todos
 
@@ -123,6 +127,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T01:52:16.241Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-07-22T02:07:25.634Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
