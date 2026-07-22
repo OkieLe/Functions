@@ -19,7 +19,7 @@ created: 2026-07-22
 |----------|-------|
 | **Framework** | JUnit 4, Robolectric/App Functions testing, AndroidX Test/Room, Compose UI Test, and installed `adb` verifier |
 | **Config file** | `app/build.gradle.kts`, `gradle/libs.versions.toml`, and KSP configuration |
-| **Quick run command** | `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :app:testDebugUnitTest` |
+| **Quick run command** | `JAVA_HOME=/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home ./gradlew :app:testDebugUnitTest` (API 36 Robolectric requires Java 21) |
 | **Full suite command** | `scripts/verify-installed-phase5.sh` (internally runs unit, connected, assemble, fresh install, and installed assertions exactly once for final evidence) |
 | **Estimated runtime** | ~5–10 minutes including emulator execution |
 
@@ -38,8 +38,8 @@ created: 2026-07-22
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 05-01-01 | 01 | 1 | VERI-07–08 | T-05-01 | Canonical artifacts name authorized adb proof and preserve external-Agent UAT as deferred | source assertions | `rg -n "authorized.*adb|VERI-07|VERI-08|defer" .planning/PROJECT.md .planning/REQUIREMENTS.md .planning/ROADMAP.md .planning/STATE.md` | ✅ context / ❌ reconciled docs | ⬜ pending |
-| 05-01-02 | 01 | 1 | VERI-01–03, VERI-07–08 | T-05-02 | Existing focused coverage is mapped exactly without false completeness claims | audit + unit + compile | `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin` | ✅ tests / ❌ matrix | ⬜ pending |
+| 05-01-01 | 01 | 1 | VERI-07–08 | T-05-01 | Canonical artifacts name authorized adb proof and preserve external-Agent UAT as deferred | source assertions | `rg -n "authorized.*adb|VERI-07|VERI-08|defer" .planning/PROJECT.md .planning/REQUIREMENTS.md .planning/ROADMAP.md .planning/STATE.md` | ✅ reconciled docs | ✅ green |
+| 05-01-02 | 01 | 1 | VERI-01–03, VERI-07–08 | T-05-02 | Existing focused coverage is mapped exactly without false completeness claims | audit + unit + compile | `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin` | ✅ tests and matrix | ✅ green |
 | 05-02-01 | 02 | 2 | VERI-04–07 | T-05-04, T-05-05, T-05-07 | Exact API/device/function inventory, fixed fixtures, no dynamic evaluation, typed failures preserve state | shell syntax + structural checks | `bash -n scripts/verify-installed-phase5.sh` | ❌ Wave 0 | ⬜ pending |
 | 05-02-02 | 02 | 2 | VERI-04–07 | T-05-04–T-05-09 | The action runs the full verifier exactly once; automated verification inspects only its normalized report | installed E2E + report inspection | `test -f .planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md &amp;&amp; rg -n "Final status|PASS" .planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md` | ❌ Wave 0 | ⬜ pending |
 | 05-03-01 | 03 | 3 | VERI-07–08 | T-05-10–T-05-12 | Canonical pending UAT separates human judgment from the non-interactive verifier | artifact structure | `test -f .planning/phases/05-verify-end-to-end/05-UAT.md &amp;&amp; rg -n "pending|Diagnostics|stable ID" .planning/phases/05-verify-end-to-end/05-UAT.md` | ❌ planned artifact | ⬜ pending |
@@ -52,7 +52,7 @@ created: 2026-07-22
 ## Wave 0 Requirements
 
 - [ ] `scripts/verify-installed-phase5.sh` — installed API 36 proof for VERI-04–07 under the approved `adb` boundary.
-- [ ] `.planning/phases/05-verify-end-to-end/05-TEST-MATRIX.md` — exact VERI-01–08 traceability.
+- [x] `.planning/phases/05-verify-end-to-end/05-TEST-MATRIX.md` — exact VERI-01–08 traceability.
 - [ ] `.planning/phases/05-verify-end-to-end/05-INSTALLED-REPORT.md` — normalized evidence from one clean run.
 
 No new test framework or shared fixture library is required.
