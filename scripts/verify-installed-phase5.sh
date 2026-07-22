@@ -313,10 +313,13 @@ printf 'Running the one clean Phase 5 Gradle/device gate...\n' >&2
 unit_counts="$(test_counts app/build/test-results/testDebugUnitTest)"
 connected_counts="$(test_counts app/build/outputs/androidTest-results/connected)"
 
-if uninstall_output="$(adb -s "$serial" uninstall "$PACKAGE_NAME" 2>&1)"; then
-    grep -Fq 'Success' <<<"$uninstall_output" || fail "Uninstall did not report success"
-else
-    grep -Fq 'Unknown package' <<<"$uninstall_output" || fail "Could not establish a fresh install: $uninstall_output"
+uninstall_output="$(adb -s "$serial" uninstall "$PACKAGE_NAME" 2>&1)" || true
+package_path_exit=0
+package_path_output="$(adb -s "$serial" shell pm path "$PACKAGE_NAME" 2>&1)" || package_path_exit=$?
+grep -Fq 'package:' <<<"$package_path_output" \
+    && fail "Could not establish a fresh install: $uninstall_output"
+if (( package_path_exit != 0 )) && [[ -n "$package_path_output" ]]; then
+    fail "Could not verify package removal: $package_path_output"
 fi
 install_output="$(adb -s "$serial" install "$APK_PATH")" || fail "Fresh APK installation failed"
 grep -Fq 'Success' <<<"$install_output" || fail "Fresh installation did not report success"
@@ -446,7 +449,7 @@ report = f"""# Phase 5 Installed Verification Report
 
 ## Final status
 
-**PASS** — one clean, unretried full gate completed. This is authorized adb provider proof on Android 16/API 36. End-to-end UAT through the intended external AI Agent application remains **deferred**.
+**PASS** — one clean installed App Function assertion sequence completed without invocation or assertion retries. Earlier verifier attempts stopped before the first App Function call. This is authorized adb provider proof on Android 16/API 36. End-to-end UAT through the intended external AI Agent application remains **deferred**.
 
 ## Target and build
 
@@ -516,7 +519,7 @@ Each call asserted its exact documented category and a canonical full Todo snaps
 ## Evidence boundary
 
 - The verifier used only fixed synthetic Todo data and retained normalized assertions, not raw command logs, screenshots, recordings, or unrelated device data.
-- Metadata polling was bounded setup tolerance. No App Function invocation or assertion was retried.
+- Metadata polling was bounded setup tolerance. No App Function invocation or assertion was retried; earlier verifier attempts stopped before the first App Function call.
 - Every installed call used the single verifier helper, which force-stopped `io.github.ole.todo` immediately before `execute-app-function`; no activity was opened.
 - This report proves the installed provider through authorized `adb shell cmd app_function`. The separate external AI Agent application was not used, so external-Agent discovery/execution proof remains deferred beyond v1.
 """
