@@ -176,7 +176,7 @@ class TodoScreenTest {
     }
 
     companion object {
-        private val TODAY: LocalDate = LocalDate.of(2026, 7, 21)
+        private val TODAY: LocalDate = LocalDate.now()
         private val ENTITY_ORDER = compareBy<TodoEntity>({ it.dueDate }, { it.id })
 
         private fun entity(id: String, description: String, date: LocalDate) = TodoEntity(
