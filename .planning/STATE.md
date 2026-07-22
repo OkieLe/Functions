@@ -6,14 +6,14 @@ current_phase: 04
 current_phase_name: Discover and Diagnose
 status: executing
 stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-07-22T03:52:44.941Z"
+last_updated: "2026-07-22T04:16:33.411Z"
 last_activity: 2026-07-22
 last_activity_desc: Phase 04 execution started
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 18
-  completed_plans: 14
+  completed_plans: 15
   percent: 60
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 ## Current Position
 
 Phase: 04 (Discover and Diagnose) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-07-22 — Phase 04 execution started
 
@@ -70,6 +70,7 @@ Progress: [██████░░░░] 60%
 | Phase 03 P01 | 29 min | 3 tasks | 14 files |
 | Phase 03 P02 | 9 min | 2 tasks | 14 files |
 | Phase 04 P01 | 7 min | 2 tasks | 5 files |
+| Phase 04 P02 | 21 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Reuse the replay-zero sanitized query event and snackbar pipeline without carrying raw input, IDs, or row presentation state.
 - [Phase 04]: Order the authoritative catalog and generated inventory as create, complete, delete, change due date, list before, then search. — One deterministic order serves discovery tests and the human Contract reference.
 - [Phase 04]: Keep all Agent-visible semantics in compile-time constants that also populate immutable UI descriptors. — The generated metadata and in-app reference cannot silently diverge.
+- [Phase 04]: Capture immutable invocation drafts at typed provider entry before validation or normalization. — Exact raw values and entry timestamps must be fixed before repository canonicalization.
+- [Phase 04]: Keep Todo writes and audit writes separate while making each audit aggregate one Room transaction. — Preserves established event timing while preventing partial audit children.
+- [Phase 04]: Use closed function, status, and error identities while persisting stable names. — Makes provider coverage exhaustive and durable values human-readable.
 
 ### Pending Todos
 
@@ -131,6 +135,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T03:52:22.342Z
+Last session: 2026-07-22T04:15:58.717Z
 Stopped at: Completed 04-01-PLAN.md
 Resume file: None
