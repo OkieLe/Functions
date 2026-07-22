@@ -385,17 +385,17 @@ suspend fun searchTodos(query: String): TodoQueryResult = try {
 |---|-------|---------|---------------|
 | — | None. All implementation-shaping claims were verified against locked project artifacts, current source/generated artifacts, or official Android/SQLite/Kotlin documentation. | — | — |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should the query event model include an origin field?**
    - What we know: these repository methods currently exist specifically for App Functions, while existing creation/mutation methods allow both USER and APP_FUNCTION origins. [VERIFIED: current source and Phase 3 boundary]
    - What's unclear: whether future UI-only query reuse is expected before v2. [VERIFIED: no such requirement exists]
-   - Recommendation: include `TodoQueryOrigin.APP_FUNCTION` only if repository reuse consistency is valued; otherwise model events as explicitly Agent-query events. Do not add a UI query feature. [VERIFIED: scope-preserving recommendation]
+   - **RESOLVED:** Use the query-specific event model already selected by the plans, without an origin field or unnecessary UI-query scope. The repository methods are Agent-query operations in this phase, and no direct UI query feature is added. [VERIFIED: scope-preserving plan outcome]
 
 2. **Should search use `CaseMap.fold()` (API 29) or `UCharacter.foldCase` (API 24)?**
    - What we know: both are available below minSdk 36 and support full string folding; `CaseMap.Fold.apply` directly documents locale independence. [CITED: CaseMap.Fold and UCharacter references]
    - What's unclear: nothing material for runtime support. [VERIFIED: project minSdk]
-   - Recommendation: use `CaseMap.fold().apply` for the clearest contract and test it through Robolectric SDK 36. [CITED: CaseMap.Fold reference]
+   - **RESOLVED:** Use `CaseMap.fold().apply` for the locale-independent full-fold contract and test it through Robolectric SDK 36. [CITED: CaseMap.Fold reference]
 
 ## Environment Availability
 
