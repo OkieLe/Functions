@@ -205,3 +205,36 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
 | 4. Discover and Diagnose | 5/5 | Complete    | 2026-07-22 |
 | 5. Verify End to End | 4/4 | Complete    | 2026-07-22 |
+
+### Phase 05.1: Address milestone audit tech debt (INSERTED)
+
+**Goal:** The milestone's recorded provider tech debt is closed through atomic audited App Function execution, deterministic privacy-safe UI coverage, and explicit foreground Android 16 evidence, while separate external-Agent and real TalkBack proof remain named residual boundaries.
+**Requirements**: HARD-01, HARD-02, HARD-03, HARD-04
+**Depends on:** Phase 5
+**Success Criteria** (what must be TRUE):
+
+  1. Successful create, complete, reschedule, and delete calls commit Todo state and success audit together, while all six generated functions preserve the locked audit-failure contract and publish replay-zero effects only after commit.
+  2. Todo grouping, post-create reveal, light/dark behavior, duplicate-description targeting, and UI semantics are deterministic without exposing raw IDs outside intentional display/copy surfaces.
+  3. One fresh API 36 installation completes every blocking foreground authorized-`adb` and human configuration check with explicit recorded observations and no false external-Agent or TalkBack claim.
+  4. Phase 1–4 validation metadata is reconciled only to retained evidence, the original Phase 5 `PASS WITH EXECUTION-HISTORY CAVEAT` report remains unchanged, Phase 05.1 verifies, and a fresh milestone audit retains only genuine residual debt.
+
+**Plans:** 5 plans
+
+Plans:
+
+**Wave 1**
+
+- [ ] 05.1-01-PLAN.md — Make six-function execution atomic, typed, fail-closed, and post-commit observable
+- [ ] 05.1-02-PLAN.md — Harden calendar, grouped reveal, theme, semantics, and duplicate-targeting UI coverage
+
+**Wave 2** *(blocked on Waves 1 plans)*
+
+- [ ] 05.1-03-PLAN.md — Build the foreground API 36 verifier and explicit observation contract
+
+**Wave 3** *(blocking human checkpoint after Wave 2)*
+
+- [ ] 05.1-04-PLAN.md — Execute and record the complete blocking foreground and configuration matrix
+
+**Wave 4** *(blocked on human matrix completion)*
+
+- [ ] 05.1-05-PLAN.md — Reconcile validation evidence, verify Phase 05.1, and refresh the milestone audit
