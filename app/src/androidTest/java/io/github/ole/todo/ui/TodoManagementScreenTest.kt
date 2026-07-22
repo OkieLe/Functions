@@ -283,6 +283,66 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText("Agent rescheduled Agent target").assertIsDisplayed()
     }
 
+    @Test
+    fun agentDeadlineQueryShowsSanitizedCountWithoutChangingRowsAndDoesNotReplay() {
+        val rawDeadline = "2026-07-22"
+        val dao = FakeTodoDao(
+            listOf(
+                entity(
+                    id = "before-id",
+                    description = "Before deadline",
+                    dueDate = LocalDate.of(2026, 7, 20),
+                ),
+                entity(
+                    id = "boundary-id",
+                    description = "On boundary",
+                    dueDate = LocalDate.of(2026, 7, 22),
+                ),
+            ),
+        )
+        val repository = TodoRepository(dao)
+        setTodoContent(repository)
+
+        runBlocking { repository.listTodosBefore(rawDeadline) }
+
+        composeRule.onNodeWithText("Agent listTodosBefore found 1 Todo").assertIsDisplayed()
+        composeRule.onNodeWithText(rawDeadline, substring = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("todo_before-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_boundary-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("agent_highlight_before-id").assertDoesNotExist()
+        assertEquals(listOf("before-id", "boundary-id"), dao.currentRows().map(TodoEntity::id))
+
+        setTodoContent(repository)
+
+        composeRule.onNodeWithText("Agent listTodosBefore found 1 Todo").assertDoesNotExist()
+        composeRule.onNodeWithTag("todo_before-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_boundary-id").assertIsDisplayed()
+    }
+
+    @Test
+    fun invalidAgentDeadlineShowsActionableInputFreeFeedbackWithoutRowEffects() {
+        val invalidDeadline = "2026-02-30"
+        val dao = FakeTodoDao(listOf(entity("existing-id", "Existing")))
+        val repository = TodoRepository(dao)
+        setTodoContent(repository)
+
+        runBlocking {
+            try {
+                repository.listTodosBefore(invalidDeadline)
+            } catch (_: IllegalArgumentException) {
+                // The App Function boundary translates this domain failure for the caller.
+            }
+        }
+
+        composeRule.onNodeWithText(
+            "Agent listTodosBefore requires a valid ISO YYYY-MM-DD date",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText(invalidDeadline, substring = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("todo_existing-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
+        assertEquals(listOf("existing-id"), dao.currentRows().map(TodoEntity::id))
+    }
+
     private fun setTodoContent(dao: FakeTodoDao) {
         setTodoContent(TodoRepository(dao))
     }
@@ -309,6 +369,9 @@ class TodoManagementScreenTest {
 
         override suspend fun findById(todoId: String): TodoEntity? =
             rows.value.singleOrNull { it.id == todoId }
+
+        override suspend fun listPendingBefore(exclusiveDate: String): List<TodoEntity> =
+            rows.value.filter { !it.completed && it.dueDate < exclusiveDate }
 
         override suspend fun update(todo: TodoEntity): Int {
             if (rows.value.none { it.id == todo.id }) return 0
