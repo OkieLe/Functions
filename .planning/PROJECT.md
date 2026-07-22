@@ -28,10 +28,11 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 - ✓ Query App Function calls return structured successes or actionable invalid-argument errors, with deterministic due-date-then-ID results — Phase 3.
 - ✓ A persistent invocation history records each App Function name, exact inputs, outcome or typed error, and timestamp across process restarts — Phase 4.
 - ✓ A developer can inspect newest-first invocation details and the complete shared six-function contract in the Android diagnostics UI — Phase 4.
+- ✓ Installed end-to-end verification through authorized `adb shell cmd app_function` covers all six functions, documented results and errors, closed-activity execution, and visible Todo/Diagnostics evidence on Android 16/API 36 — Phase 5, with the retained execution-history caveat.
 
 ### Active
 
-- [ ] Installed end-to-end verification through authorized `adb shell cmd app_function` covers all six functions, documented results and errors, closed-activity execution, and visible Todo/Diagnostics evidence on Android 16/API 36.
+- None for the completed v1 provider boundary. End-to-end UAT through the intended external AI Agent remains deferred beyond this milestone.
 
 ### Out of Scope
 
@@ -78,7 +79,7 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 | Own query selection and due-date-then-ID ordering in Room, then apply NFC/full Unicode case-folded literal search without reordering candidates | Query results must be deterministic while matching Unicode descriptions consistently | ✓ Deadline and search semantics validated in Phase 3 |
 | Return query results through one `TodoQueryResult` wrapper containing full Todo snapshots and count | Both query functions need one stable, typed result shape that exposes IDs | ✓ Installed calls validated in Phase 3 |
 | Carry only closed operation/outcome values through replay-0 query feedback | Live proof must be visible without retaining caller inputs, Todo IDs, or row presentation state | ✓ Live feedback and no-replay behavior validated in Phase 3 |
-| Use authorized `adb shell cmd app_function` as the Phase 5 caller boundary | The repository can prove the installed provider on API 36 without misrepresenting an unavailable separate Agent application | ◻ Phase 5 verification in progress; intended external-Agent UAT remains deferred |
+| Use authorized `adb shell cmd app_function` as the Phase 5 caller boundary | The repository can prove the installed provider on API 36 without misrepresenting an unavailable separate Agent application | ✓ Phase 5 installed and human-visible verification passed with its execution-history caveat; intended external-Agent UAT remains deferred |
 
 ## Evolution
 
@@ -98,4 +99,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-22 after Phase 4*
+*Last updated: 2026-07-22 after Phase 5*
