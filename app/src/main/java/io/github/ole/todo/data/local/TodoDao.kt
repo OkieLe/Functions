@@ -29,6 +29,9 @@ interface TodoDao {
     )
     suspend fun listPendingBefore(exclusiveDate: String): List<TodoEntity>
 
+    @Query("SELECT * FROM todos ORDER BY dueDate ASC, id ASC")
+    suspend fun listAllOrdered(): List<TodoEntity>
+
     @Update
     suspend fun update(todo: TodoEntity): Int
 

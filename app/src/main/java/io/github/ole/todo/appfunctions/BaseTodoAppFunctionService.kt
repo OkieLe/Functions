@@ -8,6 +8,7 @@ import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
 import io.github.ole.todo.TodoApplication
 import io.github.ole.todo.domain.TodoCreationOrigin
+import io.github.ole.todo.domain.InvalidSearchQuery
 import io.github.ole.todo.domain.TodoMutationOrigin
 import io.github.ole.todo.domain.TodoNotFound
 import io.github.ole.todo.domain.TodoRepository
@@ -60,6 +61,28 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
     } catch (error: TodoValidationException) {
         throw AppFunctionInvalidArgumentException(
             error.message ?: "listTodosBefore requires a valid ISO YYYY-MM-DD calendar date",
+        )
+    }
+
+    /** Searches Todo descriptions using literal Unicode-aware partial matching. */
+    @AppFunction
+    @AppFunctionInstruction(
+        "Searches pending and completed Todos by literal Unicode-aware partial description. " +
+            "Matching is case-insensitive, accent-sensitive, and locale-independent. " +
+            "Returns full Todo details including stable IDs in due date then ID order; " +
+            "no matches is a successful empty result.",
+    )
+    suspend fun searchTodos(
+        @AppFunctionInstruction(
+            "Nonblank literal partial-description query; only leading and trailing whitespace is ignored.",
+        )
+        query: String,
+    ): @AppFunctionInstruction("The ordered full Todo snapshots and their count.")
+    TodoQueryResult = try {
+        repository.searchTodos(query).toQueryResult()
+    } catch (error: InvalidSearchQuery) {
+        throw AppFunctionInvalidArgumentException(
+            error.message ?: "searchTodos requires a nonblank query",
         )
     }
 

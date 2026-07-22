@@ -105,7 +105,17 @@ fun TodoScreen(viewModel: TodoViewModel) {
                 )
                 TodoQueryOutcome.InvalidQuery -> null
             }
-            TodoQueryOperation.SEARCH_TODOS -> null
+            TodoQueryOperation.SEARCH_TODOS -> when (val outcome = effect.outcome) {
+                is TodoQueryOutcome.Success -> androidx.compose.ui.res.pluralStringResource(
+                    R.plurals.agent_search_todos_found,
+                    outcome.count,
+                    outcome.count,
+                )
+                TodoQueryOutcome.InvalidQuery -> androidx.compose.ui.res.stringResource(
+                    R.string.agent_search_todos_invalid_query,
+                )
+                TodoQueryOutcome.InvalidDate -> null
+            }
         }
     }
     var showAddSheet by remember { mutableStateOf(false) }

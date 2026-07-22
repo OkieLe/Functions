@@ -56,3 +56,5 @@ class TodoNotFound(val todoId: String) :
     NoSuchElementException("Todo not found for ID: $todoId")
 
 class InvalidDescription : TodoValidationException("Description must not be blank")
+
+class InvalidSearchQuery : TodoValidationException("Search query must not be blank")

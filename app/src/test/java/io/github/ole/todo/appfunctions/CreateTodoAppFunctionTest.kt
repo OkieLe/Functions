@@ -159,6 +159,7 @@ class CreateTodoAppFunctionTest {
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#changeTodoDueDate",
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#deleteTodo",
             "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#listTodosBefore",
+            "io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos",
         )
     }
 }

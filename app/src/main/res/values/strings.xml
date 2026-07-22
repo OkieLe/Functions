@@ -49,4 +49,9 @@
         <item quantity="other">Agent listTodosBefore found %1$d Todos</item>
     </plurals>
     <string name="agent_list_todos_before_invalid_date">Agent listTodosBefore requires a valid ISO YYYY-MM-DD date</string>
+    <plurals name="agent_search_todos_found">
+        <item quantity="one">Agent searchTodos found %1$d Todo</item>
+        <item quantity="other">Agent searchTodos found %1$d Todos</item>
+    </plurals>
+    <string name="agent_search_todos_invalid_query">Agent searchTodos requires a nonblank query</string>
 </resources>

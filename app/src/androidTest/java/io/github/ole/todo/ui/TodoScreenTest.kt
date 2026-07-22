@@ -158,6 +158,8 @@ class TodoScreenTest {
         override suspend fun listPendingBefore(exclusiveDate: String): List<TodoEntity> =
             rows.value.filter { !it.completed && it.dueDate < exclusiveDate }
 
+        override suspend fun listAllOrdered(): List<TodoEntity> = rows.value
+
         override suspend fun update(todo: TodoEntity): Int {
             if (rows.value.none { it.id == todo.id }) return 0
             rows.value = rows.value

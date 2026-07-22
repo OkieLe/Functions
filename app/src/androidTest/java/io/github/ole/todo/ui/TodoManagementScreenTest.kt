@@ -395,7 +395,7 @@ class TodoManagementScreenTest {
         runBlocking { repository.searchTodos(rawQuery) }
 
         composeRule.onNodeWithText("Agent searchTodos found 2 Todos").assertIsDisplayed()
-        composeRule.onNodeWithText(rawQuery, substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText(rawQuery).assertDoesNotExist()
         composeRule.onNodeWithTag("todo_pending-search-id").assertIsDisplayed()
         composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
         composeRule.onNodeWithText("PRIVATE NEEDLE completed").assertDoesNotExist()

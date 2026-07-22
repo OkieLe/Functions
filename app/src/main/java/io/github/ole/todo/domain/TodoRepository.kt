@@ -128,4 +128,28 @@ class TodoRepository(
         )
         return todos
     }
+
+    suspend fun searchTodos(query: String): List<Todo> {
+        val canonicalQuery = query.trim()
+        if (canonicalQuery.isBlank()) {
+            mutableQueryEvents.emit(
+                TodoQueryEvent(
+                    operation = TodoQueryOperation.SEARCH_TODOS,
+                    outcome = TodoQueryOutcome.InvalidQuery,
+                ),
+            )
+            throw InvalidSearchQuery()
+        }
+
+        val todos = todoDao.listAllOrdered()
+            .map { it.toDomain() }
+            .filter { todo -> TodoSearchText.contains(todo.description, canonicalQuery) }
+        mutableQueryEvents.emit(
+            TodoQueryEvent(
+                operation = TodoQueryOperation.SEARCH_TODOS,
+                outcome = TodoQueryOutcome.Success(todos.size),
+            ),
+        )
+        return todos
+    }
 }
