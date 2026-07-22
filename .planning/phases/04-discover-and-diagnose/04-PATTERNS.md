@@ -1,8 +1,8 @@
 # Phase 4: Discover and Diagnose - Pattern Map
 
 **Mapped:** 2026-07-22
-**Files analyzed:** 27 proposed new/modified files
-**Analogs found:** 25 / 27
+**Files analyzed:** 25 proposed new/modified files
+**Analogs found:** 23 / 25
 **Dispatch:** generic-agent workaround for `gsd-pattern-mapper` (typed agent dispatch unavailable)
 
 ## File Classification
@@ -13,9 +13,7 @@
 | `app/src/main/java/io/github/ole/todo/appfunctions/TodoFunctionContract.kt` | model/config | transform | `TodoFunctionResult.kt`, lines 7-24; `BaseTodoAppFunctionService.kt`, lines 25-35 | role-match |
 | `app/src/main/java/io/github/ole/todo/appfunctions/TodoFunctionResult.kt` | transport model | transform | same file, lines 7-24 | exact |
 | `app/src/main/java/io/github/ole/todo/appfunctions/TodoQueryResult.kt` | transport model | transform | same file, lines 7-20 | exact |
-| `app/src/main/java/io/github/ole/todo/data/local/InvocationEntity.kt` | persistence model | CRUD | `TodoEntity.kt`, lines 9-32 | exact-role |
-| `app/src/main/java/io/github/ole/todo/data/local/InvocationInputEntity.kt` | persistence model | CRUD | `TodoEntity.kt`, lines 9-18 | role-match |
-| `app/src/main/java/io/github/ole/todo/data/local/InvocationResultTodoEntity.kt` | persistence model | CRUD | `TodoEntity.kt`, lines 9-32 | exact-role |
+| `app/src/main/java/io/github/ole/todo/data/local/InvocationEntities.kt` | persistence models | CRUD | `TodoEntity.kt`, lines 9-32 | exact-role |
 | `app/src/main/java/io/github/ole/todo/data/local/InvocationDao.kt` | store/DAO | CRUD + streaming | `TodoDao.kt`, lines 11-44 | exact-role |
 | `app/src/main/java/io/github/ole/todo/data/local/TodoDatabase.kt` | database config/migration | migration | same file, lines 8-26 | exact baseline |
 | `app/src/main/java/io/github/ole/todo/diagnostics/InvocationModels.kt` | domain/UI model | transform | `TodoRepository.kt`, lines 33-35; `TodoFunctionResult.kt`, lines 20-24 | role-match |
@@ -32,7 +30,7 @@
 | `app/schemas/io.github.ole.todo.data.local.TodoDatabase/2.json` | generated schema artifact | migration | `.../1.json` | exact baseline |
 | `app/src/test/java/io/github/ole/todo/appfunctions/TodoContractMetadataTest.kt` | test | request-response + metadata | `QueryTodoAppFunctionTest.kt`, lines 31-78 and 178-204 | exact-role |
 | `app/src/test/java/io/github/ole/todo/appfunctions/AppFunctionInvocationAuditTest.kt` | test | request-response + CRUD | `QueryTodoAppFunctionTest.kt`, lines 31-48 and 157-196 | exact-role |
-| `app/src/test/java/io/github/ole/todo/diagnostics/InvocationPresentationTest.kt` | test | transform | no direct formatter-test analog | no analog |
+| `app/src/test/java/io/github/ole/todo/ui/InvocationPresentationTest.kt` | test | transform | no direct formatter-test analog | no analog |
 | `app/src/androidTest/java/io/github/ole/todo/data/TodoDatabaseMigrationTest.kt` | test | migration | no existing migration test; `TodoPersistenceTest.kt`, lines 70-110 is partial | partial |
 | `app/src/androidTest/java/io/github/ole/todo/data/InvocationPersistenceTest.kt` | test | file-I/O + CRUD | `TodoPersistenceTest.kt`, lines 70-110 | exact-role |
 | `app/src/androidTest/java/io/github/ole/todo/ui/DiagnosticsScreenTest.kt` | test | event-driven UI | `TodoScreenTest.kt`, lines 34-46 and 118-137 | exact-role |
@@ -155,7 +153,7 @@ Reuse the inventory plus packaged-XML assertions for exact six-function parity. 
 
 ### Structured Room invocation aggregate
 
-**Apply to:** all three invocation entities, `InvocationDao.kt`, `TodoDatabase.kt`, `InvocationModels.kt`, `InvocationHistoryRepository.kt`, `TodoApplication.kt`, schema 2, persistence/migration tests
+**Apply to:** the consolidated `InvocationEntities.kt`, `InvocationDao.kt`, `TodoDatabase.kt`, `InvocationModels.kt`, `InvocationHistoryRepository.kt`, `TodoApplication.kt`, schema 2, persistence/migration tests
 
 **Entity and explicit mapper pattern** (`TodoEntity.kt`, lines 9-32):
 

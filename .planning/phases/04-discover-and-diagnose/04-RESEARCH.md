@@ -165,9 +165,7 @@ app/src/main/java/io/github/ole/todo/
 │   └── TodoQueryResult.kt                # existing ordered query wrapper
 ├── data/local/
 │   ├── TodoDatabase.kt                   # schema v2 + MIGRATION_1_2
-│   ├── InvocationEntity.kt               # parent event/status/error/count
-│   ├── InvocationInputEntity.kt          # exact ordered name/value fields
-│   ├── InvocationResultTodoEntity.kt     # ordered full Todo snapshots
+│   ├── InvocationEntities.kt             # parent, ordered input/result children, aggregate relation
 │   └── InvocationDao.kt                  # transactional aggregate + newest-first Flow
 ├── diagnostics/
 │   ├── InvocationHistoryRepository.kt    # audit write/read boundary and mapping
@@ -421,17 +419,19 @@ Factor the repeated control flow, but keep mappings explicit enough that each fu
 |---|---|---|---|
 | A1 | An installed debug build may currently contain stale indexed App Function metadata; ADB/device state was unavailable in the research sandbox. | Runtime State Inventory | Low for planning; Phase 5 must reinstall and inspect authoritative platform state. |
 
-## Open Questions
+## Open Questions — RESOLVED
 
 1. **What should happen if audit persistence itself fails after a Todo mutation commits?**
    - What we know: required successful and typed-failure paths must persist complete audit rows; Room can make the audit aggregate internally atomic. `[VERIFIED: requirements]` `[CITED: https://developer.android.com/reference/kotlin/androidx/room/Transaction]`
    - What's unclear: the product does not define a typed caller-facing category for local audit-storage failure, and wrapping existing repository operations in an outer transaction risks changing replay-zero event timing. `[VERIFIED: CONTEXT.md and TodoRepository.kt]`
    - Recommendation: persist before returning/rethrowing; let unexpected storage failure fail the App Function rather than falsely return an audited success, but do not invent a documented business error category. Test all normal success/failure paths and audit aggregate rollback. Leave disk-corruption/exhaustion semantics outside v1 unless implementation exposes a safe existing internal-error mapping. `[VERIFIED: design recommendation]`
+   - **RESOLVED:** Phase 4 adopts the recommendation. Audit-storage failures remain infrastructure failures; they are not converted into INVALID_ARGUMENT, ELEMENT_NOT_FOUND, or any new documented business category. Normal success and documented typed-failure paths persist before return/rethrow, while aggregate-write rollback is tested independently.
 
 2. **Does “every attempt” include requests rejected by generated transport before an annotated method begins?**
    - What we know: the six service methods can record exact, successfully decoded parameters plus all existing domain/typed failures. The generated bridge handles function lookup and parameter decoding before method entry. `[VERIFIED: generated TodoAppFunctionService.kt inspection]`
    - What's unclear: no user decision requires replacing/intercepting the generated bridge, and doing so would fight the alpha10 provider architecture. `[VERIFIED: CONTEXT.md]`
    - Recommendation: define Phase 4 automated acceptance around every invocation that reaches one of the six typed service methods, including all documented invalid-argument/not-found outcomes. Leave malformed transport/unknown-function platform failures to Phase 5 observation rather than hand-writing a service bridge. `[CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionServiceEntryPoint]`
+   - **RESOLVED:** Phase 4 audits decoded calls that reach one of the six provider methods, including every documented invalid-argument and element-not-found path. Transport decode failures and unknown-function failures that occur before method entry remain platform behavior observed in Phase 5; Phase 4 does not replace the generated bridge.
 
 ## Environment Availability
 

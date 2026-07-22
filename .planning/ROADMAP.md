@@ -135,13 +135,29 @@ Plans:
   4. A user can open an in-app contract reference that matches the advertised metadata.
   5. All functions remain available for execution while no activity is open.
 
-**Plans**: 3 plans
+**Plans**: 5 plans
 
 Plans:
 
-- [ ] 04-01: Finalize alpha10 metadata, instructions, serializable DTOs, and global service contract
-- [ ] 04-02: Persist success/failure invocation audits around all six functions
-- [ ] 04-03: Deliver diagnostics history and in-app function contract UI
+**Wave 1**
+
+- [ ] 04-01-PLAN.md — Publish one exhaustive six-function catalog through generated alpha10 metadata
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04-02-PLAN.md — Persist complete success and typed-failure audits at the provider boundary
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04-03-PLAN.md — Prove schema upgrade and process-persistent invocation integrity
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 04-04-PLAN.md — Deliver navigable reactive History rows and complete invocation details
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 04-05-PLAN.md — Integrate and verify the shared six-function Contract reference
 
 ### Phase 5: Verify End to End
 
@@ -175,5 +191,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
-| 4. Discover and Diagnose | 0/3 | Not started | - |
+| 4. Discover and Diagnose | 0/5 | Not started | - |
 | 5. Verify End to End | 0/3 | Not started | - |
