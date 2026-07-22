@@ -284,7 +284,7 @@ readonly APK_PATH="${1:-$DEFAULT_APK}"
 readonly REPORT_PATH="${2:-$DEFAULT_REPORT}"
 export JAVA_HOME="${JAVA_HOME:-$DEFAULT_JAVA_HOME}"
 [[ -x "$JAVA_HOME/bin/java" ]] || fail "Java 21 runtime not found at $JAVA_HOME"
-java_version_output="$($JAVA_HOME/bin/java -version 2>&1)" \
+java_version_output="$("$JAVA_HOME/bin/java" -version 2>&1)" \
     || fail "Could not inspect Java runtime at $JAVA_HOME"
 java_version="${java_version_output%%$'\n'*}"
 [[ "$java_version" == *'21.'* ]] || fail "Java 21 is required, found: $java_version"
