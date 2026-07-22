@@ -85,4 +85,5 @@ class TodoQueryReactiveTest {
 
         assertNull(replayed)
     }
+
 }

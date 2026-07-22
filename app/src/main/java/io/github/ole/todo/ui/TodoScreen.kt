@@ -64,6 +64,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ole.todo.R
 import io.github.ole.todo.domain.Todo
 import io.github.ole.todo.domain.TodoMutationOperation
+import io.github.ole.todo.domain.TodoQueryOperation
+import io.github.ole.todo.domain.TodoQueryOutcome
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -90,6 +92,22 @@ fun TodoScreen(viewModel: TodoViewModel) {
     val agentDeletedMessage = state.agentMutationEffect?.todo?.let {
         androidx.compose.ui.res.stringResource(R.string.agent_deleted_todo, it.description)
     }
+    val agentQueryMessage = state.agentQueryEffect?.let { effect ->
+        when (effect.operation) {
+            TodoQueryOperation.LIST_TODOS_BEFORE -> when (val outcome = effect.outcome) {
+                is TodoQueryOutcome.Success -> androidx.compose.ui.res.pluralStringResource(
+                    R.plurals.agent_list_todos_before_found,
+                    outcome.count,
+                    outcome.count,
+                )
+                TodoQueryOutcome.InvalidDate -> androidx.compose.ui.res.stringResource(
+                    R.string.agent_list_todos_before_invalid_date,
+                )
+                TodoQueryOutcome.InvalidQuery -> null
+            }
+            TodoQueryOperation.SEARCH_TODOS -> null
+        }
+    }
     var showAddSheet by remember { mutableStateOf(false) }
     var rescheduleTodo by remember { mutableStateOf<Todo?>(null) }
     var deleteTodo by remember { mutableStateOf<Todo?>(null) }
@@ -113,6 +131,12 @@ fun TodoScreen(viewModel: TodoViewModel) {
         }
         snackbarHostState.showSnackbar(message)
         viewModel.consumeAgentMutationEffect(effect)
+    }
+
+    LaunchedEffect(state.agentQueryEffect) {
+        val effect = state.agentQueryEffect ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(checkNotNull(agentQueryMessage))
+        viewModel.consumeAgentQueryEffect(effect)
     }
 
     val addTodoLabel = androidx.compose.ui.res.stringResource(R.string.add_todo)

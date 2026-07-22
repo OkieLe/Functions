@@ -284,7 +284,7 @@ class TodoManagementScreenTest {
     }
 
     @Test
-    fun agentDeadlineQueryShowsSanitizedCountWithoutChangingRowsAndDoesNotReplay() {
+    fun agentDeadlineQueryShowsSanitizedCountWithoutChangingRows() {
         val rawDeadline = "2026-07-22"
         val dao = FakeTodoDao(
             listOf(
@@ -312,11 +312,19 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithTag("agent_highlight_before-id").assertDoesNotExist()
         assertEquals(listOf("before-id", "boundary-id"), dao.currentRows().map(TodoEntity::id))
 
+    }
+
+    @Test
+    fun newScreenDoesNotReplayPriorDeadlineFeedback() {
+        val dao = FakeTodoDao(listOf(entity("existing-id", "Existing")))
+        val repository = TodoRepository(dao)
+        runBlocking { repository.listTodosBefore("2026-07-22") }
+
         setTodoContent(repository)
 
         composeRule.onNodeWithText("Agent listTodosBefore found 1 Todo").assertDoesNotExist()
-        composeRule.onNodeWithTag("todo_before-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_boundary-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_existing-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
     }
 
     @Test
@@ -341,6 +349,35 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithTag("todo_existing-id").assertIsDisplayed()
         composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
         assertEquals(listOf("existing-id"), dao.currentRows().map(TodoEntity::id))
+    }
+
+    @Test
+    fun backToBackAgentDeadlineFeedbackRemainsSequential() {
+        val repository = TodoRepository(
+            FakeTodoDao(listOf(entity("existing-id", "Existing"))),
+        )
+        setTodoContent(repository)
+
+        runBlocking {
+            repository.listTodosBefore("2026-07-22")
+            try {
+                repository.listTodosBefore("2026-02-30")
+            } catch (_: IllegalArgumentException) {
+                // The invalid outcome is still delivered to the active UI.
+            }
+        }
+
+        composeRule.onNodeWithText("Agent listTodosBefore found 1 Todo").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodes(
+                hasText("Agent listTodosBefore requires a valid ISO YYYY-MM-DD date"),
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(
+            "Agent listTodosBefore requires a valid ISO YYYY-MM-DD date",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithTag("todo_existing-id").assertIsDisplayed()
+        composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
     }
 
     private fun setTodoContent(dao: FakeTodoDao) {
