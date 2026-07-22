@@ -135,7 +135,7 @@ Plans:
   4. A user can open an in-app contract reference that matches the advertised metadata.
   5. All functions remain available for execution while no activity is open.
 
-**Plans**: 2/5 plans executed
+**Plans**: 3/5 plans executed
 
 Plans:
 
@@ -149,7 +149,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04-03-PLAN.md — Prove schema upgrade and process-persistent invocation integrity
+- [x] 04-03-PLAN.md — Prove schema upgrade and process-persistent invocation integrity
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -191,5 +191,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Create and See | 7/7 | Complete    | 2026-07-21 |
 | 2. Manage by Stable ID | 4/4 | Complete    | 2026-07-21 |
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
-| 4. Discover and Diagnose | 2/5 | In Progress|  |
+| 4. Discover and Diagnose | 3/5 | In Progress|  |
 | 5. Verify End to End | 0/3 | Not started | - |

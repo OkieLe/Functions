@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 04
 current_phase_name: Discover and Diagnose
 status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-07-22T04:16:33.411Z"
+stopped_at: Completed 04-03-PLAN.md
+last_updated: "2026-07-22T04:28:11.226Z"
 last_activity: 2026-07-22
 last_activity_desc: Phase 04 execution started
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 18
-  completed_plans: 15
+  completed_plans: 16
   percent: 60
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 ## Current Position
 
 Phase: 04 (Discover and Diagnose) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-07-22 — Phase 04 execution started
 
@@ -71,6 +71,7 @@ Progress: [██████░░░░] 60%
 | Phase 03 P02 | 9 min | 2 tasks | 14 files |
 | Phase 04 P01 | 7 min | 2 tasks | 5 files |
 | Phase 04 P02 | 21 min | 3 tasks | 9 files |
+| Phase 04 P03 | 8 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,9 @@ Recent decisions affecting current work:
 - [Phase 04]: Capture immutable invocation drafts at typed provider entry before validation or normalization. — Exact raw values and entry timestamps must be fixed before repository canonicalization.
 - [Phase 04]: Keep Todo writes and audit writes separate while making each audit aggregate one Room transaction. — Preserves established event timing while preventing partial audit children.
 - [Phase 04]: Use closed function, status, and error identities while persisting stable names. — Makes provider coverage exhaustive and durable values human-readable.
+- [Phase 04]: Mirror exported schema 2 exactly in one explicit MIGRATION_1_2 and register it on every production open. — Existing user data must cross the upgrade without destructive fallback or schema drift.
+- [Phase 04]: Package committed Room schemas as androidTest assets so MigrationTestHelper validates the real upgrade contract. — The helper must create schema 1 and compare migrated schema 2 from authoritative exported JSON.
+- [Phase 04]: Align kotlinx-serialization-core to 1.8.1 for Room 2.8.4 migration tests. — Room's migration JSON serializer uses the 1.8.1 interface and otherwise fails at runtime on device.
 
 ### Pending Todos
 
@@ -135,6 +139,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T04:15:58.717Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-07-22T04:28:11.222Z
+Stopped at: Completed 04-03-PLAN.md
 Resume file: None
