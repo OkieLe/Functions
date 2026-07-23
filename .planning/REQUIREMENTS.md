@@ -90,15 +90,43 @@
 
 ## Traceability
 
-Roadmap phase mapping will be populated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| AOSP-01 | Phase 6 | Pending |
+| AOSP-02 | Phase 6 | Pending |
+| AOSP-03 | Phase 6 | Pending |
+| AOSP-04 | Phase 6 | Pending |
+| DISC-01 | Phase 7 | Pending |
+| DISC-02 | Phase 7 | Pending |
+| DISC-03 | Phase 7 | Pending |
+| DISC-04 | Phase 7 | Pending |
+| DISC-05 | Phase 7 | Pending |
+| FORM-01 | Phase 8 | Pending |
+| FORM-02 | Phase 8 | Pending |
+| FORM-03 | Phase 8 | Pending |
+| FORM-04 | Phase 8 | Pending |
+| FORM-05 | Phase 8 | Pending |
+| FORM-06 | Phase 8 | Pending |
+| EXEC-01 | Phase 9 | Pending |
+| EXEC-02 | Phase 9 | Pending |
+| EXEC-03 | Phase 9 | Pending |
+| EXEC-04 | Phase 9 | Pending |
+| EXEC-05 | Phase 9 | Pending |
+| EXEC-06 | Phase 9 | Pending |
+| HIST-01 | Phase 10 | Pending |
+| HIST-02 | Phase 10 | Pending |
+| HIST-03 | Phase 10 | Pending |
+| HIST-04 | Phase 10 | Pending |
+| HIST-05 | Phase 10 | Pending |
+| HIST-06 | Phase 10 | Pending |
+| VERI-01 | Phase 11 | Pending |
+| VERI-02 | Phase 11 | Pending |
+| VERI-03 | Phase 11 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 30 total
-- Mapped to phases: 0
-- Unmapped: 30
+- Mapped to phases: 30
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-07-23*
