@@ -2,11 +2,14 @@ package io.github.ole.todo.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
@@ -69,6 +72,32 @@ class TodoScreenTest {
         composeRule.onAllNodes(
             hasText("Overdue · ${formatDate(TODAY.minusDays(1))}"),
         ).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun groupedContentAndCreateControlRenderInLightAndDarkThemes() {
+        val dao = FakeTodoDao(
+            listOf(
+                entity("overdue", "Overdue themed", TODAY.minusDays(1)),
+                entity("today", "Today themed", TODAY),
+                entity("upcoming", "Upcoming themed", TODAY.plusDays(1)),
+                entity("completed", "Completed themed", TODAY, completed = true),
+            ),
+        )
+        val viewModel = TodoViewModel(TodoRepository(dao))
+
+        withLightAndDarkContent(
+            content = { darkTheme ->
+                TodoTheme(darkTheme = darkTheme, dynamicColor = false) {
+                    TodoScreen(viewModel = viewModel, calendar = TodoCalendar { TODAY })
+                }
+            },
+        ) {
+            assertVerticalOrder("Overdue", "Overdue themed", "Today", "Today themed", "Upcoming")
+            composeRule.onAllNodes(hasTestTag("todo_row")).assertCountEquals(3)
+            composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
+            composeRule.onNodeWithTag("add_todo_fab").assertIsDisplayed()
+        }
     }
 
     @Test
@@ -143,6 +172,11 @@ class TodoScreenTest {
         }
         return viewModel
     }
+
+    private fun withLightAndDarkContent(
+        content: @Composable (Boolean) -> Unit,
+        assertions: (Boolean) -> Unit,
+    ): Unit = error("Theme harness not implemented")
 
     private fun assertDirectCreateReveal(targetDate: LocalDate, description: String) {
         val dao = FakeTodoDao(

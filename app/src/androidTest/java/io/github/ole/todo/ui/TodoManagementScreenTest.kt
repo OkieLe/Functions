@@ -2,6 +2,7 @@ package io.github.ole.todo.ui
 
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assert
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDao
 import io.github.ole.todo.data.local.TodoEntity
@@ -261,6 +263,43 @@ class TodoManagementScreenTest {
     }
 
     @Test
+    fun duplicateCompletionAndViewIdRemainExactInLightAndDarkThemes() {
+        val dao = FakeTodoDao(
+            listOf(
+                entity("light-target-id", "Theme duplicate"),
+                entity("light-sibling-id", "Theme duplicate"),
+                entity("dark-target-id", "Theme duplicate"),
+                entity("dark-sibling-id", "Theme duplicate"),
+            ),
+        )
+        val viewModel = TodoViewModel(TodoRepository(dao))
+
+        withLightAndDarkContent(
+            content = { darkTheme ->
+                TodoTheme(darkTheme = darkTheme, dynamicColor = false) {
+                    TodoScreen(viewModel = viewModel)
+                }
+            },
+        ) { darkTheme ->
+            val prefix = if (darkTheme) "dark" else "light"
+            val targetId = "$prefix-target-id"
+            val siblingId = "$prefix-sibling-id"
+            composeRule.onAllNodes(isToggleable())
+                .get(pendingOrdinal(dao, targetId))
+                .performClick()
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                dao.currentRows().single { it.id == targetId }.completed
+            }
+            assertEquals(false, dao.currentRows().single { it.id == siblingId }.completed)
+
+            performRowAction(dao, siblingId, VIEW_ID_TAG)
+            composeRule.onNodeWithText(siblingId).assertIsDisplayed()
+            composeRule.onNodeWithText(targetId).assertDoesNotExist()
+            pressBack()
+        }
+    }
+
+    @Test
     fun agentRescheduleOfCompletedTodoExpandsRevealsHighlightsAndLeavesExpanded() {
         val dao = FakeTodoDao(
             listOf(entity("completed-agent-id", "Agent target", completed = true)),
@@ -476,6 +515,11 @@ class TodoManagementScreenTest {
             }
         }
     }
+
+    private fun withLightAndDarkContent(
+        content: @Composable (Boolean) -> Unit,
+        assertions: (Boolean) -> Unit,
+    ): Unit = error("Theme harness not implemented")
 
     private fun pendingOrdinal(dao: FakeTodoDao, todoId: String): Int = dao.currentRows()
         .filterNot(TodoEntity::completed)

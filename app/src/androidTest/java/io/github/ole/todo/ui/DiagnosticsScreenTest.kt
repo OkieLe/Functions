@@ -2,6 +2,7 @@ package io.github.ole.todo.ui
 
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -194,6 +195,38 @@ class DiagnosticsScreenTest {
         }
     }
 
+    @Test
+    fun historyDetailAndContractControlsRenderInLightAndDarkThemes() {
+        val rows = listOf(
+            invocation(
+                id = "theme-invocation",
+                function = "createTodo",
+                status = "SUCCESS",
+                capturedAtMillis = NOW_MILLIS,
+                inputs = listOf("description" to "Theme Todo", "dueDate" to "2026-08-04"),
+                resultCount = 1,
+            ),
+        )
+        val viewModel = diagnosticsViewModel(rows)
+
+        withLightAndDarkContent(
+            content = { darkTheme ->
+                TodoTheme(darkTheme = darkTheme, dynamicColor = false) {
+                    DiagnosticsScreen(viewModel = viewModel, onBack = {})
+                }
+            },
+        ) {
+            composeRule.onAllNodes(hasTestTag("invocation_row")).assertCountEquals(1)
+            composeRule.onAllNodes(hasTestTag("invocation_row")).get(0).performClick()
+            composeRule.onNodeWithTag("invocation_detail_sheet").assertIsDisplayed()
+            pressBack()
+            composeRule.onNodeWithTag("contract_tab").performClick()
+            composeRule.onAllNodes(hasTestTag(CONTRACT_CARD_TAG), useUnmergedTree = true)
+                .assertCountEquals(TodoFunctionContract.functions.size)
+            composeRule.onNodeWithTag("history_tab").performClick()
+        }
+    }
+
     private fun assertEmptyHistoryIsSelected() {
         composeRule.onNodeWithTag("history_tab").assertIsSelected()
         composeRule.onNodeWithTag("empty_history").assertIsDisplayed()
@@ -223,6 +256,11 @@ class DiagnosticsScreenTest {
             }
         }
     }
+
+    private fun withLightAndDarkContent(
+        content: @Composable (Boolean) -> Unit,
+        assertions: (Boolean) -> Unit,
+    ): Unit = error("Theme harness not implemented")
 
     private fun diagnosticsViewModel(invocations: List<InvocationWithDetails>) =
         DiagnosticsViewModel(
