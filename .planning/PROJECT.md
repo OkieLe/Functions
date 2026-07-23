@@ -4,7 +4,7 @@
 
 Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
 
-Phases 1 through 4 now expose the complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and an in-app diagnostics and contract reference UI. Phase 5 completes installed end-to-end provider verification through authorized `adb shell cmd app_function` on Android 16/API 36; end-to-end UAT through the intended external AI Agent remains explicitly deferred.
+Phases 1 through 4 expose the complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and an in-app diagnostics and contract reference UI. Phase 5 completes installed end-to-end provider verification through authorized `adb shell cmd app_function` on Android 16/API 36. Phase 05.1 closes the milestone's provider tech debt with atomic mutation/audit persistence, deterministic privacy-safe UI coverage, and a SHA-bound 16-row foreground/configuration UAT. End-to-end UAT through the intended external AI Agent and real TalkBack speech/focus proof remain explicitly deferred.
 
 ## Core Value
 
@@ -29,6 +29,9 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 - ✓ A persistent invocation history records each App Function name, exact inputs, outcome or typed error, and timestamp across process restarts — Phase 4.
 - ✓ A developer can inspect newest-first invocation details and the complete shared six-function contract in the Android diagnostics UI — Phase 4.
 - ✓ Installed end-to-end verification through authorized `adb shell cmd app_function` covers all six functions, documented results and errors, closed-activity execution, and visible Todo/Diagnostics evidence on Android 16/API 36 — Phase 5, with the retained execution-history caveat.
+- ✓ Successful Todo mutations and their invocation audits commit atomically, while typed failures remain caller-visible and auditable — Phase 05.1.
+- ✓ Foreground App Function feedback is privacy-safe, one-shot, non-replaying, and visibly recoverable after an invalid call — Phase 05.1.
+- ✓ Light/dark, portrait/landscape, large-font, keyboard, direct-retry, History, and six-function Contract surfaces passed the SHA-bound Android 16 human matrix — Phase 05.1.
 
 ### Active
 
@@ -80,6 +83,8 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 | Return query results through one `TodoQueryResult` wrapper containing full Todo snapshots and count | Both query functions need one stable, typed result shape that exposes IDs | ✓ Installed calls validated in Phase 3 |
 | Carry only closed operation/outcome values through replay-0 query feedback | Live proof must be visible without retaining caller inputs, Todo IDs, or row presentation state | ✓ Live feedback and no-replay behavior validated in Phase 3 |
 | Use authorized `adb shell cmd app_function` as the Phase 5 caller boundary | The repository can prove the installed provider on API 36 without misrepresenting an unavailable separate Agent application | ✓ Phase 5 installed and human-visible verification passed with its execution-history caveat; intended external-Agent UAT remains deferred |
+| Commit successful Todo mutations and invocation audits through one Room transaction | A caller-visible success must never outlive a missing or partial audit record | ✓ Forced-failure and full-suite evidence validated in Phase 05.1 |
+| Bind corrected human evidence to one fully tested APK SHA-256 | Failed attempts and corrected runs must remain distinguishable and reproducible | ✓ All 16 blocking foreground/configuration rows passed in Phase 05.1; external-Agent and real TalkBack proof remain residual |
 
 ## Evolution
 
@@ -99,4 +104,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-22 after Phase 5*
+*Last updated: 2026-07-23 after Phase 05.1*
