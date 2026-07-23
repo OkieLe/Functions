@@ -215,6 +215,10 @@ class DiagnosticsScreenTest {
             "contract_expand_indicator_${function.name}",
             useUnmergedTree = true,
         )
+        val icon = composeRule.onNodeWithTag(
+            "contract_expand_icon_${function.name}",
+            useUnmergedTree = true,
+        )
 
         setDiagnosticsContent(emptyList())
         composeRule.onNodeWithTag("contract_tab").performClick()
@@ -223,6 +227,12 @@ class DiagnosticsScreenTest {
             .assert(hasStateDescription("Collapsed"))
         indicator.assertIsDisplayed()
             .assertWidthIsEqualTo(32.dp)
+            .assertHeightIsEqualTo(24.dp)
+            .assertHasNoClickAction()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        icon.assertIsDisplayed()
+            .assertWidthIsEqualTo(24.dp)
             .assertHeightIsEqualTo(24.dp)
             .assertHasNoClickAction()
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
@@ -237,6 +247,12 @@ class DiagnosticsScreenTest {
             useUnmergedTree = true,
         ).assertExists()
         indicator.assertWidthIsEqualTo(32.dp)
+            .assertHeightIsEqualTo(24.dp)
+            .assertHasNoClickAction()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        icon.assertIsDisplayed()
+            .assertWidthIsEqualTo(24.dp)
             .assertHeightIsEqualTo(24.dp)
             .assertHasNoClickAction()
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
