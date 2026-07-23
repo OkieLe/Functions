@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 05.1
 current_phase_name: Address milestone audit tech debt
 status: executing
-stopped_at: Completed 05.1-02-PLAN.md
-last_updated: "2026-07-23T01:30:34.380Z"
+stopped_at: Completed 05.1-03-PLAN.md
+last_updated: "2026-07-23T01:49:48.069Z"
 last_activity: 2026-07-23
-last_activity_desc: Completed Phase 05.1 Plan 02 deterministic UI hardening
+last_activity_desc: Completed Phase 05.1 Plan 03 foreground evidence contract
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 27
-  completed_plans: 24
-  percent: 89
+  completed_plans: 25
+  percent: 93
 ---
 
 # Project State
@@ -29,17 +29,17 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 ## Current Position
 
 Phase: 05.1 (Address milestone audit tech debt) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
-Last activity: 2026-07-23 — Completed Phase 05.1 Plan 02 deterministic UI hardening
+Last activity: 2026-07-23 — Completed Phase 05.1 Plan 03 foreground evidence contract
 
-Progress: [██████████████████░░] 24/27 plans (89%)
+Progress: [███████████████████░] 25/27 plans (93%)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 24
+- Total plans completed: 25
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -82,6 +82,7 @@ Progress: [██████████████████░░] 24/27 p
 | Phase 05 P04 | 8min | 1 tasks | 3 files |
 | Phase 05.1 P01 | 13 min | 3 tasks | 7 files |
 | Phase 05.1 P02 | 17 min | 3 tasks | 6 files |
+| Phase 05.1 P03 | 12 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -151,6 +152,9 @@ Recent decisions affecting current work:
 - [Phase 05.1]: Read the production calendar once per TodoScreen composition and reuse that date for grouping and due-date presentation. — One value prevents grouping and overdue presentation from crossing a calendar boundary independently.
 - [Phase 05.1]: Use generic repeated semantics while retaining stable IDs only in lazy keys, callbacks, storage assertions, and deliberate detail/copy surfaces. — Privacy-safe compact rows still preserve exact mutation proof.
 - [Phase 05.1]: Exercise only explicit light and dark variants in automation. — Orientation, font scale, keyboard, and real TalkBack remain separate human evidence without a configuration cross-product.
+- [Phase 05.1]: Persist only synthetic stable IDs and prepared target metadata in temporary host state. — Separate one-call subcommands need exact handoff state without retaining raw App Function logs or unrelated device data.
+- [Phase 05.1]: Keep all human observations pending and both residual boundaries unresolved until their owning evidence runs. — Automation prepares deterministic calls but cannot certify perception, intended external-Agent behavior, or real TalkBack behavior.
+- [Phase 05.1]: Retain HARD-02 and HARD-03 as complete while HARD-01 and HARD-04 remain pending after preparation. — Plans 01 and 02 already completed the atomic-audit and deterministic-UI requirements; preparation must not roll them back or prematurely close later human/audit work.
 
 ### Pending Todos
 
@@ -175,6 +179,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-23T01:29:51.094Z
-Stopped at: Completed 05.1-02-PLAN.md
+Last session: 2026-07-23T01:48:58.652Z
+Stopped at: Completed 05.1-03-PLAN.md
 Resume file: None

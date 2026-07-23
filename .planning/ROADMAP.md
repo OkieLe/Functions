@@ -218,7 +218,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
   3. One fresh API 36 installation completes every blocking foreground authorized-`adb` and human configuration check with explicit recorded observations and no false external-Agent or TalkBack claim.
   4. Phase 1–4 validation metadata is reconciled only to retained evidence, the original Phase 5 `PASS WITH EXECUTION-HISTORY CAVEAT` report remains unchanged, Phase 05.1 verifies, and a fresh milestone audit retains only genuine residual debt.
 
-**Plans:** 2/5 plans executed
+**Plans:** 3/5 plans executed
 
 Plans:
 
@@ -229,7 +229,7 @@ Plans:
 
 **Wave 2** *(blocked on Waves 1 plans)*
 
-- [ ] 05.1-03-PLAN.md — Build the foreground API 36 verifier and explicit observation contract
+- [x] 05.1-03-PLAN.md — Build the foreground API 36 verifier and explicit observation contract
 
 **Wave 3** *(blocking human checkpoint after Wave 2)*
 
