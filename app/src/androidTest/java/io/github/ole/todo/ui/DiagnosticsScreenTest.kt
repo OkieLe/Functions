@@ -5,17 +5,28 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -194,6 +205,42 @@ class DiagnosticsScreenTest {
 
             composeRule.onNodeWithTag("contract_card_${function.name}").performClick()
         }
+    }
+
+    @Test
+    fun contractExpansionIndicatorHasStableGeometryAndDelegatesTouchAndSemanticsToCard() {
+        val function = TodoFunctionContract.functions.first()
+        val card = composeRule.onNodeWithTag("contract_card_${function.name}")
+        val indicator = composeRule.onNodeWithTag(
+            "contract_expand_indicator_${function.name}",
+            useUnmergedTree = true,
+        )
+
+        setDiagnosticsContent(emptyList())
+        composeRule.onNodeWithTag("contract_tab").performClick()
+        card.performScrollTo().assertIsDisplayed()
+            .assertHasClickAction()
+            .assert(hasStateDescription("Collapsed"))
+        indicator.assertIsDisplayed()
+            .assertWidthIsEqualTo(32.dp)
+            .assertHeightIsEqualTo(24.dp)
+            .assertHasNoClickAction()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+
+        indicator.performTouchInput { click(center) }
+
+        card.assertHasClickAction()
+            .assert(hasStateDescription("Expanded"))
+        composeRule.onNodeWithTag(
+            "contract_signature_${function.name}",
+            useUnmergedTree = true,
+        ).assertExists()
+        indicator.assertWidthIsEqualTo(32.dp)
+            .assertHeightIsEqualTo(24.dp)
+            .assertHasNoClickAction()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
     @Test
