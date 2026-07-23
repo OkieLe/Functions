@@ -3,11 +3,13 @@ package io.github.ole.todo.ui
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isToggleable
@@ -52,8 +54,9 @@ class TodoManagementScreenTest {
         )
         setTodoContent(dao)
 
+        val targetOrdinal = pendingOrdinal(dao, "target-id")
         composeRule.onAllNodes(isToggleable())
-            .onFirst()
+            .get(targetOrdinal)
             .assertIsOff()
             .performClick()
 
@@ -70,8 +73,9 @@ class TodoManagementScreenTest {
             .assertIsOn()
             .assertHasNoClickAction()
         composeRule.onNodeWithText("Due date", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(2)
+        assertEquals(true, dao.currentRows().single { it.id == "target-id" }.completed)
+        assertEquals(false, dao.currentRows().single { it.id == "untouched-id" }.completed)
     }
 
     @Test
@@ -151,7 +155,8 @@ class TodoManagementScreenTest {
         completedAction.assert(hasClickAction())
         val completedActionBounds = completedAction.fetchSemanticsNode().boundsInRoot
         val pendingCardBounds = composeRule
-            .onNodeWithTag("todo_pending-alignment-id")
+            .onAllNodes(hasTestTag(TODO_ROW_TAG))
+            .get(pendingOrdinal(dao, "pending-alignment-id"))
             .fetchSemanticsNode()
             .boundsInRoot
         assertEquals(pendingCardBounds.left, completedActionBounds.left, 0.5f)
@@ -180,8 +185,7 @@ class TodoManagementScreenTest {
         )
         setTodoContent(dao)
 
-        composeRule.onNodeWithTag("todo_menu_target-id").performClick()
-        composeRule.onNodeWithTag("reschedule_target-id").performClick()
+        performRowAction(dao, "target-id", RESCHEDULE_TAG)
         composeRule.onNodeWithTag("date_picker").assertIsDisplayed()
         val selectedDate = LocalDate.of(2026, 7, 25)
         val pickerLabel = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
@@ -196,8 +200,7 @@ class TodoManagementScreenTest {
             dao.currentRows().single { it.id == "target-id" }.dueDate == selectedDate.toString()
         }
 
-        composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(2)
         assertEquals(selectedDate.toString(), dao.currentRows().single { it.id == "target-id" }.dueDate)
         assertEquals("2026-07-21", dao.currentRows().single { it.id == "untouched-id" }.dueDate)
     }
@@ -212,38 +215,41 @@ class TodoManagementScreenTest {
         )
         setTodoContent(dao)
 
-        composeRule.onNodeWithTag("todo_menu_target-id").performClick()
-        composeRule.onNodeWithTag("delete_target-id").performClick()
+        performRowAction(dao, "target-id", DELETE_TAG)
         composeRule.onNodeWithText("Delete Duplicate?").assertIsDisplayed()
         composeRule.onNodeWithTag("cancel_delete_button").performClick()
-        composeRule.onNodeWithTag("todo_target-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+        assertEquals(listOf("target-id", "untouched-id"), dao.currentRows().map(TodoEntity::id))
 
-        composeRule.onNodeWithTag("todo_menu_target-id").performClick()
-        composeRule.onNodeWithTag("delete_target-id").performClick()
+        performRowAction(dao, "target-id", DELETE_TAG)
         composeRule.onNodeWithTag("confirm_delete_button").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodes(hasText("Completed (0)"))
                 .fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithTag("todo_target-id").assertDoesNotExist()
-        composeRule.onNodeWithTag("todo_untouched-id").assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        assertEquals(listOf("untouched-id"), dao.currentRows().map(TodoEntity::id))
     }
 
     @Test
     fun viewIdCopiesOnlyTheFullIdAndKeepsTheSheetOpen() {
         val todoId = "opaque-target-id-0123456789-abcdefghijklmnopqrstuvwxyz"
-        val dao = FakeTodoDao(listOf(entity(todoId, "Duplicate")))
+        val siblingId = "opaque-untouched-id-0123456789-abcdefghijklmnopqrstuvwxyz"
+        val dao = FakeTodoDao(
+            listOf(
+                entity(todoId, "Duplicate"),
+                entity(siblingId, "Duplicate"),
+            ),
+        )
         val clipboard = ApplicationProvider.getApplicationContext<Context>()
             .getSystemService(ClipboardManager::class.java)
         clipboard.clearPrimaryClip()
         setTodoContent(dao)
 
-        composeRule.onNodeWithTag("todo_menu_$todoId").performClick()
-        composeRule.onNodeWithTag("view_id_$todoId").performClick()
+        performRowAction(dao, todoId, VIEW_ID_TAG)
         composeRule.onNodeWithTag("todo_id_sheet").assertIsDisplayed()
         composeRule.onNodeWithTag("todo_id_description").assertIsDisplayed()
         composeRule.onNodeWithText(todoId).assertIsDisplayed()
+        composeRule.onNodeWithText(siblingId).assertDoesNotExist()
 
         composeRule.onNodeWithTag("copy_todo_id").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) {
@@ -277,7 +283,7 @@ class TodoManagementScreenTest {
             composeRule.onAllNodes(hasText("Agent rescheduled Agent target"))
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("agent_highlight_completed-agent-id").assertIsDisplayed()
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertIsDisplayed()
         composeRule.onNode(hasContentDescription("Collapse completed todos, 1 item"))
             .assertIsDisplayed()
         composeRule.onNodeWithText("Agent rescheduled Agent target").assertIsDisplayed()
@@ -307,9 +313,8 @@ class TodoManagementScreenTest {
 
         composeRule.onNodeWithText("Agent listTodosBefore found 1 Todo").assertIsDisplayed()
         composeRule.onNodeWithText(rawDeadline, substring = true).assertDoesNotExist()
-        composeRule.onNodeWithTag("todo_before-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_boundary-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("agent_highlight_before-id").assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(2)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
         assertEquals(listOf("before-id", "boundary-id"), dao.currentRows().map(TodoEntity::id))
 
     }
@@ -323,8 +328,8 @@ class TodoManagementScreenTest {
         setTodoContent(repository)
 
         composeRule.onNodeWithText("Agent listTodosBefore found 1 Todo").assertDoesNotExist()
-        composeRule.onNodeWithTag("todo_existing-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -346,8 +351,8 @@ class TodoManagementScreenTest {
             "Agent listTodosBefore requires a valid ISO YYYY-MM-DD date",
         ).assertIsDisplayed()
         composeRule.onNodeWithText(invalidDeadline, substring = true).assertDoesNotExist()
-        composeRule.onNodeWithTag("todo_existing-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
         assertEquals(listOf("existing-id"), dao.currentRows().map(TodoEntity::id))
     }
 
@@ -376,8 +381,8 @@ class TodoManagementScreenTest {
         composeRule.onNodeWithText(
             "Agent listTodosBefore requires a valid ISO YYYY-MM-DD date",
         ).assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_existing-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("agent_highlight_existing-id").assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -396,10 +401,10 @@ class TodoManagementScreenTest {
 
         composeRule.onNodeWithText("Agent searchTodos found 2 Todos").assertIsDisplayed()
         composeRule.onNodeWithText(rawQuery).assertDoesNotExist()
-        composeRule.onNodeWithTag("todo_pending-search-id").assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
         composeRule.onNodeWithText("Completed (1)").assertIsDisplayed()
         composeRule.onNodeWithText("PRIVATE NEEDLE completed").assertDoesNotExist()
-        composeRule.onNodeWithTag("agent_highlight_pending-search-id").assertDoesNotExist()
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
         assertEquals(listOf("completed-search-id", "pending-search-id").sorted(), dao.currentRows().map(TodoEntity::id).sorted())
     }
 
@@ -419,8 +424,8 @@ class TodoManagementScreenTest {
         }
 
         composeRule.onNodeWithText("Agent searchTodos requires a nonblank query").assertIsDisplayed()
-        composeRule.onNodeWithTag("todo_existing-search-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("agent_highlight_existing-search-id").assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
         assertEquals(0, dao.searchReads)
     }
 
@@ -444,7 +449,7 @@ class TodoManagementScreenTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Agent searchTodos requires a nonblank query").assertIsDisplayed()
-        composeRule.onNodeWithTag("agent_highlight_search-id").assertDoesNotExist()
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -455,8 +460,8 @@ class TodoManagementScreenTest {
         setTodoContent(repository)
 
         composeRule.onNodeWithText("Agent searchTodos found 1 Todo").assertDoesNotExist()
-        composeRule.onNodeWithTag("todo_search-id").assertIsDisplayed()
-        composeRule.onNodeWithTag("agent_highlight_search-id").assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
     }
 
     private fun setTodoContent(dao: FakeTodoDao) {
@@ -470,6 +475,18 @@ class TodoManagementScreenTest {
                 TodoScreen(viewModel)
             }
         }
+    }
+
+    private fun pendingOrdinal(dao: FakeTodoDao, todoId: String): Int = dao.currentRows()
+        .filterNot(TodoEntity::completed)
+        .indexOfFirst { it.id == todoId }
+        .also { check(it >= 0) { "Todo $todoId is not a rendered pending row" } }
+
+    private fun performRowAction(dao: FakeTodoDao, todoId: String, actionTag: String) {
+        composeRule.onAllNodes(hasTestTag(TODO_ACTIONS_TAG))
+            .get(pendingOrdinal(dao, todoId))
+            .performClick()
+        composeRule.onNodeWithTag(actionTag).performClick()
     }
 
     private class FakeTodoDao(initial: List<TodoEntity>) : TodoDao {
@@ -514,6 +531,12 @@ class TodoManagementScreenTest {
     }
 
     companion object {
+        private const val TODO_ROW_TAG = "todo_row"
+        private const val TODO_ACTIONS_TAG = "todo_actions"
+        private const val RESCHEDULE_TAG = "todo_reschedule"
+        private const val DELETE_TAG = "todo_delete"
+        private const val VIEW_ID_TAG = "todo_view_id"
+        private const val AGENT_HIGHLIGHT_TAG = "agent_highlight"
         private val ENTITY_ORDER = compareBy<TodoEntity>({ it.dueDate }, { it.id })
 
         private fun entity(

@@ -104,7 +104,7 @@ class DiagnosticsScreenTest {
         composeRule.onNodeWithText("todoId: $fullInputId · dueDate: not-a-date")
             .assertIsDisplayed()
 
-        composeRule.onNodeWithTag("invocation_older-success").performClick()
+        composeRule.onAllNodes(hasTestTag("invocation_row")).get(1).performClick()
         composeRule.onNodeWithTag("invocation_detail_sheet").assertIsDisplayed()
         composeRule.onNodeWithText("Count").assertIsDisplayed()
         composeRule.onNodeWithText("1").assertIsDisplayed()
@@ -113,7 +113,7 @@ class DiagnosticsScreenTest {
         copyAndAssert(fullResultId, "copy_todo_id_result_0")
         pressBack()
 
-        composeRule.onNodeWithTag("invocation_newest-failure").performClick()
+        composeRule.onAllNodes(hasTestTag("invocation_row")).get(0).performClick()
         composeRule.onNodeWithTag("invocation_detail_sheet").assertIsDisplayed()
         composeRule.onNodeWithText("Category").assertExists()
         composeRule.onNodeWithText("INVALID_ARGUMENT").assertExists()
