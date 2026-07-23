@@ -1,34 +1,31 @@
 package io.github.ole.todo.appfunctions
 
 import androidx.appfunctions.AppFunction
+import androidx.appfunctions.AppFunctionAppUnknownException
 import androidx.appfunctions.AppFunctionElementNotFoundException
 import androidx.appfunctions.AppFunctionInstruction
 import androidx.appfunctions.AppFunctionInvalidArgumentException
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
 import io.github.ole.todo.TodoApplication
-import io.github.ole.todo.domain.TodoCreationOrigin
 import io.github.ole.todo.domain.InvalidSearchQuery
-import io.github.ole.todo.domain.TodoMutationOrigin
 import io.github.ole.todo.domain.TodoNotFound
-import io.github.ole.todo.domain.TodoRepository
 import io.github.ole.todo.domain.TodoValidationException
 import io.github.ole.todo.diagnostics.InvocationErrorCategory
 import io.github.ole.todo.diagnostics.InvocationFunction
 import io.github.ole.todo.diagnostics.InvocationHistoryRepository
 import io.github.ole.todo.diagnostics.InvocationInput
-import io.github.ole.todo.diagnostics.InvocationTodo
 
 @AppFunctionServiceEntryPoint(
     serviceName = "TodoAppFunctionService",
     appFunctionXmlFileName = "todo_app_functions",
 )
 abstract class BaseTodoAppFunctionService : AppFunctionService() {
-    private val repository: TodoRepository
-        get() = (application as TodoApplication).todoRepository
-
     private val invocationHistoryRepository: InvocationHistoryRepository
         get() = (application as TodoApplication).invocationHistoryRepository
+
+    private val executionCoordinator: AppFunctionExecutionCoordinator
+        get() = (application as TodoApplication).appFunctionExecutionCoordinator
 
     @AppFunction
     @AppFunctionInstruction(TodoFunctionContract.CREATE_INSTRUCTION)
@@ -47,21 +44,22 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
             ),
         )
         return try {
-            val result = repository.createTodo(
+            executionCoordinator.createTodo(
+                invocation = invocation,
                 description = description,
                 dueDate = dueDate,
-                origin = TodoCreationOrigin.APP_FUNCTION,
-            ).toFunctionResult()
-            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
-            result
+            )
         } catch (error: TodoValidationException) {
             val message = error.message ?: "Invalid Todo input"
-            invocationHistoryRepository.recordFailure(
+            val typedError = AppFunctionInvalidArgumentException(message)
+            executionCoordinator.recordFailure(
                 invocation,
                 InvocationErrorCategory.INVALID_ARGUMENT,
                 message,
             )
-            throw AppFunctionInvalidArgumentException(message)
+            throw typedError
+        } catch (error: AuditPersistenceException) {
+            throw auditUnavailable()
         }
     }
 
@@ -78,20 +76,21 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
             inputs = listOf(InvocationInput("todoId", todoId)),
         )
         return try {
-            val result = repository.completeTodo(
+            executionCoordinator.completeTodo(
+                invocation = invocation,
                 todoId = todoId,
-                origin = TodoMutationOrigin.APP_FUNCTION,
-            ).toFunctionResult()
-            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
-            result
+            )
         } catch (error: TodoNotFound) {
             val message = error.message ?: "Todo not found: $todoId"
-            invocationHistoryRepository.recordFailure(
+            val typedError = AppFunctionElementNotFoundException(message)
+            executionCoordinator.recordFailure(
                 invocation,
                 InvocationErrorCategory.ELEMENT_NOT_FOUND,
                 message,
             )
-            throw AppFunctionElementNotFoundException(message)
+            throw typedError
+        } catch (error: AuditPersistenceException) {
+            throw auditUnavailable()
         }
     }
 
@@ -108,20 +107,21 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
             inputs = listOf(InvocationInput("todoId", todoId)),
         )
         return try {
-            val result = repository.deleteTodo(
+            executionCoordinator.deleteTodo(
+                invocation = invocation,
                 todoId = todoId,
-                origin = TodoMutationOrigin.APP_FUNCTION,
-            ).toFunctionResult()
-            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
-            result
+            )
         } catch (error: TodoNotFound) {
             val message = error.message ?: "Todo not found: $todoId"
-            invocationHistoryRepository.recordFailure(
+            val typedError = AppFunctionElementNotFoundException(message)
+            executionCoordinator.recordFailure(
                 invocation,
                 InvocationErrorCategory.ELEMENT_NOT_FOUND,
                 message,
             )
-            throw AppFunctionElementNotFoundException(message)
+            throw typedError
+        } catch (error: AuditPersistenceException) {
+            throw auditUnavailable()
         }
     }
 
@@ -143,29 +143,31 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
             ),
         )
         return try {
-            val result = repository.changeTodoDueDate(
+            executionCoordinator.changeTodoDueDate(
+                invocation = invocation,
                 todoId = todoId,
                 dueDate = dueDate,
-                origin = TodoMutationOrigin.APP_FUNCTION,
-            ).toFunctionResult()
-            invocationHistoryRepository.recordSuccess(invocation, listOf(result.toInvocationTodo()))
-            result
+            )
         } catch (error: TodoNotFound) {
             val message = error.message ?: "Todo not found: $todoId"
-            invocationHistoryRepository.recordFailure(
+            val typedError = AppFunctionElementNotFoundException(message)
+            executionCoordinator.recordFailure(
                 invocation,
                 InvocationErrorCategory.ELEMENT_NOT_FOUND,
                 message,
             )
-            throw AppFunctionElementNotFoundException(message)
+            throw typedError
         } catch (error: TodoValidationException) {
             val message = error.message ?: "Invalid Todo due date: $dueDate"
-            invocationHistoryRepository.recordFailure(
+            val typedError = AppFunctionInvalidArgumentException(message)
+            executionCoordinator.recordFailure(
                 invocation,
                 InvocationErrorCategory.INVALID_ARGUMENT,
                 message,
             )
-            throw AppFunctionInvalidArgumentException(message)
+            throw typedError
+        } catch (error: AuditPersistenceException) {
+            throw auditUnavailable()
         }
     }
 
@@ -182,22 +184,19 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
             inputs = listOf(InvocationInput("date", date)),
         )
         return try {
-            val result = repository.listTodosBefore(date).toQueryResult()
-            invocationHistoryRepository.recordSuccess(
-                invocation,
-                result.todos.map(TodoFunctionResult::toInvocationTodo),
-                result.count,
-            )
-            result
+            executionCoordinator.listTodosBefore(invocation, date)
         } catch (error: TodoValidationException) {
             val message = error.message
                 ?: "listTodosBefore requires a valid ISO YYYY-MM-DD calendar date"
-            invocationHistoryRepository.recordFailure(
+            val typedError = AppFunctionInvalidArgumentException(message)
+            executionCoordinator.recordFailure(
                 invocation,
                 InvocationErrorCategory.INVALID_ARGUMENT,
                 message,
             )
-            throw AppFunctionInvalidArgumentException(message)
+            throw typedError
+        } catch (error: AuditPersistenceException) {
+            throw auditUnavailable()
         }
     }
 
@@ -214,28 +213,22 @@ abstract class BaseTodoAppFunctionService : AppFunctionService() {
             inputs = listOf(InvocationInput("query", query)),
         )
         return try {
-            val result = repository.searchTodos(query).toQueryResult()
-            invocationHistoryRepository.recordSuccess(
-                invocation,
-                result.todos.map(TodoFunctionResult::toInvocationTodo),
-                result.count,
-            )
-            result
+            executionCoordinator.searchTodos(invocation, query)
         } catch (error: InvalidSearchQuery) {
             val message = error.message ?: "searchTodos requires a nonblank query"
-            invocationHistoryRepository.recordFailure(
+            val typedError = AppFunctionInvalidArgumentException(message)
+            executionCoordinator.recordFailure(
                 invocation,
                 InvocationErrorCategory.INVALID_ARGUMENT,
                 message,
             )
-            throw AppFunctionInvalidArgumentException(message)
+            throw typedError
+        } catch (error: AuditPersistenceException) {
+            throw auditUnavailable()
         }
     }
 }
 
-private fun TodoFunctionResult.toInvocationTodo(): InvocationTodo = InvocationTodo(
-    todoId = todoId,
-    description = description,
-    dueDate = dueDate,
-    completed = completed,
+private fun auditUnavailable() = AppFunctionAppUnknownException(
+    "Todo provider could not persist invocation evidence. Retry the operation.",
 )
