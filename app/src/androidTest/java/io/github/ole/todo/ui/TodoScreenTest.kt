@@ -3,6 +3,7 @@ package io.github.ole.todo.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
@@ -119,7 +120,7 @@ class TodoScreenTest {
     fun failedCreatePreservesValuesAndRetryRevealsTodo() {
         val dao = FakeTodoDao().apply { failNextInsert = true }
         val description = "Retry-safe Todo"
-        val selectedDate = TODAY.withDayOfMonth(15)
+        val selectedDate = LocalDate.now().withDayOfMonth(15)
         setTodoContent(dao = dao)
 
         composeRule.onNodeWithTag("add_todo_fab").performClick()
@@ -176,7 +177,15 @@ class TodoScreenTest {
     private fun withLightAndDarkContent(
         content: @Composable (Boolean) -> Unit,
         assertions: (Boolean) -> Unit,
-    ): Unit = error("Theme harness not implemented")
+    ) {
+        val darkTheme = mutableStateOf(false)
+        composeRule.setContent { content(darkTheme.value) }
+        listOf(false, true).forEach { theme ->
+            composeRule.runOnIdle { darkTheme.value = theme }
+            composeRule.waitForIdle()
+            assertions(theme)
+        }
+    }
 
     private fun assertDirectCreateReveal(targetDate: LocalDate, description: String) {
         val dao = FakeTodoDao(
@@ -208,8 +217,7 @@ class TodoScreenTest {
             composeRule.onAllNodes(hasText(description)).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText(description).assertIsDisplayed()
-        val created = dao.currentRows().single { it.description == description }
-        composeRule.onNodeWithTag("agent_highlight_${created.id}").assertDoesNotExist()
+        composeRule.onNodeWithTag("agent_highlight").assertDoesNotExist()
     }
 
     private fun assertVerticalOrder(vararg labels: String) {

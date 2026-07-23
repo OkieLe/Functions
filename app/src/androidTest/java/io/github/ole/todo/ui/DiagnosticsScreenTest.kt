@@ -3,6 +3,7 @@ package io.github.ole.todo.ui
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -260,7 +261,15 @@ class DiagnosticsScreenTest {
     private fun withLightAndDarkContent(
         content: @Composable (Boolean) -> Unit,
         assertions: (Boolean) -> Unit,
-    ): Unit = error("Theme harness not implemented")
+    ) {
+        val darkTheme = mutableStateOf(false)
+        composeRule.setContent { content(darkTheme.value) }
+        listOf(false, true).forEach { theme ->
+            composeRule.runOnIdle { darkTheme.value = theme }
+            composeRule.waitForIdle()
+            assertions(theme)
+        }
+    }
 
     private fun diagnosticsViewModel(invocations: List<InvocationWithDetails>) =
         DiagnosticsViewModel(
