@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 05.1
 current_phase_name: Address milestone audit tech debt
 status: executing
-stopped_at: Completed 05.1-01-PLAN.md
-last_updated: "2026-07-23T01:05:28.170Z"
+stopped_at: Completed 05.1-02-PLAN.md
+last_updated: "2026-07-23T01:30:34.380Z"
 last_activity: 2026-07-23
-last_activity_desc: Completed Phase 05.1 Plan 01 atomic audit execution
+last_activity_desc: Completed Phase 05.1 Plan 02 deterministic UI hardening
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 27
-  completed_plans: 23
-  percent: 85
+  completed_plans: 24
+  percent: 89
 ---
 
 # Project State
@@ -29,17 +29,17 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 ## Current Position
 
 Phase: 05.1 (Address milestone audit tech debt) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
-Last activity: 2026-07-23 — Completed Phase 05.1 Plan 01 atomic audit execution
+Last activity: 2026-07-23 — Completed Phase 05.1 Plan 02 deterministic UI hardening
 
-Progress: [█████████████████░░░] 23/27 plans (85%)
+Progress: [██████████████████░░] 24/27 plans (89%)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 23
+- Total plans completed: 24
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -81,6 +81,7 @@ Progress: [█████████████████░░░] 23/27 p
 | Phase 05 P03 | 4min | 1 tasks | 3 files |
 | Phase 05 P04 | 8min | 1 tasks | 3 files |
 | Phase 05.1 P01 | 13 min | 3 tasks | 7 files |
+| Phase 05.1 P02 | 17 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -147,6 +148,9 @@ Recent decisions affecting current work:
 - [Phase 05.1]: Use the shared TodoDatabase transaction as the sole commit authority for candidate success and its invocation audit.
 - [Phase 05.1]: Publish sanitized replay-zero success effects only after the outer Room transaction returns normally.
 - [Phase 05.1]: Guard only failure-audit persistence so the already-constructed typed domain exception remains caller-visible.
+- [Phase 05.1]: Read the production calendar once per TodoScreen composition and reuse that date for grouping and due-date presentation. — One value prevents grouping and overdue presentation from crossing a calendar boundary independently.
+- [Phase 05.1]: Use generic repeated semantics while retaining stable IDs only in lazy keys, callbacks, storage assertions, and deliberate detail/copy surfaces. — Privacy-safe compact rows still preserve exact mutation proof.
+- [Phase 05.1]: Exercise only explicit light and dark variants in automation. — Orientation, font scale, keyboard, and real TalkBack remain separate human evidence without a configuration cross-product.
 
 ### Pending Todos
 
@@ -171,6 +175,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-23T01:05:28.166Z
-Stopped at: Completed 05.1-01-PLAN.md
+Last session: 2026-07-23T01:29:51.094Z
+Stopped at: Completed 05.1-02-PLAN.md
 Resume file: None
