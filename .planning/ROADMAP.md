@@ -230,12 +230,15 @@ Plans:
 **Wave 2** *(blocked on Waves 1 plans)*
 
 - [x] 05.1-03-PLAN.md — Build the foreground API 36 verifier and explicit observation contract
+
+**Wave 3** *(gap closure blocked on Wave 2)*
+
 - [ ] 05.1-06-PLAN.md — Publish privacy-safe one-shot invalid App Function feedback before resuming LIVE-08
 
-**Wave 3** *(blocking human checkpoint after Wave 2)*
+**Wave 4** *(blocking fresh fixed-build human checkpoint after Wave 3)*
 
-- [ ] 05.1-04-PLAN.md — Execute and record the complete blocking foreground and configuration matrix
+- [ ] 05.1-04-PLAN.md — Fresh-install the exact fixed APK and rerun the complete blocking foreground/configuration matrix
 
-**Wave 4** *(blocked on human matrix completion)*
+**Wave 5** *(blocked on human matrix completion)*
 
 - [ ] 05.1-05-PLAN.md — Reconcile validation evidence, verify Phase 05.1, and refresh the milestone audit
