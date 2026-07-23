@@ -55,7 +55,7 @@ class TodoScreenTest {
                 entity("overdue-a", "Overdue A", TODAY.minusDays(1)),
             ),
         )
-        setTodoContent(dao = dao)
+        setTodoContent(dao = dao, calendar = TodoCalendar { TODAY })
 
         assertVerticalOrder(
             "Overdue",
@@ -69,6 +69,21 @@ class TodoScreenTest {
         composeRule.onAllNodes(
             hasText("Overdue · ${formatDate(TODAY.minusDays(1))}"),
         ).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun directCreatedOverdueTodoUsesHeaderAwareRevealAndRemainsNeutral() {
+        assertDirectCreateReveal(TODAY.minusDays(2), "Created overdue")
+    }
+
+    @Test
+    fun directCreatedTodayTodoUsesHeaderAwareRevealAndRemainsNeutral() {
+        assertDirectCreateReveal(TODAY, "Created today")
+    }
+
+    @Test
+    fun directCreatedUpcomingTodoUsesHeaderAwareRevealAndRemainsNeutral() {
+        assertDirectCreateReveal(TODAY.plusDays(2), "Created upcoming")
     }
 
     @Test
@@ -118,13 +133,49 @@ class TodoScreenTest {
     private fun setTodoContent(
         dao: FakeTodoDao = FakeTodoDao(),
         darkTheme: Boolean = true,
-    ) {
+        calendar: TodoCalendar = TodoCalendar.Device,
+    ): TodoViewModel {
         val viewModel = TodoViewModel(TodoRepository(dao))
         composeRule.setContent {
             TodoTheme(darkTheme = darkTheme, dynamicColor = false) {
-                TodoScreen(viewModel = viewModel)
+                TodoScreen(viewModel = viewModel, calendar = calendar)
             }
         }
+        return viewModel
+    }
+
+    private fun assertDirectCreateReveal(targetDate: LocalDate, description: String) {
+        val dao = FakeTodoDao(
+            buildList {
+                repeat(4) { index ->
+                    add(entity("overdue-$index", "Overdue $index", TODAY.minusDays(4)))
+                }
+                repeat(4) { index ->
+                    add(entity("today-$index", "Today $index", TODAY))
+                }
+                repeat(4) { index ->
+                    add(entity("upcoming-$index", "Upcoming $index", TODAY.plusDays(4)))
+                }
+                add(entity("completed", "Completed fixture", TODAY.minusDays(8), completed = true))
+            },
+        )
+        val viewModel = setTodoContent(dao = dao, calendar = TodoCalendar { TODAY })
+
+        composeRule.runOnIdle {
+            viewModel.updateDescription(description)
+            viewModel.selectDueDate(targetDate.toString())
+            viewModel.createTodo()
+        }
+
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            dao.currentRows().any { it.description == description }
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodes(hasText(description)).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(description).assertIsDisplayed()
+        val created = dao.currentRows().single { it.description == description }
+        composeRule.onNodeWithTag("agent_highlight_${created.id}").assertDoesNotExist()
     }
 
     private fun assertVerticalOrder(vararg labels: String) {
@@ -139,6 +190,8 @@ class TodoScreenTest {
     private class FakeTodoDao(initial: List<TodoEntity> = emptyList()) : TodoDao {
         private val rows = MutableStateFlow(initial.sortedWith(ENTITY_ORDER))
         var failNextInsert: Boolean = false
+
+        fun currentRows(): List<TodoEntity> = rows.value
 
         override fun observeAll(): Flow<List<TodoEntity>> = rows
 
@@ -176,14 +229,19 @@ class TodoScreenTest {
     }
 
     companion object {
-        private val TODAY: LocalDate = LocalDate.now()
+        private val TODAY: LocalDate = LocalDate.of(2040, 6, 15)
         private val ENTITY_ORDER = compareBy<TodoEntity>({ it.dueDate }, { it.id })
 
-        private fun entity(id: String, description: String, date: LocalDate) = TodoEntity(
+        private fun entity(
+            id: String,
+            description: String,
+            date: LocalDate,
+            completed: Boolean = false,
+        ) = TodoEntity(
             id = id,
             description = description,
             dueDate = date.toString(),
-            completed = false,
+            completed = completed,
         )
 
         private fun formatDate(date: LocalDate): String = DateTimeFormatter
