@@ -1,5 +1,6 @@
 package io.github.ole.todo.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,6 +21,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -89,9 +93,11 @@ private fun ContractCard(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Text(
-                    text = if (expanded) "⌃" else "⌄",
-                    style = MaterialTheme.typography.titleLarge,
+                ExpansionIndicator(
+                    expanded = expanded,
+                    modifier = Modifier.testTag(
+                        "contract_expand_indicator_${function.name}",
+                    ),
                 )
             }
             Text(
@@ -170,6 +176,36 @@ private fun ContractCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ExpansionIndicator(
+    expanded: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Canvas(modifier = modifier.size(width = 32.dp, height = 24.dp)) {
+        val strokeWidth = 2.dp.toPx()
+        val horizontalInset = 3.dp.toPx()
+        val edgeY = if (expanded) 16.dp.toPx() else 8.dp.toPx()
+        val centerY = if (expanded) 8.dp.toPx() else 16.dp.toPx()
+        val center = Offset(size.width / 2f, centerY)
+
+        drawLine(
+            color = color,
+            start = Offset(horizontalInset, edgeY),
+            end = center,
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = color,
+            start = center,
+            end = Offset(size.width - horizontalInset, edgeY),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
     }
 }
 
