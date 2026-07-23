@@ -7,7 +7,7 @@ status: verifying
 stopped_at: Completed 05.1-05-PLAN.md
 last_updated: "2026-07-23T06:17:15.995Z"
 last_activity: 2026-07-23
-last_activity_desc: Phase 05.1 complete
+last_activity_desc: "Completed quick task 260723-k0o: Remove the duplicate dark system title bar above the Todo app bar while keeping the in-app bar with the info icon"
 progress:
   total_phases: 6
   completed_phases: 6
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 Phase: 05.1
 Plan: Not started
 Status: Phase complete — ready for verification
-Last activity: 2026-07-23 — Phase 05.1 complete
+Last activity: 2026-07-23 — Completed quick task 260723-k0o: Remove the duplicate dark system title bar above the Todo app bar while keeping the in-app bar with the info icon
 
 Progress: [████████████████████] 28/28 plans (100%)
 
@@ -175,6 +175,12 @@ None yet.
 
 - [Phase 5] App Functions remains an experimental preview; pin installed verification to the implemented alpha10 contract.
 - [Phase 5] Authorized `adb shell cmd app_function` on API 36 is the approved milestone caller boundary; it does not certify the intended external AI Agent application.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260723-k0o | Remove the duplicate dark system title bar above the Todo app bar while keeping the in-app bar with the info icon | 2026-07-23 | fc1610e | [260723-k0o-remove-the-duplicate-dark-system-title-b](./quick/260723-k0o-remove-the-duplicate-dark-system-title-b/) |
 
 ### Roadmap Evolution
 
