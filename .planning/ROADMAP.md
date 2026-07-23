@@ -205,6 +205,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 3. Find and List | 2/2 | Complete    | 2026-07-22 |
 | 4. Discover and Diagnose | 5/5 | Complete    | 2026-07-22 |
 | 5. Verify End to End | 4/4 | Complete    | 2026-07-22 |
+| 05.1. Address milestone audit tech debt | 6/6 | Complete | 2026-07-23 |
 
 ### Phase 05.1: Address milestone audit tech debt (INSERTED)
 
@@ -218,9 +219,9 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
   3. One fresh API 36 installation completes every blocking foreground authorized-`adb` and human configuration check with explicit recorded observations and no false external-Agent or TalkBack claim.
   4. Phase 1–4 validation metadata is reconciled only to retained evidence, the original Phase 5 `PASS WITH EXECUTION-HISTORY CAVEAT` report remains unchanged, Phase 05.1 verifies, and a fresh milestone audit retains only genuine residual debt.
 
-**Plans:** 5/6 plans executed
+**Plans:** 6/6 plans executed
 
-**Verification status:** HARD-01 through HARD-03 complete; HARD-04 and Plan 05 remain pending until the fresh milestone audit is published.
+**Verification status:** HARD-01 through HARD-04 complete; the fresh milestone audit retains only RESIDUAL-AGENT and RESIDUAL-TALKBACK.
 
 Plans:
 
@@ -243,4 +244,4 @@ Plans:
 
 **Wave 5** *(blocked on human matrix completion)*
 
-- [ ] 05.1-05-PLAN.md — Reconcile validation evidence, verify Phase 05.1, and refresh the milestone audit
+- [x] 05.1-05-PLAN.md — Reconcile validation evidence, verify Phase 05.1, and refresh the milestone audit
