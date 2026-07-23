@@ -79,8 +79,10 @@ import kotlin.math.roundToLong
 fun TodoScreen(
     viewModel: TodoViewModel,
     onOpenDiagnostics: () -> Unit = {},
+    calendar: TodoCalendar = TodoCalendar.Device,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val today = calendar.today()
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -213,6 +215,7 @@ fun TodoScreen(
                 } else {
                     GroupedTodoList(
                         todos = state.todos,
+                        today = today,
                         listState = listState,
                         agentHighlightedTodoId = state.agentHighlightedTodoId,
                         agentMutationEffect = state.agentMutationEffect,
@@ -330,6 +333,7 @@ private fun EmptyTodoState(modifier: Modifier = Modifier) {
 @Composable
 private fun GroupedTodoList(
     todos: List<Todo>,
+    today: LocalDate,
     listState: LazyListState,
     agentHighlightedTodoId: String?,
     agentMutationEffect: AgentMutationEffect?,
@@ -342,7 +346,6 @@ private fun GroupedTodoList(
     onViewId: (Todo) -> Unit,
     onAgentHighlightFinished: (String) -> Unit,
 ) {
-    val today = LocalDate.now()
     var completedExpanded by remember { mutableStateOf(false) }
     val entries = buildTodoEntries(todos, today, completedExpanded)
 
