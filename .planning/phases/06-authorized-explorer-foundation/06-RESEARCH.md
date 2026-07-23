@@ -144,8 +144,8 @@ The GSD legitimacy seam supports npm, PyPI, and crates.io, not Google Maven. No 
 | `androidx.appfunctions:appfunctions` | Google Maven | AndroidX release notes | alpha10 AAR present and inspected | Authoritative existing dependency | Approved |
 | `androidx.appfunctions:appfunctions-compiler` | Google Maven | AndroidX release notes | alpha10 compiler JAR present | Authoritative existing dependency | Approved for the fixture KSP configuration |
 
-**Packages removed due to a SLOP verdict:** none.  
-**Packages flagged as suspicious:** none.  
+**Packages removed due to a SLOP verdict:** none.
+**Packages flagged as suspicious:** none.
 **New registry installations requiring a planner checkpoint:** none.
 
 ## Architecture Patterns
@@ -474,79 +474,79 @@ These checks establish bundle consistency but do not prove final-image installat
 
 ### Pitfall 1: Treating Android 16 as Sufficient Availability
 
-**What goes wrong:** `SDK_INT >= 36` passes but the manager/service is unavailable on the selected product or user.  
-**Why it happens:** The API surface and product feature configuration are separate; `getInstance` is nullable and profiles are excluded. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager]  
-**How to avoid:** Gate on `AppFunctionManager.getInstance`, report user/API/build identity, and pair in-app status with `adb shell service check app_function`.  
+**What goes wrong:** `SDK_INT >= 36` passes but the manager/service is unavailable on the selected product or user.
+**Why it happens:** The API surface and product feature configuration are separate; `getInstance` is nullable and profiles are excluded. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager]
+**How to avoid:** Gate on `AppFunctionManager.getInstance`, report user/API/build identity, and pair in-app status with `adb shell service check app_function`.
 **Warning signs:** Crash from `checkNotNull` at app launch; dashboard says supported solely from SDK level.
 
 ### Pitfall 2: Permission Requested but Not Granted
 
-**What goes wrong:** The manifest contains `EXECUTE_APP_FUNCTIONS`, yet search/execution is denied.  
-**Why it happens:** This is `internal|privileged|knownSigner`; it is not a runtime dangerous permission. [CITED: https://developer.android.com/reference/android/Manifest.permission#EXECUTE_APP_FUNCTIONS]  
-**How to avoid:** Check the installed grant, `/product/priv-app` path, allowlist file path, exact package string, and boot-time PackageManager logs.  
+**What goes wrong:** The manifest contains `EXECUTE_APP_FUNCTIONS`, yet search/execution is denied.
+**Why it happens:** This is `internal|privileged|knownSigner`; it is not a runtime dangerous permission. [CITED: https://developer.android.com/reference/android/Manifest.permission#EXECUTE_APP_FUNCTIONS]
+**How to avoid:** Check the installed grant, `/product/priv-app` path, allowlist file path, exact package string, and boot-time PackageManager logs.
 **Warning signs:** Sideload works only with shell assistance; `pm check-permission` reports denied.
 
 ### Pitfall 3: APK and Allowlist on Different Partitions
 
-**What goes wrong:** The permission is not granted or strict privapp enforcement blocks boot.  
-**Why it happens:** Privapp allowlists only affect privileged apps on the same partition. [CITED: https://source.android.com/docs/core/permissions/perms-allowlist]  
-**How to avoid:** Set `product_specific: true` on both Soong modules and verify final paths, not just source properties.  
+**What goes wrong:** The permission is not granted or strict privapp enforcement blocks boot.
+**Why it happens:** Privapp allowlists only affect privileged apps on the same partition. [CITED: https://source.android.com/docs/core/permissions/perms-allowlist]
+**How to avoid:** Set `product_specific: true` on both Soong modules and verify final paths, not just source properties.
 **Warning signs:** Explorer under `/product/priv-app` but XML under `/system/etc/permissions`, or vice versa.
 
 ### Pitfall 4: Signing Configuration Is Internally Contradictory
 
-**What goes wrong:** Soong rejects the import or preserves an unintended certificate.  
-**Why it happens:** `certificate` and `presigned` are mutually exclusive; D-11 requires an unsigned staged APK signed by Soong. [CITED: https://android.googlesource.com/platform/build/soong/+/refs/heads/main/java/app_import.go]  
-**How to avoid:** Assert unsigned staging output, set only `certificate: "platform"`, and document production signing substitution.  
+**What goes wrong:** Soong rejects the import or preserves an unintended certificate.
+**Why it happens:** `certificate` and `presigned` are mutually exclusive; D-11 requires an unsigned staged APK signed by Soong. [CITED: https://android.googlesource.com/platform/build/soong/+/refs/heads/main/java/app_import.go]
+**How to avoid:** Assert unsigned staging output, set only `certificate: "platform"`, and document production signing substitution.
 **Warning signs:** `presigned: true`, a Gradle signingConfig on release, or certificate fingerprints already present before staging.
 
 ### Pitfall 5: Conflating Visibility with Absence
 
-**What goes wrong:** The dashboard reports “no providers installed” when PackageManager filtered the provider.  
-**Why it happens:** Package visibility filters query results, and `canPackageQuery` may throw when a target is absent or invisible. [CITED: https://developer.android.com/training/package-visibility/testing] [CITED: https://developer.android.com/reference/android/content/pm/PackageManager#canPackageQuery(java.lang.String,java.lang.String)]  
-**How to avoid:** Use the known fixture, show matching-service evidence, report `not found or filtered` honestly, and provide `pm list packages` plus visibility-log commands.  
+**What goes wrong:** The dashboard reports “no providers installed” when PackageManager filtered the provider.
+**Why it happens:** Package visibility filters query results, and `canPackageQuery` may throw when a target is absent or invisible. [CITED: https://developer.android.com/training/package-visibility/testing] [CITED: https://developer.android.com/reference/android/content/pm/PackageManager#canPackageQuery(java.lang.String,java.lang.String)]
+**How to avoid:** Use the known fixture, show matching-service evidence, report `not found or filtered` honestly, and provide `pm list packages` plus visibility-log commands.
 **Warning signs:** Empty search is the only visibility probe; the UI claims uninstall without shell evidence.
 
 ### Pitfall 6: API-37 Leakage Into an API-36 Product
 
-**What goes wrong:** Code compiles with SDK 37 but crashes or cannot link on Android 16.  
-**Why it happens:** Platform-native `searchAppFunctions` is API 37, while the AndroidX wrapper supplies the API-36-compatible path. [CITED: https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager#searchAppFunctions(android.app.appfunctions.AppFunctionSearchSpec,java.util.concurrent.Executor,android.os.OutcomeReceiver)]  
-**How to avoid:** Ban direct platform imports outside tests/audits and use AndroidX `AppFunctionManager` in one gateway.  
+**What goes wrong:** Code compiles with SDK 37 but crashes or cannot link on Android 16.
+**Why it happens:** Platform-native `searchAppFunctions` is API 37, while the AndroidX wrapper supplies the API-36-compatible path. [CITED: https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager#searchAppFunctions(android.app.appfunctions.AppFunctionSearchSpec,java.util.concurrent.Executor,android.os.OutcomeReceiver)]
+**How to avoid:** Ban direct platform imports outside tests/audits and use AndroidX `AppFunctionManager` in one gateway.
 **Warning signs:** Imports under `android.app.appfunctions.AppFunctionSearchSpec` or `AppFunctionMetadata` in Explorer production code.
 
 ### Pitfall 7: Copying Pre-alpha10 Provider Examples
 
-**What goes wrong:** KSP does not generate the expected service/inventory or the manifest references obsolete classes.  
-**Why it happens:** Alpha10 requires `AppFunctionServiceEntryPoint` and changed service APIs. [CITED: https://developer.android.com/jetpack/androidx/releases/appfunctions]  
-**How to avoid:** Mirror the repository's validated `BaseTodoAppFunctionService` entry-point shape in the independent fixture.  
+**What goes wrong:** KSP does not generate the expected service/inventory or the manifest references obsolete classes.
+**Why it happens:** Alpha10 requires `AppFunctionServiceEntryPoint` and changed service APIs. [CITED: https://developer.android.com/jetpack/androidx/releases/appfunctions]
+**How to avoid:** Mirror the repository's validated `BaseTodoAppFunctionService` entry-point shape in the independent fixture.
 **Warning signs:** `AppFunctionConfiguration`-only setup, manual service bridge, or alpha09 package names.
 
 ### Pitfall 8: Smoke “Proof” Is Same-Package or Provider-Specific
 
-**What goes wrong:** The call succeeds but does not prove cross-package authorization or independence.  
-**Why it happens:** Reusing Explorer-owned functions or Functions Todo bypasses one of the required boundaries.  
-**How to avoid:** Build/install a distinct fixture package and assert different UIDs/package names in the installed script. [VERIFIED: locked D-15; AOSP-04]  
+**What goes wrong:** The call succeeds but does not prove cross-package authorization or independence.
+**Why it happens:** Reusing Explorer-owned functions or Functions Todo bypasses one of the required boundaries.
+**How to avoid:** Build/install a distinct fixture package and assert different UIDs/package names in the installed script. [VERIFIED: locked D-15; AOSP-04]
 **Warning signs:** `project(":app")`, Todo imports/identifiers in Explorer, or target package equals Explorer package.
 
 ### Pitfall 9: Duplicate Dispatch Through UI State
 
-**What goes wrong:** Double taps or recreation invoke the fixture more than once.  
-**Why it happens:** Authorization is modeled as a reusable boolean or an event is replayed.  
-**How to avoid:** Consume a unique authorization token before calling the gateway and disable the action during dispatch. [VERIFIED: locked D-16]  
+**What goes wrong:** Double taps or recreation invoke the fixture more than once.
+**Why it happens:** Authorization is modeled as a reusable boolean or an event is replayed.
+**How to avoid:** Consume a unique authorization token before calling the gateway and disable the action during dispatch. [VERIFIED: locked D-16]
 **Warning signs:** `authorized=true` survives saved state; two coroutines can enter execution.
 
 ### Pitfall 10: Stale or Accidentally Tracked Prebuilts
 
-**What goes wrong:** AOSP builds an old APK, or generated binaries enter Git.  
-**Why it happens:** Source/output filenames drift or manual copying bypasses the task.  
-**How to avoid:** One staging task, stable filenames, bundle validator, SHA evidence, and Git-ignore checks. [VERIFIED: locked D-07]  
+**What goes wrong:** AOSP builds an old APK, or generated binaries enter Git.
+**Why it happens:** Source/output filenames drift or manual copying bypasses the task.
+**How to avoid:** One staging task, stable filenames, bundle validator, SHA evidence, and Git-ignore checks. [VERIFIED: locked D-07]
 **Warning signs:** README instructs manual copy; staged APK timestamp/hash does not match current Gradle output.
 
 ### Pitfall 11: Host Tests Presented as System-Image Proof
 
-**What goes wrong:** Tests pass while the final image lacks the service, grant, visibility, index, or installed fixture.  
-**Why it happens:** Robolectric cannot reproduce Soong image placement, boot permission enforcement, or Binder execution.  
-**How to avoid:** Make clean-image installed verification a blocking phase gate and bind evidence to build fingerprint plus APK/XML hashes. [VERIFIED: phase success criterion; repository installed-test precedent]  
+**What goes wrong:** Tests pass while the final image lacks the service, grant, visibility, index, or installed fixture.
+**Why it happens:** Robolectric cannot reproduce Soong image placement, boot permission enforcement, or Binder execution.
+**How to avoid:** Make clean-image installed verification a blocking phase gate and bind evidence to build fingerprint plus APK/XML hashes. [VERIFIED: phase success criterion; repository installed-test precedent]
 **Warning signs:** Acceptance evidence contains only `./gradlew test`.
 
 ## Code Examples
@@ -832,5 +832,5 @@ All implementation claims in this research were verified against project files, 
 - Pitfalls: MEDIUM — grounded in official preconditions and project history; product-specific flag/index/user behavior remains an installed-image question.
 - Validation: MEDIUM — local infrastructure is established, but all Phase 6 files and the external AOSP environment are Wave 0 gaps.
 
-**Research date:** 2026-07-23  
+**Research date:** 2026-07-23
 **Valid until:** 2026-08-22 for the locked stack; re-check AppFunctions release notes and the selected AOSP branch before implementation because the library is experimental.
