@@ -285,8 +285,8 @@ write_report() {
     report_tmp="$(mktemp "${report_path}.tmp.XXXXXX")"
     python3 -c '
 import pathlib, sys
-path, started, installed, indexed, serial, fingerprint, apk, apk_hash, inventory = sys.argv[1:]
-prior = pathlib.Path(path).read_text(encoding="utf-8")
+output_path, prior_path, started, installed, indexed, serial, fingerprint, apk, apk_hash, inventory = sys.argv[1:]
+prior = pathlib.Path(prior_path).read_text(encoding="utf-8")
 rows = "\n".join(f"| `{item}` | prepared |" for item in inventory.splitlines())
 text = f"""# Phase 05.1 Foreground Installed Addendum
 
@@ -324,8 +324,8 @@ text = f"""# Phase 05.1 Foreground Installed Addendum
 - This is authorized adb provider preparation, not external-Agent discovery/execution proof. Real TalkBack proof also remains unresolved.
 """
 text += "\n\n## Preserved pre-fix report\n\n" + prior
-pathlib.Path(path).write_text(text, encoding="utf-8")
-' "$report_tmp" "$run_started" "$install_timestamp" "$metadata_timestamp" "$target_serial" \
+pathlib.Path(output_path).write_text(text, encoding="utf-8")
+' "$report_tmp" "$report_path" "$run_started" "$install_timestamp" "$metadata_timestamp" "$target_serial" \
         "$fingerprint" "$apk_path" "$apk_hash" "$inventory"
     mv "$report_tmp" "$report_path"
 }
