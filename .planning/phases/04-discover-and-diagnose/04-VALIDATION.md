@@ -1,16 +1,20 @@
 ---
 phase: 4
 slug: discover-and-diagnose
-status: ready
+status: passed
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-07-22
-updated: 2026-07-22
+updated: 2026-07-23
 ---
 
 # Phase 4 — Validation Strategy
 
-> Execution-ready per-task feedback contract. `wave_0_complete: false` means the planned RED tests do not exist until execution creates them; it does not indicate a coverage gap because every production task has an exact preceding or same-plan test gate.
+> The original execution-ready contract is reconciled below against retained post-execution evidence; the later status does not rewrite the planning-time state.
+
+## Post-execution reconciliation — 2026-07-23
+
+This status update is a later reconciliation, not a backdated execution record. Every changed task, Wave 0, and sign-off target is individually mapped by target ID in `../05.1-address-milestone-audit-tech-debt/05.1-VALIDATION-SOURCES.md` to an inspected Phase 4 summary or `04-VERIFICATION.md`. Rows marked there as requiring qualitative UAT are additionally supported by the exact-hash fixed-build observations in `../05.1-address-milestone-audit-tech-debt/05.1-UAT.md`; those observations do not establish intended external-Agent execution or real TalkBack behavior.
 
 ---
 
@@ -58,14 +62,14 @@ updated: 2026-07-22
 
 ## Wave 0 Requirements
 
-- [ ] `app/src/test/java/io/github/ole/todo/appfunctions/TodoContractMetadataTest.kt` — exact inventory, instructions, field metadata, catalog parity, and global-service contract for DISC-01–05/DIAG-07.
-- [ ] `app/src/test/java/io/github/ole/todo/appfunctions/AppFunctionInvocationAuditTest.kt` — all six decoded successes, documented typed failures, exact inputs, ordering, direct-UI exclusion, and infrastructure-error non-remapping for DIAG-01/02/06.
-- [ ] `app/src/test/java/io/github/ole/todo/ui/InvocationPresentationTest.kt` — fixed-clock summary, time, status, error, and complete-result formatting for DIAG-04/05.
-- [ ] `app/src/androidTest/java/io/github/ole/todo/data/TodoDatabaseMigrationTest.kt` — schema 1→2 validation and existing Todo preservation for DIAG-03.
-- [ ] `app/src/androidTest/java/io/github/ole/todo/data/InvocationPersistenceTest.kt` — close/reopen durability, aggregate completeness, and newest-first ordering for DIAG-01–03.
-- [ ] `app/src/androidTest/java/io/github/ole/todo/ui/DiagnosticsScreenTest.kt` — navigation, History default/empty/status/details/copy, Contract cards/examples, and accessibility for DIAG-04/05/07.
+- [x] `app/src/test/java/io/github/ole/todo/appfunctions/TodoContractMetadataTest.kt` — exact inventory, instructions, field metadata, catalog parity, and global-service contract for DISC-01–05/DIAG-07.
+- [x] `app/src/test/java/io/github/ole/todo/appfunctions/AppFunctionInvocationAuditTest.kt` — all six decoded successes, documented typed failures, exact inputs, ordering, direct-UI exclusion, and infrastructure-error non-remapping for DIAG-01/02/06.
+- [x] `app/src/test/java/io/github/ole/todo/ui/InvocationPresentationTest.kt` — fixed-clock summary, time, status, error, and complete-result formatting for DIAG-04/05.
+- [x] `app/src/androidTest/java/io/github/ole/todo/data/TodoDatabaseMigrationTest.kt` — schema 1→2 validation and existing Todo preservation for DIAG-03.
+- [x] `app/src/androidTest/java/io/github/ole/todo/data/InvocationPersistenceTest.kt` — close/reopen durability, aggregate completeness, and newest-first ordering for DIAG-01–03.
+- [x] `app/src/androidTest/java/io/github/ole/todo/ui/DiagnosticsScreenTest.kt` — navigation, History default/empty/status/details/copy, Contract cards/examples, and accessibility for DIAG-04/05/07.
 
-These boxes remain unchecked until `$gsd-execute-phase 4` creates and runs the files. Their owning tasks and exact commands are fully mapped above.
+These files were created and run by their owning tasks; the retained verification authority and source manifest map each completed requirement.
 
 ---
 
@@ -86,6 +90,6 @@ These boxes remain unchecked until `$gsd-execute-phase 4` creates and runs the f
 - [x] Threat references match the owning plan registers: audit T-04-04–08 and UI T-04-09–12.
 - [x] No watch-mode flags or manual-only task gates.
 - [x] Feedback latency target is at most 180 seconds.
-- [x] Frontmatter is `status: ready` and `nyquist_compliant: true`; `wave_0_complete: false` accurately denotes pre-execution test absence.
+- [x] Frontmatter is `status: passed` and `nyquist_compliant: true`; `wave_0_complete: true` records the later evidence reconciliation.
 
-**Approval:** ready for execution
+**Approval:** Reconciled after execution on 2026-07-23 from the closed retained-source manifest and exact-hash Phase 05.1 UAT.

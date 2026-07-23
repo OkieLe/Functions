@@ -1,15 +1,19 @@
 ---
 phase: 03
 slug: find-and-list
-status: draft
+status: passed
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-07-21
 ---
 
 # Phase 03 — Validation Strategy
 
 > Per-phase validation contract for feedback sampling during execution.
+
+## Post-execution reconciliation — 2026-07-23
+
+This status update is a later reconciliation, not a backdated execution record. Every changed task, Wave 0, and sign-off target is individually mapped by target ID in `../05.1-address-milestone-audit-tech-debt/05.1-VALIDATION-SOURCES.md` to an inspected Phase 3 summary or `03-VERIFICATION.md`. Rows marked there as requiring qualitative UAT are additionally supported by the exact-hash fixed-build observations in `../05.1-address-milestone-audit-tech-debt/05.1-UAT.md`; those observations do not establish intended external-Agent execution or real TalkBack behavior.
 
 ---
 
@@ -38,11 +42,11 @@ created: 2026-07-21
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 03-01-01 | 01 | 1 | QURY-01–QURY-04, QURY-09; D-09–D-17, D-19–D-20 | T-03-01, T-03-03, T-03-04 | RED proof covers bound deadline selection, typed full/empty results, sanitized sequential replay-zero feedback, and row-neutral UI behavior | repository + generated dispatch + reactive unit | `./gradlew :app:testDebugUnitTest --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*' --tests '*TodoQueryReactiveTest*'` | ❌ W0 | ⬜ pending |
-| 03-01-02 | 01 | 1 | QURY-01–QURY-04, QURY-09; D-09–D-17, D-19–D-20 | T-03-01, T-03-03 | Strict date parsing precedes a fixed bound Room read; generated transport returns full ordered snapshots without exposing raw input | repository + generated dispatch | `./gradlew :app:testDebugUnitTest --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*'` | ❌ W0 | ⬜ pending |
-| 03-01-03 | 01 | 1 | D-13–D-16 | T-03-03, T-03-04 | Accessible input-free deadline feedback is sequential, replay zero, and cannot highlight, expand, scroll, or mutate rows | reactive unit + Compose instrumentation | `./gradlew :app:testDebugUnitTest --tests '*TodoQueryReactiveTest*' && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoManagementScreenTest` | ❌ W0 / ⚠️ extend | ⬜ pending |
-| 03-02-01 | 02 | 2 | QURY-05–QURY-09; D-01–D-16, D-18–D-20 | T-03-02, T-03-03, T-03-06 | RED proof covers literal ICU search, blank-before-read validation, full typed results, sanitized events, and row-neutral UI behavior | domain + repository + generated dispatch + reactive unit | `./gradlew :app:testDebugUnitTest --tests '*TodoSearchTextTest*' --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*' --tests '*TodoQueryReactiveTest*'` | ❌ W0 | ⬜ pending |
-| 03-02-02 | 02 | 2 | QURY-05–QURY-09; D-01–D-16, D-18–D-20 | T-03-02, T-03-03, T-03-05, T-03-06 | Fixed ordered candidate reads plus `CaseMap.fold().apply` literal matching keep search locale-independent, injection-resistant, typed, sanitized, and non-replaying | domain + repository + generated dispatch + reactive unit + Compose instrumentation | `./gradlew :app:testDebugUnitTest --tests '*TodoSearchTextTest*' --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*' --tests '*TodoQueryReactiveTest*' && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoManagementScreenTest` | ❌ W0 / ⚠️ extend | ⬜ pending |
+| 03-01-01 | 01 | 1 | QURY-01–QURY-04, QURY-09; D-09–D-17, D-19–D-20 | T-03-01, T-03-03, T-03-04 | RED proof covers bound deadline selection, typed full/empty results, sanitized sequential replay-zero feedback, and row-neutral UI behavior | repository + generated dispatch + reactive unit | `./gradlew :app:testDebugUnitTest --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*' --tests '*TodoQueryReactiveTest*'` | ✅ retained | ✅ green |
+| 03-01-02 | 01 | 1 | QURY-01–QURY-04, QURY-09; D-09–D-17, D-19–D-20 | T-03-01, T-03-03 | Strict date parsing precedes a fixed bound Room read; generated transport returns full ordered snapshots without exposing raw input | repository + generated dispatch | `./gradlew :app:testDebugUnitTest --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*'` | ✅ retained | ✅ green |
+| 03-01-03 | 01 | 1 | D-13–D-16 | T-03-03, T-03-04 | Accessible input-free deadline feedback is sequential, replay zero, and cannot highlight, expand, scroll, or mutate rows | reactive unit + Compose instrumentation | `./gradlew :app:testDebugUnitTest --tests '*TodoQueryReactiveTest*' && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoManagementScreenTest` | ✅ retained | ✅ green |
+| 03-02-01 | 02 | 2 | QURY-05–QURY-09; D-01–D-16, D-18–D-20 | T-03-02, T-03-03, T-03-06 | RED proof covers literal ICU search, blank-before-read validation, full typed results, sanitized events, and row-neutral UI behavior | domain + repository + generated dispatch + reactive unit | `./gradlew :app:testDebugUnitTest --tests '*TodoSearchTextTest*' --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*' --tests '*TodoQueryReactiveTest*'` | ✅ retained | ✅ green |
+| 03-02-02 | 02 | 2 | QURY-05–QURY-09; D-01–D-16, D-18–D-20 | T-03-02, T-03-03, T-03-05, T-03-06 | Fixed ordered candidate reads plus `CaseMap.fold().apply` literal matching keep search locale-independent, injection-resistant, typed, sanitized, and non-replaying | domain + repository + generated dispatch + reactive unit + Compose instrumentation | `./gradlew :app:testDebugUnitTest --tests '*TodoSearchTextTest*' --tests '*TodoQueryRepositoryTest*' --tests '*QueryTodoAppFunctionTest*' --tests '*TodoQueryReactiveTest*' && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoManagementScreenTest` | ✅ retained | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -62,12 +66,12 @@ created: 2026-07-21
 
 ## Wave 0 Requirements
 
-- [ ] `app/src/test/java/io/github/ole/todo/domain/TodoSearchTextTest.kt` — Unicode, canonical, accent, locale, literal-character, and whitespace matrix.
-- [ ] `app/src/test/java/io/github/ole/todo/domain/TodoQueryRepositoryTest.kt` — real Room deadline/search semantics, empty results, and ordering.
-- [ ] `app/src/test/java/io/github/ole/todo/appfunctions/QueryTodoAppFunctionTest.kt` — metadata, nested list decoding, full snapshots, empty wrapper, and typed errors.
-- [ ] `app/src/test/java/io/github/ole/todo/appfunctions/TodoQueryReactiveTest.kt` — success/failure values, sequential delivery, sanitized content, and replay zero.
-- [ ] Extend `app/src/androidTest/java/io/github/ole/todo/ui/TodoManagementScreenTest.kt` — accessible query feedback with no row effects or recreation replay.
-- [ ] Extend its `FakeTodoDao` for new DAO methods so instrumentation tests compile.
+- [x] `app/src/test/java/io/github/ole/todo/domain/TodoSearchTextTest.kt` — Unicode, canonical, accent, locale, literal-character, and whitespace matrix.
+- [x] `app/src/test/java/io/github/ole/todo/domain/TodoQueryRepositoryTest.kt` — real Room deadline/search semantics, empty results, and ordering.
+- [x] `app/src/test/java/io/github/ole/todo/appfunctions/QueryTodoAppFunctionTest.kt` — metadata, nested list decoding, full snapshots, empty wrapper, and typed errors.
+- [x] `app/src/test/java/io/github/ole/todo/appfunctions/TodoQueryReactiveTest.kt` — success/failure values, sequential delivery, sanitized content, and replay zero.
+- [x] Extend `app/src/androidTest/java/io/github/ole/todo/ui/TodoManagementScreenTest.kt` — accessible query feedback with no row effects or recreation replay.
+- [x] Extend its `FakeTodoDao` for new DAO methods so instrumentation tests compile.
 - Framework install: none; current dependencies cover the phase.
 
 ---
@@ -89,4 +93,4 @@ created: 2026-07-21
 - [x] Targeted host-test feedback is designed for under 30 seconds.
 - [x] `nyquist_compliant: true` is set in frontmatter.
 
-**Approval:** pending
+**Approval:** Reconciled after execution on 2026-07-23 from the closed retained-source manifest and exact-hash Phase 05.1 UAT.

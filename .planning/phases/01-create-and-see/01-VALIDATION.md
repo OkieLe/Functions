@@ -1,16 +1,20 @@
 ---
 phase: 1
 slug: create-and-see
-status: approved-for-planning
+status: passed
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-07-20
-updated: 2026-07-20
+updated: 2026-07-23
 ---
 
 # Phase 1 — Validation Strategy
 
-> The plan set is structurally Nyquist-compliant. Execution evidence remains pending, and `wave_0_complete` stays false until Plan 01-01 establishes the build/test harness.
+> The plan set is structurally Nyquist-compliant. The dated reconciliation below records later execution evidence without changing the original planning chronology.
+
+## Post-execution reconciliation — 2026-07-23
+
+This status update is a later reconciliation, not a backdated execution record. Every changed task, Wave 0, and sign-off target is individually mapped by target ID in `../05.1-address-milestone-audit-tech-debt/05.1-VALIDATION-SOURCES.md` to an inspected Phase 1 summary or `01-VERIFICATION.md`. Rows marked there as requiring qualitative UAT are additionally supported by the exact-hash fixed-build observations in `../05.1-address-milestone-audit-tech-debt/05.1-UAT.md`; those observations do not establish intended external-Agent execution or real TalkBack behavior.
 
 ## Test Infrastructure
 
@@ -33,33 +37,33 @@ updated: 2026-07-20
 
 | Task ID | Wave | Requirements/Decisions | Automated check or Wave 0 dependency | Execution |
 |---|---:|---|---|---|
-| 01-01-01 | 1 | toolchain research disposition | JDK 17 assertion plus complete Gradle 9.5 wrapper artifact/version checks | ⬜ pending |
-| 01-01-02 | 1 | UI-02 preparation; D-01–D-02 | JDK 17 and Gradle 9.5 assertions plus `./gradlew :app:assembleDebug` real-project build | ⬜ pending |
-| 01-02-01 | 2 | TODO-05 | `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.domain.TodoDateTest` | ⬜ pending |
-| 01-02-02 | 2 | TODO-01–TODO-05, UI-01; D-16/D-17 | `./gradlew :app:assembleDebug` | ⬜ pending |
-| 01-02-03 | 2 | TODO-01–TODO-05, UI-01 | `adb devices && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoPersistenceTest` | ⬜ pending |
-| 01-03-01 | 3 | TODO-03, UI-02; D-03–D-04 | `./gradlew :app:assembleDebug` | ⬜ pending |
-| 01-03-02 | 3 | UI-02; D-05–D-08, D-18 | `./gradlew :app:assembleDebug` | ⬜ pending |
-| 01-03-03 | 3 | TODO-03, UI-02; D-17/D-20 | `adb devices && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoWalkingSkeletonTest` | ⬜ pending |
-| 01-04-01 | 4 | FUNC-01; D-19 | `./gradlew :app:compileDebugKotlin` after annotated provider/result source exists | ⬜ pending |
-| 01-04-02 | 4 | FUNC-01, FUNC-02; D-20 | Exact generated `TodoAppFunctionService.kt`/`todo_app_functions.xml`/merged-manifest assertions, then `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.appfunctions.CreateTodoAppFunctionTest` | ⬜ pending |
-| 01-05-01 | 5 | TODO-03, FUNC-01; D-19/D-20 | `bash -n scripts/verify-installed-phase1.sh` plus evidence-template field assertion | ⬜ pending |
-| 01-05-02 | 5 | TODO-03, FUNC-01; D-19/D-20 | Independent PASS assertions; non-placeholder UUID and returned details; exact ID/description/dueDate/completed equality after first reopen and reboot | ⬜ pending |
-| 01-06-01 | 6 | UI-01, UI-02; D-09–D-11, D-13–D-16 | `./gradlew :app:compileDebugAndroidTestKotlin`; behavioral run follows implementation in the same plan | ⬜ pending |
-| 01-06-02 | 6 | UI-01, UI-02; D-09–D-16 | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoScreenTest` | ⬜ pending |
-| 01-06-03 | 6 | D-04 and UI contract | `TodoScreenTest` plus `:app:assembleDebug` | ⬜ pending |
-| 01-07-01 | 7 | UI-07; D-12 | `./gradlew :app:compileDebugUnitTestKotlin`; behavioral run follows implementation in the same plan | ⬜ pending |
-| 01-07-02 | 7 | UI-07; D-12 | Focused reactive class plus full unit/connected/build suite | ⬜ pending |
+| 01-01-01 | 1 | toolchain research disposition | JDK 17 assertion plus complete Gradle 9.5 wrapper artifact/version checks | ✅ green |
+| 01-01-02 | 1 | UI-02 preparation; D-01–D-02 | JDK 17 and Gradle 9.5 assertions plus `./gradlew :app:assembleDebug` real-project build | ✅ green |
+| 01-02-01 | 2 | TODO-05 | `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.domain.TodoDateTest` | ✅ green |
+| 01-02-02 | 2 | TODO-01–TODO-05, UI-01; D-16/D-17 | `./gradlew :app:assembleDebug` | ✅ green |
+| 01-02-03 | 2 | TODO-01–TODO-05, UI-01 | `adb devices && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.data.TodoPersistenceTest` | ✅ green |
+| 01-03-01 | 3 | TODO-03, UI-02; D-03–D-04 | `./gradlew :app:assembleDebug` | ✅ green |
+| 01-03-02 | 3 | UI-02; D-05–D-08, D-18 | `./gradlew :app:assembleDebug` | ✅ green |
+| 01-03-03 | 3 | TODO-03, UI-02; D-17/D-20 | `adb devices && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoWalkingSkeletonTest` | ✅ green |
+| 01-04-01 | 4 | FUNC-01; D-19 | `./gradlew :app:compileDebugKotlin` after annotated provider/result source exists | ✅ green |
+| 01-04-02 | 4 | FUNC-01, FUNC-02; D-20 | Exact generated `TodoAppFunctionService.kt`/`todo_app_functions.xml`/merged-manifest assertions, then `./gradlew :app:testDebugUnitTest --tests io.github.ole.todo.appfunctions.CreateTodoAppFunctionTest` | ✅ green |
+| 01-05-01 | 5 | TODO-03, FUNC-01; D-19/D-20 | `bash -n scripts/verify-installed-phase1.sh` plus evidence-template field assertion | ✅ green |
+| 01-05-02 | 5 | TODO-03, FUNC-01; D-19/D-20 | Independent PASS assertions; non-placeholder UUID and returned details; exact ID/description/dueDate/completed equality after first reopen and reboot | ✅ green |
+| 01-06-01 | 6 | UI-01, UI-02; D-09–D-11, D-13–D-16 | `./gradlew :app:compileDebugAndroidTestKotlin`; behavioral run follows implementation in the same plan | ✅ green |
+| 01-06-02 | 6 | UI-01, UI-02; D-09–D-16 | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.todo.ui.TodoScreenTest` | ✅ green |
+| 01-06-03 | 6 | D-04 and UI contract | `TodoScreenTest` plus `:app:assembleDebug` | ✅ green |
+| 01-07-01 | 7 | UI-07; D-12 | `./gradlew :app:compileDebugUnitTestKotlin`; behavioral run follows implementation in the same plan | ✅ green |
+| 01-07-02 | 7 | UI-07; D-12 | Focused reactive class plus full unit/connected/build suite | ✅ green |
 
 *Status legend: ⬜ pending · ✅ green · ❌ failed · ⚠ flaky.*
 
 ## Wave 0 Dependencies
 
-- [ ] Official JDK 17 selected and recorded.
-- [ ] Gradle 9.5 wrapper and root/app build files resolve.
-- [ ] API 36 SDK and Android test runner are available.
-- [ ] One API 36 emulator/device is available before the first connected task.
-- [ ] App Functions alpha10/Room/Compose test dependencies resolve before their named tests are created.
+- [x] Official JDK 17 selected and recorded.
+- [x] Gradle 9.5 wrapper and root/app build files resolve.
+- [x] API 36 SDK and Android test runner are available.
+- [x] One API 36 emulator/device is available before the first connected task.
+- [x] App Functions alpha10/Room/Compose test dependencies resolve before their named tests are created.
 
 These are owned by Plan 01-01 or explicit device preflights. Test files are not falsely claimed to exist before their owning tasks execute.
 
@@ -92,8 +96,8 @@ The intended external Agent's privilege is an environment precondition outside t
 - [x] All referenced test/evidence files have one owning task.
 - [x] Installed activity-closed and device-reboot proof is blocking.
 - [x] `nyquist_compliant: true` reflects structural planning compliance.
-- [ ] Wave 0 has executed successfully.
-- [ ] All task checks are green.
-- [ ] Installed API 36 evidence is approved.
+- [x] Wave 0 has executed successfully.
+- [x] All task checks are green.
+- [x] Installed API 36 evidence is approved.
 
-**Approval:** Approved for planning; execution boxes and installed evidence remain pending.
+**Approval:** Reconciled after execution on 2026-07-23 from the closed retained-source manifest and exact-hash Phase 05.1 UAT.
