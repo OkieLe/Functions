@@ -4,11 +4,31 @@
 
 Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
 
-Phases 1 through 4 expose the complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and an in-app diagnostics and contract reference UI. Phase 5 completes installed end-to-end provider verification through authorized `adb shell cmd app_function` on Android 16/API 36. Phase 05.1 closes the milestone's provider tech debt with atomic mutation/audit persistence, deterministic privacy-safe UI coverage, and a SHA-bound 16-row foreground/configuration UAT. End-to-end UAT through the intended external AI Agent and real TalkBack speech/focus proof remain explicitly deferred.
+The shipped v1.0 provider exposes a complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and in-app diagnostics and contract reference surfaces. Installed end-to-end verification passed through authorized `adb shell cmd app_function` on Android 16/API 36, including atomic mutation/audit persistence, privacy-safe UI feedback, and a SHA-bound foreground/configuration UAT. End-to-end UAT through the intended external AI Agent and real TalkBack speech/focus proof remain explicitly deferred.
 
 ## Core Value
 
 An external AI Agent can reliably discover and invoke every advertised Todo function, and a human can clearly verify the resulting behavior in the app.
+
+## Current State
+
+**Shipped:** v1.0 MVP on 2026-07-23
+
+- Six service-backed App Functions cover create, complete, delete, due-date change, deadline listing, and partial-description search.
+- Room persists Todo state and complete success/typed-failure invocation audits across process restarts.
+- The Material Todo and Diagnostics UI visibly verifies exact stable-ID lifecycle changes and the shared function contract.
+- All 52 v1 and hardening requirements, 28 plans, and six phase verifications passed at the approved authorized-adb provider boundary.
+- The codebase contains approximately 8,108 lines of Kotlin and targets Android 16+.
+
+## Next Milestone Goals
+
+Fresh requirements have not been committed. Candidate directions for the next milestone are:
+
+- Runtime function controls, metadata self-checking, and diagnostics export.
+- Confirmation and retention controls for safer destructive actions and audit management.
+- Bounded or paginated queries for larger Todo datasets.
+- End-to-end evidence through the intended external AI Agent application.
+- Real TalkBack speech, focus-order, and live-region verification.
 
 ## Requirements
 
@@ -35,7 +55,7 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 
 ### Active
 
-- None for the completed v1 provider boundary. End-to-end UAT through the intended external AI Agent remains deferred beyond this milestone.
+- None until the next milestone is defined through `$gsd-new-milestone`.
 
 ### Out of Scope
 
@@ -47,6 +67,7 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 
 ## Context
 
+- v1.0 shipped on 2026-07-23 with six verified phases, 28 plans, and 66 implementation tasks.
 - The application targets Android 16 and newer because it provides functions through the standard Android App Functions API.
 - The primary consumer is a separate AI Agent application that discovers the app and its advertised functions through the platform API.
 - The UI must also support normal Todo operations directly so the application remains useful as a standalone test fixture and provides visible proof of mutations.
@@ -77,7 +98,6 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 | Keep a persistent App Function invocation history | Makes execution, inputs, results, failures, and timing visibly verifiable | ✓ Persistence, diagnostics, and installed closed-activity UAT validated in Phase 4 |
 | Compile against SDK 37 while retaining minSdk/targetSdk 36 | App Functions alpha10 and Lifecycle require the API 37 compile surface without changing the Android 16+ runtime floor | ✓ Build and installed API 36 execution validated in Phase 1 |
 | Keep durable rows in Room Flow and creation origin in a replay-0 event | Persistence must survive recreation while transient Agent styling must not replay | ✓ Reactive and no-replay behavior validated in Phase 1 |
-| Mutate existing Todos only through exact stable-ID Room transactions | Duplicate descriptions and list movement must never redirect an operation to another row | ✓ Complete, reschedule, delete, idempotence, and missing-ID behavior validated in Phase 2 |
 | Keep Agent mutation feedback in a sequential replay-0 event stream | Every committed mutation needs visible attribution without replacing earlier feedback or polluting durable state | ✓ Live completion, reschedule, delete, and failure UAT validated in Phase 2 |
 | Own query selection and due-date-then-ID ordering in Room, then apply NFC/full Unicode case-folded literal search without reordering candidates | Query results must be deterministic while matching Unicode descriptions consistently | ✓ Deadline and search semantics validated in Phase 3 |
 | Return query results through one `TodoQueryResult` wrapper containing full Todo snapshots and count | Both query functions need one stable, typed result shape that exposes IDs | ✓ Installed calls validated in Phase 3 |
@@ -104,4 +124,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-23 after Phase 05.1*
+*Last updated: 2026-07-23 after v1.0 milestone*

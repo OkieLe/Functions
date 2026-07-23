@@ -1,39 +1,37 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
-current_phase: 05.1
-status: verifying
-stopped_at: Completed 05.1-05-PLAN.md
-last_updated: "2026-07-23T07:21:48Z"
+milestone_name: MVP
+current_phase: 0
+status: Awaiting next milestone
+stopped_at: Milestone v1.0 archived
+last_updated: "2026-07-23T07:30:10.912Z"
 last_activity: 2026-07-23
-last_activity_desc: "Completed quick task 260723-l0l: Replace the custom Contract expansion indicator drawing with Material expand icons"
+last_activity_desc: Milestone v1.0 completed and archived
 progress:
   total_phases: 6
   completed_phases: 6
   total_plans: 28
   completed_plans: 28
   percent: 100
-current_phase_name: Address milestone audit tech debt
+current_phase_name: Planning next milestone
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-22)
+See: .planning/PROJECT.md (updated 2026-07-23)
 
 **Core value:** An external AI Agent can reliably discover and invoke every advertised Todo function, and a human can clearly verify the resulting behavior in the app.
-**Current focus:** Phase 05.1 — Address milestone audit tech debt
+**Current focus:** Planning the next milestone
 
 ## Current Position
 
-Phase: 05.1
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-07-23 — Completed quick task 260723-l0l: Replace the custom Contract expansion indicator drawing with Material expand icons
-
-Progress: [████████████████████] 28/28 plans (100%)
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-07-23 — Milestone v1.0 completed and archived
 
 ## Performance Metrics
 
@@ -199,6 +197,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-23T06:09:36.967Z
-Stopped at: Completed 05.1-05-PLAN.md
+Last session: 2026-07-23T07:30:10.912Z
+Stopped at: Milestone v1.0 archived
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
