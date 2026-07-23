@@ -34,6 +34,23 @@ data class TodoMutationEvent(
     val origin: TodoMutationOrigin,
 )
 
+enum class TodoAppFunctionFailureOperation {
+    CREATE,
+    COMPLETE,
+    RESCHEDULE,
+    DELETE,
+}
+
+enum class TodoAppFunctionFailureReason {
+    INVALID_ARGUMENT,
+    ELEMENT_NOT_FOUND,
+}
+
+data class TodoAppFunctionFailureEvent(
+    val operation: TodoAppFunctionFailureOperation,
+    val reason: TodoAppFunctionFailureReason,
+)
+
 enum class TodoQueryOperation {
     LIST_TODOS_BEFORE,
     SEARCH_TODOS,

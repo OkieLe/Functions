@@ -130,7 +130,7 @@ class CreateTodoReactiveTest {
             assertEquals(
                 setOf("operation", "reason"),
                 failure.getCompleted()::class.java.declaredFields
-                    .filterNot { it.isSynthetic }
+                    .filterNot { it.isSynthetic || it.name.startsWith("$") }
                     .map { it.name }
                     .toSet(),
             )

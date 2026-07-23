@@ -25,10 +25,15 @@ class TodoRepository(
         replay = 0,
         extraBufferCapacity = 1,
     )
+    private val mutableAppFunctionFailureEvents = MutableSharedFlow<TodoAppFunctionFailureEvent>(
+        replay = 0,
+        extraBufferCapacity = 1,
+    )
 
     val createdEvents = mutableCreatedEvents.asSharedFlow()
     val mutationEvents = mutableMutationEvents.asSharedFlow()
     val queryEvents = mutableQueryEvents.asSharedFlow()
+    val appFunctionFailureEvents = mutableAppFunctionFailureEvents.asSharedFlow()
 
     fun observeTodos(): Flow<List<Todo>> = todoDao.observeAll().map { entities ->
         entities.map { it.toDomain() }
@@ -133,6 +138,10 @@ class TodoRepository(
                 origin = origin,
             ),
         )
+    }
+
+    suspend fun publishAppFunctionFailure(event: TodoAppFunctionFailureEvent) {
+        mutableAppFunctionFailureEvents.emit(event)
     }
 
     suspend fun listTodosBefore(date: String): List<Todo> {

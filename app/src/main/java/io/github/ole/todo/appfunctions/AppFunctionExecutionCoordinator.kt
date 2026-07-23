@@ -5,8 +5,12 @@ import androidx.room.withTransaction
 import io.github.ole.todo.data.local.TodoDatabase
 import io.github.ole.todo.diagnostics.InvocationDraft
 import io.github.ole.todo.diagnostics.InvocationErrorCategory
+import io.github.ole.todo.diagnostics.InvocationFunction
 import io.github.ole.todo.diagnostics.InvocationHistoryRepository
 import io.github.ole.todo.diagnostics.InvocationTodo
+import io.github.ole.todo.domain.TodoAppFunctionFailureEvent
+import io.github.ole.todo.domain.TodoAppFunctionFailureOperation
+import io.github.ole.todo.domain.TodoAppFunctionFailureReason
 import io.github.ole.todo.domain.TodoCreationOrigin
 import io.github.ole.todo.domain.TodoMutationOperation
 import io.github.ole.todo.domain.TodoMutationOrigin
@@ -117,6 +121,9 @@ class AppFunctionExecutionCoordinator(
                 error,
             )
         }
+        invocation.toFailureEvent(category)?.let {
+            todoRepository.publishAppFunctionFailure(it)
+        }
     }
 
     private suspend fun auditedSuccess(
@@ -157,6 +164,25 @@ class AppFunctionExecutionCoordinator(
     private companion object {
         const val TAG = "TodoAppFunctions"
     }
+}
+
+private fun InvocationDraft.toFailureEvent(
+    category: InvocationErrorCategory,
+): TodoAppFunctionFailureEvent? {
+    val operation = when (function) {
+        InvocationFunction.CREATE_TODO -> TodoAppFunctionFailureOperation.CREATE
+        InvocationFunction.COMPLETE_TODO -> TodoAppFunctionFailureOperation.COMPLETE
+        InvocationFunction.DELETE_TODO -> TodoAppFunctionFailureOperation.DELETE
+        InvocationFunction.CHANGE_TODO_DUE_DATE -> TodoAppFunctionFailureOperation.RESCHEDULE
+        InvocationFunction.LIST_TODOS_BEFORE,
+        InvocationFunction.SEARCH_TODOS,
+        -> return null
+    }
+    val reason = when (category) {
+        InvocationErrorCategory.INVALID_ARGUMENT -> TodoAppFunctionFailureReason.INVALID_ARGUMENT
+        InvocationErrorCategory.ELEMENT_NOT_FOUND -> TodoAppFunctionFailureReason.ELEMENT_NOT_FOUND
+    }
+    return TodoAppFunctionFailureEvent(operation, reason)
 }
 
 private fun TodoFunctionResult.toInvocationTodo(): InvocationTodo = InvocationTodo(
