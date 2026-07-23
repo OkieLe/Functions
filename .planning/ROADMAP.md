@@ -218,13 +218,13 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
   3. One fresh API 36 installation completes every blocking foreground authorized-`adb` and human configuration check with explicit recorded observations and no false external-Agent or TalkBack claim.
   4. Phase 1–4 validation metadata is reconciled only to retained evidence, the original Phase 5 `PASS WITH EXECUTION-HISTORY CAVEAT` report remains unchanged, Phase 05.1 verifies, and a fresh milestone audit retains only genuine residual debt.
 
-**Plans:** 5 plans
+**Plans:** 1/5 plans executed
 
 Plans:
 
 **Wave 1**
 
-- [ ] 05.1-01-PLAN.md — Make six-function execution atomic, typed, fail-closed, and post-commit observable
+- [x] 05.1-01-PLAN.md — Make six-function execution atomic, typed, fail-closed, and post-commit observable
 - [ ] 05.1-02-PLAN.md — Harden calendar, grouped reveal, theme, semantics, and duplicate-targeting UI coverage
 
 **Wave 2** *(blocked on Waves 1 plans)*

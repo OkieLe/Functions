@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 05.1
 current_phase_name: Address milestone audit tech debt
 status: executing
-stopped_at: Phase 05.1 context gathered
-last_updated: "2026-07-22T10:16:56.369Z"
-last_activity: 2026-07-22
-last_activity_desc: Phase 05 verified; milestone v1.0 complete
+stopped_at: Completed 05.1-01-PLAN.md
+last_updated: "2026-07-23T01:05:28.170Z"
+last_activity: 2026-07-23
+last_activity_desc: Completed Phase 05.1 Plan 01 atomic audit execution
 progress:
   total_phases: 6
   completed_phases: 5
-  total_plans: 22
-  completed_plans: 22
-  percent: 83
+  total_plans: 27
+  completed_plans: 23
+  percent: 85
 ---
 
 # Project State
@@ -28,18 +28,18 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 
 ## Current Position
 
-Phase: 05.1 — Address milestone audit tech debt
-Plan: Not planned
+Phase: 05.1 (Address milestone audit tech debt) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-07-22 — Phase 05 verified; milestone v1.0 complete
+Last activity: 2026-07-23 — Completed Phase 05.1 Plan 01 atomic audit execution
 
-Progress: [████████████████████] 22/22 plans (100%)
+Progress: [█████████████████░░░] 23/27 plans (85%)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 22
+- Total plans completed: 23
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -80,6 +80,7 @@ Progress: [████████████████████] 22/22 p
 | Phase 05 P02 | 31min | 2 tasks | 4 files |
 | Phase 05 P03 | 4min | 1 tasks | 3 files |
 | Phase 05 P04 | 8min | 1 tasks | 3 files |
+| Phase 05.1 P01 | 13 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -143,6 +144,9 @@ Recent decisions affecting current work:
 - [Phase 05]: Keep all five human observations pending until Plan 05-04 and preserve intended external-Agent proof as deferred. — Checklist preparation cannot substitute for human judgment or external-Agent integration.
 - [Phase 05]: Do not mark VERI-08 complete when preparing its checklist. — Only explicit Plan 05-04 human passes may close the requirement.
 - [Phase 05]: Close VERI-07 and VERI-08 at the approved authorized-adb boundary only; intended external-Agent UAT remains deferred. — All installed assertions and five human-visible checkpoints passed, but authorized adb does not prove privileges or behavior of the separate intended Agent application.
+- [Phase 05.1]: Use the shared TodoDatabase transaction as the sole commit authority for candidate success and its invocation audit.
+- [Phase 05.1]: Publish sanitized replay-zero success effects only after the outer Room transaction returns normally.
+- [Phase 05.1]: Guard only failure-audit persistence so the already-constructed typed domain exception remains caller-visible.
 
 ### Pending Todos
 
@@ -167,6 +171,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-22T09:22:32.429Z
-Stopped at: Phase 05.1 context gathered
-Resume file: .planning/phases/05.1-address-milestone-audit-tech-debt/05.1-CONTEXT.md
+Last session: 2026-07-23T01:05:28.166Z
+Stopped at: Completed 05.1-01-PLAN.md
+Resume file: None

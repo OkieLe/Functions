@@ -77,7 +77,7 @@
 ## Phase 05.1 Hardening Requirements
 
 - [ ] **HARD-01**: Complete the full foreground authorized-`adb` live UI and evidence matrix with one explicit result per check and explicit residual boundaries for the intended external Agent and real TalkBack behavior.
-- [ ] **HARD-02**: Make every successful mutation and its success audit atomic, preserve typed domain errors when failure-audit persistence fails, and fail closed on unaudited successful queries across all six App Functions.
+- [x] **HARD-02**: Make every successful mutation and its success audit atomic, preserve typed domain errors when failure-audit persistence fails, and fail closed on unaudited successful queries across all six App Functions.
 - [ ] **HARD-03**: Add deterministic calendar, grouped reveal, light/dark theme, and duplicate-targeting coverage while removing raw Todo and invocation IDs from non-ID UI semantics.
 - [ ] **HARD-04**: Reconcile Phase 1–4 validation metadata only against retained evidence, preserve the immutable Phase 5 execution-history caveat, verify Phase 05.1, and produce a fresh milestone audit.
 
@@ -165,7 +165,7 @@ Traceability is populated during roadmap creation. Each v1 requirement must map 
 | VERI-07 | Phase 5 | Complete |
 | VERI-08 | Phase 5 | Complete |
 | HARD-01 | Phase 05.1 | Pending |
-| HARD-02 | Phase 05.1 | Pending |
+| HARD-02 | Phase 05.1 | Complete |
 | HARD-03 | Phase 05.1 | Pending |
 | HARD-04 | Phase 05.1 | Pending |
 
