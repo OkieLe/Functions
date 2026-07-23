@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 05.1
 current_phase_name: Address milestone audit tech debt
-status: executing
-stopped_at: Completed 05.1-04-PLAN.md
-last_updated: "2026-07-23T05:53:11.987Z"
+status: verifying
+stopped_at: Completed 05.1-05-PLAN.md
+last_updated: "2026-07-23T06:09:36.972Z"
 last_activity: 2026-07-23
-last_activity_desc: Completed Phase 05.1 Plan 04 fixed-build foreground and configuration UAT
+last_activity_desc: Completed Phase 05.1 Plan 05 evidence reconciliation and milestone audit
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 28
-  completed_plans: 27
-  percent: 96
+  completed_plans: 28
+  percent: 100
 ---
 
 # Project State
@@ -28,12 +28,12 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 
 ## Current Position
 
-Phase: 05.1 (Address milestone audit tech debt) — EXECUTING
-Plan: 5 of 6
-Status: Ready to execute
-Last activity: 2026-07-23 — Completed Phase 05.1 Plan 04 fixed-build foreground and configuration UAT
+Phase: 05.1 (Address milestone audit tech debt) — VERIFYING
+Plan: 6 of 6
+Status: Phase complete — ready for verification
+Last activity: 2026-07-23 — Completed Phase 05.1 Plan 05 evidence reconciliation and milestone audit
 
-Progress: [███████████████████░] 27/28 plans (96%)
+Progress: [████████████████████] 28/28 plans (100%)
 
 ## Performance Metrics
 
@@ -85,6 +85,7 @@ Progress: [███████████████████░] 27/28 p
 | Phase 05.1 P03 | 12 min | 2 tasks | 6 files |
 | Phase 05.1 P06 | 12 min | 2 tasks | 12 files |
 | Phase 05.1 P04 | 2h 21m | 2 tasks | 4 files |
+| Phase 05.1 P05 | 10 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -160,6 +161,10 @@ Recent decisions affecting current work:
 - [Phase 05.1]: Use closed replay-zero mutation failure effects with sequential snackbar acknowledgement and exact APK hash binding. — Preserves typed caller errors and privacy while making the corrected human rerun auditable.
 - [Phase 05.1]: Accept only observations from the fresh APK whose SHA-256 matches the verified Plan 06 manifest; retain the failed pre-fix attempt as immutable history. — Pre-fix passes cannot establish corrected-build behavior.
 - [Phase 05.1]: Close HARD-01 at the authorized-adb foreground provider boundary while leaving intended external-Agent execution and real TalkBack behavior unresolved. — Those residuals require their own caller and assistive-technology evidence.
+- [Phase 05.1]: Treat every Phase 1-4 validation status change as a dated later reconciliation linked through the closed retained-source allowlist. — Preserves historical chronology while allowing current evidence-linked metadata.
+- [Phase 05.1]: Close HARD requirements only at their owning evidence stage while preserving the original 48 v1 mappings. — Prevents premature closure and avoids reopening completed milestone scope.
+- [Phase 05.1]: Carry the exact Phase 5 PASS WITH EXECUTION-HISTORY CAVEAT label and report hash forward without reinterpretation. — A clean addendum cannot erase immutable earlier execution history.
+- [Phase 05.1]: Retain intended external-Agent execution and real TalkBack behavior as unresolved proof obligations. — Authorized adb and Compose semantics do not establish those separate evidence boundaries.
 
 ### Pending Todos
 
@@ -184,6 +189,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-23T05:53:11.983Z
-Stopped at: Completed 05.1-04-PLAN.md
+Last session: 2026-07-23T06:09:36.967Z
+Stopped at: Completed 05.1-05-PLAN.md
 Resume file: None
