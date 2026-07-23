@@ -1,11 +1,15 @@
 package io.github.ole.todo.appfunctions
 
 import androidx.test.core.app.ApplicationProvider
+import androidx.appfunctions.AppFunctionInvalidArgumentException
 import io.github.ole.todo.TodoApplication
+import io.github.ole.todo.domain.TodoAppFunctionFailureOperation
+import io.github.ole.todo.domain.TodoAppFunctionFailureReason
 import io.github.ole.todo.domain.TodoCreationOrigin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -15,6 +19,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -83,5 +88,102 @@ class CreateTodoReactiveTest {
 
         assertEquals(result.todoId, restored.id)
         assertNull(replayed)
+    }
+
+    @Test
+    fun `invalid create publishes one closed failure without mutation and valid create recovers`() = runTest {
+        val existing = application.todoRepository.createTodo("Existing", "2026-08-05")
+        val before = application.todoRepository.observeTodos().first()
+        val collectorDispatcher = UnconfinedTestDispatcher(testScheduler)
+
+        coroutineScope {
+            val failure = async(collectorDispatcher) {
+                application.todoRepository.appFunctionFailureEvents.first()
+            }
+            val unexpectedCreated = async(collectorDispatcher) {
+                withTimeoutOrNull(100) { application.todoRepository.createdEvents.first() }
+            }
+            val unexpectedMutation = async(collectorDispatcher) {
+                withTimeoutOrNull(100) { application.todoRepository.mutationEvents.first() }
+            }
+
+            val error = try {
+                serviceController.get().createTodo(
+                    description = " \t ",
+                    dueDate = "2026-08-06",
+                )
+                null
+            } catch (error: AppFunctionInvalidArgumentException) {
+                error
+            }
+
+            assertEquals("Description must not be blank", error?.message)
+            assertEquals(before, application.todoRepository.observeTodos().first())
+            assertEquals(
+                TodoAppFunctionFailureOperation.CREATE,
+                failure.await().operation,
+            )
+            assertEquals(
+                TodoAppFunctionFailureReason.INVALID_ARGUMENT,
+                failure.getCompleted().reason,
+            )
+            assertEquals(
+                setOf("operation", "reason"),
+                failure.getCompleted()::class.java.declaredFields
+                    .filterNot { it.isSynthetic }
+                    .map { it.name }
+                    .toSet(),
+            )
+            assertNull(unexpectedCreated.await())
+            assertNull(unexpectedMutation.await())
+        }
+
+        val createdEvent = async(UnconfinedTestDispatcher(testScheduler)) {
+            application.todoRepository.createdEvents.first()
+        }
+        val recovered = serviceController.get().createTodo(
+            description = "Recovered",
+            dueDate = "2026-08-07",
+        )
+
+        assertEquals(TodoCreationOrigin.APP_FUNCTION, createdEvent.await().origin)
+        assertEquals(recovered.todoId, createdEvent.getCompleted().todoId)
+        assertEquals(
+            listOf(existing.id, recovered.todoId).sorted(),
+            application.todoRepository.observeTodos().first().map { it.id }.sorted(),
+        )
+    }
+
+    @Test
+    fun `failure stream does not replay and invalid queries keep their query-only feedback`() = runTest {
+        try {
+            serviceController.get().createTodo(" ", "2026-08-08")
+        } catch (_: AppFunctionInvalidArgumentException) {
+            // Expected typed caller contract.
+        }
+
+        assertNull(
+            withTimeoutOrNull(100) {
+                application.todoRepository.appFunctionFailureEvents.first()
+            },
+        )
+
+        val queryEvent = async(UnconfinedTestDispatcher(testScheduler)) {
+            application.todoRepository.queryEvents.first()
+        }
+        val unexpectedFailure = async(UnconfinedTestDispatcher(testScheduler)) {
+            withTimeoutOrNull(100) {
+                application.todoRepository.appFunctionFailureEvents.first()
+            }
+        }
+
+        try {
+            serviceController.get().searchTodos(" \t ")
+        } catch (error: AppFunctionInvalidArgumentException) {
+            assertTrue(error.message?.contains("blank") == true)
+        }
+
+        queryEvent.await()
+        assertNull(unexpectedFailure.await())
     }
 }
