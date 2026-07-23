@@ -231,7 +231,7 @@ private fun InvocationRow(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("invocation_${invocation.invocationId}"),
+            .testTag("invocation_row"),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),

@@ -502,14 +502,14 @@ private fun TodoCard(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .testTag(
-                if (agentHighlighted) "agent_highlight_${todo.id}" else "todo_${todo.id}",
-            ),
+            .testTag("todo_row"),
         colors = CardDefaults.cardColors(containerColor = cardColor.value),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .then(if (agentHighlighted) Modifier.testTag("agent_highlight") else Modifier),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -561,7 +561,7 @@ private fun TodoCard(
                     enabled = actionsEnabled,
                     modifier = Modifier
                         .semantics { contentDescription = menuLabel }
-                        .testTag("todo_menu_${todo.id}"),
+                        .testTag("todo_actions"),
                 ) {
                     Text("⋮", style = MaterialTheme.typography.titleLarge)
                 }
@@ -575,7 +575,7 @@ private fun TodoCard(
                             menuExpanded = false
                             onReschedule(todo)
                         },
-                        modifier = Modifier.testTag("reschedule_${todo.id}"),
+                        modifier = Modifier.testTag("todo_reschedule"),
                     )
                     DropdownMenuItem(
                         text = { Text(androidx.compose.ui.res.stringResource(R.string.delete_todo)) },
@@ -583,7 +583,7 @@ private fun TodoCard(
                             menuExpanded = false
                             onDelete(todo)
                         },
-                        modifier = Modifier.testTag("delete_${todo.id}"),
+                        modifier = Modifier.testTag("todo_delete"),
                     )
                     DropdownMenuItem(
                         text = { Text(androidx.compose.ui.res.stringResource(R.string.view_todo_id)) },
@@ -591,7 +591,7 @@ private fun TodoCard(
                             menuExpanded = false
                             onViewId(todo)
                         },
-                        modifier = Modifier.testTag("view_id_${todo.id}"),
+                        modifier = Modifier.testTag("todo_view_id"),
                     )
                 }
             }
