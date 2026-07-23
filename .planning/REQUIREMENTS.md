@@ -1,0 +1,105 @@
+# Requirements: Functions Todo — App Functions Explorer
+
+**Defined:** 2026-07-23
+**Milestone:** v2.0 App Functions Explorer
+**Core Value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
+
+## v2.0 Requirements
+
+### AOSP Foundation
+
+- [ ] **AOSP-01**: A platform developer can build the Explorer as an independent app that has no code dependency on Functions Todo.
+- [ ] **AOSP-02**: A platform developer can add the Explorer to a generic AOSP 16 product using the supplied prebuilt-app, permission-allowlist, and product-package integration files.
+- [ ] **AOSP-03**: A platform developer can inspect in-app diagnostics for App Functions availability, execution permission, and package-visibility failures.
+- [ ] **AOSP-04**: A platform developer can prove cross-package discovery and execution through an Explorer smoke test on a clean Android 16 image.
+
+### Discovery
+
+- [ ] **DISC-01**: A developer can browse visible installed App Functions grouped by owning application.
+- [ ] **DISC-02**: A developer can search or filter the catalog by application label, package, function identifier, or description.
+- [ ] **DISC-03**: A developer can manually refresh the catalog and receive live updates when installed App Functions change.
+- [ ] **DISC-04**: A developer can inspect a function's identifiers, descriptions, parameters, response schema, scope, deprecation information, and enabled state.
+- [ ] **DISC-05**: A developer sees distinct loading, empty, permission, visibility, stale-metadata, and platform-error states.
+
+### Schemas and Forms
+
+- [ ] **FORM-01**: A developer can enter string, boolean, `Int`, `Long`, `Float`, and `Double` arguments using metadata-derived controls.
+- [ ] **FORM-02**: A developer can select string-enum arguments only from values advertised by the function metadata.
+- [ ] **FORM-03**: A developer can distinguish omitted, explicit-null, and entered values for optional or nullable arguments.
+- [ ] **FORM-04**: A developer can enter one shallow object layer whose fields use supported scalar or enum types.
+- [ ] **FORM-05**: A developer receives local validation for required values, numeric syntax and ranges, finite numbers, enum membership, and serialization bounds before review.
+- [ ] **FORM-06**: A developer can inspect a blocked function's exact unsupported schema path and reason, and cannot execute it.
+
+### Confirmation and Execution
+
+- [ ] **EXEC-01**: A developer must review the exact target package, function, and canonical arguments before every invocation.
+- [ ] **EXEC-02**: A developer is required to review again if fresh metadata or enabled-state validation shows that the function contract changed.
+- [ ] **EXEC-03**: The invocation executes only the immutable target and canonical arguments that the developer confirmed.
+- [ ] **EXEC-04**: A developer cannot start duplicate or concurrent invocations from repeated taps or restored UI state.
+- [ ] **EXEC-05**: A developer can inspect structured success values, including explicit unsupported or truncated result nodes.
+- [ ] **EXEC-06**: A developer sees typed failure categories, and the Explorer never automatically retries an uncertain invocation.
+
+### History and Privacy
+
+- [ ] **HIST-01**: A developer can inspect persisted invocation identities, target packages, function identifiers, timestamps, and outcome categories after restarting the Explorer.
+- [ ] **HIST-02**: Persisted argument evidence contains only presence, type, and shape summaries, never raw argument values.
+- [ ] **HIST-03**: Explorer storage never retains raw results, provider messages, exception extras, or stack traces.
+- [ ] **HIST-04**: A pre-dispatch attempt interrupted by process death is recovered as an `unknown` outcome and is never replayed.
+- [ ] **HIST-05**: A developer can browse newest-first history, filter it, inspect details, clear it, and rely on a bounded retention policy.
+- [ ] **HIST-06**: Explorer history is excluded from Android backup, and production logs contain no cross-app request or response payloads.
+
+### Independent Verification
+
+- [ ] **VERI-01**: A developer can discover and inspect all six Functions Todo functions without Explorer code containing Todo-specific package, function, or DTO knowledge.
+- [ ] **VERI-02**: A developer can execute a successful Todo mutation, a Todo query, and a provider-generated typed failure through the complete form-to-confirmation UI flow.
+- [ ] **VERI-03**: A developer can correlate Explorer results and sanitized history with visible Functions Todo state and provider invocation history.
+
+## Future Requirements
+
+### Execution
+
+- **EXEC-07**: A developer can cancel an in-flight invocation while the Explorer accurately communicates that cancellation does not guarantee provider rollback.
+
+### History Hardening
+
+- **HIST-07**: A developer retains valid sanitized history across database upgrades through explicit Room migration coverage.
+- **HIST-08**: A verifier can prove with adversarial secret values that Explorer databases and production logs contain no raw cross-app payloads.
+
+### Extended Verification
+
+- **VERI-04**: A platform developer can reproduce the complete integration from a clean generic AOSP 16 build and capture installed permission and package-visibility evidence.
+- **VERI-05**: A verifier can bind installed evidence to the AOSP build fingerprint and hashes of the Explorer APK, provider APK, and integration assets.
+- **VERI-06**: A verifier can complete the extended reboot, provider-update/stale-metadata, light/dark, rotation, large-font, keyboard, and accessibility matrix.
+
+### Expanded Schemas
+
+- **FORM-07**: A developer can safely construct supported recursive objects, arrays, references, unions, compositions, bytes, Parcelables, and activity-scoped invocations.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Autonomous AI planning or natural-language function selection | v2.0 is a deterministic, human-operated developer tool. |
+| Instant, remembered, batched, scripted, or background execution | Every v2.0 call requires one explicit confirmation for one immutable request. |
+| Raw payload or `AppFunctionData` editor | It would bypass the closed schema policy and make unsupported inputs appear supported. |
+| Guessed defaults or silent value coercion | The Explorer must preserve caller intent and fail locally when encoding is ambiguous. |
+| Function enable/disable controls for other apps | The Explorer is a caller and inspector, not a provider administration surface. |
+| Todo-specific screens, adapters, package names, or DTOs | Functions Todo is a black-box acceptance fixture, not a production dependency. |
+| Persistent raw arguments, results, provider messages, or exception details | Cross-app content may contain credentials, personal data, or provider internals. |
+| Cloud synchronization, export, or sharing of history | v2.0 keeps sanitized diagnostics local and bounded. |
+
+## Traceability
+
+Roadmap phase mapping will be populated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+
+**Coverage:**
+- v2.0 requirements: 30 total
+- Mapped to phases: 0
+- Unmapped: 30
+
+---
+*Requirements defined: 2026-07-23*
+*Last updated: 2026-07-23 after v2.0 scope confirmation*
