@@ -26,6 +26,9 @@ import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.todo.data.local.TodoDao
 import io.github.ole.todo.data.local.TodoEntity
+import io.github.ole.todo.domain.TodoAppFunctionFailureEvent
+import io.github.ole.todo.domain.TodoAppFunctionFailureOperation
+import io.github.ole.todo.domain.TodoAppFunctionFailureReason
 import io.github.ole.todo.domain.TodoRepository
 import io.github.ole.todo.domain.TodoMutationOrigin
 import io.github.ole.todo.ui.theme.TodoTheme
@@ -500,6 +503,57 @@ class TodoManagementScreenTest {
         setTodoContent(repository)
 
         composeRule.onNodeWithText("Agent searchTodos found 1 Todo").assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun invalidAgentCreateShowsActionableInputFreeFeedbackWithoutRowEffects() {
+        val rawInput = "private invalid description"
+        val stableId = "private-stable-id"
+        val dao = FakeTodoDao(listOf(entity(stableId, "Existing")))
+        val repository = TodoRepository(dao)
+        setTodoContent(repository)
+        composeRule.waitForIdle()
+
+        runBlocking {
+            repository.publishAppFunctionFailure(
+                TodoAppFunctionFailureEvent(
+                    operation = TodoAppFunctionFailureOperation.CREATE,
+                    reason = TodoAppFunctionFailureReason.INVALID_ARGUMENT,
+                ),
+            )
+        }
+
+        composeRule.onNodeWithText(
+            "Agent couldn't create the Todo. Correct the description or date and retry.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText(rawInput, substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText(stableId, substring = true).assertDoesNotExist()
+        composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
+        composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
+        assertEquals(listOf(stableId), dao.currentRows().map(TodoEntity::id))
+    }
+
+    @Test
+    fun newScreenDoesNotReplayPriorInvalidCreateFeedback() {
+        val repository = TodoRepository(
+            FakeTodoDao(listOf(entity("existing-id", "Existing"))),
+        )
+        runBlocking {
+            repository.publishAppFunctionFailure(
+                TodoAppFunctionFailureEvent(
+                    operation = TodoAppFunctionFailureOperation.CREATE,
+                    reason = TodoAppFunctionFailureReason.INVALID_ARGUMENT,
+                ),
+            )
+        }
+
+        setTodoContent(repository)
+
+        composeRule.onNodeWithText(
+            "Agent couldn't create the Todo. Correct the description or date and retry.",
+        ).assertDoesNotExist()
         composeRule.onAllNodes(hasTestTag(TODO_ROW_TAG)).assertCountEquals(1)
         composeRule.onNodeWithTag(AGENT_HIGHLIGHT_TAG).assertDoesNotExist()
     }
