@@ -4,6 +4,8 @@ set -Eeuo pipefail
 
 readonly PHASE_DIR=".planning/phases/05.1-address-milestone-audit-tech-debt"
 readonly UAT="${PHASE05_1_UAT:-$PHASE_DIR/05.1-UAT.md}"
+readonly REPORT="${PHASE05_1_REPORT:-$PHASE_DIR/05.1-INSTALLED-REPORT.md}"
+readonly FIXED_BUILD="${PHASE05_1_FIXED_BUILD:-$PHASE_DIR/05.1-FIXED-BUILD.md}"
 readonly SOURCES="${PHASE05_1_SOURCES:-$PHASE_DIR/05.1-VALIDATION-SOURCES.md}"
 readonly VALIDATION="${PHASE05_1_VALIDATION:-$PHASE_DIR/05.1-VALIDATION.md}"
 readonly VERIFICATION="${PHASE05_1_VERIFICATION:-$PHASE_DIR/05.1-VERIFICATION.md}"
@@ -15,18 +17,28 @@ fail() {
     exit 1
 }
 
-[[ $# == 1 ]] || fail "Usage: $0 prepared|live|complete|validation|phase|audit"
+[[ $# == 1 ]] || fail "Usage: $0 prepared|remediation|live|complete|validation|phase|audit"
 case "$1" in
-    prepared|live|complete|validation|phase|audit) ;;
+    prepared|remediation|live|complete|validation|phase|audit) ;;
     *) fail "Unknown evidence stage: $1" ;;
 esac
 
-python3 - "$1" "$UAT" "$SOURCES" "$VALIDATION" "$VERIFICATION" "$REQUIREMENTS" "$AUDIT" <<'PY'
+python3 - "$1" "$UAT" "$REPORT" "$FIXED_BUILD" "$SOURCES" "$VALIDATION" "$VERIFICATION" "$REQUIREMENTS" "$AUDIT" <<'PY'
 import pathlib
 import re
 import sys
 
-mode, uat_name, sources_name, validation_name, verification_name, requirements_name, audit_name = sys.argv[1:]
+(
+    mode,
+    uat_name,
+    report_name,
+    fixed_build_name,
+    sources_name,
+    validation_name,
+    verification_name,
+    requirements_name,
+    audit_name,
+) = sys.argv[1:]
 
 BLOCKING = [
     "LIVE-01-CREATE", "LIVE-02-COMPLETE", "LIVE-03-RESCHEDULE", "LIVE-04-DELETE",
@@ -156,10 +168,72 @@ def require_pass(ids):
         if not row["Observed"] or row["Observed"] == SENTINEL:
             die(f"{item} requires a non-sentinel observation")
 
+def apk_sha(text, label):
+    matches = re.findall(r"APK SHA-256\s*\|\s*`?([0-9a-f]{64})`?", text, re.I)
+    if not matches:
+        die(f"{label} has no APK SHA-256")
+    return matches[0].lower()
+
 if mode == "prepared":
     require_pending(BLOCKING)
     print(f"PASS: prepared — {len(BLOCKING)} blocking rows pending, two residuals unresolved, {len(expected_targets)} retained sources exact")
     raise SystemExit(0)
+
+validation_text = read(validation_name)
+task_rows = named_table(validation_text, ["Task ID", "Plan", "Wave", "Requirement", "Threat Ref", "Secure Behavior", "Test Type", "Automated Command", "File Exists", "Status"])
+task_map = unique_by(task_rows, "Task ID", "Phase 05.1 validation task")
+base_tasks = (
+    [f"P01-T0{i}" for i in range(1, 4)]
+    + [f"P02-T0{i}" for i in range(1, 4)]
+    + ["P03-T01", "P03-T02", "P06-T01", "P06-T02"]
+)
+human_tasks = ["P04-T01", "P04-T02"]
+final_tasks = ["P05-T01", "P05-T02", "P05-T03"]
+all_tasks = base_tasks + human_tasks + final_tasks
+if set(task_map) != set(all_tasks):
+    die(f"Phase 05.1 task set mismatch; missing={sorted(set(all_tasks)-set(task_map))}, extra={sorted(set(task_map)-set(all_tasks))}")
+
+def require_task_state(completed, pending, stage):
+    if set(completed) | set(pending) != set(all_tasks) or set(completed) & set(pending):
+        die(f"internal {stage} task expectation does not cover the exact task set")
+    for item in completed:
+        row = task_map[item]
+        status = re.sub(r"[^a-z]", "", row["Status"].lower())
+        if not ("green" in status or "complete" in status):
+            die(f"{item} must be complete/green at {stage}, got {row['Status']}")
+        if not row["Automated Command"] or not row["File Exists"]:
+            die(f"{item} lacks retained evidence")
+    for item in pending:
+        if "pending" not in re.sub(r"[^a-z]", "", task_map[item]["Status"].lower()):
+            die(f"{item} must remain pending at {stage}, got {task_map[item]['Status']}")
+
+if mode == "remediation":
+    require_task_state(base_tasks, human_tasks + final_tasks, mode)
+    for item in LIVE[:7]:
+        if uat[item]["Result"] != "pass":
+            die(f"pre-fix {item} must remain pass")
+    if uat[LIVE[7]]["Result"] != "fail":
+        die("pre-fix LIVE-08 must remain failed")
+    require_pending(CONFIG)
+    failure_observation = uat[LIVE[7]]["Observed"].lower()
+    for fragment in ("twice", "invalid_argument", "live-recovery", "has not run"):
+        if fragment not in failure_observation:
+            die(f"pre-fix LIVE-08 disclosure missing {fragment!r}")
+    report_text = read(report_name)
+    if "HUMAN OBSERVATION PENDING" not in report_text:
+        die("pre-fix installed report must remain represented")
+    apk_sha(read(fixed_build_name), "fixed build manifest")
+    print("PASS: remediation — exact 10 task rows complete; failed pre-fix attempt retained; five human/final rows pending")
+    raise SystemExit(0)
+
+fixed_sha = apk_sha(read(fixed_build_name), "fixed build manifest")
+report_text = read(report_name)
+uat_text = read(uat_name)
+if fixed_sha != apk_sha(report_text, "installed report") or fixed_sha != apk_sha(uat_text, "UAT"):
+    die("current fixed-build APK SHA differs across manifest, installed report, or UAT")
+if "Pre-fix attempt history" not in report_text or "Pre-fix attempt history" not in uat_text:
+    die("fixed run must retain distinct pre-fix attempt history in UAT and installed report")
+
 if mode == "live":
     require_pass(LIVE)
     require_pending(CONFIG)
@@ -172,24 +246,13 @@ if mode == "complete":
     raise SystemExit(0)
 
 # Late stages deliberately do not call an earlier mode: shared invariants above are rechecked independently.
-validation_text = read(validation_name)
-task_rows = named_table(validation_text, ["Task ID", "Plan", "Wave", "Requirement", "Threat Ref", "Secure Behavior", "Test Type", "Automated Command", "File Exists", "Status"])
-task_map = unique_by(task_rows, "Task ID", "Phase 05.1 validation task")
-all_tasks = [f"P01-T0{i}" for i in range(1,4)] + [f"P02-T0{i}" for i in range(1,4)] + ["P03-T01", "P03-T02", "P04-T01", "P04-T02", "P05-T01", "P05-T02", "P05-T03"]
-if set(task_map) != set(all_tasks):
-    die(f"Phase 05.1 task set mismatch; missing={sorted(set(all_tasks)-set(task_map))}, extra={sorted(set(task_map)-set(all_tasks))}")
-
-stage_count = {"validation": 11, "phase": 12, "audit": 13}[mode]
-for index, item in enumerate(all_tasks):
-    row = task_map[item]
-    status = re.sub(r"[^a-z]", "", row["Status"].lower())
-    if index < stage_count:
-        if not ("green" in status or "complete" in status):
-            die(f"{item} must be complete/green at {mode}, got {row['Status']}")
-        if not row["Automated Command"] or not row["File Exists"]:
-            die(f"{item} lacks retained evidence")
-    elif "pending" not in status:
-        die(f"{item} must remain pending at {mode}, got {row['Status']}")
+completed_by_stage = {
+    "validation": base_tasks + human_tasks + ["P05-T01"],
+    "phase": base_tasks + human_tasks + ["P05-T01", "P05-T02"],
+    "audit": all_tasks,
+}
+completed = completed_by_stage[mode]
+require_task_state(completed, [item for item in all_tasks if item not in completed], mode)
 
 for hard in ("HARD-01", "HARD-02", "HARD-03", "HARD-04"):
     if hard not in validation_text:
@@ -215,7 +278,7 @@ for hard, complete in expected_hard.items():
         die(f"stage-inappropriate requirement state for {hard}: checked={checked}, trace={trace}")
 
 if mode == "validation":
-    print("PASS: validation — first 11 task rows complete; HARD-02/03 retained complete; final verification/audit rows pending")
+    print("PASS: validation — exact 13 task rows complete; HARD-02/03 retained complete; final verification/audit rows pending")
     raise SystemExit(0)
 
 verification_text = read(verification_name)
@@ -226,7 +289,7 @@ if sorted(decisions) != wanted_decisions or len(decisions) != len(set(decisions)
     die(f"decision mapping must contain exactly D-01 through D-23, got {decisions}")
 
 if mode == "phase":
-    print("PASS: phase — first 12 task rows, D-01 through D-23, and HARD-01 through HARD-03 are complete")
+    print("PASS: phase — exact 14 task rows, D-01 through D-23, and HARD-01 through HARD-03 are complete")
     raise SystemExit(0)
 
 audit_text = read(audit_name)
@@ -245,5 +308,5 @@ stale = [
 for fragment in stale:
     if fragment in audit_text:
         die(f"fresh audit retains resolved debt fragment: {fragment}")
-print("PASS: audit — all 13 task rows and four HARD requirements complete; only named residuals remain")
+print("PASS: audit — all 15 task rows and four HARD requirements complete; only named residuals remain")
 PY

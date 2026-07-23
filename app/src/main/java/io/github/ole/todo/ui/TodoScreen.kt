@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ole.todo.R
 import io.github.ole.todo.domain.Todo
+import io.github.ole.todo.domain.TodoAppFunctionFailureOperation
+import io.github.ole.todo.domain.TodoAppFunctionFailureReason
 import io.github.ole.todo.domain.TodoMutationOperation
 import io.github.ole.todo.domain.TodoQueryOperation
 import io.github.ole.todo.domain.TodoQueryOutcome
@@ -123,6 +125,16 @@ fun TodoScreen(
             }
         }
     }
+    val agentAppFunctionFailureMessage = state.agentAppFunctionFailureEffect?.let { effect ->
+        when {
+            effect.operation == TodoAppFunctionFailureOperation.CREATE &&
+                effect.reason == TodoAppFunctionFailureReason.INVALID_ARGUMENT ->
+                androidx.compose.ui.res.stringResource(
+                    R.string.agent_create_todo_invalid_argument,
+                )
+            else -> androidx.compose.ui.res.stringResource(R.string.agent_todo_mutation_failed)
+        }
+    }
     var showAddSheet by remember { mutableStateOf(false) }
     var rescheduleTodo by remember { mutableStateOf<Todo?>(null) }
     var deleteTodo by remember { mutableStateOf<Todo?>(null) }
@@ -152,6 +164,12 @@ fun TodoScreen(
         val effect = state.agentQueryEffect ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(checkNotNull(agentQueryMessage))
         viewModel.consumeAgentQueryEffect(effect)
+    }
+
+    LaunchedEffect(state.agentAppFunctionFailureEffect) {
+        val effect = state.agentAppFunctionFailureEffect ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(checkNotNull(agentAppFunctionFailureMessage))
+        viewModel.consumeAgentAppFunctionFailureEffect(effect)
     }
 
     val addTodoLabel = androidx.compose.ui.res.stringResource(R.string.add_todo)

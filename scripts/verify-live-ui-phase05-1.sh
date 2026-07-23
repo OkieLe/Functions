@@ -8,6 +8,7 @@ readonly FUNCTION_PREFIX="io.github.ole.todo.appfunctions.BaseTodoAppFunctionSer
 readonly EXPECTED_API="36"
 readonly DEFAULT_APK="app/build/outputs/apk/debug/app-debug.apk"
 readonly DEFAULT_REPORT=".planning/phases/05.1-address-milestone-audit-tech-debt/05.1-INSTALLED-REPORT.md"
+readonly FIXED_BUILD_MANIFEST=".planning/phases/05.1-address-milestone-audit-tech-debt/05.1-FIXED-BUILD.md"
 readonly DEFAULT_JAVA_HOME="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home"
 readonly STATE_FILE="${PHASE05_1_STATE_FILE:-${TMPDIR:-/tmp}/functions-todo-phase05-1-${USER:-user}.json}"
 
@@ -219,7 +220,7 @@ create_fixture() {
 prepare() {
     local apk_path="${1:-$DEFAULT_APK}" report_path="${2:-$DEFAULT_REPORT}"
     local help_output metadata_json inventory metadata_timestamp="" fingerprint apk_hash
-    local uninstall_output package_output package_exit=0 run_started install_timestamp
+    local expected_apk_hash uninstall_output package_output package_exit=0 run_started install_timestamp
     select_exact_target
     help_output="$(adb -s "$serial" shell cmd app_function help 2>&1 || true)"
     grep -Fq 'list-app-functions' <<<"$help_output" || fail "App Functions metadata listing is unavailable"
@@ -230,13 +231,27 @@ prepare() {
     run_started="$(utc_now)"
     ./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:assembleDebug
     [[ -f "$apk_path" ]] || fail "Fresh debug APK was not produced at $apk_path"
+    [[ -f "$FIXED_BUILD_MANIFEST" ]] || fail "Missing verified build manifest: $FIXED_BUILD_MANIFEST"
+    expected_apk_hash="$(python3 -c '
+import pathlib, re, sys
+text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+match = re.search(r"APK SHA-256\s*\|\s*`?([0-9a-f]{64})`?", text, re.I)
+if not match:
+    raise SystemExit("manifest has no APK SHA-256")
+print(match.group(1).lower())
+' "$FIXED_BUILD_MANIFEST")" || fail "Could not read verified APK hash"
+    apk_hash="$(shasum -a 256 "$apk_path" | awk '{print $1}')"
+    [[ "$apk_hash" == "$expected_apk_hash" ]] \
+        || fail "Candidate APK hash $apk_hash differs from verified Plan 06 hash $expected_apk_hash"
+    [[ -f "$report_path" ]] || fail "Missing pre-fix report to preserve: $report_path"
+    grep -Fq 'Pre-fix attempt history' "$report_path" \
+        || fail "Plan 04 must preserve pre-fix attempt history before prepare"
     uninstall_output="$(adb -s "$serial" uninstall "$PACKAGE_NAME" 2>&1)" || true
     package_output="$(adb -s "$serial" shell pm path "$PACKAGE_NAME" 2>&1)" || package_exit=$?
     [[ "$package_output" != *'package:'* ]] || fail "Could not establish package absence after uninstall: $uninstall_output"
     (( package_exit == 0 )) || [[ -z "$package_output" ]] || fail "Could not verify package removal: $package_output"
     adb -s "$serial" install "$apk_path" | grep -Fq 'Success' || fail "Fresh APK installation failed"
     install_timestamp="$(utc_now)"
-    apk_hash="$(shasum -a 256 "$apk_path" | awk '{print $1}')"
     for attempt in 1 2 3 4 5 6 7 8 9 10; do
         metadata_json="$(adb -s "$serial" shell cmd app_function list-app-functions)" \
             || fail "App Function metadata listing failed"
@@ -271,6 +286,7 @@ write_report() {
     python3 -c '
 import pathlib, sys
 path, started, installed, indexed, serial, fingerprint, apk, apk_hash, inventory = sys.argv[1:]
+prior = pathlib.Path(path).read_text(encoding="utf-8")
 rows = "\n".join(f"| `{item}` | prepared |" for item in inventory.splitlines())
 text = f"""# Phase 05.1 Foreground Installed Addendum
 
@@ -307,6 +323,7 @@ text = f"""# Phase 05.1 Foreground Installed Addendum
 - The historical Phase 5 report remains authoritative and unchanged with **PASS WITH EXECUTION-HISTORY CAVEAT**.
 - This is authorized adb provider preparation, not external-Agent discovery/execution proof. Real TalkBack proof also remains unresolved.
 """
+text += "\n\n## Preserved pre-fix report\n\n" + prior
 pathlib.Path(path).write_text(text, encoding="utf-8")
 ' "$report_tmp" "$run_started" "$install_timestamp" "$metadata_timestamp" "$target_serial" \
         "$fingerprint" "$apk_path" "$apk_hash" "$inventory"

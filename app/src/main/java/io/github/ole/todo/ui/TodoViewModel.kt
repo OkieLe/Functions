@@ -3,6 +3,8 @@ package io.github.ole.todo.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.ole.todo.domain.Todo
+import io.github.ole.todo.domain.TodoAppFunctionFailureOperation
+import io.github.ole.todo.domain.TodoAppFunctionFailureReason
 import io.github.ole.todo.domain.TodoCreationOrigin
 import io.github.ole.todo.domain.TodoDate
 import io.github.ole.todo.domain.TodoMutationOrigin
@@ -34,6 +36,7 @@ data class TodoUiState(
     val agentHighlightedTodoId: String? = null,
     val agentMutationEffect: AgentMutationEffect? = null,
     val agentQueryEffect: AgentQueryEffect? = null,
+    val agentAppFunctionFailureEffect: AgentAppFunctionFailureEffect? = null,
     val mutationError: Boolean = false,
     val isMutating: Boolean = false,
 ) {
@@ -51,6 +54,11 @@ data class AgentQueryEffect(
     val outcome: TodoQueryOutcome,
 )
 
+data class AgentAppFunctionFailureEffect(
+    val operation: TodoAppFunctionFailureOperation,
+    val reason: TodoAppFunctionFailureReason,
+)
+
 class TodoViewModel(
     private val repository: TodoRepository,
 ) : ViewModel() {
@@ -61,6 +69,8 @@ class TodoViewModel(
     private val agentHighlightedTodoId = MutableStateFlow<String?>(null)
     private val agentMutationEffect = MutableStateFlow<AgentMutationEffect?>(null)
     private val agentQueryEffect = MutableStateFlow<AgentQueryEffect?>(null)
+    private val agentAppFunctionFailureEffect =
+        MutableStateFlow<AgentAppFunctionFailureEffect?>(null)
     private val submissionMutex = Mutex()
     private val mutationMutex = Mutex()
 
@@ -69,8 +79,9 @@ class TodoViewModel(
         agentHighlightedTodoId,
         agentMutationEffect,
         agentQueryEffect,
-    ) { todos, highlightedId, mutationEffect, queryEffect ->
-        TodoPresentation(todos, highlightedId, mutationEffect, queryEffect)
+        agentAppFunctionFailureEffect,
+    ) { todos, highlightedId, mutationEffect, queryEffect, failureEffect ->
+        TodoPresentation(todos, highlightedId, mutationEffect, queryEffect, failureEffect)
     }
 
     val uiState: StateFlow<TodoUiState> = combine(
@@ -91,6 +102,7 @@ class TodoViewModel(
             agentHighlightedTodoId = presentation.agentHighlightedTodoId,
             agentMutationEffect = presentation.agentMutationEffect,
             agentQueryEffect = presentation.agentQueryEffect,
+            agentAppFunctionFailureEffect = presentation.agentAppFunctionFailureEffect,
             mutationError = currentSubmission.mutationError,
             isMutating = currentSubmission.isMutating,
         )
@@ -140,6 +152,13 @@ class TodoViewModel(
                 val effect = AgentQueryEffect(event.operation, event.outcome)
                 agentQueryEffect.value = effect
                 agentQueryEffect.first { it == null }
+            }
+        }
+        viewModelScope.launch {
+            repository.appFunctionFailureEvents.collect { event ->
+                val effect = AgentAppFunctionFailureEffect(event.operation, event.reason)
+                agentAppFunctionFailureEffect.value = effect
+                agentAppFunctionFailureEffect.first { it == null }
             }
         }
     }
@@ -206,6 +225,12 @@ class TodoViewModel(
         }
     }
 
+    fun consumeAgentAppFunctionFailureEffect(effect: AgentAppFunctionFailureEffect) {
+        if (agentAppFunctionFailureEffect.value == effect) {
+            agentAppFunctionFailureEffect.value = null
+        }
+    }
+
     fun completeTodo(id: String) {
         mutate { repository.completeTodo(id, TodoMutationOrigin.USER) }
     }
@@ -245,6 +270,7 @@ class TodoViewModel(
         val agentHighlightedTodoId: String?,
         val agentMutationEffect: AgentMutationEffect?,
         val agentQueryEffect: AgentQueryEffect?,
+        val agentAppFunctionFailureEffect: AgentAppFunctionFailureEffect?,
     )
 
     private data class SubmissionState(

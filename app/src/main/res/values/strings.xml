@@ -54,6 +54,8 @@
         <item quantity="other">Agent searchTodos found %1$d Todos</item>
     </plurals>
     <string name="agent_search_todos_invalid_query">Agent searchTodos requires a nonblank query</string>
+    <string name="agent_create_todo_invalid_argument">Agent couldn\'t create the Todo. Correct the description or date and retry.</string>
+    <string name="agent_todo_mutation_failed">Agent couldn\'t update the Todo. Correct the input or ID and retry.</string>
     <string name="diagnostics">Diagnostics</string>
     <string name="open_diagnostics">Open diagnostics</string>
     <string name="back_to_todos">Back to todos</string>
