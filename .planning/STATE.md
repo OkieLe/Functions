@@ -5,16 +5,16 @@ milestone_name: milestone
 current_phase: 05.1
 current_phase_name: Address milestone audit tech debt
 status: executing
-stopped_at: Completed 05.1-06-PLAN.md
-last_updated: "2026-07-23T03:25:05.817Z"
+stopped_at: Completed 05.1-04-PLAN.md
+last_updated: "2026-07-23T05:53:11.987Z"
 last_activity: 2026-07-23
-last_activity_desc: Completed Phase 05.1 Plan 06 foreground failure remediation
+last_activity_desc: Completed Phase 05.1 Plan 04 fixed-build foreground and configuration UAT
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 28
-  completed_plans: 26
-  percent: 93
+  completed_plans: 27
+  percent: 96
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 ## Current Position
 
 Phase: 05.1 (Address milestone audit tech debt) — EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 Status: Ready to execute
-Last activity: 2026-07-23 — Completed Phase 05.1 Plan 06 foreground failure remediation
+Last activity: 2026-07-23 — Completed Phase 05.1 Plan 04 fixed-build foreground and configuration UAT
 
-Progress: [███████████████████░] 26/28 plans (93%)
+Progress: [███████████████████░] 27/28 plans (96%)
 
 ## Performance Metrics
 
@@ -84,6 +84,7 @@ Progress: [███████████████████░] 26/28 p
 | Phase 05.1 P02 | 17 min | 3 tasks | 6 files |
 | Phase 05.1 P03 | 12 min | 2 tasks | 6 files |
 | Phase 05.1 P06 | 12 min | 2 tasks | 12 files |
+| Phase 05.1 P04 | 2h 21m | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -157,6 +158,8 @@ Recent decisions affecting current work:
 - [Phase 05.1]: Keep all human observations pending and both residual boundaries unresolved until their owning evidence runs. — Automation prepares deterministic calls but cannot certify perception, intended external-Agent behavior, or real TalkBack behavior.
 - [Phase 05.1]: Retain HARD-02 and HARD-03 as complete while HARD-01 and HARD-04 remain pending after preparation. — Plans 01 and 02 already completed the atomic-audit and deterministic-UI requirements; preparation must not roll them back or prematurely close later human/audit work.
 - [Phase 05.1]: Use closed replay-zero mutation failure effects with sequential snackbar acknowledgement and exact APK hash binding. — Preserves typed caller errors and privacy while making the corrected human rerun auditable.
+- [Phase 05.1]: Accept only observations from the fresh APK whose SHA-256 matches the verified Plan 06 manifest; retain the failed pre-fix attempt as immutable history. — Pre-fix passes cannot establish corrected-build behavior.
+- [Phase 05.1]: Close HARD-01 at the authorized-adb foreground provider boundary while leaving intended external-Agent execution and real TalkBack behavior unresolved. — Those residuals require their own caller and assistive-technology evidence.
 
 ### Pending Todos
 
@@ -181,6 +184,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-23T03:25:05.812Z
-Stopped at: Completed 05.1-06-PLAN.md
+Last session: 2026-07-23T05:53:11.983Z
+Stopped at: Completed 05.1-04-PLAN.md
 Resume file: None
