@@ -5,9 +5,9 @@ milestone_name: milestone
 current_phase: 05.1
 status: verifying
 stopped_at: Completed 05.1-05-PLAN.md
-last_updated: "2026-07-23T07:04:12Z"
+last_updated: "2026-07-23T07:21:48Z"
 last_activity: 2026-07-23
-last_activity_desc: "Completed quick task 260723-kpt: Increase the width of the expandable indicator icon in the Contract list"
+last_activity_desc: "Completed quick task 260723-l0l: Replace the custom Contract expansion indicator drawing with Material expand icons"
 progress:
   total_phases: 6
   completed_phases: 6
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-07-22)
 Phase: 05.1
 Plan: Not started
 Status: Phase complete — ready for verification
-Last activity: 2026-07-23 — Completed quick task 260723-kpt: Increase the width of the expandable indicator icon in the Contract list
+Last activity: 2026-07-23 — Completed quick task 260723-l0l: Replace the custom Contract expansion indicator drawing with Material expand icons
 
 Progress: [████████████████████] 28/28 plans (100%)
 
@@ -183,6 +183,7 @@ None yet.
 | 260723-k0o | Remove the duplicate dark system title bar above the Todo app bar while keeping the in-app bar with the info icon | 2026-07-23 | fc1610e | [260723-k0o-remove-the-duplicate-dark-system-title-b](./quick/260723-k0o-remove-the-duplicate-dark-system-title-b/) |
 | 260723-ka7 | Generate a new Todo AI launcher icon and replace the current Android launcher icon resources | 2026-07-23 | 61b0781 | [260723-ka7-generate-a-new-todo-ai-launcher-icon-and](./quick/260723-ka7-generate-a-new-todo-ai-launcher-icon-and/) |
 | 260723-kpt | Increase the width of the expandable indicator icon in the Contract list | 2026-07-23 | ecb4971 | [260723-kpt-increase-the-width-of-the-expandable-ind](./quick/260723-kpt-increase-the-width-of-the-expandable-ind/) |
+| 260723-l0l | Replace the custom Contract expansion indicator drawing with Material expand icons | 2026-07-23 | 680457f | [260723-l0l-replace-the-custom-contract-expansion-in](./quick/260723-l0l-replace-the-custom-contract-expansion-in/) |
 
 ### Roadmap Evolution
 
