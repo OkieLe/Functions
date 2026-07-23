@@ -1,20 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: MVP
-current_phase: 0
-status: Awaiting next milestone
-stopped_at: Milestone v1.0 archived
-last_updated: "2026-07-23T07:30:10.912Z"
+milestone: v2.0
+milestone_name: App Functions Explorer
+status: planning
+last_updated: "2026-07-23T09:03:48.113Z"
 last_activity: 2026-07-23
-last_activity_desc: Milestone v1.0 completed and archived
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 28
-  completed_plans: 28
-  percent: 100
-current_phase_name: Planning next milestone
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -28,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 
 ## Current Position
 
-Phase: Milestone v1.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-23 — Milestone v1.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-07-23 — Milestone v2.0 started
 
 ## Performance Metrics
 

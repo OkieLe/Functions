@@ -2,13 +2,13 @@
 
 ## What This Is
 
-Functions Todo is a native Android 16+ Todo application designed to verify end-to-end integration with Android's standard App Functions API. A separate AI Agent application discovers and invokes the app's functions, while a fully interactive Todo UI makes each mutation and its persisted result immediately visible to a human verifier.
+Functions Todo is an Android 16+ App Functions verification workspace. It contains the shipped Todo provider and will add an independent privileged App Functions Explorer that can be integrated into a generic AOSP 16 build to discover, inspect, and invoke functions installed on the device.
 
-The shipped v1.0 provider exposes a complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and in-app diagnostics and contract reference surfaces. Installed end-to-end verification passed through authorized `adb shell cmd app_function` on Android 16/API 36, including atomic mutation/audit persistence, privacy-safe UI feedback, and a SHA-bound foreground/configuration UAT. End-to-end UAT through the intended external AI Agent and real TalkBack speech/focus proof remain explicitly deferred.
+The shipped v1.0 provider exposes a complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and in-app diagnostics and contract reference surfaces. Milestone v2.0 closes the independent-caller boundary with a human-operated, metadata-driven Explorer plus the AOSP build and permission integration needed to run it as an authorized system application.
 
 ## Core Value
 
-An external AI Agent can reliably discover and invoke every advertised Todo function, and a human can clearly verify the resulting behavior in the app.
+An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
 
 ## Current State
 
@@ -20,15 +20,18 @@ An external AI Agent can reliably discover and invoke every advertised Todo func
 - All 52 v1 and hardening requirements, 28 plans, and six phase verifications passed at the approved authorized-adb provider boundary.
 - The codebase contains approximately 8,108 lines of Kotlin and targets Android 16+.
 
-## Next Milestone Goals
+## Current Milestone: v2.0 App Functions Explorer
 
-Fresh requirements have not been committed. Candidate directions for the next milestone are:
+**Goal:** Deliver an independent privileged Android application and generic AOSP 16 integration package that lets platform developers discover, inspect, and safely invoke installed App Functions.
 
-- Runtime function controls, metadata self-checking, and diagnostics export.
-- Confirmation and retention controls for safer destructive actions and audit management.
-- Bounded or paginated queries for larger Todo datasets.
-- End-to-end evidence through the intended external AI Agent application.
-- Real TalkBack speech, focus-order, and live-region verification.
+**Target features:**
+
+- Device-wide App Function discovery, browsing, metadata inspection, and enabled-state visibility.
+- Metadata-driven input forms for strings, numbers, booleans, enums, and simple objects, with explicit handling for unsupported schemas.
+- Mandatory pre-execution confirmation followed by structured results or typed errors.
+- Persistent sanitized invocation history across process restarts.
+- Generic AOSP 16 build, product inclusion, and privileged-permission integration assets.
+- End-to-end validation against Functions Todo without coupling the Explorer to that provider.
 
 ## Requirements
 
@@ -55,11 +58,17 @@ Fresh requirements have not been committed. Candidate directions for the next mi
 
 ### Active
 
-- None until the next milestone is defined through `$gsd-new-milestone`.
+- [ ] A platform developer can browse installed App Functions by owning application and inspect their metadata and enabled state.
+- [ ] A platform developer can enter supported common argument types through metadata-derived forms and is clearly warned when a schema is unsupported.
+- [ ] Every invocation requires explicit confirmation of the target application, function, and arguments.
+- [ ] The Explorer displays structured successes and typed failures and retains a sanitized invocation history across restarts.
+- [ ] A generic AOSP 16 build can include and authorize the Explorer using repository-supplied integration assets and instructions.
+- [ ] Installed end-to-end verification proves independent discovery and execution against Functions Todo.
 
 ### Out of Scope
 
-- AI Agent application — it is an external consumer used to verify this provider app.
+- Natural-language AI planning or autonomous function selection — v2.0 is a human-operated developer Explorer.
+- Complete rendering of every recursive App Functions schema — v2.0 supports common scalar, enum, and simple-object inputs and reports unsupported complex schemas.
 - Accounts, authentication, and cloud synchronization — local end-to-end App Functions verification is the v1 goal.
 - Reminders and notifications — not required to verify the Todo function contract.
 - Recurring Todos — adds scheduling semantics unrelated to the core verification goal.
@@ -68,6 +77,9 @@ Fresh requirements have not been committed. Candidate directions for the next mi
 ## Context
 
 - v1.0 shipped on 2026-07-23 with six verified phases, 28 plans, and 66 implementation tasks.
+- v2.0 targets platform developers and verification engineers working with a generic Android 16 AOSP build.
+- The Explorer is independent of Functions Todo; the Todo provider serves as its deterministic installed test fixture.
+- The Explorer is expected to be built into the system image and receive restricted App Functions permissions through AOSP product configuration.
 - The application targets Android 16 and newer because it provides functions through the standard Android App Functions API.
 - The primary consumer is a separate AI Agent application that discovers the app and its advertised functions through the platform API.
 - The UI must also support normal Todo operations directly so the application remains useful as a standalone test fixture and provides visible proof of mutations.
@@ -83,7 +95,10 @@ Fresh requirements have not been committed. Candidate directions for the next mi
 - **Storage**: Todo state and invocation history must persist locally — verification must survive closing and reopening the app.
 - **Identity**: Existing Todo mutations accept only opaque stable IDs — avoids ambiguity and decouples callers from storage internals.
 - **Date semantics**: Due dates are calendar dates only — keeps the verification contract deterministic and avoids time-zone edge cases.
-- **Integration boundary**: This repository implements the provider Todo app, not the external Agent — keeps v1 focused on the App Functions surface.
+- **Explorer integration**: Ship generic AOSP 16 integration assets rather than binding to one device product — keeps the deliverable reusable by platform builders.
+- **Authorization**: The Explorer may rely on system-image placement and device-controlled restricted permissions — ordinary third-party APK installation is not an acceptance path.
+- **Invocation safety**: Every execution requires an explicit human confirmation screen — arbitrary installed functions can perform consequential actions.
+- **Schema scope**: Render common scalar, enum, and simple-object arguments; mark unsupported complex schemas without executing — keeps the first generic caller bounded and truthful.
 
 ## Key Decisions
 
@@ -105,6 +120,9 @@ Fresh requirements have not been committed. Candidate directions for the next mi
 | Use authorized `adb shell cmd app_function` as the Phase 5 caller boundary | The repository can prove the installed provider on API 36 without misrepresenting an unavailable separate Agent application | ✓ Phase 5 installed and human-visible verification passed with its execution-history caveat; intended external-Agent UAT remains deferred |
 | Commit successful Todo mutations and invocation audits through one Room transaction | A caller-visible success must never outlive a missing or partial audit record | ✓ Forced-failure and full-suite evidence validated in Phase 05.1 |
 | Bind corrected human evidence to one fully tested APK SHA-256 | Failed attempts and corrected runs must remain distinguishable and reproducible | ✓ All 16 blocking foreground/configuration rows passed in Phase 05.1; external-Agent and real TalkBack proof remain residual |
+| Build v2.0 as an independent privileged Explorer plus generic AOSP integration | Device-wide discovery and execution require platform authorization and must remain reusable across products | — Pending |
+| Require confirmation before every Explorer invocation | A generic caller can trigger consequential behavior in arbitrary providers | — Pending |
+| Support common metadata-derived inputs before recursive schemas | Scalar, enum, and simple-object coverage delivers a useful generic caller while unsupported complexity remains explicit | — Pending |
 
 ## Evolution
 
@@ -124,4 +142,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-23 after v1.0 milestone*
+*Last updated: 2026-07-23 after starting v2.0 milestone*
