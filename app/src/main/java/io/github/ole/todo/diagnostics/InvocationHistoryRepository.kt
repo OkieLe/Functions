@@ -14,6 +14,7 @@ class InvocationHistoryRepository(
     private val invocationDao: InvocationDao,
     private val idFactory: () -> String = { UUID.randomUUID().toString() },
     private val clockMillis: () -> Long = System::currentTimeMillis,
+    private val auditWriteFault: AuditWriteFault = AuditWriteFault.None,
 ) {
     fun beginInvocation(
         function: InvocationFunction,
@@ -66,6 +67,7 @@ class InvocationHistoryRepository(
         errorCategory: InvocationErrorCategory?,
         errorMessage: String?,
     ) {
+        auditWriteFault.beforeWrite(draft.function, status)
         invocationDao.record(
             InvocationAggregateEntity(
                 invocation = InvocationEntity(

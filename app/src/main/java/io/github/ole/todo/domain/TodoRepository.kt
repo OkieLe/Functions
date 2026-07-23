@@ -39,6 +39,15 @@ class TodoRepository(
         dueDate: String,
         origin: TodoCreationOrigin = TodoCreationOrigin.USER,
     ): Todo {
+        val todo = createTodoDurably(description, dueDate)
+        publishCreated(todo, origin)
+        return todo
+    }
+
+    suspend fun createTodoDurably(
+        description: String,
+        dueDate: String,
+    ): Todo {
         val canonicalDescription = description.trim()
         if (canonicalDescription.isBlank()) {
             throw InvalidDescription()
@@ -53,22 +62,27 @@ class TodoRepository(
         )
 
         todoDao.create(todo.toEntity())
-        mutableCreatedEvents.emit(TodoCreatedEvent(todo.id, origin))
         return todo
+    }
+
+    suspend fun publishCreated(
+        todo: Todo,
+        origin: TodoCreationOrigin,
+    ) {
+        mutableCreatedEvents.emit(TodoCreatedEvent(todo.id, origin))
     }
 
     suspend fun completeTodo(
         todoId: String,
         origin: TodoMutationOrigin = TodoMutationOrigin.USER,
     ): Todo {
+        val completed = completeTodoDurably(todoId)
+        publishMutation(TodoMutationOperation.COMPLETE, completed, origin)
+        return completed
+    }
+
+    suspend fun completeTodoDurably(todoId: String): Todo {
         val completed = todoDao.completeById(todoId)?.toDomain() ?: throw TodoNotFound(todoId)
-        mutableMutationEvents.emit(
-            TodoMutationEvent(
-                operation = TodoMutationOperation.COMPLETE,
-                todo = completed,
-                origin = origin,
-            ),
-        )
         return completed
     }
 
@@ -77,17 +91,19 @@ class TodoRepository(
         dueDate: String,
         origin: TodoMutationOrigin = TodoMutationOrigin.USER,
     ): Todo {
+        val rescheduled = changeTodoDueDateDurably(todoId, dueDate)
+        publishMutation(TodoMutationOperation.RESCHEDULE, rescheduled, origin)
+        return rescheduled
+    }
+
+    suspend fun changeTodoDueDateDurably(
+        todoId: String,
+        dueDate: String,
+    ): Todo {
         val canonicalDueDate = TodoDate.parse(dueDate)
         val rescheduled = todoDao.rescheduleById(todoId, canonicalDueDate.toString())
             ?.toDomain()
             ?: throw TodoNotFound(todoId)
-        mutableMutationEvents.emit(
-            TodoMutationEvent(
-                operation = TodoMutationOperation.RESCHEDULE,
-                todo = rescheduled,
-                origin = origin,
-            ),
-        )
         return rescheduled
     }
 
@@ -95,18 +111,37 @@ class TodoRepository(
         todoId: String,
         origin: TodoMutationOrigin = TodoMutationOrigin.USER,
     ): Todo {
-        val deleted = todoDao.deleteById(todoId)?.toDomain() ?: throw TodoNotFound(todoId)
-        mutableMutationEvents.emit(
-            TodoMutationEvent(
-                operation = TodoMutationOperation.DELETE,
-                todo = deleted,
-                origin = origin,
-            ),
-        )
+        val deleted = deleteTodoDurably(todoId)
+        publishMutation(TodoMutationOperation.DELETE, deleted, origin)
         return deleted
     }
 
+    suspend fun deleteTodoDurably(todoId: String): Todo {
+        val deleted = todoDao.deleteById(todoId)?.toDomain() ?: throw TodoNotFound(todoId)
+        return deleted
+    }
+
+    suspend fun publishMutation(
+        operation: TodoMutationOperation,
+        todo: Todo,
+        origin: TodoMutationOrigin,
+    ) {
+        mutableMutationEvents.emit(
+            TodoMutationEvent(
+                operation = operation,
+                todo = todo,
+                origin = origin,
+            ),
+        )
+    }
+
     suspend fun listTodosBefore(date: String): List<Todo> {
+        val todos = listTodosBeforeDurably(date)
+        publishQuerySuccess(TodoQueryOperation.LIST_TODOS_BEFORE, todos.size)
+        return todos
+    }
+
+    suspend fun listTodosBeforeDurably(date: String): List<Todo> {
         val exclusiveDate = try {
             TodoDate.parse(date)
         } catch (error: InvalidDueDate) {
@@ -119,17 +154,16 @@ class TodoRepository(
             throw error
         }
 
-        val todos = todoDao.listPendingBefore(exclusiveDate.toString()).map { it.toDomain() }
-        mutableQueryEvents.emit(
-            TodoQueryEvent(
-                operation = TodoQueryOperation.LIST_TODOS_BEFORE,
-                outcome = TodoQueryOutcome.Success(todos.size),
-            ),
-        )
-        return todos
+        return todoDao.listPendingBefore(exclusiveDate.toString()).map { it.toDomain() }
     }
 
     suspend fun searchTodos(query: String): List<Todo> {
+        val todos = searchTodosDurably(query)
+        publishQuerySuccess(TodoQueryOperation.SEARCH_TODOS, todos.size)
+        return todos
+    }
+
+    suspend fun searchTodosDurably(query: String): List<Todo> {
         val canonicalQuery = query.trim()
         if (canonicalQuery.isBlank()) {
             mutableQueryEvents.emit(
@@ -141,15 +175,20 @@ class TodoRepository(
             throw InvalidSearchQuery()
         }
 
-        val todos = todoDao.listAllOrdered()
+        return todoDao.listAllOrdered()
             .map { it.toDomain() }
             .filter { todo -> TodoSearchText.contains(todo.description, canonicalQuery) }
+    }
+
+    suspend fun publishQuerySuccess(
+        operation: TodoQueryOperation,
+        resultCount: Int,
+    ) {
         mutableQueryEvents.emit(
             TodoQueryEvent(
-                operation = TodoQueryOperation.SEARCH_TODOS,
-                outcome = TodoQueryOutcome.Success(todos.size),
+                operation = operation,
+                outcome = TodoQueryOutcome.Success(resultCount),
             ),
         )
-        return todos
     }
 }
