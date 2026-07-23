@@ -220,6 +220,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 **Plans:** 5/6 plans executed
 
+**Verification status:** HARD-01 through HARD-03 complete; HARD-04 and Plan 05 remain pending until the fresh milestone audit is published.
+
 Plans:
 
 **Wave 1**
