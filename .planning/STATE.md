@@ -5,15 +5,15 @@ milestone_name: App Functions Explorer
 current_phase: 07
 current_phase_name: Provider-Neutral Function Catalog
 status: executing
-stopped_at: Completed 07-07-PLAN.md
-last_updated: "2026-07-24T09:38:43.151Z"
+stopped_at: Completed 07-09-PLAN.md
+last_updated: "2026-07-24T09:44:41.454Z"
 last_activity: 2026-07-24
 last_activity_desc: Completed Plan 07-05 readiness-gated catalog routing
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 21
-  completed_plans: 17
+  completed_plans: 18
   percent: 17
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 07 (Provider-Neutral Function Catalog) — EXECUTING
-Plan: 9 of 12
+Plan: 10 of 12
 Status: Ready to execute
 Last activity: 2026-07-24 — Completed Plan 07-05 readiness-gated catalog routing
 
@@ -70,6 +70,7 @@ Progress: ███████░░░ 67%
 | Phase 07 P04 | 9 min | 2 tasks | 4 files |
 | Phase 07 P05 | 6 min | 2 tasks | 4 files |
 | Phase 07 P07 | 1200 | 3 tasks | 1 files |
+| Phase 07 P09 | ~6 min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -125,6 +126,7 @@ Recent decisions affecting current work:
 - [Phase 07]: Keep fixed smoke execution independent from generic catalog browsing. — Preserves the Phase 6 authorization boundary while catalog and detail remain inspection-only.
 - [Phase 07]: Treat disabled-provider readiness gating as explicit initial discovery failure, never as successful empty catalog.
 - [Phase 07]: Keep Task 1, Task 2, and Task 3 approvals and installed authority records separate under D-21.
+- [Phase 07]: Keep provider mutation and changed-snapshot Refresh under separate approvals; local tests remain preconditions, not installed authority.
 
 ### Pending Todos
 
@@ -146,8 +148,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T09:38:43.147Z
-Stopped at: Completed 07-07-PLAN.md
+Last session: 2026-07-24T09:44:41.450Z
+Stopped at: Completed 07-09-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
