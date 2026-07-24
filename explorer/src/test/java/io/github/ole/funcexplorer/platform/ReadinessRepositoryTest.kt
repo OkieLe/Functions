@@ -278,6 +278,9 @@ class ReadinessRepositoryTest {
             return supported
         }
 
+        override suspend fun searchCatalog(): CatalogSearchResult =
+            error("Readiness must not perform catalog discovery.")
+
         override suspend fun hasTargetMetadata(
             packageName: String,
             functionIdentifier: String,

@@ -10,6 +10,9 @@ import androidx.appfunctions.AppFunctionSearchSpec
 import androidx.appfunctions.ExecuteAppFunctionRequest
 import androidx.appfunctions.ExecuteAppFunctionResponse
 import androidx.appfunctions.metadata.AppFunctionName
+import io.github.ole.funcexplorer.catalog.CatalogFailure
+import io.github.ole.funcexplorer.catalog.CatalogFunction
+import io.github.ole.funcexplorer.catalog.MetadataNormalizer
 import io.github.ole.funcexplorer.smoke.SmokeContract
 import io.github.ole.funcexplorer.smoke.SmokeDispatcher
 import io.github.ole.funcexplorer.smoke.SmokeFailure
@@ -17,6 +20,8 @@ import io.github.ole.funcexplorer.smoke.SmokeGatewayOutcome
 
 interface AppFunctionGateway {
     fun isSupported(): Boolean
+
+    suspend fun searchCatalog(): CatalogSearchResult
 
     suspend fun hasTargetMetadata(
         packageName: String,
@@ -29,13 +34,37 @@ interface AppFunctionGateway {
     ): Boolean
 }
 
+sealed interface CatalogSearchResult {
+    data class Success(val functions: List<CatalogFunction>) : CatalogSearchResult
+
+    data class Failure(val category: CatalogFailure) : CatalogSearchResult
+}
+
 /**
  * Contains the preview AndroidX App Functions surface so it cannot leak into readiness or UI code.
  */
-class AndroidXAppFunctionGateway(context: Context) : AppFunctionGateway, SmokeDispatcher {
+class AndroidXAppFunctionGateway(
+    context: Context,
+    private val metadataNormalizer: MetadataNormalizer = MetadataNormalizer(),
+) : AppFunctionGateway, SmokeDispatcher {
     private val manager = AppFunctionManager.getInstance(context.applicationContext)
 
     override fun isSupported(): Boolean = manager != null
+
+    override suspend fun searchCatalog(): CatalogSearchResult = try {
+        val metadata = requireManager().searchAppFunctions(AppFunctionSearchSpec())
+        CatalogSearchResult.Success(
+            metadata.map { source ->
+                metadataNormalizer.normalize(source, source.packageName)
+            },
+        )
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (_: SecurityException) {
+        CatalogSearchResult.Failure(CatalogFailure.PERMISSION)
+    } catch (error: Exception) {
+        CatalogSearchResult.Failure(error.toCatalogFailure())
+    }
 
     override suspend fun hasTargetMetadata(
         packageName: String,
@@ -88,4 +117,33 @@ class AndroidXAppFunctionGateway(context: Context) : AppFunctionGateway, SmokeDi
 
     private fun requireManager(): AppFunctionManager =
         checkNotNull(manager) { "App Functions support was not established." }
+
+    /**
+     * AppSearch is an implementation dependency of alpha10 rather than a public compile
+     * dependency. Keep its result-code interpretation inside this preview gateway without adding
+     * AppSearch to Explorer's dependency surface.
+     */
+    private fun Throwable.toCatalogFailure(): CatalogFailure {
+        if (javaClass.name != APP_SEARCH_EXCEPTION) return CatalogFailure.PLATFORM_ERROR
+        val resultCode = runCatching {
+            javaClass.getMethod("getResultCode").invoke(this) as? Int
+        }.getOrNull()
+        return when (resultCode) {
+            APP_SEARCH_SECURITY_ERROR,
+            APP_SEARCH_DENIED,
+            -> CatalogFailure.PERMISSION
+            APP_SEARCH_NOT_FOUND,
+            APP_SEARCH_INVALID_SCHEMA,
+            -> CatalogFailure.STALE_METADATA
+            else -> CatalogFailure.PLATFORM_ERROR
+        }
+    }
+
+    private companion object {
+        const val APP_SEARCH_EXCEPTION = "androidx.appsearch.exceptions.AppSearchException"
+        const val APP_SEARCH_NOT_FOUND = 6
+        const val APP_SEARCH_INVALID_SCHEMA = 7
+        const val APP_SEARCH_SECURITY_ERROR = 8
+        const val APP_SEARCH_DENIED = 9
+    }
 }

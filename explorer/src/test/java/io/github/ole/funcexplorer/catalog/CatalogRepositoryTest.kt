@@ -1,7 +1,11 @@
 package io.github.ole.funcexplorer.catalog
 
 import io.github.ole.funcexplorer.platform.AppFunctionGateway
+import io.github.ole.funcexplorer.platform.AndroidIdentityGateway
 import io.github.ole.funcexplorer.platform.ApplicationIdentityGateway
+import io.github.ole.funcexplorer.platform.CatalogSearchResult
+import io.github.ole.funcexplorer.platform.DeviceIdentity
+import io.github.ole.funcexplorer.platform.FixtureVisibility
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -159,14 +163,17 @@ class CatalogRepositoryTest {
             failure = searchFailure,
             calls = calls,
         )
-        val identities = FakeApplicationIdentityGateway(
+        val androidIdentity = FakeAndroidIdentityGateway(
             permissionGranted = permissionGranted,
             servicePackages = servicePackages,
+            calls = calls,
+        )
+        val identities = FakeApplicationIdentityGateway(
             labels = labels,
             labelFailures = labelFailures,
             calls = calls,
         )
-        val repository = CatalogRepository(identities, appFunctions)
+        val repository = CatalogRepository(androidIdentity, identities, appFunctions)
     }
 
     private class FakeAppFunctionGateway(
@@ -202,13 +209,26 @@ class CatalogRepositoryTest {
     }
 
     private class FakeApplicationIdentityGateway(
-        private val permissionGranted: Boolean,
-        private val servicePackages: Set<String>,
         private val labels: Map<String, String>,
         private val labelFailures: Set<String>,
         private val calls: MutableList<String>,
     ) : ApplicationIdentityGateway {
         val lookupCounts = sortedMapOf<String, Int>()
+
+        override fun applicationLabel(packageName: String): String {
+            calls += "label:$packageName"
+            lookupCounts[packageName] = lookupCounts.getOrDefault(packageName, 0) + 1
+            if (packageName in labelFailures) throw IllegalStateException("label unavailable")
+            return labels[packageName] ?: packageName
+        }
+    }
+
+    private class FakeAndroidIdentityGateway(
+        private val permissionGranted: Boolean,
+        private val servicePackages: Set<String>,
+        private val calls: MutableList<String>,
+    ) : AndroidIdentityGateway {
+        override fun identity(): DeviceIdentity = error("Catalog load does not collect device identity.")
 
         override fun hasExecutionPermission(): Boolean {
             calls += "permission"
@@ -220,12 +240,8 @@ class CatalogRepositoryTest {
             return servicePackages
         }
 
-        override fun applicationLabel(packageName: String): String {
-            calls += "label:$packageName"
-            lookupCounts[packageName] = lookupCounts.getOrDefault(packageName, 0) + 1
-            if (packageName in labelFailures) throw IllegalStateException("label unavailable")
-            return labels[packageName] ?: packageName
-        }
+        override fun canQueryPackage(packageName: String): FixtureVisibility =
+            error("Catalog load does not perform provider-specific visibility probes.")
     }
 
     private companion object {
