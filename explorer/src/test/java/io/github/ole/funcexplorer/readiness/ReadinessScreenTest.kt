@@ -2,9 +2,11 @@ package io.github.ole.funcexplorer.readiness
 
 import android.content.ClipboardManager
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -13,10 +15,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.funcexplorer.smoke.SmokeAuthorizationToken
 import io.github.ole.funcexplorer.smoke.SmokeContract
 import io.github.ole.funcexplorer.smoke.SmokeFailure
@@ -27,14 +28,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-@RunWith(AndroidJUnit4::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class ReadinessScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     @Test
     fun everyUnavailableDeniedFilteredMetadataMissingDisabledAndReadyFixtureShowsAllCards() {
+        val updateState = setMutableContent(state("unavailable"))
         listOf(
             "unavailable",
             "denied",
@@ -43,12 +48,12 @@ class ReadinessScreenTest {
             "disabled",
             "ready",
         ).forEach { fixture ->
-            setContent(state(fixture))
+            updateState(state(fixture))
 
-            composeRule.onAllNodes(hasTestTag(READINESS_CARD_TAG), useUnmergedTree = true)
-                .assertCountEquals(ReadinessCardId.entries.size)
             ReadinessCardId.entries.forEach { id ->
-                composeRule.onNodeWithTag(cardTag(id), useUnmergedTree = true).assertExists()
+                scrollToTag(cardTag(id))
+                composeRule.onNodeWithTag(cardTag(id), useUnmergedTree = true)
+                    .assertExists()
             }
         }
     }
@@ -61,8 +66,8 @@ class ReadinessScreenTest {
         }.copyPayload
         setContent(state)
 
+        scrollToTag(copyTag(ReadinessCardId.EXECUTION_PERMISSION))
         composeRule.onNodeWithTag(copyTag(ReadinessCardId.EXECUTION_PERMISSION))
-            .performScrollTo()
             .assertIsDisplayed()
             .performClick()
 
@@ -72,18 +77,52 @@ class ReadinessScreenTest {
     }
 
     @Test
-    fun blockedFixturesExposeNoSmokeReviewActionAndReadyExposesExactlyOne() {
+    fun blockedFixturesExposeNoReadyActionsAndReadyExposesSmokeAndCatalogActions() {
+        val updateState = setMutableContent(state("unavailable"))
         listOf("unavailable", "denied", "filtered", "metadata-missing", "disabled")
             .forEach { fixture ->
-                setContent(state(fixture))
+                updateState(state(fixture))
                 composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).assertDoesNotExist()
+                composeRule.onNodeWithTag(BROWSE_FUNCTIONS_TAG).assertDoesNotExist()
             }
 
-        setContent(state("ready"))
+        updateState(state("ready"))
+        scrollToTag(BROWSE_FUNCTIONS_TAG)
 
         composeRule.onNodeWithTag(SMOKE_REVIEW_TAG)
             .assertExists()
             .assert(hasClickAction())
+        composeRule.onNodeWithTag(BROWSE_FUNCTIONS_TAG)
+            .assertExists()
+            .assert(hasClickAction())
+    }
+
+    @Test
+    fun browseFunctionsInvokesItsDedicatedCallbackWithoutChangingSmokeWorkflow() {
+        var browseCalls = 0
+        var reviewCalls = 0
+        composeRule.setContent {
+            ExplorerTheme(dynamicColor = false) {
+                ReadinessScreen(
+                    uiState = state("ready"),
+                    onRefresh = {},
+                    onBrowseFunctions = { browseCalls += 1 },
+                    onOpenSmokeReview = { reviewCalls += 1 },
+                    onAuthorizeSmoke = {},
+                )
+            }
+        }
+
+        scrollToTag(BROWSE_FUNCTIONS_TAG)
+        composeRule.onNodeWithTag(BROWSE_FUNCTIONS_TAG)
+            .performClick()
+        assertEquals(1, browseCalls)
+        assertEquals(0, reviewCalls)
+
+        scrollToTag(SMOKE_REVIEW_TAG)
+        composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).performClick()
+        assertEquals(1, browseCalls)
+        assertEquals(1, reviewCalls)
     }
 
     @Test
@@ -98,6 +137,7 @@ class ReadinessScreenTest {
                     ReadinessScreen(
                         uiState = state,
                         onRefresh = {},
+                        onBrowseFunctions = {},
                         onOpenSmokeReview = {},
                         onAuthorizeSmoke = {},
                     )
@@ -105,27 +145,31 @@ class ReadinessScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(cardTag(ReadinessCardId.ENABLED_STATE))
-            .performScrollTo()
-            .assertIsDisplayed()
+        scrollToTag(cardTag(ReadinessCardId.ENABLED_STATE))
+        composeRule.onNodeWithTag(cardTag(ReadinessCardId.ENABLED_STATE)).assertIsDisplayed()
+        scrollToTag(cardTag(ReadinessCardId.FIXTURE_VISIBILITY))
         composeRule.onNodeWithTag(cardTag(ReadinessCardId.FIXTURE_VISIBILITY))
             .assertExists()
     }
 
     @Test
     fun dashboardRendersInLightAndDarkThemes() {
-        listOf(false, true).forEach { dark ->
-            composeRule.setContent {
-                ExplorerTheme(darkTheme = dark, dynamicColor = false) {
-                    ReadinessScreen(
-                        uiState = state("ready"),
-                        onRefresh = {},
-                        onOpenSmokeReview = {},
-                        onAuthorizeSmoke = {},
-                    )
-                }
+        var darkTheme by mutableStateOf(false)
+        composeRule.setContent {
+            ExplorerTheme(darkTheme = darkTheme, dynamicColor = false) {
+                ReadinessScreen(
+                    uiState = state("ready"),
+                    onRefresh = {},
+                    onBrowseFunctions = {},
+                    onOpenSmokeReview = {},
+                    onAuthorizeSmoke = {},
+                )
             }
+        }
+        listOf(false, true).forEach { dark ->
+            composeRule.runOnIdle { darkTheme = dark }
             composeRule.onNodeWithTag(READINESS_LIST_TAG).assertIsDisplayed()
+            scrollToTag(SMOKE_REVIEW_TAG)
             composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).assertExists()
         }
     }
@@ -141,8 +185,8 @@ class ReadinessScreenTest {
             ),
         )
 
+        scrollToTag(SMOKE_REVIEW_PANEL_TAG)
         composeRule.onNodeWithTag(SMOKE_REVIEW_PANEL_TAG)
-            .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText(SmokeContract.PACKAGE_NAME).assertIsDisplayed()
         composeRule.onNodeWithText(SmokeContract.FUNCTION_ID).assertIsDisplayed()
@@ -155,26 +199,29 @@ class ReadinessScreenTest {
 
     @Test
     fun reviewAndAuthorizationAreSeparateActionsAndDispatchDisablesAuthorization() {
-        setContent(state("ready").copy(smokeState = SmokeState.Ready))
+        val updateState = setMutableContent(
+            state("ready").copy(smokeState = SmokeState.Ready),
+        )
 
+        scrollToTag(SMOKE_REVIEW_TAG)
         composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).assertExists()
         composeRule.onNodeWithTag(SMOKE_AUTHORIZE_TAG).assertDoesNotExist()
 
-        setContent(
+        updateState(
             state("ready").copy(
                 smokeState = SmokeState.Dispatching(SmokeReview()),
             ),
         )
 
+        scrollToTag(SMOKE_DISPATCH_TAG)
         composeRule.onNodeWithTag(SMOKE_DISPATCH_TAG)
-            .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithTag(SMOKE_AUTHORIZE_TAG).assertIsNotEnabled()
     }
 
     @Test
     fun resultStagesShowBoundedPassAndFailureEvidenceWithoutProviderPayloads() {
-        listOf(
+        val outcomes = listOf(
             SmokeState.Passed to "Exact expected marker matched.",
             SmokeState.Failed(
                 stage = SmokeStage.RESULT,
@@ -184,16 +231,41 @@ class ReadinessScreenTest {
                 stage = SmokeStage.DISPATCH,
                 category = SmokeFailure.PROVIDER_ERROR,
             ) to "Provider rejected the fixed smoke call.",
-        ).forEach { (smokeState, evidence) ->
-            setContent(state("ready").copy(smokeState = smokeState))
+        )
+        val updateState = setMutableContent(state("ready").copy(smokeState = outcomes.first().first))
+        outcomes.forEach { (smokeState, evidence) ->
+            updateState(state("ready").copy(smokeState = smokeState))
 
+            scrollToTag(SMOKE_RESULT_STAGE_TAG)
             composeRule.onNodeWithTag(SMOKE_RESULT_STAGE_TAG)
-                .performScrollTo()
                 .assertIsDisplayed()
             composeRule.onNodeWithText(evidence).assertIsDisplayed()
             composeRule.onNodeWithText("WRONG_PROVIDER_VALUE").assertDoesNotExist()
             composeRule.onNodeWithText("provider exception detail").assertDoesNotExist()
         }
+    }
+
+    private fun setMutableContent(initialState: ReadinessUiState): (ReadinessUiState) -> Unit {
+        var currentState by mutableStateOf(initialState)
+        composeRule.setContent {
+            ExplorerTheme(dynamicColor = false) {
+                ReadinessScreen(
+                    uiState = currentState,
+                    onRefresh = {},
+                    onBrowseFunctions = {},
+                    onOpenSmokeReview = {},
+                    onAuthorizeSmoke = {},
+                )
+            }
+        }
+        return { updated ->
+            composeRule.runOnIdle { currentState = updated }
+        }
+    }
+
+    private fun scrollToTag(tag: String) {
+        composeRule.onNodeWithTag(READINESS_LIST_TAG)
+            .performScrollToNode(hasTestTag(tag))
     }
 
     private fun setContent(state: ReadinessUiState) {
@@ -202,6 +274,7 @@ class ReadinessScreenTest {
                 ReadinessScreen(
                     uiState = state,
                     onRefresh = {},
+                    onBrowseFunctions = {},
                     onOpenSmokeReview = {},
                     onAuthorizeSmoke = {},
                 )

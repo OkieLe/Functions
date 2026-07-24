@@ -1,14 +1,25 @@
 package io.github.ole.funcexplorer
 
 import android.os.Bundle
+import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.ole.funcexplorer.catalog.CatalogRepository
+import io.github.ole.funcexplorer.catalog.CatalogScreen
+import io.github.ole.funcexplorer.catalog.CatalogViewModel
+import io.github.ole.funcexplorer.catalog.FunctionDetailScreen
+import io.github.ole.funcexplorer.catalog.FunctionKey
 import io.github.ole.funcexplorer.platform.AndroidXAppFunctionGateway
 import io.github.ole.funcexplorer.platform.PackageManagerAndroidIdentityGateway
+import io.github.ole.funcexplorer.platform.PackageManagerApplicationIdentityGateway
 import io.github.ole.funcexplorer.platform.ReadinessRepository
 import io.github.ole.funcexplorer.readiness.ExplorerTheme
 import io.github.ole.funcexplorer.readiness.ReadinessScreen
@@ -18,26 +29,78 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val dependencies = ExplorerDependencies(this)
+        val readinessFactory = ReadinessViewModelFactory(dependencies)
+        val catalogFactory = CatalogViewModelFactory(dependencies)
         setContent {
             val readinessViewModel: ReadinessViewModel = viewModel(
-                factory = ReadinessViewModelFactory(this),
+                factory = readinessFactory,
             )
+            var route by remember { mutableStateOf<CatalogRoute>(CatalogRoute.Readiness) }
+            var catalogViewModel by remember { mutableStateOf<CatalogViewModel?>(null) }
             ExplorerTheme {
-                ReadinessScreen(viewModel = readinessViewModel)
+                when (val currentRoute = route) {
+                    CatalogRoute.Readiness -> ReadinessScreen(
+                        viewModel = readinessViewModel,
+                        onBrowseFunctions = {
+                            catalogViewModel = catalogViewModel ?: ViewModelProvider(
+                                this,
+                                catalogFactory,
+                            )[CatalogViewModel::class.java]
+                            route = CatalogRoute.Catalog
+                        },
+                    )
+                    CatalogRoute.Catalog -> {
+                        BackHandler {
+                            route = CatalogRoute.Readiness
+                        }
+                        CatalogScreen(
+                            viewModel = checkNotNull(catalogViewModel),
+                            onOpenDetail = { functionKey ->
+                                route = CatalogRoute.Detail(functionKey)
+                            },
+                        )
+                    }
+                    is CatalogRoute.Detail -> FunctionDetailScreen(
+                        detail = checkNotNull(catalogViewModel).detail(currentRoute.functionKey),
+                        onBack = {
+                            route = CatalogRoute.Catalog
+                        },
+                    )
+                }
             }
         }
     }
 }
 
-private class ReadinessViewModelFactory(
-    activity: ComponentActivity,
-) : ViewModelProvider.Factory {
-    private val appFunctionGateway =
-        AndroidXAppFunctionGateway(activity.applicationContext)
-    private val repository = ReadinessRepository(
-        identityGateway = PackageManagerAndroidIdentityGateway(activity.applicationContext),
+private sealed interface CatalogRoute {
+    data object Readiness : CatalogRoute
+
+    data object Catalog : CatalogRoute
+
+    data class Detail(val functionKey: FunctionKey) : CatalogRoute
+}
+
+private class ExplorerDependencies(activity: ComponentActivity) {
+    private val appContext = activity.applicationContext
+    val appFunctionGateway = AndroidXAppFunctionGateway(appContext)
+    val androidIdentityGateway = PackageManagerAndroidIdentityGateway(appContext)
+    val readinessRepository = ReadinessRepository(
+        identityGateway = androidIdentityGateway,
         appFunctionGateway = appFunctionGateway,
     )
+    val catalogRepository = CatalogRepository(
+        androidIdentityGateway = androidIdentityGateway,
+        applicationIdentityGateway = PackageManagerApplicationIdentityGateway(appContext),
+        appFunctionGateway = appFunctionGateway,
+    )
+}
+
+private class ReadinessViewModelFactory(
+    dependencies: ExplorerDependencies,
+) : ViewModelProvider.Factory {
+    private val repository = dependencies.readinessRepository
+    private val appFunctionGateway = dependencies.appFunctionGateway
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -46,5 +109,17 @@ private class ReadinessViewModelFactory(
             repository = repository,
             smokeDispatcher = appFunctionGateway,
         ) as T
+    }
+}
+
+private class CatalogViewModelFactory(
+    dependencies: ExplorerDependencies,
+) : ViewModelProvider.Factory {
+    private val repository = dependencies.catalogRepository
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        require(modelClass.isAssignableFrom(CatalogViewModel::class.java))
+        return CatalogViewModel(repository = repository) as T
     }
 }

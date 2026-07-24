@@ -44,6 +44,7 @@ import io.github.ole.funcexplorer.smoke.SmokeState
 
 const val READINESS_LIST_TAG = "readiness_list"
 const val READINESS_CARD_TAG = "readiness_card"
+const val BROWSE_FUNCTIONS_TAG = "browse_functions"
 const val SMOKE_REVIEW_TAG = "smoke_review"
 const val SMOKE_REVIEW_PANEL_TAG = "smoke_review_panel"
 const val SMOKE_AUTHORIZE_TAG = "smoke_authorize"
@@ -57,11 +58,13 @@ fun copyTag(id: ReadinessCardId): String = "copy_readiness_${id.name}"
 @Composable
 fun ReadinessScreen(
     viewModel: ReadinessViewModel,
+    onBrowseFunctions: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ReadinessScreen(
         uiState = uiState,
         onRefresh = viewModel::refresh,
+        onBrowseFunctions = onBrowseFunctions,
         onOpenSmokeReview = viewModel::openSmokeReview,
         onAuthorizeSmoke = viewModel::authorizeSmoke,
         onResetSmoke = viewModel::resetSmokeToReady,
@@ -73,6 +76,7 @@ fun ReadinessScreen(
 fun ReadinessScreen(
     uiState: ReadinessUiState,
     onRefresh: () -> Unit,
+    onBrowseFunctions: () -> Unit,
     onOpenSmokeReview: () -> Unit,
     onAuthorizeSmoke: () -> Unit,
     onResetSmoke: () -> Unit = {},
@@ -133,6 +137,17 @@ fun ReadinessScreen(
             if (uiState.smokeState != SmokeState.Blocked) {
                 item(key = "smoke_stage_evidence") {
                     SmokeStageEvidence(uiState.smokeState)
+                }
+                item(key = "browse_functions") {
+                    FilledTonalButton(
+                        onClick = onBrowseFunctions,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = 48.dp)
+                            .testTag(BROWSE_FUNCTIONS_TAG),
+                    ) {
+                        Text("Browse functions")
+                    }
                 }
             }
             when (val smokeState = uiState.smokeState) {
