@@ -10,7 +10,7 @@
 
 - [x] **AOSP-01**: A platform developer can build the Explorer as an independent app that has no code dependency on Functions Todo.
 - [ ] **AOSP-02**: A platform developer can add the Explorer to a generic AOSP 16 product using the supplied prebuilt-app, permission-allowlist, and product-package integration files.
-- [ ] **AOSP-03**: A platform developer can inspect in-app diagnostics for App Functions availability, execution permission, and package-visibility failures.
+- [x] **AOSP-03**: A platform developer can inspect in-app diagnostics for App Functions availability, execution permission, and package-visibility failures.
 - [ ] **AOSP-04**: A platform developer can prove cross-package discovery and execution through an Explorer smoke test on a clean Android 16 image.
 
 ### Discovery
@@ -94,7 +94,7 @@
 |-------------|-------|--------|
 | AOSP-01 | Phase 6 | Complete |
 | AOSP-02 | Phase 6 | Pending |
-| AOSP-03 | Phase 6 | Pending |
+| AOSP-03 | Phase 6 | Complete |
 | AOSP-04 | Phase 6 | Pending |
 | DISC-01 | Phase 7 | Pending |
 | DISC-02 | Phase 7 | Pending |
