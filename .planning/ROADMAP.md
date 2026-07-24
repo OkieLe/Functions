@@ -74,7 +74,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
   3. A developer can inspect a function's identity, descriptions, parameters, response schema, scope, deprecation information, and current enabled state.
   4. The catalog presents distinct loading, empty, permission, visibility, stale-metadata, and platform-error states instead of treating them all as an empty result.
 
-**Plans**: 11 plans
+**Plans**: 12 plans
 
 Plans:
 - [ ] 07-01-PLAN.md — Normalize complete alpha10 metadata into immutable Explorer-owned contracts.
@@ -82,12 +82,13 @@ Plans:
 - [ ] 07-03-PLAN.md — Implement local filtering, stable-key diffing, and snapshot-preserving refresh state.
 - [ ] 07-04-PLAN.md — Render the grouped catalog and summary-first function details.
 - [ ] 07-05-PLAN.md — Wire readiness-gated routes and enforce provider-neutral scoped visibility.
-- [ ] 07-06-PLAN.md — Verify normal installed discovery and induced initial failure under separate approvals.
-- [ ] 07-07-PLAN.md — Restore healthy discovery and capture the open pre-mutation snapshot under separate approvals.
-- [ ] 07-08-PLAN.md — Verify provider mutation and changed-snapshot Refresh under separate approvals.
-- [ ] 07-09-PLAN.md — Verify typing, foregrounding, and waiting never silently refresh.
-- [ ] 07-10-PLAN.md — Verify refresh-failure setup and stale-snapshot presentation under separate approvals.
-- [ ] 07-11-PLAN.md — Verify detail, large-font, and rotation behavior under separate approvals.
+- [ ] 07-06-PLAN.md — Deploy or integrate the Phase 7 artifact under one exact fresh approval, record new installed authority, and stop.
+- [ ] 07-07-PLAN.md — Verify normal installed discovery and induced initial failure under separate approvals.
+- [ ] 07-08-PLAN.md — Restore healthy discovery and capture the open pre-mutation snapshot under separate approvals.
+- [ ] 07-09-PLAN.md — Verify provider mutation and changed-snapshot Refresh under separate approvals.
+- [ ] 07-10-PLAN.md — Verify typing, foregrounding, and waiting never silently refresh.
+- [ ] 07-11-PLAN.md — Verify refresh-failure setup and stale-snapshot presentation under separate approvals.
+- [ ] 07-12-PLAN.md — Verify detail, large-font, and rotation behavior under separate approvals.
 **UI hint**: yes
 
 ### Phase 8: Bounded Metadata-Driven Forms
@@ -159,7 +160,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 6. Authorized Explorer Foundation | v2.0 | 9/9 | Complete   | 2026-07-24 |
-| 7. Provider-Neutral Function Catalog | v2.0 | 0/11 | Not started | - |
+| 7. Provider-Neutral Function Catalog | v2.0 | 0/12 | Not started | - |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 0/TBD | Not started | - |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 0/TBD | Not started | - |
 | 10. Sanitized Durable History | v2.0 | 0/TBD | Not started | - |
