@@ -22,8 +22,8 @@
 | `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogRepositoryTest.kt` | test | request-response | `platform/ReadinessRepositoryTest.kt`, lines 16-18, 19-187, 215-303 | exact role/data-flow |
 | `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogReducerTest.kt` | test | transform | `smoke/SmokeStateMachineTest.kt`, lines 18-58, 75-113 | role-match |
 | `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogViewModelTest.kt` | test | event-driven | `readiness/ReadinessViewModelTest.kt`, lines 25-115 | exact role/data-flow |
-| `explorer/src/androidTest/java/io/github/ole/funcexplorer/catalog/CatalogScreenTest.kt` | test | event-driven | `readiness/ReadinessScreenTest.kt`, lines 31-131, 199-244 | exact role/data-flow |
-| `explorer/src/androidTest/java/io/github/ole/funcexplorer/catalog/FunctionDetailScreenTest.kt` | test | event-driven | `readiness/ReadinessScreenTest.kt`, lines 31-34, 89-131, 199-210 | role-match |
+| `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogScreenTest.kt` | test | event-driven | `readiness/ReadinessScreenTest.kt`, lines 31-131, 199-244, plus `platform/ReadinessRepositoryTest.kt`, lines 12-18 for Robolectric | exact role/data-flow |
+| `explorer/src/test/java/io/github/ole/funcexplorer/catalog/FunctionDetailScreenTest.kt` | test | event-driven | `readiness/ReadinessScreenTest.kt`, lines 31-34, 89-131, 199-210, plus `platform/ReadinessRepositoryTest.kt`, lines 12-18 for Robolectric | role-match |
 | `explorer/src/test/java/io/github/ole/funcexplorer/ExplorerIndependenceTest.kt` | test | file-I/O / source contract | same file, lines 57-67, 95-120, 140-148 | exact modification seam |
 
 ## Pattern Assignments
@@ -645,7 +645,7 @@ cancellation/replacement, collapsed-group behavior, and removed detail key.
 
 ### `CatalogScreenTest.kt` (test, event-driven)
 
-**Analog:** `readiness/ReadinessScreenTest.kt`
+**Analog:** `readiness/ReadinessScreenTest.kt` for Compose fixtures and semantics, plus `platform/ReadinessRepositoryTest.kt` lines 12-18 for the API-36 Robolectric runner/configuration.
 
 **Stateless fixture mounting** (lines 31-34, 199-210):
 
@@ -687,7 +687,7 @@ large font, and landscape reachability.
 
 ### `FunctionDetailScreenTest.kt` (test, event-driven)
 
-**Analog:** `readiness/ReadinessScreenTest.kt`
+**Analog:** `readiness/ReadinessScreenTest.kt` for Compose fixtures and semantics, plus `platform/ReadinessRepositoryTest.kt` lines 12-18 for the API-36 Robolectric runner/configuration.
 
 Reuse the same compose rule, stateless fixture helper, light/dark loop (lines
 115-131), and large-font scroll technique (lines 89-113). Assert section order,

@@ -43,9 +43,9 @@ direct user approval under D-21.
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 07-W0-01 | TBD | 0 | DISC-01 | T-07-01 | Package name remains visible and authoritative when labels collide | unit + Robolectric | `./gradlew :explorer:testDebugUnitTest --tests '*CatalogRepositoryTest'` | ❌ W0 | ⬜ pending |
-| 07-W0-02 | TBD | 0 | DISC-02 | Filter text is handled as a literal local substring, never executed or re-queried | unit + Compose compile | `./gradlew :explorer:testDebugUnitTest --tests '*CatalogReducerTest'` | ❌ W0 | ⬜ pending |
+| 07-W0-02 | TBD | 0 | DISC-02 | Filter text is handled as a literal local substring, never executed or re-queried | unit + runnable Robolectric Compose | `./gradlew :explorer:testDebugUnitTest --tests '*CatalogReducerTest' --tests '*CatalogScreenTest'` | ❌ W0 | ⬜ pending |
 | 07-W0-03 | TBD | 0 | DISC-03 | Refresh atomically replaces a complete snapshot or retains an explicit stale snapshot | unit/ViewModel | `./gradlew :explorer:testDebugUnitTest --tests '*CatalogViewModelTest'` | ❌ W0 | ⬜ pending |
-| 07-W0-04 | TBD | 0 | DISC-04 | Provider metadata is rendered as inert data with bounded cycle handling | unit + Compose compile | `./gradlew :explorer:testDebugUnitTest --tests '*MetadataNormalizerTest'` | ❌ W0 | ⬜ pending |
+| 07-W0-04 | TBD | 0 | DISC-04 | Provider metadata is rendered as inert data with bounded cycle handling | unit + runnable Robolectric Compose | `./gradlew :explorer:testDebugUnitTest --tests '*MetadataNormalizerTest' --tests '*FunctionDetailScreenTest'` | ❌ W0 | ⬜ pending |
 | 07-W0-05 | TBD | 0 | DISC-05 | Permission and visibility failures never degrade to a misleading empty result | unit/ViewModel | `./gradlew :explorer:testDebugUnitTest --tests '*CatalogViewModelTest'` | ❌ W0 | ⬜ pending |
 | 07-W0-06 | TBD | 0 | DISC-01, DISC-05 | Provider neutrality and scoped package visibility remain fail closed | source contract | `./gradlew :explorer:testDebugUnitTest --tests '*ExplorerIndependenceTest'` | ✅ extend | ⬜ pending |
 
@@ -59,8 +59,8 @@ direct user approval under D-21.
 - [ ] `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogRepositoryTest.kt` — unfiltered search, labels, ordering, stable keys, and bounded failure mapping.
 - [ ] `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogReducerTest.kt` — literal filtering, expansion, diff, and no-match semantics.
 - [ ] `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogViewModelTest.kt` — initial-load, refresh, stale, terminal, and cancellation transitions.
-- [ ] `explorer/src/androidTest/java/io/github/ole/funcexplorer/catalog/CatalogScreenTest.kt` — grouped catalog, state surfaces, refresh, badges, row navigation, large-font and landscape reachability.
-- [ ] `explorer/src/androidTest/java/io/github/ole/funcexplorer/catalog/FunctionDetailScreenTest.kt` — ordered sections, hierarchical schemas, absent metadata, deprecation, and back navigation.
+- [ ] `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogScreenTest.kt` — runnable API-36 Robolectric Compose coverage for grouped catalog, state surfaces, refresh, badges, row navigation, large-font and landscape reachability.
+- [ ] `explorer/src/test/java/io/github/ole/funcexplorer/catalog/FunctionDetailScreenTest.kt` — runnable API-36 Robolectric Compose coverage for ordered sections, hierarchical schemas, absent metadata, deprecation, and back navigation.
 - [ ] Extend `explorer/src/test/java/io/github/ole/funcexplorer/ExplorerIndependenceTest.kt` for the new catalog sources and manifest invariants.
 
 The existing test infrastructure covers the phase; no framework installation is required.

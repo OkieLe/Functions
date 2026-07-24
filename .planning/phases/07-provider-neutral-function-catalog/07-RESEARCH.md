@@ -480,17 +480,17 @@ Keep this AndroidX-specific traversal inside `MetadataNormalizer.kt`; expose onl
 |---|-------|---------|---------------|
 | — | None. All implementation recommendations are derived from locked decisions, repository inspection, local artifact inspection, or current official Android documentation. | — | — |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does installed API-36 AppSearch surface every planned terminal error as the expected exception/result code?**
    - What we know: alpha10 uses AppSearch on the API-36 path, and AppSearch exposes security/denied, not-found, invalid-schema, I/O, internal, and unknown result codes. [VERIFIED: local alpha10 and AppSearch 1.1.0 AAR inspection]
    - What's unclear: host/source inspection cannot prove which codes the newly integrated product emits for permission, index race, malformed/stale metadata, and visibility failures. [VERIFIED: D-21 acceptance boundary]
-   - Recommendation: implement deterministic mappings and fake-driven tests now; add an end-of-phase installed verification checkpoint that pauses for explicit user approval before each device/AOSP check. [VERIFIED: D-21]
+   - Resolution: adopt bounded deterministic mappings and fake-driven tests locally, then collect separately approved installed evidence for each emitted error-code observation. Each installed interaction remains an independent D-21 checkpoint; local mappings do not claim installed-code authority. [RESOLVED: D-21]
 
 2. **Can Phase 7 claim an actual function scope value?**
    - What we know: the alpha10 public returned `AppFunctionMetadata` exposes no scope property, despite publishing global/activity constants. [CITED: https://developer.android.com/reference/kotlin/androidx/appfunctions/metadata/AppFunctionMetadata] [VERIFIED: local AAR]
    - What's unclear: a future alpha version or API-37 path may expose scope, but upgrading or crossing the runtime boundary is outside this phase. [CITED: https://developer.android.com/jetpack/androidx/releases/appfunctions]
-   - Recommendation: render `Scope — Not advertised` for alpha10 per D-13; do not block planning or infer a value. [VERIFIED: D-13]
+   - Resolution: for alpha10, Scope is `Not advertised`. Do not infer a value or cross the pinned runtime/version boundary. [RESOLVED: D-13]
 
 ## Environment Availability
 
@@ -549,8 +549,8 @@ The full local command intentionally compiles but does not execute Android tests
 - [ ] `catalog/CatalogRepositoryTest.kt` — unfiltered search, labels, ordering, and bounded failure mapping.
 - [ ] `catalog/CatalogReducerTest.kt` — deterministic filtering, expansion, diff, and no-match semantics.
 - [ ] `catalog/CatalogViewModelTest.kt` — initial/refresh/stale/terminal state transitions and cancellation.
-- [ ] `catalog/CatalogScreenTest.kt` — grouped list, semantic states, refresh indicator, badges, full-row click, large font.
-- [ ] `catalog/FunctionDetailScreenTest.kt` — ordered sections, hierarchical rows, absent metadata, prominent deprecation, back.
+- [ ] `explorer/src/test/java/io/github/ole/funcexplorer/catalog/CatalogScreenTest.kt` — runnable API-36 Robolectric Compose coverage for grouped list, semantic states, refresh indicator, badges, full-row click, and large font.
+- [ ] `explorer/src/test/java/io/github/ole/funcexplorer/catalog/FunctionDetailScreenTest.kt` — runnable API-36 Robolectric Compose coverage for ordered sections, hierarchical rows, absent metadata, prominent deprecation, and back.
 - [ ] Extend `ExplorerIndependenceTest.kt` so new catalog production sources still contain no Todo package/identifier coupling and do not add `QUERY_ALL_PACKAGES`.
 
 No test-framework installation is needed. [VERIFIED: existing Explorer dependencies]

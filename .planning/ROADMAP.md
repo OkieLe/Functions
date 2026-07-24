@@ -74,7 +74,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
   3. A developer can inspect a function's identity, descriptions, parameters, response schema, scope, deprecation information, and current enabled state.
   4. The catalog presents distinct loading, empty, permission, visibility, stale-metadata, and platform-error states instead of treating them all as an empty result.
 
-**Plans**: 6 plans
+**Plans**: 10 plans
 
 Plans:
 - [ ] 07-01-PLAN.md — Normalize complete alpha10 metadata into immutable Explorer-owned contracts.
@@ -82,7 +82,11 @@ Plans:
 - [ ] 07-03-PLAN.md — Implement local filtering, stable-key diffing, and snapshot-preserving refresh state.
 - [ ] 07-04-PLAN.md — Render the grouped catalog and summary-first function details.
 - [ ] 07-05-PLAN.md — Wire readiness-gated routes and enforce provider-neutral scoped visibility.
-- [ ] 07-06-PLAN.md — Collect installed evidence through separately approved D-21 checkpoints.
+- [ ] 07-06-PLAN.md — Verify normal installed discovery and induced initial failure under separate approvals.
+- [ ] 07-07-PLAN.md — Verify provider mutation and changed-snapshot Refresh under separate approvals.
+- [ ] 07-08-PLAN.md — Verify typing, foregrounding, and waiting never silently refresh.
+- [ ] 07-09-PLAN.md — Verify refresh-failure setup and stale-snapshot presentation under separate approvals.
+- [ ] 07-10-PLAN.md — Verify detail, large-font, and rotation behavior under separate approvals.
 **UI hint**: yes
 
 ### Phase 8: Bounded Metadata-Driven Forms
