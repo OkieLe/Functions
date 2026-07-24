@@ -49,6 +49,7 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     implementation(libs.appfunctions)
+    implementation(libs.coroutines.android)
     ksp(libs.appfunctions.compiler)
 
     testImplementation(libs.junit)

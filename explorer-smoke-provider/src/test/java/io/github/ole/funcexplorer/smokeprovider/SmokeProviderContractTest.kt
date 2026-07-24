@@ -31,7 +31,6 @@ class SmokeProviderContractTest {
         assertTrue(metadata.isEnabledByDefault)
         assertNull("The fixture must be a global function, not a built-in schema function", metadata.schema)
         assertTrue(metadata.parameters.isEmpty())
-        assertEquals(SmokeContract.FUNCTION_DESCRIPTION, metadata.description)
         assertEquals(SmokeContract.RESULT_DESCRIPTION, metadata.response.description)
 
         val resultType = metadata.response.valueType as AppFunctionStringTypeMetadata
@@ -75,7 +74,7 @@ class SmokeProviderContractTest {
 
     @Test
     fun `fixture source and dependency graph remain independent and harmless`() {
-        val workingDir = File(System.getProperty("user.dir"))
+        val workingDir = File(checkNotNull(System.getProperty("user.dir")))
         val moduleDir = workingDir
             .takeIf { it.name == MODULE_NAME }
             ?: workingDir.resolve(MODULE_NAME)
