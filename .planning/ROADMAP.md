@@ -32,7 +32,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
   3. A platform developer can open Explorer diagnostics and distinguish App Functions availability, execution-permission, and package-visibility failures.
   4. On a clean Android 16 image, an authorized Explorer smoke path can discover and execute a function owned by another package.
 
-**Plans**: 6/9 plans executed
+**Plans**: 7/9 plans executed
 **Wave 1**
 
 - [x] 06-01-PLAN.md
@@ -50,7 +50,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [x] 06-05-PLAN.md
-- [ ] 06-09-PLAN.md
+- [x] 06-09-PLAN.md
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -145,7 +145,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 6. Authorized Explorer Foundation | v2.0 | 6/9 | In Progress|  |
+| 6. Authorized Explorer Foundation | v2.0 | 7/9 | In Progress|  |
 | 7. Provider-Neutral Function Catalog | v2.0 | 0/TBD | Not started | - |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 0/TBD | Not started | - |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 0/TBD | Not started | - |
