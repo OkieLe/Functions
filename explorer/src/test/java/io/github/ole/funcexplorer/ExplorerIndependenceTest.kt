@@ -92,6 +92,49 @@ class ExplorerIndependenceTest {
         }
     }
 
+    @Test
+    fun manifestVisibilityRemainsServiceScopedAndExecutionPermissionRestricted() {
+        val manifest = root.resolve("explorer/src/main/AndroidManifest.xml").readText()
+
+        assertScopedManifest(manifest, root.resolve("explorer/src/main/AndroidManifest.xml"))
+        assertThrows(AssertionError::class.java) {
+            assertScopedManifest(
+                manifest.replace(
+                    "<queries>",
+                    """<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+                    |    <queries>""".trimMargin(),
+                ),
+                Path.of("broad-visibility-manifest.xml"),
+            )
+        }
+    }
+
+    @Test
+    fun catalogSourcesRemainProviderNeutralAndInspectionOnly() {
+        catalogSurfaceFiles().forEach { sourceFile ->
+            assertCatalogSurface(sourceFile.readText(), sourceFile)
+        }
+
+        assertThrows(AssertionError::class.java) {
+            assertCatalogSurface(
+                """
+                    package $EXPLORER_PACKAGE.catalog
+                    const val TARGET = "io.github.ole.todo"
+                """.trimIndent(),
+                Path.of("provider-specific-fixture.kt"),
+            )
+        }
+        assertThrows(AssertionError::class.java) {
+            assertCatalogSurface(
+                """
+                    package $EXPLORER_PACKAGE.catalog
+                    fun CatalogFixture(onExecute: () -> Unit) = onExecute()
+                """.trimIndent(),
+                Path.of("execution-callback-fixture.kt"),
+            )
+        }
+    }
+
     private fun assertIndependentModule(moduleRoot: Path, allowedPackageRoot: String) {
         val buildFile = moduleRoot.resolve("build.gradle.kts").readText()
         assertForbidden(buildFile, PROJECT_DEPENDENCY, moduleRoot.resolve("build.gradle.kts"))
@@ -114,6 +157,42 @@ class ExplorerIndependenceTest {
                     assertForbidden(source, TODO_IDENTIFIER, sourceFile)
                 }
         }
+    }
+
+    private fun assertScopedManifest(manifest: String, source: Path) {
+        assertForbidden(manifest, QUERY_ALL_PACKAGES, source)
+        assertEquals(
+            "$source must retain exactly one scoped AppFunctionService query",
+            1,
+            APP_FUNCTION_SERVICE.findAll(manifest).count(),
+        )
+        assertEquals(
+            "$source must retain exactly one restricted execution permission",
+            1,
+            EXECUTE_APP_FUNCTIONS_PERMISSION.findAll(manifest).count(),
+        )
+        assertTrue(
+            "$source must not add package-based visibility queries",
+            !PACKAGE_QUERY.containsMatchIn(manifest),
+        )
+    }
+
+    private fun assertCatalogSurface(sourceText: String, source: Path) {
+        PROVIDER_SPECIFIC_PATTERNS.forEach { pattern ->
+            assertForbidden(sourceText, pattern, source)
+        }
+        HIDDEN_EXECUTION_PATTERNS.forEach { pattern ->
+            assertForbidden(sourceText, pattern, source)
+        }
+    }
+
+    private fun catalogSurfaceFiles(): List<Path> {
+        val sourceRoot = root.resolve("explorer/src/main/java/io/github/ole/funcexplorer")
+        return listOf(
+            sourceRoot.resolve("MainActivity.kt"),
+            sourceRoot.resolve("catalog/CatalogScreen.kt"),
+            sourceRoot.resolve("catalog/FunctionDetailScreen.kt"),
+        )
     }
 
     private fun assertForbidden(content: String, pattern: Regex, source: Path) {
@@ -146,5 +225,24 @@ class ExplorerIndependenceTest {
         val TODO_PACKAGE = Regex("""\bio\.github\.ole\.todo(?:\.|\b)""")
         val TODO_IDENTIFIER = Regex("""\bTodo[A-Za-z0-9_]*\b""")
         val PACKAGE_DECLARATION = Regex("""(?m)^\s*package\s+([A-Za-z0-9_.]+)\s*$""")
+        val QUERY_ALL_PACKAGES = Regex("""android\.permission\.QUERY_ALL_PACKAGES""")
+        val APP_FUNCTION_SERVICE =
+            Regex("""<action\s+android:name="android\.app\.appfunctions\.AppFunctionService"\s*/>""")
+        val EXECUTE_APP_FUNCTIONS_PERMISSION =
+            Regex("""<uses-permission\s+android:name="android\.permission\.EXECUTE_APP_FUNCTIONS"\s*/>""")
+        val PACKAGE_QUERY = Regex("""<package\s+android:name=""")
+        val PROVIDER_SPECIFIC_PATTERNS = listOf(
+            TODO_PACKAGE,
+            TODO_IDENTIFIER,
+            Regex("""\bio\.github\.ole\.funcexplorer\.smokeprovider(?:\.|\b)"""),
+            Regex("""\b(?:Create|Complete|Delete|Reschedule|Search|List)Todo[A-Za-z0-9_]*\b"""),
+        )
+        val HIDDEN_EXECUTION_PATTERNS = listOf(
+            Regex("""\bonExecute\b"""),
+            Regex("""\bExecutionRequest\b"""),
+            Regex("""\b(?:Argument|Function)?Form(?:Route|Screen|State)?\b"""),
+            Regex("""\b(?:Confirmation|Execution|History)Route\b"""),
+            Regex("""\b(?:Confirmation|Execution|History)Screen\b"""),
+        )
     }
 }
