@@ -77,18 +77,54 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 **Plans**: 12 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 07-01-PLAN.md — Normalize complete alpha10 metadata into immutable Explorer-owned contracts.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 07-02-PLAN.md — Discover and assemble one fail-closed deterministic visible-function snapshot.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 07-03-PLAN.md — Implement local filtering, stable-key diffing, and snapshot-preserving refresh state.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 07-04-PLAN.md — Render the grouped catalog and summary-first function details.
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 07-05-PLAN.md — Wire readiness-gated routes and enforce provider-neutral scoped visibility.
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
 - [ ] 07-06-PLAN.md — Deploy or integrate the Phase 7 artifact under one exact fresh approval, record new installed authority, and stop.
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
 - [ ] 07-07-PLAN.md — Verify normal installed discovery and induced initial failure under separate approvals.
+
+**Wave 8** *(blocked on Wave 7 completion)*
+
 - [ ] 07-08-PLAN.md — Restore healthy discovery and capture the open pre-mutation snapshot under separate approvals.
+
+**Wave 9** *(blocked on Wave 8 completion)*
+
 - [ ] 07-09-PLAN.md — Verify provider mutation and changed-snapshot Refresh under separate approvals.
+
+**Wave 10** *(blocked on Wave 9 completion)*
+
 - [ ] 07-10-PLAN.md — Verify typing, foregrounding, and waiting never silently refresh.
+
+**Wave 11** *(blocked on Wave 10 completion)*
+
 - [ ] 07-11-PLAN.md — Verify refresh-failure setup and stale-snapshot presentation under separate approvals.
+
+**Wave 12** *(blocked on Wave 11 completion)*
+
 - [ ] 07-12-PLAN.md — Verify detail, large-font, and rotation behavior under separate approvals.
+
 **UI hint**: yes
 
 ### Phase 8: Bounded Metadata-Driven Forms
