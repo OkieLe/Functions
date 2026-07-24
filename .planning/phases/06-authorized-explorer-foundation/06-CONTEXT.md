@@ -37,6 +37,9 @@ Phase 6 delivers an independently buildable App Functions Explorer shell, a reus
 - **D-15:** Cross-package smoke proof uses a dedicated verification-only provider with a harmless zero-argument App Function and deterministic result. It must not depend on Functions Todo.
 - **D-16:** Running the smoke function requires a fixed review of target, function, and expected harmless behavior followed by one explicit authorization for one call. The dashboard reports stage-by-stage discovery, readiness, dispatch, and result pass/fail.
 
+### Execution Sequencing Override
+- **D-17:** Host-side Explorer, fixture-provider, validator, and reusable AOSP-bundle implementation may execute before a concrete AOSP product is selected. Product-specific acceptance-authority selection remains mandatory before the clean-image installed gate, and Phase 6 cannot be marked complete until that gate passes. No product facts may be invented or treated as proven by host tests.
+
 ### the agent's Discretion
 - Exact Explorer icon artwork, accent color, typography details, and diagnostic-card composition within the distinct developer-tool identity.
 - Internal class/package structure and gateway seams, provided preview App Functions APIs remain isolated from presentation code.

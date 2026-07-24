@@ -35,26 +35,26 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 **Plans**: 0/9 plans executed
 **Wave 1**
 
-- [ ] 06-08-PLAN.md
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
 - [ ] 06-01-PLAN.md
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 2** *(blocked on Wave 1 completion)*
 
 - [ ] 06-02-PLAN.md
 - [ ] 06-04-PLAN.md
 
-**Wave 4** *(blocked on Wave 3 completion)*
+**Wave 3** *(blocked on Wave 2 completion)*
 
 - [ ] 06-03-PLAN.md
 - [ ] 06-06-PLAN.md
 
-**Wave 5** *(blocked on Wave 4 completion)*
+**Wave 4** *(blocked on Wave 3 completion)*
 
 - [ ] 06-05-PLAN.md
 - [ ] 06-09-PLAN.md
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 06-08-PLAN.md
 
 **Wave 6** *(blocked on Wave 5 completion)*
 

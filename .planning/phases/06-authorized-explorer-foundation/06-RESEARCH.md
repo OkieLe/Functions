@@ -633,27 +633,27 @@ The script should then launch the Explorer, require the human to review/authoriz
 
 All implementation claims in this research were verified against project files, the locally resolved alpha10 artifact, or cited official Android/AOSP sources. Product-specific unknowns are listed as open questions rather than assumed.
 
-## Product-Specific Questions — Resolved by Blocking Preflight
+## Product-Specific Questions — Deferred to the Installed-Acceptance Sequence
 
-These questions cannot be answered credibly from the application repository alone. They are resolved before implementation by Plan `06-08`, which creates the approved acceptance-authority record at `.planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md`. Plan `06-01` depends on `06-08`, so every implementation plan is transitively blocked until the record exists and is approved. Plan `06-07` remains the final clean-image authority and must re-prove the recorded assumptions against the installed product.
+These questions cannot be answered credibly from the application repository alone. Per locked decision D-17, host-side implementation may proceed without inventing answers. Before the clean-image installed gate, a non-autonomous product-builder plan must create the approved acceptance-authority record at `.planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md`; the final installed plan then re-proves the recorded assumptions against that exact product. Host tests and bundle validators never satisfy this product-specific evidence contract.
 
 1. **Android 16 branch, lunch target, and build environment**
-   - Resolution path: The product builder records a fetchable Android 16 branch, immutable revision, successfully selected lunch target, build-root/environment identity, and exact initialization/build commands in `06-ACCEPTANCE-AUTHORITY.md`.
-   - Blocking rule: A branch family without a revision, a hypothetical target, or an unavailable build environment does not pass Plan `06-08`.
+   - Resolution path: Before installed acceptance, the product builder records a fetchable Android 16 branch, immutable revision, successfully selected lunch target, build-root/environment identity, and exact initialization/build commands in `06-ACCEPTANCE-AUTHORITY.md`.
+   - Blocking rule: A branch family without a revision, a hypothetical target, or an unavailable build environment blocks the installed-acceptance sequence.
    - Final proof: Plan `06-07` binds the clean installed report to the same branch, target, fingerprint, source commit, and artifact hashes.
 
 2. **Fixed App Functions flag and service viability**
-   - Resolution path: The preflight records revision-specific evidence for `android.app.appfunctions.flags.enable_app_function_manager`, how the selected product enables it, and why `service check app_function` is expected to succeed. [CITED: https://android.googlesource.com/platform/frameworks/base/+/a326f0be8a9984c799636aeb31e6473b40c531d2%5E%21/]
-   - Blocking rule: If the selected product cannot enable the fixed flag or register the service, Phase 6 stops at Plan `06-08`; there is no application fallback.
+   - Resolution path: The acceptance-authority record contains revision-specific evidence for `android.app.appfunctions.flags.enable_app_function_manager`, how the selected product enables it, and why `service check app_function` is expected to succeed. [CITED: https://android.googlesource.com/platform/frameworks/base/+/a326f0be8a9984c799636aeb31e6473b40c531d2%5E%21/]
+   - Blocking rule: If the selected product cannot enable the fixed flag or register the service, the installed-acceptance sequence stops; there is no application fallback.
    - Final proof: The installed verifier rejects an absent service with an exact stage/error contract before package, permission, metadata, or dispatch checks.
 
 3. **Intended interactive Android user**
-   - Resolution path: The preflight records the product's user model, intended interactive user policy, and exact `am get-current-user` plus per-user package/service checks. `AppFunctionManager.getInstance` excludes profiles and installation/visibility are user-sensitive. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager]
-   - Blocking rule: An unspecified user or a profile-only execution path does not pass Plan `06-08`.
+   - Resolution path: The acceptance-authority record contains the product's user model, intended interactive user policy, and exact `am get-current-user` plus per-user package/service checks. `AppFunctionManager.getInstance` excludes profiles and installation/visibility are user-sensitive. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager]
+   - Blocking rule: An unspecified user or a profile-only execution path blocks installed acceptance.
    - Final proof: Plan `06-07` records the actual interactive user and verifies both APKs, metadata, and the smoke call for that user.
 
 4. **Metadata indexing and retry behavior**
-   - Resolution path: The preflight records numeric poll interval and maximum-attempt or elapsed-time bounds, the single retryable empty-index condition, terminal service/permission/visibility failures, and evidence captured for each attempt.
+   - Resolution path: The acceptance-authority record contains numeric poll interval and maximum-attempt or elapsed-time bounds, the single retryable empty-index condition, terminal service/permission/visibility failures, and evidence captured for each attempt.
    - Blocking rule: Unbounded waits, blind sleeps, and treating the first empty metadata result as a visibility failure are prohibited.
    - Final proof: `verify-installed-phase6.sh` implements the recorded bounded policy and reports the terminal stage distinctly.
 
