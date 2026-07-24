@@ -5,16 +5,16 @@ milestone_name: App Functions Explorer
 current_phase: 07
 current_phase_name: Provider-Neutral Function Catalog
 status: executing
-stopped_at: Completed 07-04-PLAN.md
-last_updated: "2026-07-24T08:55:03.259Z"
+stopped_at: Completed 07-05-PLAN.md
+last_updated: "2026-07-24T09:04:42.875Z"
 last_activity: 2026-07-24
-last_activity_desc: Completed Plan 07-02 provider-neutral discovery and snapshot assembly
+last_activity_desc: Completed Plan 07-05 readiness-gated catalog routing
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 21
-  completed_plans: 13
-  percent: 17
+  completed_plans: 14
+  percent: 67
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 07 (Provider-Neutral Function Catalog) — EXECUTING
-Plan: 5 of 12
+Plan: 6 of 12
 Status: Ready to execute
-Last activity: 2026-07-24 — Completed Plan 07-02 provider-neutral discovery and snapshot assembly
+Last activity: 2026-07-24 — Completed Plan 07-05 readiness-gated catalog routing
 
-Progress: █████░░░░░ 52%
+Progress: ███████░░░ 67%
 
 ## Performance Metrics
 
@@ -68,6 +68,7 @@ Progress: █████░░░░░ 52%
 | Phase 07 P02 | 8 min | 2 tasks | 5 files |
 | Phase 07 P03 | 5 min | 2 tasks | 4 files |
 | Phase 07 P04 | 9 min | 2 tasks | 4 files |
+| Phase 07 P05 | 6 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -118,6 +119,9 @@ Recent decisions affecting current work:
 - [Phase 07]: Keep package and function keys in semantics and callbacks while rendering provider labels and metadata only as inert selectable text. — Preserves authoritative identity and prevents provider text from becoming an action surface.
 - [Phase 07]: Encode detail section order in lazy-list placement and stable semantic descriptions. — Makes the summary-first contract directly testable on the host.
 - [Phase 07]: Represent a removed selected function as a bounded back-only detail state. — Prevents stale metadata from surviving current snapshot replacement.
+- [Phase 07]: Create the catalog ViewModel only on the first readiness-authorized catalog entry. — Preserves one automatic discovery and retains the current snapshot and query across detail navigation.
+- [Phase 07]: Carry only FunctionKey in detail route state. — Current metadata is always resolved against the authoritative CatalogViewModel snapshot.
+- [Phase 07]: Keep fixed smoke execution independent from generic catalog browsing. — Preserves the Phase 6 authorization boundary while catalog and detail remain inspection-only.
 
 ### Pending Todos
 
@@ -139,10 +143,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T08:55:03.255Z
-Stopped at: Completed 07-04-PLAN.md
+Last session: 2026-07-24T09:04:16.805Z
+Stopped at: Completed 07-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- Execute Plan 07-03 catalog reducer and refresh-state work.
+- Execute Plan 07-06 installed catalog verification with fresh approval.
