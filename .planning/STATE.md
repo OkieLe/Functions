@@ -5,16 +5,16 @@ milestone_name: App Functions Explorer
 current_phase: 6
 current_phase_name: Authorized Explorer Foundation
 status: executing
-stopped_at: Completed 06-06-PLAN.md
-last_updated: "2026-07-24T02:49:08.971Z"
+stopped_at: Completed 06-05-PLAN.md
+last_updated: "2026-07-24T03:19:54.861Z"
 last_activity: 2026-07-24
 last_activity_desc: Phase 6 execution started
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 9
-  completed_plans: 5
-  percent: 56
+  completed_plans: 6
+  percent: 67
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 6 (Authorized Explorer Foundation) — EXECUTING
-Plan: 6 of 9
+Plan: 7 of 9
 Status: Ready to execute
 Last activity: 2026-07-24 — Phase 6 execution started
 
-Progress: ██████░░░░ 56%
+Progress: ███████░░░ 67%
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Progress: ██████░░░░ 56%
 | Phase 06 P04 | 11 min | 1 tasks | 4 files |
 | Phase 06 P03 | 12 min | 2 tasks | 10 files |
 | Phase 06 P06 | 7 min | 1 tasks | 7 files |
+| Phase 06 P05 | 23 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -86,6 +87,9 @@ Recent decisions affecting current work:
 - [Phase 06]: Make validator refusal exit, stage, and stable message independently binding contract fields. — Prevents arbitrary failures from masquerading as expected evidence.
 - [Phase 06]: Require exact human-produced review evidence instead of automating around the Explorer authorization UI. — Preserves the fixed human authorization boundary.
 - [Phase 06]: Keep AOSP-02 and AOSP-04 open until approved clean-image acceptance under D-17. — Host validator contracts do not prove an installed product.
+- [Phase 06]: Keep readiness probing and fixed smoke dispatch as separate narrow interfaces while the AndroidX gateway implements both. — Preserves focused readiness fakes and isolates one fixed execution surface.
+- [Phase 06]: Store only bounded local smoke states and categories; compare and discard raw provider marker/error content at the execution boundary. — Prevents untrusted cross-package payloads from entering presentation state.
+- [Phase 06]: Keep AOSP-04 open until approved clean-image installed Binder acceptance under D-17. — Host tests and release assembly prove state-machine and build behavior only.
 
 ### Pending Todos
 
@@ -108,8 +112,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T02:48:34.013Z
-Stopped at: Completed 06-06-PLAN.md
+Last session: 2026-07-24T03:19:43.906Z
+Stopped at: Completed 06-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
