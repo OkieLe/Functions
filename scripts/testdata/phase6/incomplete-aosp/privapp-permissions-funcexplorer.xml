@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="io.github.ole.funcexplorer">
+        <permission name="android.permission.EXECUTE_APP_FUNCTIONS" />
+    </privapp-permissions>
+</permissions>
+

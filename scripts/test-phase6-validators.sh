@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+readonly HOST_VALIDATOR="$SCRIPT_DIR/validate-phase6-aosp-bundle.sh"
+readonly INSTALLED_VALIDATOR="$SCRIPT_DIR/verify-installed-phase6.sh"
+readonly FIXTURE_ROOT="$SCRIPT_DIR/testdata/phase6/incomplete-aosp"
+readonly FAKE_ADB="$SCRIPT_DIR/testdata/phase6/fake-adb.sh"
+
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/phase6-validator-contracts.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+fail() {
+    printf 'TEST-FAIL: %s\n' "$*" >&2
+    exit 1
+}
+
+capture() {
+    local name="$1"
+    shift
+    local status=0
+    "$@" >"$TMP_DIR/$name.stdout" 2>"$TMP_DIR/$name.stderr" || status=$?
+    printf '%s\n' "$status" >"$TMP_DIR/$name.status"
+}
+
+assert_contract() {
+    local name="$1" expected_exit="$2" expected_stage="$3" expected_message="$4"
+    local actual_exit
+    actual_exit="$(<"$TMP_DIR/$name.status")"
+    [[ "$actual_exit" == "$expected_exit" ]] \
+        || fail "$name exit: expected $expected_exit, got $actual_exit"
+    [[ ! -s "$TMP_DIR/$name.stdout" ]] \
+        || fail "$name stdout: expected empty output"
+    [[ "$(<"$TMP_DIR/$name.stderr")" == "ERROR[$expected_stage]: $expected_message" ]] \
+        || fail "$name stderr contract differed"
+}
+
+common_installed_args=(
+    --branch-revision android16-test-revision
+    --lunch-target aosp_cf_x86_64_phone-trunk_staging-userdebug
+    --interactive-user 0
+    --source-commit 0123456789abcdef0123456789abcdef01234567
+    --explorer-apk "$FIXTURE_ROOT/Android.bp"
+    --provider-apk "$FIXTURE_ROOT/funcexplorer-product.mk"
+    --bundle-root "$FIXTURE_ROOT"
+    --poll-interval-seconds 1
+    --max-attempts 3
+    --report "$TMP_DIR/installed-report.md"
+)
+
+run_installed_case() {
+    local name="$1" scenario="$2" expected_exit="$3" expected_stage="$4" expected_message="$5"
+    shift 5
+    capture "$name" env FAKE_ADB_SCENARIO="$scenario" ADB_BIN="$FAKE_ADB" \
+        "$INSTALLED_VALIDATOR" "$@"
+    assert_contract "$name" "$expected_exit" "$expected_stage" "$expected_message"
+}
+
+capture incomplete_host "$HOST_VALIDATOR" "$FIXTURE_ROOT"
+assert_contract incomplete_host 20 HOST_LAYOUT \
+    "Required bundle path is missing: permissions/privapp-permissions-funcexplorer.xml"
+
+for input in \
+    branch-revision lunch-target interactive-user source-commit explorer-apk \
+    provider-apk bundle-root poll-interval-seconds max-attempts report
+do
+    omitted=()
+    skip_next=false
+    for arg in "${common_installed_args[@]}"; do
+        if [[ "$skip_next" == "true" ]]; then
+            skip_next=false
+            continue
+        fi
+        if [[ "$arg" == "--$input" ]]; then
+            skip_next=true
+            continue
+        fi
+        omitted+=("$arg")
+    done
+    run_installed_case "missing_${input//-/_}" ready 64 INPUT_MISSING \
+        "Required identity input is missing: --$input" "${omitted[@]}"
+done
+
+run_installed_case zero_devices zero_devices 30 DEVICE_COUNT \
+    "Expected exactly one connected target, found 0" "${common_installed_args[@]}"
+run_installed_case multiple_devices multiple_devices 30 DEVICE_COUNT \
+    "Expected exactly one connected target, found 2" "${common_installed_args[@]}"
+run_installed_case wrong_api wrong_api 31 API_LEVEL \
+    "Target phase6-one is API 35; API 36 is required" "${common_installed_args[@]}"
+run_installed_case missing_service missing_service 34 APP_FUNCTION_SERVICE \
+    "App Functions service is unavailable on target phase6-one" "${common_installed_args[@]}"
+
+# Prove the assertion helper does not accept an arbitrary nonzero result.
+printf '99\n' >"$TMP_DIR/arbitrary.status"
+: >"$TMP_DIR/arbitrary.stdout"
+printf 'ERROR[WRONG_STAGE]: wrong message\n' >"$TMP_DIR/arbitrary.stderr"
+if (assert_contract arbitrary 20 HOST_LAYOUT "expected message") >/dev/null 2>&1; then
+    fail "arbitrary nonzero refusal was incorrectly accepted"
+fi
+
+printf 'PASS: exact Phase 6 validator refusal contracts\n'
