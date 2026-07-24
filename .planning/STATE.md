@@ -5,15 +5,15 @@ milestone_name: App Functions Explorer
 current_phase: 6
 current_phase_name: Authorized Explorer Foundation
 status: executing
-stopped_at: Phase 6 context gathered
-last_updated: "2026-07-24T01:37:36.907Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-07-24T01:51:50.409Z"
 last_activity: 2026-07-24
 last_activity_desc: Phase 6 execution started
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 9
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 6 (Authorized Explorer Foundation) — EXECUTING
-Plan: 1 of 9
+Plan: 2 of 9
 Status: Ready to execute
 Last activity: 2026-07-24 — Phase 6 execution started
 
@@ -55,6 +55,8 @@ Progress: ░░░░░░░░░░ 0%
 - Last 5 plans: -
 - Trend: No current-milestone data
 
+| Phase 06 P01 | 10 min | 2 tasks | 8 files |
+
 ## Accumulated Context
 
 ### Decisions
@@ -67,6 +69,9 @@ Recent decisions affecting current work:
 - [v2.0]: Support scalar, string-enum, nullable/optional, and one-shallow-object inputs; block deeper schemas truthfully.
 - [v2.0]: Persist only sanitized invocation identity and presence/type/shape evidence.
 - [Roadmap]: Keep confirmation and execution together as one complete user workflow.
+- [Phase 06]: Keep Explorer and its smoke provider as separate Android applications with no Gradle project dependencies. — Preserves the locked provider-independent D-03 boundary.
+- [Phase 06]: Run API 36 Robolectric tests with a Java 21 test launcher while preserving Java 17 production bytecode. — Robolectric 4.16 requires Java 21 for SDK 36 sandboxes.
+- [Phase 06]: Treat host builds as module-boundary evidence only; product placement, grants, indexing, visibility, and Binder execution remain unproven. — Maintains the locked D-17 acceptance-authority boundary.
 
 ### Pending Todos
 
@@ -89,9 +94,9 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-23T10:03:14.002Z
-Stopped at: Phase 6 context gathered
-Resume file: .planning/phases/06-authorized-explorer-foundation/06-CONTEXT.md
+Last session: 2026-07-24T01:51:50.406Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
