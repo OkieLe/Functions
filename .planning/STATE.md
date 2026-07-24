@@ -5,16 +5,16 @@ milestone_name: App Functions Explorer
 current_phase: 6
 current_phase_name: Authorized Explorer Foundation
 status: executing
-stopped_at: Completed 06-09-PLAN.md
-last_updated: "2026-07-24T03:39:50.720Z"
+stopped_at: Completed 06-08-PLAN.md
+last_updated: "2026-07-24T04:31:41.733Z"
 last_activity: 2026-07-24
 last_activity_desc: Phase 6 execution started
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 9
-  completed_plans: 7
-  percent: 78
+  completed_plans: 8
+  percent: 89
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 6 (Authorized Explorer Foundation) — EXECUTING
-Plan: 8 of 9
+Plan: 9 of 9
 Status: Ready to execute
 Last activity: 2026-07-24 — Phase 6 execution started
 
-Progress: ████████░░ 78%
+Progress: █████████░ 89%
 
 ## Performance Metrics
 
@@ -62,6 +62,7 @@ Progress: ████████░░ 78%
 | Phase 06 P06 | 7 min | 1 tasks | 7 files |
 | Phase 06 P05 | 23 min | 2 tasks | 9 files |
 | Phase 06 P09 | 13 min | 2 tasks | 7 files |
+| Phase 06 P08 | 34 min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,10 @@ Recent decisions affecting current work:
 - [Phase 06]: Store only bounded local smoke states and categories; compare and discard raw provider marker/error content at the execution boundary. — Prevents untrusted cross-package payloads from entering presentation state.
 - [Phase 06]: Keep AOSP-04 open until approved clean-image installed Binder acceptance under D-17. — Host tests and release assembly prove state-machine and build behavior only.
 - [Phase 06]: Keep AOSP-02 open until the approved clean-image product gate verifies placement, grants, scoped visibility, metadata, and human-authorized execution under D-17. — Plan 06-09 validates a reusable host-side bundle only and cannot establish product-specific runtime facts.
+- [Phase 06]: Bind the selected Android 16 product to manifest commit 6dc9af1 and pinned manifest SHA-256 a0464b8e, not the moving branch name alone. — Preserves immutable D-17 source authority.
+- [Phase 06]: Use only the current interactive Android user and exclude profile-only execution. — Keeps installed package, visibility, and Binder evidence bound to one explicit user.
+- [Phase 06]: Poll metadata every 5 seconds for at most 24 attempts and 120 seconds, retrying only successful empty-index results. — Makes indexing latency bounded without retrying terminal platform failures.
+- [Phase 06]: Existing BP4A images remain target-build evidence only; Plan 06-07 must rebuild and re-prove all installed claims. — Prevents pre-integration artifacts from satisfying clean-image acceptance.
 
 ### Pending Todos
 
@@ -114,8 +119,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T03:36:44.505Z
-Stopped at: Completed 06-09-PLAN.md
+Last session: 2026-07-24T04:31:41.730Z
+Stopped at: Completed 06-08-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
