@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "FunctionsTodo"
 include(":app")
+include(":explorer")
+include(":explorer-smoke-provider")
