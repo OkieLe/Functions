@@ -6,15 +6,15 @@ current_phase: 07
 current_phase_name: Provider-Neutral Function Catalog
 status: executing
 stopped_at: Completed 07-02-PLAN.md
-last_updated: "2026-07-24T08:34:06.034Z"
+last_updated: "2026-07-24T08:42:41.113Z"
 last_activity: 2026-07-24
 last_activity_desc: Completed Plan 07-02 provider-neutral discovery and snapshot assembly
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 21
-  completed_plans: 11
-  percent: 52
+  completed_plans: 12
+  percent: 17
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 07 (Provider-Neutral Function Catalog) — EXECUTING
-Plan: 3 of 12
+Plan: 4 of 12
 Status: Ready to execute
 Last activity: 2026-07-24 — Completed Plan 07-02 provider-neutral discovery and snapshot assembly
 
@@ -66,6 +66,7 @@ Progress: █████░░░░░ 52%
 | Phase 06 P07 | 1h 32m | 1 tasks | 6 files |
 | Phase 07 P01 | 9 min | 2 tasks | 3 files |
 | Phase 07 P02 | 8 min | 2 tasks | 5 files |
+| Phase 07 P03 | 5 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -109,6 +110,10 @@ Recent decisions affecting current work:
 - [Phase 07]: Return Explorer-owned normalized functions from the gateway so AndroidX preview metadata cannot leak into repository state. — Preserves the provider-neutral repository and presentation boundary.
 - [Phase 07]: Interpret AppSearch result codes inside the preview gateway without adding AppSearch as a direct Explorer dependency. — Keeps alpha10 implementation details behind the gateway and honors the no-new-dependency constraint.
 - [Phase 07]: Keep package name authoritative and use application label only for display and primary ordering. — Prevents label collisions or failures from spoofing stable application identity.
+- [Phase 07]: Retain exact query text in UI state while trimming only the local literal matching needle. — Preserves developer-visible input while keeping D-07 matching deterministic.
+- [Phase 07]: Represent successful empty and no-match as derived Ready projections rather than failures. — Keeps D-19 successful states disjoint from permission, visibility, metadata, and platform failures.
+- [Phase 07]: Combine cancellation with monotonic load generations so superseded discovery cannot publish. — Prevents even a cancellation-suppressing loader from replacing newer authority.
+- [Phase 07]: Resolve detail by FunctionKey against the current snapshot so removed metadata is never retained. — Keeps detail presentation bound to the atomically current catalog.
 
 ### Pending Todos
 
@@ -130,7 +135,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T08:34:06.030Z
+Last session: 2026-07-24T08:42:16.902Z
 Stopped at: Completed 07-02-PLAN.md
 Resume file: None
 
