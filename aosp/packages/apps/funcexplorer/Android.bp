@@ -4,6 +4,11 @@ android_app_import {
     certificate: "platform",
     privileged: true,
     product_specific: true,
+    optional_uses_libs: [
+        "com.android.extensions.appfunctions",
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
 }
 
 android_app_import {
@@ -11,6 +16,9 @@ android_app_import {
     apk: "prebuilt/AppFunctionsExplorerSmokeProvider-unsigned.apk",
     certificate: "platform",
     product_specific: true,
+    optional_uses_libs: [
+        "com.android.extensions.appfunctions",
+    ],
 }
 
 prebuilt_etc {

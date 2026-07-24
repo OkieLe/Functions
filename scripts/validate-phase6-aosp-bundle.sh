@@ -116,6 +116,21 @@ if 'privileged: true' in blocks["AppFunctionsExplorerSmokeProvider"]:
 for name in ("AppFunctionsExplorer", "AppFunctionsExplorerSmokeProvider"):
     if 'certificate: "platform"' not in blocks[name] or "presigned:" in blocks[name]:
         raise SystemExit("invalid signing policy")
+expected_optional_uses_libs = {
+    "AppFunctionsExplorer": [
+        "com.android.extensions.appfunctions",
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+    "AppFunctionsExplorerSmokeProvider": [
+        "com.android.extensions.appfunctions",
+    ],
+}
+for name, expected_libraries in expected_optional_uses_libs.items():
+    match = re.search(r"optional_uses_libs:\s*\[(.*?)\]", blocks[name], re.S)
+    actual_libraries = re.findall(r'"([^"]+)"', match.group(1)) if match else []
+    if actual_libraries != expected_libraries:
+        raise SystemExit(1)
 PY
 
 for module in AppFunctionsExplorer AppFunctionsExplorerSmokeProvider privapp-permissions-funcexplorer.xml; do
@@ -181,4 +196,3 @@ done
 
 printf 'PASS: reusable Phase 6 host bundle contract is consistent.\n'
 printf 'NOTE: host validation does not prove product placement, grants, visibility, indexing, or Binder execution.\n'
-

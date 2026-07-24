@@ -62,6 +62,15 @@ capture incomplete_host "$HOST_VALIDATOR" "$FIXTURE_ROOT"
 assert_contract incomplete_host 20 HOST_LAYOUT \
     "Required bundle path is missing: permissions/privapp-permissions-funcexplorer.xml"
 
+USES_LIBS_FIXTURE="$TMP_DIR/uses-libs-mismatch"
+cp -R "$REPO_ROOT/aosp/packages/apps/funcexplorer" "$USES_LIBS_FIXTURE"
+sed '/"androidx.window.sidecar",/d' "$USES_LIBS_FIXTURE/Android.bp" \
+    >"$USES_LIBS_FIXTURE/Android.bp.tmp"
+mv "$USES_LIBS_FIXTURE/Android.bp.tmp" "$USES_LIBS_FIXTURE/Android.bp"
+capture uses_libs_mismatch "$HOST_VALIDATOR" "$USES_LIBS_FIXTURE"
+assert_contract uses_libs_mismatch 21 HOST_POLICY \
+    "Soong modules violate the product/privilege/signing contract"
+
 for input in \
     branch-revision lunch-target interactive-user source-commit explorer-apk \
     provider-apk bundle-root poll-interval-seconds max-attempts report review-evidence
