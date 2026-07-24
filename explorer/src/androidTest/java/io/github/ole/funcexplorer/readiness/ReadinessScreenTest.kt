@@ -239,11 +239,6 @@ class ReadinessScreenTest {
         return ReadinessUiState(
             cards = cards,
             isRefreshing = false,
-            smokeReviewAction = if (fixture == "ready") {
-                SmokeReviewAction("fixed.package", "fixed#function")
-            } else {
-                null
-            },
             smokeState = if (fixture == "ready") SmokeState.Ready else SmokeState.Blocked,
         )
     }

@@ -23,12 +23,7 @@ class MainActivity : ComponentActivity() {
                 factory = ReadinessViewModelFactory(this),
             )
             ExplorerTheme {
-                ReadinessScreen(
-                    viewModel = readinessViewModel,
-                    onSmokeReview = {
-                        // Plan 06-05 owns the fixed review and one-shot authorization route.
-                    },
-                )
+                ReadinessScreen(viewModel = readinessViewModel)
             }
         }
     }
@@ -37,14 +32,19 @@ class MainActivity : ComponentActivity() {
 private class ReadinessViewModelFactory(
     activity: ComponentActivity,
 ) : ViewModelProvider.Factory {
+    private val appFunctionGateway =
+        AndroidXAppFunctionGateway(activity.applicationContext)
     private val repository = ReadinessRepository(
         identityGateway = PackageManagerAndroidIdentityGateway(activity.applicationContext),
-        appFunctionGateway = AndroidXAppFunctionGateway(activity.applicationContext),
+        appFunctionGateway = appFunctionGateway,
     )
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass.isAssignableFrom(ReadinessViewModel::class.java))
-        return ReadinessViewModel(repository) as T
+        return ReadinessViewModel(
+            repository = repository,
+            smokeDispatcher = appFunctionGateway,
+        ) as T
     }
 }

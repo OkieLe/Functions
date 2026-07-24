@@ -1,6 +1,7 @@
 package io.github.ole.funcexplorer.smoke
 
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,13 +67,15 @@ class SmokeStateMachine(
     private val dispatcher: SmokeDispatcher,
     private val nextToken: () -> SmokeAuthorizationToken = defaultTokenFactory(),
 ) {
+    private val readinessReady = AtomicBoolean(false)
     private val mutableState = MutableStateFlow<SmokeState>(SmokeState.Blocked)
     val state: StateFlow<SmokeState> = mutableState.asStateFlow()
 
     fun updateReadiness(isReady: Boolean) {
+        readinessReady.set(isReady)
         while (true) {
             val current = mutableState.value
-            if (isReady && current is SmokeState.Dispatching) return
+            if (current is SmokeState.Dispatching) return
             val replacement = if (isReady) SmokeState.Ready else SmokeState.Blocked
             if (mutableState.compareAndSet(current, replacement)) return
         }
@@ -116,7 +119,10 @@ class SmokeStateMachine(
             is SmokeGatewayOutcome.Error ->
                 SmokeState.Failed(SmokeStage.DISPATCH, outcome.category)
         }
-        mutableState.compareAndSet(dispatching, terminal)
+        mutableState.compareAndSet(
+            dispatching,
+            if (readinessReady.get()) terminal else SmokeState.Blocked,
+        )
         return true
     }
 

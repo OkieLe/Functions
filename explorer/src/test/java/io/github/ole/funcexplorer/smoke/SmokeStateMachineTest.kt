@@ -130,6 +130,29 @@ class SmokeStateMachineTest {
         assertEquals(2, gateway.callCount)
     }
 
+    @Test
+    fun readinessRefreshCannotOpenASecondCallWhileDispatchIsInFlight() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            val gateway = CountingGateway(beforeReturn = { gate.await() })
+            val machine = SmokeStateMachine(gateway)
+            machine.updateReadiness(isReady = true)
+            val review = requireNotNull(machine.openReview())
+            val call = async { machine.authorize(review.token) }
+            testScheduler.runCurrent()
+
+            machine.updateReadiness(isReady = false)
+            machine.updateReadiness(isReady = true)
+
+            assertTrue(machine.state.value is SmokeState.Dispatching)
+            assertEquals(null, machine.openReview())
+            assertEquals(1, gateway.callCount)
+
+            gate.complete(Unit)
+            assertTrue(call.await())
+            assertEquals(SmokeState.Passed, machine.state.value)
+        }
+
     private class CountingGateway(
         private val outcome: SmokeGatewayOutcome =
             SmokeGatewayOutcome.Success(SmokeContract.EXPECTED_RESULT),

@@ -3,6 +3,11 @@ package io.github.ole.funcexplorer.readiness
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.ole.funcexplorer.platform.ReadinessRepository
+import io.github.ole.funcexplorer.smoke.SmokeDispatcher
+import io.github.ole.funcexplorer.smoke.SmokeFailure
+import io.github.ole.funcexplorer.smoke.SmokeGatewayOutcome
+import io.github.ole.funcexplorer.smoke.SmokeState
+import io.github.ole.funcexplorer.smoke.SmokeStateMachine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 enum class ReadinessCardId(val stage: ReadinessStage? = null) {
@@ -32,32 +38,37 @@ data class ReadinessCardPresentation(
     val copyPayload: String = copyPayload(title, statusLabel, evidence, remediation),
 )
 
-data class SmokeReviewAction(
-    val packageName: String,
-    val functionId: String,
-)
-
 data class ReadinessUiState(
     val cards: List<ReadinessCardPresentation> = loadingCards(),
     val isRefreshing: Boolean = true,
     val errorMessage: String? = null,
-    val smokeReviewAction: SmokeReviewAction? = null,
+    val smokeState: SmokeState = SmokeState.Blocked,
 )
 
 class ReadinessViewModel(
     private val refreshSnapshot: suspend () -> ReadinessSnapshot,
     private val workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    smokeDispatcher: SmokeDispatcher = SmokeDispatcher {
+        SmokeGatewayOutcome.Error(SmokeFailure.UNSUPPORTED)
+    },
 ) : ViewModel() {
     constructor(
         repository: ReadinessRepository,
+        smokeDispatcher: SmokeDispatcher,
         workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    ) : this(repository::refresh, workerDispatcher)
+    ) : this(repository::refresh, workerDispatcher, smokeDispatcher)
 
+    private val smokeStateMachine = SmokeStateMachine(smokeDispatcher)
     private val mutableUiState = MutableStateFlow(ReadinessUiState())
     val uiState: StateFlow<ReadinessUiState> = mutableUiState.asStateFlow()
     private var refreshJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            smokeStateMachine.state.collectLatest { smokeState ->
+                mutableUiState.value = mutableUiState.value.copy(smokeState = smokeState)
+            }
+        }
         refresh()
     }
 
@@ -66,12 +77,17 @@ class ReadinessViewModel(
         mutableUiState.value = mutableUiState.value.copy(
             isRefreshing = true,
             errorMessage = null,
-            smokeReviewAction = null,
+            smokeState = smokeStateMachine.state.value,
         )
+        smokeStateMachine.updateReadiness(isReady = false)
+        mutableUiState.value = mutableUiState.value.copy(smokeState = smokeStateMachine.state.value)
         refreshJob = viewModelScope.launch(workerDispatcher) {
             try {
                 val snapshot = refreshSnapshot()
-                mutableUiState.value = snapshot.toPresentation()
+                smokeStateMachine.updateReadiness(snapshot.isReady)
+                mutableUiState.value = snapshot.toPresentation(
+                    smokeState = smokeStateMachine.state.value,
+                )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -83,9 +99,32 @@ class ReadinessViewModel(
             }
         }
     }
+
+    fun openSmokeReview() {
+        smokeStateMachine.openReview()
+        mutableUiState.value = mutableUiState.value.copy(
+            smokeState = smokeStateMachine.state.value,
+        )
+    }
+
+    fun authorizeSmoke() {
+        val reviewing = smokeStateMachine.state.value as? SmokeState.Reviewing ?: return
+        viewModelScope.launch(workerDispatcher) {
+            smokeStateMachine.authorize(reviewing.token)
+        }
+    }
+
+    fun resetSmokeToReady() {
+        if (!mutableUiState.value.isRefreshing) {
+            smokeStateMachine.updateReadiness(isReady = true)
+            mutableUiState.value = mutableUiState.value.copy(
+                smokeState = smokeStateMachine.state.value,
+            )
+        }
+    }
 }
 
-private fun ReadinessSnapshot.toPresentation(): ReadinessUiState {
+private fun ReadinessSnapshot.toPresentation(smokeState: SmokeState): ReadinessUiState {
     val identityCards = listOf(
         ReadinessCardPresentation(
             id = ReadinessCardId.PACKAGE_IDENTITY,
@@ -124,14 +163,7 @@ private fun ReadinessSnapshot.toPresentation(): ReadinessUiState {
     return ReadinessUiState(
         cards = identityCards + probeCards,
         isRefreshing = false,
-        smokeReviewAction = if (isReady) {
-            SmokeReviewAction(
-                packageName = ReadinessRepository.FIXTURE_PACKAGE,
-                functionId = ReadinessRepository.FIXTURE_FUNCTION,
-            )
-        } else {
-            null
-        },
+        smokeState = smokeState,
     )
 }
 

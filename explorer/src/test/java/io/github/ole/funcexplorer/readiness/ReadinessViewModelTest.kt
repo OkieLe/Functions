@@ -3,6 +3,10 @@ package io.github.ole.funcexplorer.readiness
 import io.github.ole.funcexplorer.platform.DeviceIdentity
 import io.github.ole.funcexplorer.platform.FixtureVisibility
 import io.github.ole.funcexplorer.platform.ReadinessRepository
+import io.github.ole.funcexplorer.smoke.SmokeContract
+import io.github.ole.funcexplorer.smoke.SmokeDispatcher
+import io.github.ole.funcexplorer.smoke.SmokeGatewayOutcome
+import io.github.ole.funcexplorer.smoke.SmokeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -42,7 +46,7 @@ class ReadinessViewModelTest {
         assertTrue(viewModel.uiState.value.isRefreshing)
         assertEquals(ReadinessCardId.entries, viewModel.uiState.value.cards.map { it.id })
         assertTrue(viewModel.uiState.value.cards.all { it.statusLabel == "Checking" })
-        assertNull(viewModel.uiState.value.smokeReviewAction)
+        assertEquals(SmokeState.Blocked, viewModel.uiState.value.smokeState)
     }
 
     @Test
@@ -59,7 +63,7 @@ class ReadinessViewModelTest {
                 val state = viewModel.uiState.value
                 assertFalse(state.isRefreshing)
                 assertEquals(ReadinessCardId.entries, state.cards.map { it.id })
-                assertNull("Blocked at $failedStage", state.smokeReviewAction)
+                assertEquals("Blocked at $failedStage", SmokeState.Blocked, state.smokeState)
                 assertEquals(
                     blockedSnapshot(failedStage).probe(failedStage).evidence,
                     state.cards.single { it.id.stage == failedStage }.evidence,
@@ -87,17 +91,11 @@ class ReadinessViewModelTest {
 
         assertTrue(viewModel.uiState.value.isRefreshing)
         assertEquals(blockedCards, viewModel.uiState.value.cards)
-        assertNull(viewModel.uiState.value.smokeReviewAction)
+        assertEquals(SmokeState.Blocked, viewModel.uiState.value.smokeState)
         testScheduler.runCurrent()
         assertFalse(viewModel.uiState.value.isRefreshing)
         assertEquals(ReadinessCardId.entries, viewModel.uiState.value.cards.map { it.id })
-        assertEquals(
-            SmokeReviewAction(
-                packageName = ReadinessRepository.FIXTURE_PACKAGE,
-                functionId = ReadinessRepository.FIXTURE_FUNCTION,
-            ),
-            viewModel.uiState.value.smokeReviewAction,
-        )
+        assertEquals(SmokeState.Ready, viewModel.uiState.value.smokeState)
     }
 
     @Test
@@ -112,7 +110,7 @@ class ReadinessViewModelTest {
         assertFalse(viewModel.uiState.value.isRefreshing)
         assertEquals(ReadinessCardId.entries, viewModel.uiState.value.cards.map { it.id })
         assertEquals("Readiness refresh failed.", viewModel.uiState.value.errorMessage)
-        assertNull(viewModel.uiState.value.smokeReviewAction)
+        assertEquals(SmokeState.Blocked, viewModel.uiState.value.smokeState)
         assertTrue(viewModel.uiState.value.cards.all { it.statusLabel == "Unavailable" })
     }
 
@@ -128,15 +126,64 @@ class ReadinessViewModelTest {
             val first = ReadinessViewModel(refresh, dispatcher)
             testScheduler.runCurrent()
             assertEquals(1, refreshes)
-            assertTrue(first.uiState.value.smokeReviewAction != null)
+            assertEquals(SmokeState.Ready, first.uiState.value.smokeState)
+
+            first.openSmokeReview()
+            assertTrue(first.uiState.value.smokeState is SmokeState.Reviewing)
 
             val recreated = ReadinessViewModel(refresh, dispatcher)
 
             assertTrue(recreated.uiState.value.isRefreshing)
-            assertNull(recreated.uiState.value.smokeReviewAction)
+            assertEquals(SmokeState.Blocked, recreated.uiState.value.smokeState)
             testScheduler.runCurrent()
             assertEquals(2, refreshes)
-            assertTrue(recreated.uiState.value.smokeReviewAction != null)
+            assertEquals(SmokeState.Ready, recreated.uiState.value.smokeState)
+        }
+
+    @Test
+    fun duplicateAuthorizationThroughViewModelDispatchesOnlyOnce() = runTest(dispatcher) {
+        var dispatches = 0
+        val viewModel = ReadinessViewModel(
+            refreshSnapshot = { readySnapshot() },
+            workerDispatcher = dispatcher,
+            smokeDispatcher = SmokeDispatcher {
+                dispatches += 1
+                SmokeGatewayOutcome.Success(SmokeContract.EXPECTED_RESULT)
+            },
+        )
+        testScheduler.runCurrent()
+        viewModel.openSmokeReview()
+
+        viewModel.authorizeSmoke()
+        viewModel.authorizeSmoke()
+        testScheduler.runCurrent()
+
+        assertEquals(1, dispatches)
+        assertEquals(SmokeState.Passed, viewModel.uiState.value.smokeState)
+    }
+
+    @Test
+    fun refreshImmediatelyRemovesReviewAccessAndBlockedResultKeepsItClosed() =
+        runTest(dispatcher) {
+            val snapshots = ArrayDeque(
+                listOf(
+                    readySnapshot(),
+                    blockedSnapshot(ReadinessStage.ENABLED_STATE),
+                ),
+            )
+            val viewModel = ReadinessViewModel(
+                refreshSnapshot = { snapshots.removeFirst() },
+                workerDispatcher = dispatcher,
+            )
+            testScheduler.runCurrent()
+            viewModel.openSmokeReview()
+            assertTrue(viewModel.uiState.value.smokeState is SmokeState.Reviewing)
+
+            viewModel.refresh()
+            assertEquals(SmokeState.Blocked, viewModel.uiState.value.smokeState)
+            testScheduler.runCurrent()
+
+            assertEquals(SmokeState.Blocked, viewModel.uiState.value.smokeState)
         }
 
     private fun readySnapshot(): ReadinessSnapshot = snapshot()

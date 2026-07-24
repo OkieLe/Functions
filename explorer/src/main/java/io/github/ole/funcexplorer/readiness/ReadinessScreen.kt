@@ -37,10 +37,18 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ole.funcexplorer.R
+import io.github.ole.funcexplorer.smoke.SmokeFailure
+import io.github.ole.funcexplorer.smoke.SmokeReview
+import io.github.ole.funcexplorer.smoke.SmokeStage
+import io.github.ole.funcexplorer.smoke.SmokeState
 
 const val READINESS_LIST_TAG = "readiness_list"
 const val READINESS_CARD_TAG = "readiness_card"
 const val SMOKE_REVIEW_TAG = "smoke_review"
+const val SMOKE_REVIEW_PANEL_TAG = "smoke_review_panel"
+const val SMOKE_AUTHORIZE_TAG = "smoke_authorize"
+const val SMOKE_DISPATCH_TAG = "smoke_dispatch"
+const val SMOKE_RESULT_STAGE_TAG = "smoke_stage_RESULT"
 
 fun cardTag(id: ReadinessCardId): String = "readiness_card_${id.name}"
 
@@ -49,13 +57,14 @@ fun copyTag(id: ReadinessCardId): String = "copy_readiness_${id.name}"
 @Composable
 fun ReadinessScreen(
     viewModel: ReadinessViewModel,
-    onSmokeReview: (SmokeReviewAction) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ReadinessScreen(
         uiState = uiState,
         onRefresh = viewModel::refresh,
-        onSmokeReview = onSmokeReview,
+        onOpenSmokeReview = viewModel::openSmokeReview,
+        onAuthorizeSmoke = viewModel::authorizeSmoke,
+        onResetSmoke = viewModel::resetSmokeToReady,
     )
 }
 
@@ -64,7 +73,9 @@ fun ReadinessScreen(
 fun ReadinessScreen(
     uiState: ReadinessUiState,
     onRefresh: () -> Unit,
-    onSmokeReview: (SmokeReviewAction) -> Unit,
+    onOpenSmokeReview: () -> Unit,
+    onAuthorizeSmoke: () -> Unit,
+    onResetSmoke: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -119,21 +130,175 @@ fun ReadinessScreen(
             ) { card ->
                 ReadinessCard(card)
             }
-            uiState.smokeReviewAction?.let { action ->
-                item(key = "fixed_smoke_review") {
-                    Button(
-                        onClick = { onSmokeReview(action) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .sizeIn(minHeight = 48.dp)
-                            .testTag(SMOKE_REVIEW_TAG),
-                    ) {
-                        Text("Review fixed smoke call")
+            if (uiState.smokeState != SmokeState.Blocked) {
+                item(key = "smoke_stage_evidence") {
+                    SmokeStageEvidence(uiState.smokeState)
+                }
+            }
+            when (val smokeState = uiState.smokeState) {
+                SmokeState.Blocked -> Unit
+                SmokeState.Ready -> {
+                    item(key = "fixed_smoke_review") {
+                        Button(
+                            onClick = onOpenSmokeReview,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .sizeIn(minHeight = 48.dp)
+                                .testTag(SMOKE_REVIEW_TAG),
+                        ) {
+                            Text("Review fixed smoke call")
+                        }
+                    }
+                }
+                is SmokeState.Reviewing -> {
+                    item(key = "fixed_smoke_review_panel") {
+                        SmokeReviewPanel(
+                            review = smokeState.request,
+                            isDispatching = false,
+                            onAuthorize = onAuthorizeSmoke,
+                        )
+                    }
+                }
+                is SmokeState.Dispatching -> {
+                    item(key = "fixed_smoke_dispatch") {
+                        SmokeReviewPanel(
+                            review = smokeState.request,
+                            isDispatching = true,
+                            onAuthorize = onAuthorizeSmoke,
+                        )
+                    }
+                }
+                SmokeState.Passed,
+                is SmokeState.Failed,
+                -> {
+                    item(key = "reset_smoke") {
+                        FilledTonalButton(
+                            onClick = onResetSmoke,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .sizeIn(minHeight = 48.dp),
+                        ) {
+                            Text("Return to ready")
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SmokeReviewPanel(
+    review: SmokeReview,
+    isDispatching: Boolean,
+    onAuthorize: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(if (isDispatching) SMOKE_DISPATCH_TAG else SMOKE_REVIEW_PANEL_TAG),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Fixed smoke review", style = MaterialTheme.typography.titleLarge)
+            EvidenceSection("Target package", review.packageName)
+            EvidenceSection("Function", review.functionId)
+            Text("Arguments: zero", style = MaterialTheme.typography.bodyMedium)
+            EvidenceSection("Harmless behavior", review.harmlessBehavior)
+            EvidenceSection("Expected marker", review.expectedMarker)
+            Button(
+                onClick = onAuthorize,
+                enabled = !isDispatching,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .sizeIn(minHeight = 48.dp)
+                    .testTag(SMOKE_AUTHORIZE_TAG),
+            ) {
+                Text(if (isDispatching) "Dispatching…" else "Authorize one call")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmokeStageEvidence(state: SmokeState) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Smoke stages", style = MaterialTheme.typography.titleLarge)
+            smokeStagePresentations(state).forEach { stage ->
+                Column(
+                    modifier = Modifier.testTag("smoke_stage_${stage.stage.name}"),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text("${stage.stage.name.lowercase().replaceFirstChar(Char::uppercase)} stage")
+                    Text(stage.status, style = MaterialTheme.typography.labelLarge)
+                    Text(stage.evidence, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+private data class SmokeStagePresentation(
+    val stage: SmokeStage,
+    val status: String,
+    val evidence: String,
+)
+
+private fun smokeStagePresentations(state: SmokeState): List<SmokeStagePresentation> =
+    SmokeStage.entries.map { stage ->
+        val reached = when (state) {
+            SmokeState.Blocked -> SmokeStage.DISCOVERY
+            SmokeState.Ready -> SmokeStage.READINESS
+            is SmokeState.Reviewing -> SmokeStage.REVIEW
+            is SmokeState.Dispatching -> SmokeStage.DISPATCH
+            SmokeState.Passed -> SmokeStage.RESULT
+            is SmokeState.Failed -> state.stage
+        }
+        val failed = state as? SmokeState.Failed
+        val status = when {
+            failed?.stage == stage -> "Failed"
+            stage.ordinal < reached.ordinal -> "Passed"
+            state == SmokeState.Passed && stage == SmokeStage.RESULT -> "Passed"
+            stage == reached && state is SmokeState.Dispatching -> "In progress"
+            stage == reached && state is SmokeState.Reviewing -> "Awaiting authorization"
+            stage.ordinal <= reached.ordinal -> "Passed"
+            else -> "Not started"
+        }
+        SmokeStagePresentation(
+            stage = stage,
+            status = status,
+            evidence = when {
+                failed?.stage == stage -> failureEvidence(failed.category)
+                stage == SmokeStage.DISCOVERY && stage.ordinal <= reached.ordinal ->
+                    "Fixed smoke function discovered."
+                stage == SmokeStage.READINESS && stage.ordinal <= reached.ordinal ->
+                    "All readiness gates passed."
+                stage == SmokeStage.REVIEW && stage.ordinal <= reached.ordinal ->
+                    "Fixed request reviewed without editable inputs."
+                stage == SmokeStage.DISPATCH && state is SmokeState.Dispatching ->
+                    "One authorization consumed before dispatch."
+                stage == SmokeStage.DISPATCH && stage.ordinal < reached.ordinal ->
+                    "Exactly one fixed call dispatched."
+                stage == SmokeStage.RESULT && state == SmokeState.Passed ->
+                    "Exact expected marker matched."
+                else -> "No evidence yet."
+            },
+        )
+    }
+
+private fun failureEvidence(failure: SmokeFailure): String = when (failure) {
+    SmokeFailure.PROVIDER_ERROR -> "Provider rejected the fixed smoke call."
+    SmokeFailure.SECURITY_ERROR -> "Platform authorization rejected the fixed smoke call."
+    SmokeFailure.UNSUPPORTED -> "App Functions execution is unsupported."
+    SmokeFailure.PLATFORM_ERROR -> "Platform execution failed."
+    SmokeFailure.UNEXPECTED_MARKER -> "Result did not match the expected marker."
+    SmokeFailure.NOT_READY -> "Readiness no longer permits review or dispatch."
 }
 
 @Composable
