@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="explorer_primary">#005FAF</color>
+    <color name="explorer_secondary">#526070</color>
+    <color name="explorer_tertiary">#735471</color>
+    <color name="explorer_primary_dark">#A8C8FF</color>
+    <color name="explorer_secondary_dark">#BAC7DB</color>
+    <color name="explorer_tertiary_dark">#E1BBDD</color>
+    <color name="explorer_icon_background">#003A6B</color>
+    <color name="explorer_icon_foreground">#D6E3FF</color>
+</resources>

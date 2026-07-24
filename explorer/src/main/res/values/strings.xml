@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">App Functions Explorer</string>
+    <string name="readiness_title">Readiness</string>
+    <string name="refresh">Refresh</string>
+    <string name="review_fixed_smoke">Review fixed smoke call</string>
 </resources>

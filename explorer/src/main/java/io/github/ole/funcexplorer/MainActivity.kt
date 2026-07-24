@@ -4,46 +4,47 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.ole.funcexplorer.platform.AndroidXAppFunctionGateway
+import io.github.ole.funcexplorer.platform.PackageManagerAndroidIdentityGateway
+import io.github.ole.funcexplorer.platform.ReadinessRepository
+import io.github.ole.funcexplorer.readiness.ExplorerTheme
+import io.github.ole.funcexplorer.readiness.ReadinessScreen
+import io.github.ole.funcexplorer.readiness.ReadinessViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
-                ExplorerShell()
+            val readinessViewModel: ReadinessViewModel = viewModel(
+                factory = ReadinessViewModelFactory(this),
+            )
+            ExplorerTheme {
+                ReadinessScreen(
+                    viewModel = readinessViewModel,
+                    onSmokeReview = {
+                        // Plan 06-05 owns the fixed review and one-shot authorization route.
+                    },
+                )
             }
         }
     }
 }
 
-@Composable
-private fun ExplorerShell() {
-    Scaffold { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-        }
+private class ReadinessViewModelFactory(
+    activity: ComponentActivity,
+) : ViewModelProvider.Factory {
+    private val repository = ReadinessRepository(
+        identityGateway = PackageManagerAndroidIdentityGateway(activity.applicationContext),
+        appFunctionGateway = AndroidXAppFunctionGateway(activity.applicationContext),
+    )
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        require(modelClass.isAssignableFrom(ReadinessViewModel::class.java))
+        return ReadinessViewModel(repository) as T
     }
 }

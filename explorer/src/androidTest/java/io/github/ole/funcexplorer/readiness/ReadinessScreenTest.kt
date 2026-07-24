@@ -15,7 +15,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.ole.funcexplorer.ui.ExplorerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
