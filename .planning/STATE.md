@@ -5,16 +5,16 @@ milestone_name: App Functions Explorer
 current_phase: 6
 current_phase_name: Authorized Explorer Foundation
 status: executing
-stopped_at: Completed 06-03-PLAN.md
-last_updated: "2026-07-24T02:38:45.062Z"
+stopped_at: Completed 06-06-PLAN.md
+last_updated: "2026-07-24T02:49:08.971Z"
 last_activity: 2026-07-24
 last_activity_desc: Phase 6 execution started
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 9
-  completed_plans: 4
-  percent: 44
+  completed_plans: 5
+  percent: 56
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 6 (Authorized Explorer Foundation) — EXECUTING
-Plan: 5 of 9
+Plan: 6 of 9
 Status: Ready to execute
 Last activity: 2026-07-24 — Phase 6 execution started
 
-Progress: ████░░░░░░ 44%
+Progress: ██████░░░░ 56%
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Progress: ████░░░░░░ 44%
 | Phase 06 P02 | 11 min | 1 tasks | 5 files |
 | Phase 06 P04 | 11 min | 1 tasks | 4 files |
 | Phase 06 P03 | 12 min | 2 tasks | 10 files |
+| Phase 06 P06 | 7 min | 1 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,9 @@ Recent decisions affecting current work:
 - [Phase 06]: Present passing readiness evidence as local probes and repeat the clean-image acceptance limitation rather than claiming installed product proof. — Maintains the D-17 acceptance-authority boundary.
 - [Phase 06]: Derive the only downstream action from aggregate readiness and bind it to the fixed smoke package and function. — Prevents blocked or arbitrary targets from reaching review or execution.
 - [Phase 06]: Keep eight dashboard cards visible across loading, error, blocked, refresh, and ready states. — Preserves deterministic, copyable diagnostics in every launch state.
+- [Phase 06]: Make validator refusal exit, stage, and stable message independently binding contract fields. — Prevents arbitrary failures from masquerading as expected evidence.
+- [Phase 06]: Require exact human-produced review evidence instead of automating around the Explorer authorization UI. — Preserves the fixed human authorization boundary.
+- [Phase 06]: Keep AOSP-02 and AOSP-04 open until approved clean-image acceptance under D-17. — Host validator contracts do not prove an installed product.
 
 ### Pending Todos
 
@@ -104,8 +108,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T02:38:45.010Z
-Stopped at: Completed 06-03-PLAN.md
+Last session: 2026-07-24T02:48:34.013Z
+Stopped at: Completed 06-06-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
