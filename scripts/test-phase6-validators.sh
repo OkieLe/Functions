@@ -47,6 +47,7 @@ common_installed_args=(
     --poll-interval-seconds 1
     --max-attempts 3
     --report "$TMP_DIR/installed-report.md"
+    --review-evidence "$FIXTURE_ROOT/privapp-permissions-funcexplorer.xml"
 )
 
 run_installed_case() {
@@ -63,7 +64,7 @@ assert_contract incomplete_host 20 HOST_LAYOUT \
 
 for input in \
     branch-revision lunch-target interactive-user source-commit explorer-apk \
-    provider-apk bundle-root poll-interval-seconds max-attempts report
+    provider-apk bundle-root poll-interval-seconds max-attempts report review-evidence
 do
     omitted=()
     skip_next=false
@@ -91,12 +92,21 @@ run_installed_case wrong_api wrong_api 31 API_LEVEL \
 run_installed_case missing_service missing_service 34 APP_FUNCTION_SERVICE \
     "App Functions service is unavailable on target phase6-one" "${common_installed_args[@]}"
 
-# Prove the assertion helper does not accept an arbitrary nonzero result.
-printf '99\n' >"$TMP_DIR/arbitrary.status"
+# Prove exit, stage, and message are each independently part of the contract.
 : >"$TMP_DIR/arbitrary.stdout"
-printf 'ERROR[WRONG_STAGE]: wrong message\n' >"$TMP_DIR/arbitrary.stderr"
+printf '99\n' >"$TMP_DIR/arbitrary.status"
+printf 'ERROR[HOST_LAYOUT]: expected message\n' >"$TMP_DIR/arbitrary.stderr"
 if (assert_contract arbitrary 20 HOST_LAYOUT "expected message") >/dev/null 2>&1; then
-    fail "arbitrary nonzero refusal was incorrectly accepted"
+    fail "arbitrary nonzero exit was incorrectly accepted"
+fi
+printf '20\n' >"$TMP_DIR/arbitrary.status"
+printf 'ERROR[WRONG_STAGE]: expected message\n' >"$TMP_DIR/arbitrary.stderr"
+if (assert_contract arbitrary 20 HOST_LAYOUT "expected message") >/dev/null 2>&1; then
+    fail "wrong stage code was incorrectly accepted"
+fi
+printf 'ERROR[HOST_LAYOUT]: wrong message\n' >"$TMP_DIR/arbitrary.stderr"
+if (assert_contract arbitrary 20 HOST_LAYOUT "expected message") >/dev/null 2>&1; then
+    fail "wrong refusal message was incorrectly accepted"
 fi
 
 printf 'PASS: exact Phase 6 validator refusal contracts\n'
