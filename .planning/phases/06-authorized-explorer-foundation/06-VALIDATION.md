@@ -40,10 +40,19 @@ Task IDs and waves will be finalized by the Phase 6 planner. Every planned task 
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| TBD-AOSP-01 | TBD | TBD | AOSP-01 | — | Explorer has no provider/Todo code dependency | unit + build contract | `./gradlew :explorer:assembleDebug :explorer:dependencies` plus independence assertions | ❌ W0 | ⬜ pending |
-| TBD-AOSP-02 | TBD | TBD | AOSP-02 | T-06-03 | Only current unsigned prebuilts and the exact same-partition allowlist are staged | shell contract + AOSP integration | `./gradlew :explorer:stageAospPrebuilts && ./scripts/validate-phase6-aosp-bundle.sh` | ❌ W0 | ⬜ pending |
-| TBD-AOSP-03 | TBD | TBD | AOSP-03 | T-06-01 / T-06-05 | Readiness gates fail closed and expose bounded, actionable evidence | unit + Robolectric + Compose | `./gradlew :explorer:testDebugUnitTest :explorer:compileDebugAndroidTestKotlin` | ❌ W0 | ⬜ pending |
-| TBD-AOSP-04 | TBD | TBD | AOSP-04 | T-06-01 / T-06-02 / T-06-04 | A fixed cross-package call requires one consumed authorization and returns the exact marker | unit + provider contract + installed image | `./gradlew :explorer-smoke-provider:testDebugUnitTest :explorer:testDebugUnitTest && ./scripts/verify-installed-phase6.sh` | ❌ W0 | ⬜ pending |
+| 06-08-01 | 06-08 | 1 | AOSP-02 / AOSP-04 | T-06-01 / T-06-03 / T-06-04 | Product-builder preflight records the exact Android 16 acceptance authority, user, flag/service viability, and bounded indexing policy | record contract + human | `test -s .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Android 16 branch:' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Immutable revision:' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Lunch target:' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Interactive user policy:' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Flag viability evidence:' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Service viability evidence:' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Metadata poll interval seconds: [1-9][0-9]*$' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Metadata maximum attempts: [1-9][0-9]*$' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md && grep -Eq '^Product-builder approval: APPROVED by .+' .planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md` | ❌ W0 | ⬜ pending |
+| 06-01-01 | 06-01 | 2 | AOSP-01 | T-06-04 / T-06-05 | Independent module graph and scoped manifest policy compile | build contract | `./gradlew projects :explorer:assembleDebug :explorer-smoke-provider:assembleDebug` | ❌ W0 | ⬜ pending |
+| 06-01-02 | 06-01 | 2 | AOSP-01 | T-06-04 | Explorer launcher identity and no-Todo coupling are executable contracts | unit + build | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.ExplorerIndependenceTest :explorer:assembleDebug` | ❌ W0 | ⬜ pending |
+| 06-02-01 | 06-02 | 3 | AOSP-03 | T-06-01 / T-06-05 | Red-green readiness task ends with all distinct failures, call-order guards, production orchestration, and build green | unit + build | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.platform.ReadinessRepositoryTest :explorer:assembleDebug` | ❌ W0 | ⬜ pending |
+| 06-04-01 | 06-04 | 3 | AOSP-04 | T-06-04 / T-06-05 | Red-green provider task ends with exactly one protected zero-argument function, deterministic marker, and release build green | generated-contract unit + build | `./gradlew :explorer-smoke-provider:testDebugUnitTest --tests io.github.ole.funcexplorer.smokeprovider.SmokeProviderContractTest :explorer-smoke-provider:assembleRelease` | ❌ W0 | ⬜ pending |
+| 06-03-01 | 06-03 | 4 | AOSP-03 | T-06-01 | Dashboard state never exposes smoke review while blocked | unit | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.readiness.ReadinessViewModelTest` | ❌ W0 | ⬜ pending |
+| 06-03-02 | 06-03 | 4 | AOSP-03 | T-06-01 / T-06-05 | Always-visible cards expose bounded copyable evidence and blocked routing | unit + Compose compile | `./gradlew :explorer:testDebugUnitTest :explorer:compileDebugAndroidTestKotlin :explorer:assembleDebug` | ❌ W0 | ⬜ pending |
+| 06-06-01 | 06-06 | 4 | AOSP-02 / AOSP-04 | T-06-03 / T-06-04 | Fixture contracts assert exact host/instrument refusal exit, stage, and message; arbitrary nonzero exits fail | shell contract | `bash -n scripts/validate-phase6-aosp-bundle.sh && bash -n scripts/verify-installed-phase6.sh && bash -n scripts/test-phase6-validators.sh && ./scripts/test-phase6-validators.sh` | ❌ W0 | ⬜ pending |
+| 06-09-01 | 06-09 | 5 | AOSP-02 | T-06-01 / T-06-03 | Only current unsigned prebuilts and exact same-partition allowlist are staged without weakening the validator refusal contracts | shell contract + build | `./gradlew :explorer:stageAospPrebuilts && ./scripts/validate-phase6-aosp-bundle.sh && ./scripts/test-phase6-validators.sh` | ❌ W0 | ⬜ pending |
+| 06-09-02 | 06-09 | 5 | AOSP-02 | T-06-03 | Generic product integration and clean-image evidence instructions remain bundle-consistent | shell contract | `./scripts/validate-phase6-aosp-bundle.sh && ./scripts/test-phase6-validators.sh && test -s aosp/packages/apps/funcexplorer/README.md` | ❌ W0 | ⬜ pending |
+| 06-05-01 | 06-05 | 5 | AOSP-04 | T-06-01 / T-06-02 | Fixed review consumes one authorization before one dispatch and never retries | unit | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.smoke.SmokeStateMachineTest` | ❌ W0 | ⬜ pending |
+| 06-05-02 | 06-05 | 5 | AOSP-04 | T-06-01 / T-06-02 / T-06-05 | Fixed alpha10 dispatch and bounded stage evidence are wired to the dashboard | unit + Compose compile + release build | `./gradlew :explorer:testDebugUnitTest :explorer:compileDebugAndroidTestKotlin :explorer:assembleRelease` | ❌ W0 | ⬜ pending |
+| 06-07-01 | 06-07 | 6 | AOSP-02 / AOSP-03 / AOSP-04 | T-06-01 / T-06-02 / T-06-03 / T-06-04 / T-06-05 | Selected clean image proves placement, grant, scoped visibility, diagnostics, and exactly one reviewed Binder call | full local + installed image + human | `./gradlew :explorer:assembleDebug :explorer:assembleRelease :explorer:testDebugUnitTest :explorer:compileDebugAndroidTestKotlin :explorer-smoke-provider:assembleRelease :explorer-smoke-provider:testDebugUnitTest && ./scripts/validate-phase6-aosp-bundle.sh` followed by installed verification and human approval | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -66,7 +75,9 @@ Threat references:
 - [ ] `explorer-smoke-provider/src/test/.../SmokeProviderContractTest.kt` — exactly one zero-argument deterministic global function and protected exported service
 - [ ] `scripts/validate-phase6-aosp-bundle.sh` — deterministic host-side bundle, signing-input, allowlist, and forbidden-policy audit for AOSP-02
 - [ ] `scripts/verify-installed-phase6.sh` — clean-image package placement, permission, service, visibility, metadata, identity, hash, and smoke evidence for AOSP-02/AOSP-04
+- [ ] `scripts/test-phase6-validators.sh` plus deterministic fixtures — exact exit/stage/message contracts for incomplete bundle and installed-verifier refusal scenarios
 - [ ] Test/build configuration for the new `:explorer` and `:explorer-smoke-provider` modules
+- [ ] `06-ACCEPTANCE-AUTHORITY.md` — approved product-builder preflight before implementation
 
 ---
 
@@ -88,7 +99,7 @@ Threat references:
 - [x] No watch-mode flags
 - [x] Local feedback latency target is below 180 seconds
 - [x] `nyquist_compliant: true` set in frontmatter
-- [ ] Planner has replaced all `TBD-*` task mappings with final plan/task IDs
-- [ ] Clean Android 16 AOSP branch, lunch target, interactive user, and App Functions flag state are recorded
+- [x] Planner has replaced all `TBD-*` task mappings with final plan/task IDs
+- [ ] Plan 06-08 records and approves the clean Android 16 branch/revision, lunch target, build environment, interactive user, App Functions flag/service viability, and bounded indexing policy before implementation
 
 **Approval:** pending

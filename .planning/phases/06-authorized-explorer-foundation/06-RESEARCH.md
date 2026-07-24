@@ -633,27 +633,29 @@ The script should then launch the Explorer, require the human to review/authoriz
 
 All implementation claims in this research were verified against project files, the locally resolved alpha10 artifact, or cited official Android/AOSP sources. Product-specific unknowns are listed as open questions rather than assumed.
 
-## Open Questions
+## Product-Specific Questions — Resolved by Blocking Preflight
 
-1. **Which Android 16 AOSP branch, lunch target, and generic product will be the Phase 6 acceptance authority?**
-   - What we know: The deliverable is intentionally generic and `/product`-specific. [VERIFIED: locked D-05/D-08]
-   - What's unclear: No AOSP checkout, product configuration, or build target is present in this workspace. [VERIFIED: environment audit]
-   - Recommendation: Make target selection the first human/product-builder checkpoint; record branch revision and lunch target in installed evidence.
+These questions cannot be answered credibly from the application repository alone. They are resolved before implementation by Plan `06-08`, which creates the approved acceptance-authority record at `.planning/phases/06-authorized-explorer-foundation/06-ACCEPTANCE-AUTHORITY.md`. Plan `06-01` depends on `06-08`, so every implementation plan is transitively blocked until the record exists and is approved. Plan `06-07` remains the final clean-image authority and must re-prove the recorded assumptions against the installed product.
 
-2. **Is `android.app.appfunctions.flags.enable_app_function_manager` enabled in that product's release configuration?**
-   - What we know: The platform service/API is guarded by this fixed read-only aconfig flag. [CITED: https://android.googlesource.com/platform/frameworks/base/+/a326f0be8a9984c799636aeb31e6473b40c531d2%5E%21/]
-   - What's unclear: The selected product's generated flag values are unavailable here.
-   - Recommendation: Verify with the built image and `service check app_function`; if absent, treat it as a product configuration blocker, not an application fallback.
+1. **Android 16 branch, lunch target, and build environment**
+   - Resolution path: The product builder records a fetchable Android 16 branch, immutable revision, successfully selected lunch target, build-root/environment identity, and exact initialization/build commands in `06-ACCEPTANCE-AUTHORITY.md`.
+   - Blocking rule: A branch family without a revision, a hypothetical target, or an unavailable build environment does not pass Plan `06-08`.
+   - Final proof: Plan `06-07` binds the clean installed report to the same branch, target, fingerprint, source commit, and artifact hashes.
 
-3. **Which Android user must run the Explorer on the selected generic image?**
-   - What we know: `AppFunctionManager.getInstance` excludes profiles, and package installation/visibility are user-sensitive. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager]
-   - What's unclear: The generic product may use a conventional system user or a headless-system-user arrangement.
-   - Recommendation: Record `am get-current-user`, verify both APKs for that user, and execute the smoke path as the intended interactive user.
+2. **Fixed App Functions flag and service viability**
+   - Resolution path: The preflight records revision-specific evidence for `android.app.appfunctions.flags.enable_app_function_manager`, how the selected product enables it, and why `service check app_function` is expected to succeed. [CITED: https://android.googlesource.com/platform/frameworks/base/+/a326f0be8a9984c799636aeb31e6473b40c531d2%5E%21/]
+   - Blocking rule: If the selected product cannot enable the fixed flag or register the service, Phase 6 stops at Plan `06-08`; there is no application fallback.
+   - Final proof: The installed verifier rejects an absent service with an exact stage/error contract before package, permission, metadata, or dispatch checks.
 
-4. **How long does the selected image need before the fixture metadata is indexed after first boot/update?**
-   - What we know: Official docs warn metadata/state can change between search and execution. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager]
-   - What's unclear: Product-specific first-boot indexing latency is not documented for this image.
-   - Recommendation: Use a bounded poll with stage evidence in the installed script; do not use an unbounded sleep or interpret the first empty result as visibility failure.
+3. **Intended interactive Android user**
+   - Resolution path: The preflight records the product's user model, intended interactive user policy, and exact `am get-current-user` plus per-user package/service checks. `AppFunctionManager.getInstance` excludes profiles and installation/visibility are user-sensitive. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager]
+   - Blocking rule: An unspecified user or a profile-only execution path does not pass Plan `06-08`.
+   - Final proof: Plan `06-07` records the actual interactive user and verifies both APKs, metadata, and the smoke call for that user.
+
+4. **Metadata indexing and retry behavior**
+   - Resolution path: The preflight records numeric poll interval and maximum-attempt or elapsed-time bounds, the single retryable empty-index condition, terminal service/permission/visibility failures, and evidence captured for each attempt.
+   - Blocking rule: Unbounded waits, blind sleeps, and treating the first empty metadata result as a visibility failure are prohibited.
+   - Final proof: `verify-installed-phase6.sh` implements the recorded bounded policy and reports the terminal stage distinctly.
 
 ## Environment Availability
 
