@@ -6,15 +6,23 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.ole.funcexplorer.smoke.SmokeAuthorizationToken
+import io.github.ole.funcexplorer.smoke.SmokeContract
+import io.github.ole.funcexplorer.smoke.SmokeFailure
+import io.github.ole.funcexplorer.smoke.SmokeReview
+import io.github.ole.funcexplorer.smoke.SmokeStage
+import io.github.ole.funcexplorer.smoke.SmokeState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -90,7 +98,8 @@ class ReadinessScreenTest {
                     ReadinessScreen(
                         uiState = state,
                         onRefresh = {},
-                        onSmokeReview = {},
+                        onOpenSmokeReview = {},
+                        onAuthorizeSmoke = {},
                     )
                 }
             }
@@ -111,12 +120,79 @@ class ReadinessScreenTest {
                     ReadinessScreen(
                         uiState = state("ready"),
                         onRefresh = {},
-                        onSmokeReview = {},
+                        onOpenSmokeReview = {},
+                        onAuthorizeSmoke = {},
                     )
                 }
             }
             composeRule.onNodeWithTag(READINESS_LIST_TAG).assertIsDisplayed()
             composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).assertExists()
+        }
+    }
+
+    @Test
+    fun reviewIsNonEditableAndShowsTheExactFixedHarmlessCallBeforeAuthorization() {
+        setContent(
+            state("ready").copy(
+                smokeState = SmokeState.Reviewing(
+                    request = SmokeReview(),
+                    token = SmokeAuthorizationToken("test-review"),
+                ),
+            ),
+        )
+
+        composeRule.onNodeWithTag(SMOKE_REVIEW_PANEL_TAG)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(SmokeContract.PACKAGE_NAME).assertIsDisplayed()
+        composeRule.onNodeWithText(SmokeContract.FUNCTION_ID).assertIsDisplayed()
+        composeRule.onNodeWithText("Arguments: zero").assertIsDisplayed()
+        composeRule.onNodeWithText(SmokeContract.HARMLESS_BEHAVIOR).assertIsDisplayed()
+        composeRule.onNodeWithTag(SMOKE_AUTHORIZE_TAG)
+            .assertIsDisplayed()
+            .assert(hasClickAction())
+    }
+
+    @Test
+    fun reviewAndAuthorizationAreSeparateActionsAndDispatchDisablesAuthorization() {
+        setContent(state("ready").copy(smokeState = SmokeState.Ready))
+
+        composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).assertExists()
+        composeRule.onNodeWithTag(SMOKE_AUTHORIZE_TAG).assertDoesNotExist()
+
+        setContent(
+            state("ready").copy(
+                smokeState = SmokeState.Dispatching(SmokeReview()),
+            ),
+        )
+
+        composeRule.onNodeWithTag(SMOKE_DISPATCH_TAG)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(SMOKE_AUTHORIZE_TAG).assertIsNotEnabled()
+    }
+
+    @Test
+    fun resultStagesShowBoundedPassAndFailureEvidenceWithoutProviderPayloads() {
+        listOf(
+            SmokeState.Passed to "Exact expected marker matched.",
+            SmokeState.Failed(
+                stage = SmokeStage.RESULT,
+                category = SmokeFailure.UNEXPECTED_MARKER,
+            ) to "Result did not match the expected marker.",
+            SmokeState.Failed(
+                stage = SmokeStage.DISPATCH,
+                category = SmokeFailure.PROVIDER_ERROR,
+            ) to "Provider rejected the fixed smoke call.",
+        ).forEach { (smokeState, evidence) ->
+            setContent(state("ready").copy(smokeState = smokeState))
+
+            composeRule.onNodeWithTag(SMOKE_RESULT_STAGE_TAG)
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithText(evidence).assertIsDisplayed()
+            composeRule.onNodeWithText("WRONG_PROVIDER_VALUE").assertDoesNotExist()
+            composeRule.onNodeWithText("provider exception detail").assertDoesNotExist()
         }
     }
 
@@ -126,7 +202,8 @@ class ReadinessScreenTest {
                 ReadinessScreen(
                     uiState = state,
                     onRefresh = {},
-                    onSmokeReview = {},
+                    onOpenSmokeReview = {},
+                    onAuthorizeSmoke = {},
                 )
             }
         }
@@ -167,6 +244,7 @@ class ReadinessScreenTest {
             } else {
                 null
             },
+            smokeState = if (fixture == "ready") SmokeState.Ready else SmokeState.Blocked,
         )
     }
 }
