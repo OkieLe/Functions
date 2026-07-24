@@ -5,16 +5,16 @@ milestone_name: App Functions Explorer
 current_phase: 07
 current_phase_name: Provider-Neutral Function Catalog
 status: executing
-stopped_at: Completed 07-05-PLAN.md
-last_updated: "2026-07-24T09:14:45.087Z"
+stopped_at: Completed 07-06-PLAN.md
+last_updated: "2026-07-24T09:15:09.356Z"
 last_activity: 2026-07-24
-last_activity_desc: Completed Plan 07-05 readiness-gated catalog routing
+last_activity_desc: Completed Plan 07-06 platform-signed Explorer deployment
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 21
   completed_plans: 15
-  percent: 17
+  percent: 71
 ---
 
 # Project State
@@ -143,10 +143,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T09:14:45.083Z
+Last session: 2026-07-24T09:15:09.352Z
 Stopped at: Completed 07-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- Execute Plan 07-06 installed catalog verification with fresh approval.
+- Plan 07-07 requires a separate fresh approval before opening Explorer or the catalog.
