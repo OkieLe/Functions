@@ -43,7 +43,7 @@ patterns-established:
   - "Host evidence boundary: source, Soong, APK, signing, Git, and policy consistency without installed-product claims."
   - "Installed fail-closed pipeline: identity, target, API, user, service, placement, permission, visibility, metadata, and exact review evidence precede atomic report publication."
 
-requirements-completed: [AOSP-02, AOSP-04]
+requirements-completed: []
 
 coverage:
   - id: D1
