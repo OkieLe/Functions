@@ -5,16 +5,16 @@ milestone_name: App Functions Explorer
 current_phase: 07
 current_phase_name: Provider-Neutral Function Catalog
 status: executing
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-07-24T08:21:47.440Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-07-24T08:34:06.034Z"
 last_activity: 2026-07-24
-last_activity_desc: Completed Plan 07-01 metadata contract and normalizer
+last_activity_desc: Completed Plan 07-02 provider-neutral discovery and snapshot assembly
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 21
-  completed_plans: 10
-  percent: 48
+  completed_plans: 11
+  percent: 52
 ---
 
 # Project State
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 ## Current Position
 
 Phase: 07 (Provider-Neutral Function Catalog) — EXECUTING
-Plan: 2 of 12
+Plan: 3 of 12
 Status: Ready to execute
-Last activity: 2026-07-24 — Completed Plan 07-01 metadata contract and normalizer
+Last activity: 2026-07-24 — Completed Plan 07-02 provider-neutral discovery and snapshot assembly
 
-Progress: █████░░░░░ 48%
+Progress: █████░░░░░ 52%
 
 ## Performance Metrics
 
@@ -65,6 +65,7 @@ Progress: █████░░░░░ 48%
 | Phase 06 P08 | 34 min | 1 tasks | 1 files |
 | Phase 06 P07 | 1h 32m | 1 tasks | 6 files |
 | Phase 07 P01 | 9 min | 2 tasks | 3 files |
+| Phase 07 P02 | 8 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,9 @@ Recent decisions affecting current work:
 - [Phase 06]: Bind installed APK evidence to artifact source commit ffdaec990e80bb8ed28ba307b5f58755a9f1e7d9. — That commit produced the restaged APK and corrected bundle inputs; the later commit changed verifier compatibility only.
 - [Phase 07]: Treat alpha10 empty description defaults as absent metadata and normalize them to Not advertised.
 - [Phase 07]: Preserve reference and composition identity as explicit stable-path rows with bounded traversal.
+- [Phase 07]: Return Explorer-owned normalized functions from the gateway so AndroidX preview metadata cannot leak into repository state. — Preserves the provider-neutral repository and presentation boundary.
+- [Phase 07]: Interpret AppSearch result codes inside the preview gateway without adding AppSearch as a direct Explorer dependency. — Keeps alpha10 implementation details behind the gateway and honors the no-new-dependency constraint.
+- [Phase 07]: Keep package name authoritative and use application label only for display and primary ordering. — Prevents label collisions or failures from spoofing stable application identity.
 
 ### Pending Todos
 
@@ -126,10 +130,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T08:21:47.436Z
-Stopped at: Completed 07-01-PLAN.md
+Last session: 2026-07-24T08:34:06.030Z
+Stopped at: Completed 07-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- Execute Plan 07-02 provider-neutral discovery and snapshot assembly.
+- Execute Plan 07-03 catalog reducer and refresh-state work.

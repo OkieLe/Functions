@@ -15,9 +15,9 @@
 
 ### Discovery
 
-- [ ] **DISC-01**: A developer can browse visible installed App Functions grouped by owning application.
+- [x] **DISC-01**: A developer can browse visible installed App Functions grouped by owning application.
 - [ ] **DISC-02**: A developer can search or filter the catalog by application label, package, function identifier, or description.
-- [ ] **DISC-03**: A developer can manually refresh the catalog and receive live updates when installed App Functions change.
+- [x] **DISC-03**: A developer can manually refresh the catalog and receive live updates when installed App Functions change.
 - [x] **DISC-04**: A developer can inspect a function's identifiers, descriptions, parameters, response schema, scope, deprecation information, and enabled state.
 - [x] **DISC-05**: A developer sees distinct loading, empty, permission, visibility, stale-metadata, and platform-error states.
 
@@ -96,9 +96,9 @@
 | AOSP-02 | Phase 6 | Complete |
 | AOSP-03 | Phase 6 | Complete |
 | AOSP-04 | Phase 6 | Complete |
-| DISC-01 | Phase 7 | Pending |
+| DISC-01 | Phase 7 | Complete |
 | DISC-02 | Phase 7 | Pending |
-| DISC-03 | Phase 7 | Pending |
+| DISC-03 | Phase 7 | Complete |
 | DISC-04 | Phase 7 | Complete |
 | DISC-05 | Phase 7 | Complete |
 | FORM-01 | Phase 8 | Pending |
