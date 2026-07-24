@@ -40,6 +40,50 @@ case "$*" in
         fi
         printf 'Service app_function: found\n'
         ;;
+    "pm path --user 0 io.github.ole.funcexplorer")
+        printf 'package:/product/priv-app/AppFunctionsExplorer/AppFunctionsExplorer.apk\n'
+        ;;
+    "pm path --user 0 io.github.ole.funcexplorer.smokeprovider")
+        printf 'package:/product/app/AppFunctionsExplorerSmokeProvider/AppFunctionsExplorerSmokeProvider.apk\n'
+        ;;
+    "pm check-permission android.permission.EXECUTE_APP_FUNCTIONS io.github.ole.funcexplorer")
+        case "$scenario" in
+            direct_granted_userid) printf 'granted\n' ;;
+            unexpected_permission_output)
+                printf 'permission state unavailable\n'
+                exit 1
+                ;;
+            *)
+                printf 'Unknown command: check-permission\n'
+                exit 1
+                ;;
+        esac
+        ;;
+    "dumpsys package io.github.ole.funcexplorer")
+        printf 'Queries:\n  android.app.appfunctions.AppFunctionService\n'
+        case "$scenario" in
+            fallback_permission_absent) ;;
+            fallback_permission_denied)
+                printf '  android.permission.EXECUTE_APP_FUNCTIONS: granted=false, flags=[]\n'
+                ;;
+            *)
+                printf '  android.permission.EXECUTE_APP_FUNCTIONS: granted=true, flags=[]\n'
+                ;;
+        esac
+        case "$scenario" in
+            direct_granted_userid) printf '  userId=10101\n' ;;
+            missing_uid) printf '  appId=not-numeric\n' ;;
+            *) printf '  appId=10101\n' ;;
+        esac
+        ;;
+    "dumpsys package io.github.ole.funcexplorer.smokeprovider")
+        [[ "$scenario" == "same_uid" ]] \
+            && printf '  appId=10101\n' \
+            || printf '  appId=10117\n'
+        ;;
+    "cmd app_function list-app-functions")
+        printf 'io.github.ole.funcexplorer.smokeprovider\n'
+        printf 'io.github.ole.funcexplorer.smokeprovider.BaseExplorerSmokeAppFunctionService#proveCrossPackageExecution\n'
+        ;;
     *) printf 'fake-adb: unsupported shell command: %s\n' "$*" >&2; exit 91 ;;
 esac
-

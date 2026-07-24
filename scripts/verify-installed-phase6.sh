@@ -104,20 +104,37 @@ provider_path="$(adb_shell pm path --user "$interactive_user" "$PROVIDER_PACKAGE
 [[ "$provider_path" == package:/product/* ]] \
     || fail 35 PLACEMENT "Smoke provider is not installed under /product for user $interactive_user"
 
-permission_state="$(adb_shell pm check-permission "$EXECUTE_PERMISSION" "$EXPLORER_PACKAGE" | tr -d '\r')"
-[[ "$permission_state" == "granted" ]] \
-    || fail 36 PERMISSION "Explorer does not hold $EXECUTE_PERMISSION"
+permission_output=""
+permission_status=0
+permission_output="$(adb_shell pm check-permission "$EXECUTE_PERMISSION" "$EXPLORER_PACKAGE" 2>&1)" \
+    || permission_status=$?
+permission_output="$(tr -d '\r' <<<"$permission_output")"
 
-package_dump="$(adb_shell dumpsys package "$EXPLORER_PACKAGE")"
+package_dump="$(adb_shell dumpsys package "$EXPLORER_PACKAGE" 2>&1)" \
+    || fail 36 PERMISSION "Explorer permission evidence is unavailable"
+if [[ "$permission_status" == "0" && "$permission_output" == "granted" ]]; then
+    permission_state="granted"
+elif [[ "$permission_output" == "Unknown command: check-permission" ]]; then
+    grep -Eq "^[[:space:]]*${EXECUTE_PERMISSION}: granted=true([,[:space:]]|$)" <<<"$package_dump" \
+        || fail 36 PERMISSION "Explorer does not hold $EXECUTE_PERMISSION"
+    permission_state="granted"
+else
+    fail 36 PERMISSION "Explorer does not hold $EXECUTE_PERMISSION"
+fi
+
 grep -Fq 'android.app.appfunctions.AppFunctionService' <<<"$package_dump" \
     || fail 37 VISIBILITY "Explorer installed manifest lacks scoped App Function service visibility"
 grep -Fq 'QUERY_ALL_PACKAGES' <<<"$package_dump" \
     && fail 37 VISIBILITY "Explorer unexpectedly holds broad package visibility"
 
-explorer_uid="$(adb_shell dumpsys package "$EXPLORER_PACKAGE" \
-    | sed -n 's/.*userId=\\([0-9][0-9]*\\).*/\\1/p' | head -1)"
-provider_uid="$(adb_shell dumpsys package "$PROVIDER_PACKAGE" \
-    | sed -n 's/.*userId=\\([0-9][0-9]*\\).*/\\1/p' | head -1)"
+parse_package_uid() {
+    sed -nE 's/^[[:space:]]*(userId|appId)=([0-9]+)[[:space:]]*$/\2/p' | head -1
+}
+
+explorer_uid="$(parse_package_uid <<<"$package_dump")"
+provider_dump="$(adb_shell dumpsys package "$PROVIDER_PACKAGE" 2>&1)" \
+    || fail 38 CROSS_PACKAGE_IDENTITY "Explorer and provider must have distinct nonempty UIDs"
+provider_uid="$(parse_package_uid <<<"$provider_dump")"
 [[ -n "$explorer_uid" && -n "$provider_uid" && "$explorer_uid" != "$provider_uid" ]] \
     || fail 38 CROSS_PACKAGE_IDENTITY "Explorer and provider must have distinct nonempty UIDs"
 

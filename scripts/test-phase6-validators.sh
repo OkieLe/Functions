@@ -100,6 +100,27 @@ run_installed_case wrong_api wrong_api 31 API_LEVEL \
     "Target phase6-one is API 35; API 36 is required" "${common_installed_args[@]}"
 run_installed_case missing_service missing_service 34 APP_FUNCTION_SERVICE \
     "App Functions service is unavailable on target phase6-one" "${common_installed_args[@]}"
+run_installed_case fallback_granted_appid ready 41 HUMAN_REVIEW \
+    "Review evidence is missing exact line: Readiness dashboard cards: PASS" \
+    "${common_installed_args[@]}"
+run_installed_case direct_granted_userid direct_granted_userid 41 HUMAN_REVIEW \
+    "Review evidence is missing exact line: Readiness dashboard cards: PASS" \
+    "${common_installed_args[@]}"
+run_installed_case fallback_permission_absent fallback_permission_absent 36 PERMISSION \
+    "Explorer does not hold android.permission.EXECUTE_APP_FUNCTIONS" \
+    "${common_installed_args[@]}"
+run_installed_case fallback_permission_denied fallback_permission_denied 36 PERMISSION \
+    "Explorer does not hold android.permission.EXECUTE_APP_FUNCTIONS" \
+    "${common_installed_args[@]}"
+run_installed_case unexpected_permission_output unexpected_permission_output 36 PERMISSION \
+    "Explorer does not hold android.permission.EXECUTE_APP_FUNCTIONS" \
+    "${common_installed_args[@]}"
+run_installed_case missing_uid missing_uid 38 CROSS_PACKAGE_IDENTITY \
+    "Explorer and provider must have distinct nonempty UIDs" \
+    "${common_installed_args[@]}"
+run_installed_case same_uid same_uid 38 CROSS_PACKAGE_IDENTITY \
+    "Explorer and provider must have distinct nonempty UIDs" \
+    "${common_installed_args[@]}"
 
 # Prove exit, stage, and message are each independently part of the contract.
 : >"$TMP_DIR/arbitrary.stdout"
