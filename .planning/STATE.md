@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: App Functions Explorer
 current_phase: 6
 current_phase_name: Authorized Explorer Foundation
-status: executing
-stopped_at: Completed 06-08-PLAN.md
-last_updated: "2026-07-24T04:31:41.733Z"
+status: verifying
+stopped_at: Completed 06-07-PLAN.md
+last_updated: "2026-07-24T06:18:34.179Z"
 last_activity: 2026-07-24
 last_activity_desc: Phase 6 execution started
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 9
-  completed_plans: 8
-  percent: 89
+  completed_plans: 9
+  percent: 17
 ---
 
 # Project State
@@ -28,12 +28,12 @@ See: .planning/PROJECT.md (updated 2026-07-23)
 
 ## Current Position
 
-Phase: 6 (Authorized Explorer Foundation) — EXECUTING
+Phase: 6 (Authorized Explorer Foundation) — VERIFYING
 Plan: 9 of 9
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-24 — Phase 6 execution started
 
-Progress: █████████░ 89%
+Progress: ██████████ 100%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: █████████░ 89%
 | Phase 06 P05 | 23 min | 2 tasks | 9 files |
 | Phase 06 P09 | 13 min | 2 tasks | 7 files |
 | Phase 06 P08 | 34 min | 1 tasks | 1 files |
+| Phase 06 P07 | 1h 32m | 1 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -97,6 +98,10 @@ Recent decisions affecting current work:
 - [Phase 06]: Use only the current interactive Android user and exclude profile-only execution. — Keeps installed package, visibility, and Binder evidence bound to one explicit user.
 - [Phase 06]: Poll metadata every 5 seconds for at most 24 attempts and 120 seconds, retrying only successful empty-index results. — Makes indexing latency bounded without retrying terminal platform failures.
 - [Phase 06]: Existing BP4A images remain target-build evidence only; Plan 06-07 must rebuild and re-prove all installed claims. — Prevents pre-integration artifacts from satisfying clean-image acceptance.
+- [Phase 06]: Preserve pre-existing AOSP product edits and add only the explicitly approved Explorer inherit line. — The selected product makefile contained unrelated builder work that must not be overwritten or reformatted.
+- [Phase 06]: Mirror each APK manifest's exact optional uses-libraries in the Soong imports. — Keeping normal AOSP class-loader-context enforcement is safer and more truthful than using product-wide relaxation flags.
+- [Phase 06]: Use dumpsys permission evidence only after the exact BP4A unsupported pm check-permission result. — The narrow fallback supports the approved platform while rejecting absent, denied, or ambiguous authorization evidence.
+- [Phase 06]: Bind installed APK evidence to artifact source commit ffdaec990e80bb8ed28ba307b5f58755a9f1e7d9. — That commit produced the restaged APK and corrected bundle inputs; the later commit changed verifier compatibility only.
 
 ### Pending Todos
 
@@ -104,7 +109,6 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 6] Confirm the selected Android 16 branch/product, App Functions feature availability, restricted permission grant, same-partition allowlist, and scoped package visibility on a clean image.
 - [Phase 8] Plan against the pinned AppFunctions alpha10 metadata and builder behavior; older examples may not match.
 - [Phase 9] Installed verification must cover metadata races and exact typed exception mapping without cancellation or retry claims.
 
@@ -119,11 +123,11 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T04:31:41.730Z
-Stopped at: Completed 06-08-PLAN.md
+Last session: 2026-07-24T06:18:10.883Z
+Stopped at: Completed 06-07-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- Review and approve the proposed v2.0 roadmap.
-- After approval, plan Phase 6 with `$gsd-plan-phase 6`.
+- Run Phase 6 verification against the completed installed evidence.
+- After verification, discuss and plan Phase 7.

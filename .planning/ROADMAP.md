@@ -11,7 +11,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 
 ## Phases
 
-- [ ] **Phase 6: Authorized Explorer Foundation** - An independent Explorer can be included and authorized on a generic Android 16 image, diagnose platform gates, and prove a cross-package smoke call.
+- [x] **Phase 6: Authorized Explorer Foundation** - An independent Explorer can be included and authorized on a generic Android 16 image, diagnose platform gates, and prove a cross-package smoke call. (completed 2026-07-24)
 - [ ] **Phase 7: Provider-Neutral Function Catalog** - Developers can browse, filter, refresh, and inspect installed App Functions and their current states without provider-specific knowledge.
 - [ ] **Phase 8: Bounded Metadata-Driven Forms** - Developers can construct validated common-type arguments while unsupported schemas are blocked with exact explanations.
 - [ ] **Phase 9: Confirmed Single-Flight Invocation** - Every invocation is bound to an immutable reviewed request and produces a structured success or typed failure without duplicate dispatch or automatic retry.
@@ -32,7 +32,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
   3. A platform developer can open Explorer diagnostics and distinguish App Functions availability, execution-permission, and package-visibility failures.
   4. On a clean Android 16 image, an authorized Explorer smoke path can discover and execute a function owned by another package.
 
-**Plans**: 8/9 plans executed
+**Plans**: 9/9 plans complete
 **Wave 1**
 
 - [x] 06-01-PLAN.md
@@ -58,7 +58,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
-- [ ] 06-07-PLAN.md
+- [x] 06-07-PLAN.md
 
 **UI hint**: yes
 
@@ -145,7 +145,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 6. Authorized Explorer Foundation | v2.0 | 8/9 | In Progress|  |
+| 6. Authorized Explorer Foundation | v2.0 | 9/9 | Complete   | 2026-07-24 |
 | 7. Provider-Neutral Function Catalog | v2.0 | 0/TBD | Not started | - |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 0/TBD | Not started | - |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 0/TBD | Not started | - |
