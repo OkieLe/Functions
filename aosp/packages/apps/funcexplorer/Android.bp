@@ -1,0 +1,22 @@
+android_app_import {
+    name: "AppFunctionsExplorer",
+    apk: "prebuilt/AppFunctionsExplorer-unsigned.apk",
+    certificate: "platform",
+    privileged: true,
+    product_specific: true,
+}
+
+android_app_import {
+    name: "AppFunctionsExplorerSmokeProvider",
+    apk: "prebuilt/AppFunctionsExplorerSmokeProvider-unsigned.apk",
+    certificate: "platform",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-funcexplorer.xml",
+    src: "permissions/privapp-permissions-funcexplorer.xml",
+    filename_from_src: true,
+    relative_install_path: "permissions",
+    product_specific: true,
+}

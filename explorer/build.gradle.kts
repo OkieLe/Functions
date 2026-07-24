@@ -1,5 +1,6 @@
 import org.gradle.api.tasks.testing.Test
 import org.gradle.jvm.toolchain.JavaLanguageVersion
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -73,4 +74,68 @@ dependencies {
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+val explorerReleaseApk =
+    layout.buildDirectory.file("outputs/apk/release/explorer-release-unsigned.apk")
+val smokeProviderReleaseApk =
+    rootProject.layout.projectDirectory.file(
+        "explorer-smoke-provider/build/outputs/apk/release/" +
+            "explorer-smoke-provider-release-unsigned.apk",
+    )
+val aospPrebuiltDirectory =
+    rootProject.layout.projectDirectory.dir("aosp/packages/apps/funcexplorer/prebuilt")
+
+tasks.register("stageAospPrebuilts") {
+    group = "distribution"
+    description = "Builds and stages current unsigned Explorer APKs for the reusable AOSP bundle."
+    dependsOn("assembleRelease", ":explorer-smoke-provider:assembleRelease")
+
+    inputs.files(explorerReleaseApk, smokeProviderReleaseApk)
+    outputs.files(
+        aospPrebuiltDirectory.file("AppFunctionsExplorer-unsigned.apk"),
+        aospPrebuiltDirectory.file("AppFunctionsExplorerSmokeProvider-unsigned.apk"),
+    )
+
+    doLast {
+        val stagedInputs = listOf(
+            explorerReleaseApk.get().asFile to "AppFunctionsExplorer-unsigned.apk",
+            smokeProviderReleaseApk.asFile to "AppFunctionsExplorerSmokeProvider-unsigned.apk",
+        )
+        val prebuiltDirectory = aospPrebuiltDirectory.asFile
+
+        stagedInputs.forEach { (source, _) ->
+            require(source.isFile) {
+                "Required unsigned release APK is missing: ${source.absolutePath}"
+            }
+            ZipFile(source).use { apk ->
+                val signatureEntry = apk.entries().asSequence().firstOrNull { entry ->
+                    val path = entry.name.uppercase()
+                    path.startsWith("META-INF/") &&
+                        (
+                            path.endsWith(".RSA") ||
+                                path.endsWith(".DSA") ||
+                                path.endsWith(".EC") ||
+                                path.endsWith(".SF")
+                            )
+                }
+                require(signatureEntry == null) {
+                    "Release input must be unsigned before Soong: ${source.name}"
+                }
+            }
+        }
+
+        prebuiltDirectory.mkdirs()
+        prebuiltDirectory.listFiles()
+            ?.filter { it.isFile && it.extension.equals("apk", ignoreCase = true) }
+            ?.forEach { generated ->
+                require(generated.delete()) {
+                    "Could not replace generated staged APK: ${generated.absolutePath}"
+                }
+            }
+
+        stagedInputs.forEach { (source, stableName) ->
+            source.copyTo(prebuiltDirectory.resolve(stableName), overwrite = false)
+        }
+    }
 }
