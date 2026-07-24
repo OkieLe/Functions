@@ -273,7 +273,6 @@ class MetadataNormalizerTest {
     fun missingSectionsAreNotAdvertisedAndDeprecationRemainsDistinct() {
         val absent = normalizer.normalize(
             metadata(
-                response = null,
                 description = null,
                 schema = null,
                 deprecation = null,
@@ -283,7 +282,10 @@ class MetadataNormalizerTest {
         assertEquals(AdvertisedText.NotAdvertised, absent.metadata.description)
         assertEquals(AdvertisedText.NotAdvertised, absent.metadata.schema)
         assertEquals(AdvertisedText.NotAdvertised, absent.metadata.responseDescription)
-        assertEquals(emptyList<SchemaRow>(), absent.metadata.response)
+        assertEquals(
+            listOf(row("response", "Unit", required = null)),
+            absent.metadata.response,
+        )
         assertEquals(AdvertisedText.NotAdvertised, absent.metadata.scope)
         assertEquals(AdvertisedText.NotAdvertised, absent.metadata.deprecation)
 
@@ -373,7 +375,12 @@ class MetadataNormalizerTest {
         val baseline = normalizer.normalize(source, applicationLabel = "Provider")
 
         assertEquals(baseline, normalizer.normalize(source, applicationLabel = "Provider"))
-        assertNotEquals(baseline, baseline.copy(applicationLabel = "Other"))
+        assertNotEquals(
+            baseline,
+            baseline.copy(
+                metadata = baseline.metadata.copy(applicationLabel = "Other"),
+            ),
+        )
         assertNotEquals(
             baseline,
             normalizer.normalize(
@@ -389,6 +396,14 @@ class MetadataNormalizerTest {
         assertNotEquals(
             baseline,
             baseline.copy(metadata = baseline.metadata.copy(enabled = false)),
+        )
+        assertNotEquals(
+            baseline,
+            baseline.copy(
+                metadata = baseline.metadata.copy(
+                    schema = AdvertisedText.Value("other/schema@2"),
+                ),
+            ),
         )
         assertNotEquals(
             baseline,
@@ -442,36 +457,80 @@ class MetadataNormalizerTest {
 
     private fun metadata(
         parameters: List<AppFunctionParameterMetadata> = emptyList(),
-        response: AppFunctionResponseMetadata? =
+        response: AppFunctionResponseMetadata =
             AppFunctionResponseMetadata(AppFunctionUnitTypeMetadata()),
         components: AppFunctionComponentsMetadata = AppFunctionComponentsMetadata(),
         description: String? = null,
         schema: AppFunctionSchemaMetadata? = null,
         deprecation: AppFunctionDeprecationMetadata? = null,
         enabled: Boolean = true,
-    ): AppFunctionMetadata = AppFunctionMetadata(
-        id = "function.id",
-        packageName = "sample.provider",
-        isEnabled = enabled,
-        schema = schema,
-        parameters = parameters,
-        response = response,
-        components = components,
-        description = description,
-        deprecation = deprecation,
-    )
+    ): AppFunctionMetadata {
+        val base = {
+            AppFunctionMetadata(
+                id = "function.id",
+                packageName = "sample.provider",
+                isEnabled = enabled,
+                schema = schema,
+                parameters = parameters,
+                response = response,
+                components = components,
+            )
+        }
+        return when {
+            description != null && deprecation != null -> AppFunctionMetadata(
+                id = "function.id",
+                packageName = "sample.provider",
+                isEnabled = enabled,
+                schema = schema,
+                parameters = parameters,
+                response = response,
+                components = components,
+                description = description,
+                deprecation = deprecation,
+            )
+            description != null -> AppFunctionMetadata(
+                id = "function.id",
+                packageName = "sample.provider",
+                isEnabled = enabled,
+                schema = schema,
+                parameters = parameters,
+                response = response,
+                components = components,
+                description = description,
+            )
+            deprecation != null -> AppFunctionMetadata(
+                id = "function.id",
+                packageName = "sample.provider",
+                isEnabled = enabled,
+                schema = schema,
+                parameters = parameters,
+                response = response,
+                components = components,
+                deprecation = deprecation,
+            )
+            else -> base()
+        }
+    }
 
     private fun parameter(
         name: String,
         type: androidx.appfunctions.metadata.AppFunctionDataTypeMetadata,
         isRequired: Boolean = true,
         description: String? = null,
-    ) = AppFunctionParameterMetadata(
-        name = name,
-        isRequired = isRequired,
-        dataType = type,
-        description = description,
-    )
+    ) = if (description == null) {
+        AppFunctionParameterMetadata(
+            name = name,
+            isRequired = isRequired,
+            dataType = type,
+        )
+    } else {
+        AppFunctionParameterMetadata(
+            name = name,
+            isRequired = isRequired,
+            dataType = type,
+            description = description,
+        )
+    }
 
     private fun row(
         path: String,
