@@ -74,12 +74,12 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
   3. A developer can inspect a function's identity, descriptions, parameters, response schema, scope, deprecation information, and current enabled state.
   4. The catalog presents distinct loading, empty, permission, visibility, stale-metadata, and platform-error states instead of treating them all as an empty result.
 
-**Plans**: 12 plans
+**Plans**: 1/12 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 07-01-PLAN.md — Normalize complete alpha10 metadata into immutable Explorer-owned contracts.
+- [x] 07-01-PLAN.md — Normalize complete alpha10 metadata into immutable Explorer-owned contracts.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -196,7 +196,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 6. Authorized Explorer Foundation | v2.0 | 9/9 | Complete   | 2026-07-24 |
-| 7. Provider-Neutral Function Catalog | v2.0 | 0/12 | Not started | - |
+| 7. Provider-Neutral Function Catalog | v2.0 | 1/12 | In Progress|  |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 0/TBD | Not started | - |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 0/TBD | Not started | - |
 | 10. Sanitized Durable History | v2.0 | 0/TBD | Not started | - |

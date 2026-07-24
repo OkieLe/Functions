@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: App Functions Explorer
-current_phase: 6
+current_phase: 07
+current_phase_name: Provider-Neutral Function Catalog
 status: executing
-stopped_at: Phase 7 context gathered
-last_updated: "2026-07-24T08:08:11.250Z"
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-07-24T08:21:47.440Z"
 last_activity: 2026-07-24
-last_activity_desc: Phase 6 marked complete
+last_activity_desc: Completed Plan 07-01 metadata contract and normalizer
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 9
-  completed_plans: 9
-  percent: 17
-current_phase_name: Authorized Explorer Foundation
+  total_plans: 21
+  completed_plans: 10
+  percent: 48
 ---
 
 # Project State
@@ -24,22 +24,22 @@ current_phase_name: Authorized Explorer Foundation
 See: .planning/PROJECT.md (updated 2026-07-23)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 6 — Authorized Explorer Foundation
+**Current focus:** Phase 07 — Provider-Neutral Function Catalog
 
 ## Current Position
 
-Phase: 6 — COMPLETE
-Plan: 9 of 9
+Phase: 07 (Provider-Neutral Function Catalog) — EXECUTING
+Plan: 2 of 12
 Status: Ready to execute
-Last activity: 2026-07-24 — Phase 6 marked complete
+Last activity: 2026-07-24 — Completed Plan 07-01 metadata contract and normalizer
 
-Progress: ██████████ 100%
+Progress: █████░░░░░ 48%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 28
+- Total plans completed: 29
 - Average duration: -
 - Total execution time: -
 
@@ -48,7 +48,7 @@ Progress: ██████████ 100%
 | Phase | Plans | Status |
 |-------|-------|--------|
 | 01–05.1 | 28 | Shipped in v1.0 |
-| 06–11 | 0 | Not started |
+| 06–11 | 1 | In progress |
 
 **Recent Trend:**
 
@@ -64,6 +64,7 @@ Progress: ██████████ 100%
 | Phase 06 P09 | 13 min | 2 tasks | 7 files |
 | Phase 06 P08 | 34 min | 1 tasks | 1 files |
 | Phase 06 P07 | 1h 32m | 1 tasks | 6 files |
+| Phase 07 P01 | 9 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -102,6 +103,8 @@ Recent decisions affecting current work:
 - [Phase 06]: Mirror each APK manifest's exact optional uses-libraries in the Soong imports. — Keeping normal AOSP class-loader-context enforcement is safer and more truthful than using product-wide relaxation flags.
 - [Phase 06]: Use dumpsys permission evidence only after the exact BP4A unsupported pm check-permission result. — The narrow fallback supports the approved platform while rejecting absent, denied, or ambiguous authorization evidence.
 - [Phase 06]: Bind installed APK evidence to artifact source commit ffdaec990e80bb8ed28ba307b5f58755a9f1e7d9. — That commit produced the restaged APK and corrected bundle inputs; the later commit changed verifier compatibility only.
+- [Phase 07]: Treat alpha10 empty description defaults as absent metadata and normalize them to Not advertised.
+- [Phase 07]: Preserve reference and composition identity as explicit stable-path rows with bounded traversal.
 
 ### Pending Todos
 
@@ -123,10 +126,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-24T07:01:54.945Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-provider-neutral-function-catalog/07-CONTEXT.md
+Last session: 2026-07-24T08:21:47.436Z
+Stopped at: Completed 07-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
-- Discuss and plan Phase 7.
+- Execute Plan 07-02 provider-neutral discovery and snapshot assembly.

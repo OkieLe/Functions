@@ -18,8 +18,8 @@
 - [ ] **DISC-01**: A developer can browse visible installed App Functions grouped by owning application.
 - [ ] **DISC-02**: A developer can search or filter the catalog by application label, package, function identifier, or description.
 - [ ] **DISC-03**: A developer can manually refresh the catalog and receive live updates when installed App Functions change.
-- [ ] **DISC-04**: A developer can inspect a function's identifiers, descriptions, parameters, response schema, scope, deprecation information, and enabled state.
-- [ ] **DISC-05**: A developer sees distinct loading, empty, permission, visibility, stale-metadata, and platform-error states.
+- [x] **DISC-04**: A developer can inspect a function's identifiers, descriptions, parameters, response schema, scope, deprecation information, and enabled state.
+- [x] **DISC-05**: A developer sees distinct loading, empty, permission, visibility, stale-metadata, and platform-error states.
 
 ### Schemas and Forms
 
@@ -99,8 +99,8 @@
 | DISC-01 | Phase 7 | Pending |
 | DISC-02 | Phase 7 | Pending |
 | DISC-03 | Phase 7 | Pending |
-| DISC-04 | Phase 7 | Pending |
-| DISC-05 | Phase 7 | Pending |
+| DISC-04 | Phase 7 | Complete |
+| DISC-05 | Phase 7 | Complete |
 | FORM-01 | Phase 8 | Pending |
 | FORM-02 | Phase 8 | Pending |
 | FORM-03 | Phase 8 | Pending |
