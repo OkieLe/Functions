@@ -53,3 +53,13 @@ Explorer launched and refreshed; the Todo catalog was reached. A filtered `searc
 ## Result-Decoder Query Attempt
 
 After the decoder deployment, bounded navigation did not reach the Explorer catalog; hierarchy text showed the launcher app drawer (`Search apps`, Calendar, Camera, Todo - AI) rather than a function form. No query dispatch, history outcome, stable-ID observation, or provider mutation occurred. No correlation is claimed.
+
+## Depth-Bound Regression Fix
+
+Raised the transient decoder/normalizer depth budget to safely unwrap the App Functions response envelope (`returnValue` → query object → `todos` list → Todo object → `todoId`) while retaining node limits and explicit unsupported/truncated behavior for deeper structures. Regression coverage asserts nested `todo_123` visibility and existing deep-value blocking remains covered.
+
+Full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon` passed. No device actions were performed for this fix.
+
+## Approved Result-Screen Dump
+
+One approved hierarchy dump captured `Invocation result` with paths `result.androidAppfunctionsReturnValue[0].count` and `.todos`, both rendered as unsupported because the configured depth limit was exceeded. No `todoId` text was visible. No navigation or state mutation occurred.

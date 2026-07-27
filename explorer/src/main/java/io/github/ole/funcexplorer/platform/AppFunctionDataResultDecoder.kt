@@ -6,7 +6,7 @@ import io.github.ole.funcexplorer.invocation.RawInvocationValue
 
 /** Converts platform response data into a bounded, provider-neutral transient tree. */
 internal class AppFunctionDataResultDecoder(
-    private val maxDepth: Int = 3,
+    private val maxDepth: Int = 6,
     private val maxNodes: Int = 64,
 ) {
     private var nodes = 0

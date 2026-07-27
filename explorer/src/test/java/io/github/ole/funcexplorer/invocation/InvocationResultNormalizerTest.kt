@@ -54,4 +54,31 @@ class InvocationResultNormalizerTest {
         assertEquals("result[0].todoId", item.fields.single().path)
         assertEquals("todo_123", (item.fields.single().value as InvocationResultNode.Scalar).value)
     }
+
+    @Test
+    fun unwrapsTodoQueryResponseEnvelopeWithinBoundedDepth() {
+        val result = InvocationResultNormalizer().normalize(
+            RawInvocationValue.ObjectValue(
+                mapOf(
+                    "androidAppfunctionsReturnValue" to RawInvocationValue.ListValue(
+                        listOf(
+                            RawInvocationValue.ObjectValue(
+                                mapOf(
+                                    "todos" to RawInvocationValue.ListValue(
+                                        listOf(
+                                            RawInvocationValue.ObjectValue(
+                                                mapOf("todoId" to RawInvocationValue.StringValue("todo_123")),
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val rendered = result.toString()
+        assertTrue(rendered.contains("todo_123"))
+    }
 }
