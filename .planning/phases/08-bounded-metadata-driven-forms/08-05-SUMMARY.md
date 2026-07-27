@@ -54,3 +54,9 @@ The approved emulator was reachable and Explorer opened. The only discovered Fun
 Approval received: `APPROVE 08-05 TASK 3 BLOCKED-SCHEMA INSPECTION ON emulator-5554`.
 
 The same installed FunctionKey was the only available candidate. Its detail showed `Parameters: Not advertised`, with no form route and no exact unsupported schema path/reason rendered. The detail exposed only `Back`; no `Review`, `Confirm`, or `Execute` action was present. Tapping Back returned to the catalog, which still showed the same single function. Because the installed artifact has no form schema, blocked-schema evidence cannot be claimed; no editing, refresh, rotation, or invocation occurred.
+
+## Task 4 Installed Inspection Attempt
+
+Approval received: `APPROVE 08-05 TASK 4 FORM REACHABILITY INSPECTION ON emulator-5554`.
+
+Large-font configuration was selected; the emulator was already at `font_scale=1.3`. The catalog and detail surfaces remained reachable. The detail's final visible content included the response description and the Back control within the 1080x2424 viewport; no clipping was observed. The installed artifact still exposed no form surface, final form field, validation summary, or blocked-form reason, so form reachability cannot be claimed. No rotation, refresh, edits, Review, confirmation, execution, or provider mutation occurred.
