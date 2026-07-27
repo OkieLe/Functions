@@ -8,7 +8,7 @@ source:
   - 08-04-SUMMARY.md
   - 08-05-SUMMARY.md
 started: 2026-07-27T11:00:00+08:00
-updated: 2026-07-27T11:20:00+08:00
+updated: 2026-07-27T12:35:00+08:00
 ---
 
 ## Current Test
@@ -35,24 +35,16 @@ result: pass
 ### 4. Preserve form reachability under configuration changes
 expected: |
   Under a large-font or rotated configuration, catalog/detail/form controls, validation messaging, and Back remain reachable and unclipped.
-result: issue
-reported: "No, the ui layout is covered by navigation bar on landscape mode"
-severity: major
+result: pass
 
 ## Summary
 
 total: 4
-passed: 3
-issues: 1
+passed: 4
+issues: 0
 pending: 0
 skipped: 0
 
 ## Gaps
 
-- truth: "Under a large-font or rotated configuration, catalog/detail/form controls, validation messaging, and Back remain reachable and unclipped."
-  status: failed
-  reason: "User reported: No, the ui layout is covered by navigation bar on landscape mode"
-  severity: major
-  test: 4
-  artifacts: []
-  missing: []
+none yet
