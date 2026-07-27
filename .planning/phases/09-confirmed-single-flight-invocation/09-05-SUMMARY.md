@@ -47,3 +47,16 @@ Integration source/test files and summary are present; installed authority remai
 Approval received: `APPROVE 09-05 INSTALLED CONFIRMED INVOCATION ON emulator-5554`.
 
 The installed APK exposed no Phase 9 review/confirm surface (`Review invocation`, `Confirm`, `Function form`, and execution affordance labels were absent from the UI hierarchy). The artifact is the Phase 8 readiness-fixed build and does not contain the Phase 9 integration code. No FunctionKey was opened, no arguments were reviewed, and no invocation/provider mutation/retry occurred. Installed EXEC evidence remains pending a Phase 9-built APK.
+
+## Phase 9 Platform Artifact
+
+Committed source was clean at `9d202c5cee9a3bb39e4f82b9d5abd77f484d0dd7`. Local release builds succeeded and the host AOSP bundle validator passed. Updated unsigned Explorer staging SHA-256: `a9243a3a92b6083f07efd680414b0c94c96d16af563f988f5e5987b4033de4d7`.
+
+Remote `ubuntu:~/latest` was built with `sdk_phone64_arm64-bp4a-userdebug`. Fresh platform-signed outputs:
+
+| Artifact | SHA-256 | Certificate |
+|---|---|---|
+| `ubuntu:~/latest/out/target/product/emu64a/product/priv-app/AppFunctionsExplorer/AppFunctionsExplorer.apk` | `6ed853ad93112530473007b01e4f4c9091ffdcd449cfc11ef1e2e8fda3c4c804` | Android platform SHA-256 `C8:A2:E9:BC:CF:59:7C:2F:B6:DC:66:BE:E2:93:FC:13:F2:FC:47:EC:77:BC:6B:2B:0D:52:C1:1F:51:19:2A:B8` |
+| `ubuntu:~/latest/out/target/product/emu64a/product/app/AppFunctionsExplorerSmokeProvider/AppFunctionsExplorerSmokeProvider.apk` | `aa3a888d39450f0adba3daf6a02984f6d49efaaf7e9816903719c2fc6381b1a1` | Same Android platform certificate |
+
+No emulator, ADB, installation, or device verification performed for this artifact. Fresh deployment approval is required.
