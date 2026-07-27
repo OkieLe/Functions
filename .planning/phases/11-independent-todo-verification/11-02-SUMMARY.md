@@ -29,3 +29,7 @@ Installed verification stopped before mutation because the catalog did not conta
 ## Blocker
 
 Functions Todo is not installed or discoverable on the approved emulator image. A fresh provider-inclusive platform deployment is required before retrying Plan 11-02. No raw payload or history evidence is claimed.
+
+## Approved Retry Evidence
+
+After the approved Todo APK installation, Explorer readiness refreshed and the catalog displayed the `Todo - AI` application. A filtered catalog view exposed `createTodo` and metadata text referencing the complete six-function contract. However, bounded UI hierarchy/scroll commands became unstable before the create row could be opened. No form, Review/Confirm, mutation, query, history inspection, or provider state mutation occurred. No stable ID or installed outcome evidence is claimed.
