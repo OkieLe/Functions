@@ -155,7 +155,7 @@ class FunctionDetailScreenTest {
 
     @Test
     @Config(sdk = [36], qualifiers = "land")
-    fun largeFontLandscapeCanReachDeprecationWithoutClippingBack() {
+    fun largeFontLandscapeCanReachDeprecationWithoutClippingBackOrSideInset() {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(

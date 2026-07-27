@@ -214,7 +214,7 @@ class CatalogScreenTest {
 
     @Test
     @Config(sdk = [36], qualifiers = "land")
-    fun landscapeLargeFontCanScrollToLastFunctionWithoutClippingAction() {
+    fun landscapeLargeFontCanScrollToLastFunctionWithoutClippingActionOrSideInset() {
         val manyFunctions = (1..12).map { index ->
             function("pkg.alpha", "function$index", "Description $index")
         }

@@ -21,10 +21,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 
 const val DETAIL_LIST_TAG = "function_detail_list"
 const val DETAIL_BACK_TAG = "function_detail_back"
@@ -67,10 +69,11 @@ fun FunctionDetailScreen(
             )
         },
     ) { scaffoldPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         if (function == null) {
             NotPresentContent(scaffoldPadding)
         } else {
-            DetailContent(function, scaffoldPadding, onOpenForm)
+            DetailContent(function, scaffoldPadding, onOpenForm, layoutDirection)
         }
     }
 }
@@ -101,6 +104,7 @@ private fun DetailContent(
     function: CatalogFunction,
     scaffoldPadding: PaddingValues,
     onOpenForm: () -> Unit,
+    layoutDirection: LayoutDirection,
 ) {
     val metadata = function.metadata
     LazyColumn(
@@ -108,9 +112,9 @@ private fun DetailContent(
             .fillMaxSize()
             .testTag(DETAIL_LIST_TAG),
         contentPadding = PaddingValues(
-            start = 16.dp,
+            start = scaffoldPadding.calculateLeftPadding(layoutDirection) + 16.dp,
             top = scaffoldPadding.calculateTopPadding() + 12.dp,
-            end = 16.dp,
+            end = scaffoldPadding.calculateRightPadding(layoutDirection) + 16.dp,
             bottom = scaffoldPadding.calculateBottomPadding() + 24.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),

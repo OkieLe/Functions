@@ -26,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -100,14 +102,15 @@ fun CatalogScreen(
             )
         },
     ) { scaffoldPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag(CATALOG_LIST_TAG),
             contentPadding = PaddingValues(
-                start = 16.dp,
+                start = scaffoldPadding.calculateLeftPadding(layoutDirection) + 16.dp,
                 top = scaffoldPadding.calculateTopPadding() + 12.dp,
-                end = 16.dp,
+                end = scaffoldPadding.calculateRightPadding(layoutDirection) + 16.dp,
                 bottom = scaffoldPadding.calculateBottomPadding() + 24.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
