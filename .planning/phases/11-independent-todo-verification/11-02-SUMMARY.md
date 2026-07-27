@@ -1,0 +1,31 @@
+---
+phase: 11-independent-todo-verification
+plan: "02"
+subsystem: installed-verification
+tags: [checkpoint, blocked, discovery]
+dependency_graph:
+  requires: [11-01]
+  provides: [blocked-installed-evidence]
+  affects: [11-03]
+key_files:
+  created: []
+  modified: []
+metrics:
+  completed_date: 2026-07-27
+status: blocked
+---
+
+# Phase 11 Plan 2: Successful Mutation and Query Correlation Summary
+
+Installed verification stopped before mutation because the catalog did not contain Functions Todo. The Explorer catalog showed only `io.github.ole.funcexplorer.smokeprovider` and its single smoke function; no Todo provider package or six-function inventory was visible.
+
+## Observed Evidence
+
+- Explorer launched successfully on `emulator-5554`.
+- Catalog labels: `Function catalog`, `io.github.ole.funcexplorer.smokeprovider`, `Collapse 1 functions`, and `...#proveCrossPackageExecution`.
+- No `createTodo`, `completeTodo`, `deleteTodo`, `changeTodoDueDate`, `listTodosBefore`, or `searchTodos` entry was present.
+- No form was opened, no Review/Confirm flow was reached, no invocation was dispatched, and no provider state was mutated.
+
+## Blocker
+
+Functions Todo is not installed or discoverable on the approved emulator image. A fresh provider-inclusive platform deployment is required before retrying Plan 11-02. No raw payload or history evidence is claimed.
