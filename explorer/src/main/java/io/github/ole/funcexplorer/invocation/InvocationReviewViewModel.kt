@@ -21,6 +21,7 @@ sealed interface InvocationReviewState {
 class InvocationReviewViewModel(
     functionKey: FunctionKey,
     canonicalArguments: CanonicalArguments,
+    private val contractFingerprint: String = "",
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<InvocationReviewState>(
         InvocationReviewState.Editing(functionKey, canonicalArguments),
@@ -33,6 +34,7 @@ class InvocationReviewViewModel(
             functionKey = editing.functionKey,
             arguments = editing.arguments,
             token = AuthorizationToken("review-${nextToken.incrementAndGet()}"),
+            contractFingerprint = contractFingerprint,
         )
         mutableState.value = InvocationReviewState.Reviewing(request)
         return request
@@ -46,6 +48,8 @@ class InvocationReviewViewModel(
         )
         return true
     }
+
+    fun blockStaleReview(): Boolean = discardReview()
 
     fun reviewedRequest(): ReviewedInvocation? =
         (mutableState.value as? InvocationReviewState.Reviewing)?.request

@@ -9,6 +9,7 @@ data class ReviewedInvocation(
     val functionKey: FunctionKey,
     val arguments: CanonicalArguments,
     val token: AuthorizationToken,
+    val contractFingerprint: String = "",
 )
 
 @JvmInline

@@ -30,4 +30,17 @@ class InvocationReviewViewModelTest {
         assertTrue(viewModel.discardReview())
         assertTrue(viewModel.state.value is InvocationReviewState.Editing)
     }
+
+    @Test
+    fun staleReviewMustReturnToEditing() {
+        val viewModel = InvocationReviewViewModel(
+            FunctionKey("provider.example", "create"),
+            CanonicalArguments(emptyList()),
+            contractFingerprint = "schema-v1",
+        )
+        viewModel.openReview()
+        assertTrue(viewModel.blockStaleReview())
+        assertTrue(viewModel.state.value is InvocationReviewState.Editing)
+        assertTrue(viewModel.reviewedRequest() == null)
+    }
 }
