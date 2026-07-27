@@ -60,3 +60,9 @@ Remote `ubuntu:~/latest` was built with `sdk_phone64_arm64-bp4a-userdebug`. Fres
 | `ubuntu:~/latest/out/target/product/emu64a/product/app/AppFunctionsExplorerSmokeProvider/AppFunctionsExplorerSmokeProvider.apk` | `aa3a888d39450f0adba3daf6a02984f6d49efaaf7e9816903719c2fc6381b1a1` | Same Android platform certificate |
 
 No emulator, ADB, installation, or device verification performed for this artifact. Fresh deployment approval is required.
+
+## Phase 9 Deployment Result
+
+Approval received for the exact platform-signed artifact. Copied to `/tmp/AppFunctionsExplorer-phase9-platform.apk`; SHA-256 matched `6ed853ad93112530473007b01e4f4c9091ffdcd449cfc11ef1e2e8fda3c4c804`. `adb -s emulator-5554 install -r` returned `Success`. Package identity verified at `package:/data/app/~~s3G7DDNFlMJqGwulUJT9xw==/io.github.ole.funcexplorer-_TcCXpgjz51oOAakAfW7BQ==/base.apk`, versionCode 1, minSdk 36, targetSdk 36. No refresh, invocation, provider mutation, rotation, or UI inspection performed.
+
+Fresh approval is required before inspecting the installed Phase 9 review/confirm flow.
