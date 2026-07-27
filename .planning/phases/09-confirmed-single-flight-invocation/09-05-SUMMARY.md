@@ -72,3 +72,7 @@ Fresh approval is required before inspecting the installed Phase 9 review/confir
 Approval received: `APPROVE 09-05 INSPECT INSTALLED PHASE9 REVIEW FLOW ON emulator-5554`.
 
 The installed Phase 9 APK launched to the Readiness root. Its UI hierarchy exposed package/API identity and `App Functions support`, but no Browse-functions/catalog control, FunctionKey, Function form, `Review invocation`, canonical argument summary, revalidation status, or Confirm control. Per scope, no refresh or other state-changing interaction was attempted. No confirmation or invocation occurred; actual single-invocation evidence remains blocked until the installed readiness flow exposes a supported target.
+
+## Operator-Provided Manual Verification
+
+The user manually followed the bounded verification checklist on `emulator-5554` and reported `Pass`, including Readiness-to-Browse reachability, one FunctionKey form/review, one Confirm action, one bounded result/error, revalidation, and no duplicate dispatch or automatic retry. This is operator-provided evidence and is kept distinct from the earlier automated UI-hierarchy observation and local tests.
