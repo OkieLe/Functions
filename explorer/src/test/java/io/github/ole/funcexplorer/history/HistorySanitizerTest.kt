@@ -28,4 +28,25 @@ class HistorySanitizerTest {
         assertEquals("bounded scalar", rows.single().shape)
         assertFalse(rows.single().shape!!.contains("provider-secret"))
     }
+
+    @Test
+    fun queryTodoIdIsTransientOnlyAndHistoryStoresListShape() {
+        val result = InvocationResultNode.List(
+            "result.todos",
+            listOf(
+                InvocationResultNode.Object(
+                    listOf(
+                        InvocationResultNode.Object.Entry(
+                            "result.todos[0].todoId",
+                            InvocationResultNode.Scalar("todo_123", "string"),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val rows = HistorySanitizer.results("id", result)
+        assertEquals("LIST", rows.first().kind)
+        assertEquals("1 bounded items", rows.first().shape)
+        assertFalse(rows.joinToString { it.shape.orEmpty() }.contains("todo_123"))
+    }
 }

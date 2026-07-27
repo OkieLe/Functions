@@ -40,6 +40,12 @@ Added bounded list nodes to transient invocation results, including nested objec
 
 Verification: focused normalizer/outcome tests passed; full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon` passed (125 tests; debug assembly successful). No device actions were performed for this fix.
 
+## Platform Response Decoding Fix
+
+The gateway now decodes `ExecuteAppFunctionResponse.Success.returnValue` into a bounded transient tree (nested objects, lists, strings, booleans, and numbers) instead of replacing every response with a generic success marker. A returned `todoId` is therefore visible transiently while `HistorySanitizer` persists only list shape/count and bounded summaries.
+
+Verification: full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon` passed (126 tests; debug assembly successful). No device actions were performed for this fix.
+
 ## Approved Query Attempt
 
 Explorer launched and refreshed; the Todo catalog was reached. A filtered `searchTodos` field was visible, but bounded UI navigation returned to a function-detail surface instead of opening the query form. No query dispatch occurred, no history/query outcome was created, and no provider state changed. Therefore no stable ID correlation is claimed.

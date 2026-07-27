@@ -20,6 +20,7 @@ import io.github.ole.funcexplorer.smoke.SmokeGatewayOutcome
 import io.github.ole.funcexplorer.forms.CanonicalArguments
 import io.github.ole.funcexplorer.forms.FormSchema
 import io.github.ole.funcexplorer.invocation.InvocationResultNode
+import io.github.ole.funcexplorer.invocation.InvocationResultNormalizer
 
 interface AppFunctionGateway {
     fun isSupported(): Boolean
@@ -133,7 +134,9 @@ class AndroidXAppFunctionGateway(
             ),
         )) {
             is ExecuteAppFunctionResponse.Success -> AppFunctionExecutionResult.Success(
-                InvocationResultNode.Scalar("success", "status"),
+                InvocationResultNormalizer().normalize(
+                    AppFunctionDataResultDecoder().decode(response.returnValue),
+                ),
             )
             is ExecuteAppFunctionResponse.Error -> AppFunctionExecutionResult.Failure
         }
