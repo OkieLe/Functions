@@ -61,3 +61,7 @@ Current source was built as `explorer-release-unsigned.apk` (input SHA-256 `10d2
 ## Self-Check: PASSED
 
 All modified source/test files and this summary exist; local verification passed.
+
+## Follow-up UI Bug Fix
+
+History and invocation outcome roots now explicitly paint `MaterialTheme.colorScheme.background` via `Surface`, preventing the platform window's dark base theme from showing around Compose content when the system is in light mode. `:explorer:testDebugUnitTest` and `:explorer:assembleDebug` both pass after the fix.
