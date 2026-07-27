@@ -30,6 +30,15 @@ interface HistoryDao {
     @Query("SELECT COUNT(*) FROM history_records")
     suspend fun countRecords(): Int
 
+    @Query("SELECT recordId FROM history_records WHERE status = 'DISPATCHING'")
+    suspend fun dispatchingIds(): List<String>
+
+    @Query("UPDATE history_records SET status = 'UNKNOWN', outcomeCategory = 'TIMEOUT_OR_UNKNOWN' WHERE recordId IN (:recordIds)")
+    suspend fun markUnknown(recordIds: List<String>)
+
+    @Query("UPDATE history_records SET status = :status, outcomeCategory = :category WHERE recordId = :recordId AND status = 'DISPATCHING'")
+    suspend fun completeDispatch(recordId: String, status: String, category: String?): Int
+
     @Query("DELETE FROM history_records WHERE recordId IN (SELECT recordId FROM history_records ORDER BY capturedAtMillis ASC, recordId ASC LIMIT :count)")
     suspend fun deleteOldest(count: Int)
 

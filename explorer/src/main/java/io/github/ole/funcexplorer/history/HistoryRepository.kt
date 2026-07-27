@@ -32,6 +32,11 @@ class HistoryRepository(private val dao: HistoryDao) {
 
     suspend fun clear() = dao.clearRecords()
 
+    suspend fun recoverInterrupted(): Int = HistoryRecovery(dao).recoverInterrupted()
+
+    suspend fun complete(recordId: String, status: String, category: String?): Boolean =
+        dao.completeDispatch(recordId, status, category) == 1
+
     suspend fun enforceRetention(maxRecords: Int) {
         require(maxRecords > 0)
         val excess = dao.countRecords() - maxRecords
