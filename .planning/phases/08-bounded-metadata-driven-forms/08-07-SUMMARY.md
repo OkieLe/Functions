@@ -46,9 +46,28 @@ The generated unsigned bundle was updated and host-validated:
 
 The repository contains the Soong module declaring `certificate: "platform"`, but the local AOSP build tree/toolchain is absent (`aosp/build` is missing). The authorized SSH connection to `ubuntu` timed out on port 22, so the requested `~/latest` lunch/build (`sdk_phone64_arm64-bp4a-userdebug`) could not run. No platform-signed APK was produced and no APK was installed. No emulator or ADB actions were performed.
 
+## Remote AOSP Artifact Build
+
+Retry succeeded on `ubuntu:~/latest`. The staged unsigned prebuilts were copied into the remote bundle, then built with `lunch sdk_phone64_arm64-bp4a-userdebug` and:
+
+```text
+m AppFunctionsExplorer AppFunctionsExplorerSmokeProvider privapp-permissions-funcexplorer.xml
+```
+
+The platform-signed outputs are:
+
+| Signed artifact | SHA-256 | Certificate |
+|---|---|---|
+| `ubuntu:~/latest/out/target/product/emu64a/product/priv-app/AppFunctionsExplorer/AppFunctionsExplorer.apk` | `185d3fd0fdb830b614f1bdaf578632e404fd3e7411402d0207e40defdf28dcdf` | Android platform cert; SHA-256 fingerprint `C8:A2:E9:BC:CF:59:7C:2F:B6:DC:66:BE:E2:93:FC:13:F2:FC:47:EC:77:BC:6B:2B:0D:52:C1:1F:51:19:2A:B8` |
+| `ubuntu:~/latest/out/target/product/emu64a/product/app/AppFunctionsExplorerSmokeProvider/AppFunctionsExplorerSmokeProvider.apk` | `01c761181fbd77d60e76d13ee5b6678e36221370d91b0f189d234734bef9b480` | Same Android platform certificate |
+
+Both outputs contain `META-INF/CERT.RSA` and `META-INF/CERT.SF`. Source binding is the committed horizontal-inset fix `8b6ab88`; the build used the staged unsigned Explorer SHA `c8dfaa76f2c5623c0fc85f0ed7175c06afd71188d1fc5dc214aa1d100c6ab216`.
+
+No installation, emulator, ADB, or device verification was performed.
+
 ## Deployment Checkpoint
 
-Fresh approval is blocked until a platform-signing path is supplied. Do not approve installation of the debug APK as platform evidence. Once the platform-signed artifact exists, request approval naming its absolute path, SHA-256, source commit, package/version, and certificate authority before installation.
+Fresh approval is now required before installation. Do not install the unsigned/debug artifacts. Request approval naming the exact signed Explorer path above, SHA-256, source commit `8b6ab88`, lunch target, package/version, and platform certificate before deployment.
 
 ## Self-Check: PASSED
 
