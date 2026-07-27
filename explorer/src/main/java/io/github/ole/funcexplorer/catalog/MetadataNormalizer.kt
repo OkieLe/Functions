@@ -17,6 +17,11 @@ import androidx.appfunctions.metadata.AppFunctionParcelableTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionReferenceTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionStringTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
+import io.github.ole.funcexplorer.forms.FormFieldKind
+import io.github.ole.funcexplorer.forms.FormFieldSchema
+import io.github.ole.funcexplorer.forms.FormScalarKind
+import io.github.ole.funcexplorer.forms.FormSchema
+import io.github.ole.funcexplorer.forms.UnsupportedSchema
 
 /**
  * The single alpha10 metadata boundary for the catalog domain.
@@ -25,6 +30,28 @@ import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
  * reach repository or presentation state.
  */
 class MetadataNormalizer {
+    /**
+     * Converts parameters into the deliberately closed Phase 8 input boundary.
+     *
+     * Unlike [normalize], this method rejects the complete schema at the first unsupported
+     * path. The UI must never receive a partial form for a contract it cannot serialize.
+     */
+    fun normalizeFormSchema(source: AppFunctionMetadata): FormSchema {
+        val fields = mutableListOf<FormFieldSchema>()
+        source.parameters.forEach { parameter ->
+            when (val result = formField(
+                path = parameter.name,
+                type = parameter.dataType,
+                required = parameter.isRequired,
+                depth = 0,
+            )) {
+                is FormFieldResult.Supported -> fields += result.field
+                is FormFieldResult.Unsupported -> return FormSchema.Unsupported(result.issue)
+            }
+        }
+        return FormSchema.Supported(fields)
+    }
+
     fun normalize(
         source: AppFunctionMetadata,
         applicationLabel: String,
@@ -148,6 +175,92 @@ class MetadataNormalizer {
             else -> emptyList()
         }
         return listOf(row) + children
+    }
+
+    private sealed interface FormFieldResult {
+        data class Supported(val field: FormFieldSchema) : FormFieldResult
+
+        data class Unsupported(val issue: UnsupportedSchema) : FormFieldResult
+    }
+
+    private fun formField(
+        path: String,
+        type: AppFunctionDataTypeMetadata,
+        required: Boolean?,
+        depth: Int,
+    ): FormFieldResult {
+        fun unsupported(reason: String) = FormFieldResult.Unsupported(
+            UnsupportedSchema(path = path, reason = reason),
+        )
+
+        val scalar = when (type) {
+            is AppFunctionBooleanTypeMetadata -> FormScalarKind.BOOLEAN
+            is AppFunctionIntTypeMetadata -> {
+                if (!type.enumValues.isNullOrEmpty()) {
+                    return unsupported("Integer enum inputs are not supported in v2.0 forms")
+                }
+                FormScalarKind.INT
+            }
+            is AppFunctionLongTypeMetadata -> FormScalarKind.LONG
+            is AppFunctionFloatTypeMetadata -> FormScalarKind.FLOAT
+            is AppFunctionDoubleTypeMetadata -> FormScalarKind.DOUBLE
+            is AppFunctionStringTypeMetadata -> null
+            else -> null
+        }
+        if (scalar != null) {
+            return FormFieldResult.Supported(
+                FormFieldSchema(path, FormFieldKind.Scalar(scalar), required, type.isNullable),
+            )
+        }
+        if (type is AppFunctionStringTypeMetadata) {
+            val values = type.enumValues.orEmpty().toList().sorted()
+            return FormFieldResult.Supported(
+                FormFieldSchema(
+                    path = path,
+                    kind = if (values.isEmpty()) {
+                        FormFieldKind.Scalar(FormScalarKind.STRING)
+                    } else {
+                        FormFieldKind.StringEnum(values)
+                    },
+                    required = required,
+                    nullable = type.isNullable,
+                ),
+            )
+        }
+        if (type is AppFunctionObjectTypeMetadata) {
+            if (depth > 0) return unsupported("Nested objects are not supported in v2.0 forms")
+            val children = type.properties.toSortedMap().map { (name, child) ->
+                when (val result = formField(
+                    path = "$path.$name",
+                    type = child,
+                    required = name in type.required,
+                    depth = depth + 1,
+                )) {
+                    is FormFieldResult.Supported -> result.field
+                    is FormFieldResult.Unsupported -> return result
+                }
+            }
+            return FormFieldResult.Supported(
+                FormFieldSchema(
+                    path = path,
+                    kind = FormFieldKind.Object(children),
+                    required = required,
+                    nullable = type.isNullable,
+                ),
+            )
+        }
+        return unsupported(
+            when (type) {
+                is AppFunctionArrayTypeMetadata -> "Array inputs are not supported in v2.0 forms"
+                is AppFunctionReferenceTypeMetadata -> "Reference inputs are not supported in v2.0 forms"
+                is AppFunctionAllOfTypeMetadata -> "AllOf inputs are not supported in v2.0 forms"
+                is AppFunctionOneOfTypeMetadata -> "OneOf inputs are not supported in v2.0 forms"
+                is AppFunctionBytesTypeMetadata -> "Bytes inputs are not supported in v2.0 forms"
+                is AppFunctionParcelableTypeMetadata -> "Parcelable inputs are not supported in v2.0 forms"
+                is AppFunctionUnitTypeMetadata -> "Unit inputs are not supported in v2.0 forms"
+                else -> "Unknown input type is not supported in v2.0 forms"
+            },
+        )
     }
 
     private fun referenceRows(
