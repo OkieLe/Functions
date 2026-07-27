@@ -96,3 +96,16 @@ Clean source provenance, successful local gates, artifact digests, and signing l
 `ReadinessScreen` now preserves Scaffold-provided horizontal insets using `LocalLayoutDirection` and `calculateLeftPadding`/`calculateRightPadding`, matching catalog/detail. The large-font landscape regression test was renamed to cover side-inset safety. `./gradlew :explorer:testDebugUnitTest` passes (98 tests).
 
 This source change post-dates the previously platform-signed APK, so that artifact is no longer bound to the complete inset fix. A new local/AOSP rebuild and separate deployment approval are required before claiming installed readiness evidence.
+
+## Rebuilt Platform-Signed Artifact After Readiness Fix
+
+Using committed source `dc6f1a45480cca2f1b3973233816864ce7b36534` (including the Readiness inset fix), local release builds succeeded and the host AOSP bundle validator passed. Updated unsigned Explorer staging SHA-256: `4a6f9198942dce26d3cd4fb4e46d33324d1b0d37d13ef10ec000916d6d26f824`.
+
+Remote `ubuntu:~/latest` was rebuilt with lunch `sdk_phone64_arm64-bp4a-userdebug`. Fresh platform-signed outputs:
+
+| Artifact | SHA-256 | Platform certificate |
+|---|---|---|
+| `ubuntu:~/latest/out/target/product/emu64a/product/priv-app/AppFunctionsExplorer/AppFunctionsExplorer.apk` | `8634242697ec0006fc997b657c1205bc2d73a8fe672e8768e66ed9323bf85ccc` | Android platform SHA-256 `C8:A2:E9:BC:CF:59:7C:2F:B6:DC:66:BE:E2:93:FC:13:F2:FC:47:EC:77:BC:6B:2B:0D:52:C1:1F:51:19:2A:B8` |
+| `ubuntu:~/latest/out/target/product/emu64a/product/app/AppFunctionsExplorerSmokeProvider/AppFunctionsExplorerSmokeProvider.apk` | `989a9ab9118c4a79bd2eb8228e55cba9760a090b29968045bbb37b68b19219aa` | Same Android platform certificate |
+
+No emulator, ADB, installation, or device verification was performed for this rebuilt artifact.
