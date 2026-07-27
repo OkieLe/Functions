@@ -48,3 +48,9 @@ Summary file created. Local unit authority is recorded separately from all insta
 Approval received: `APPROVE 08-05 TASK 2 SUPPORTED-FORM INSPECTION ON emulator-5554`.
 
 The approved emulator was reachable and Explorer opened. The only discovered FunctionKey was `io.github.ole.funcexplorer.smokeprovider::io.github.ole.funcexplorer.smokeprovider.BaseExplorerSmokeAppFunctionService#proveCrossPackageExecution`. Its installed detail reported `Parameters: Not advertised`; no Open form control or supported scalar/enum/presence surface was present. No fields were edited, no refresh/rotation occurred, and no Review or invocation action was entered. Therefore no supported-form evidence is claimed; the installed APK/catalog must be refreshed by a later approved action before Task 2 can produce evidence.
+
+## Task 3 Installed Inspection Attempt
+
+Approval received: `APPROVE 08-05 TASK 3 BLOCKED-SCHEMA INSPECTION ON emulator-5554`.
+
+The same installed FunctionKey was the only available candidate. Its detail showed `Parameters: Not advertised`, with no form route and no exact unsupported schema path/reason rendered. The detail exposed only `Back`; no `Review`, `Confirm`, or `Execute` action was present. Tapping Back returned to the catalog, which still showed the same single function. Because the installed artifact has no form schema, blocked-schema evidence cannot be claimed; no editing, refresh, rotation, or invocation occurred.
