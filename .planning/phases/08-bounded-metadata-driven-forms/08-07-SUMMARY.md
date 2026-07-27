@@ -69,6 +69,12 @@ No installation, emulator, ADB, or device verification was performed.
 
 Fresh approval is now required before installation. Do not install the unsigned/debug artifacts. Request approval naming the exact signed Explorer path above, SHA-256, source commit `8b6ab88`, lunch target, package/version, and platform certificate before deployment.
 
+## Deployment Checkpoint Result
+
+Approval received for the exact platform-signed Explorer artifact. The remote APK was copied to `/tmp/AppFunctionsExplorer-platform.apk`; its SHA-256 matched `185d3fd0fdb830b614f1bdaf578632e404fd3e7411402d0207e40defdf28dcdf`. `adb -s emulator-5554 install -r` returned `Success`. Package verification returned `package:/data/app/~~IFDoTTWsd3cvH_OYY7BUOA==/io.github.ole.funcexplorer-q2idRj2gzbVgOFe4YY76oA==/base.apk`, with versionCode 1, minSdk 36, targetSdk 36. No refresh, invocation, provider mutation, rotation, or landscape inspection was performed.
+
+Next step requires separate fresh approval for the landscape navigation-bar re-check.
+
 ## Self-Check: PASSED
 
 Clean source provenance, successful local gates, artifact digests, and signing limitations are recorded. Deployment and landscape inspection remain pending.
