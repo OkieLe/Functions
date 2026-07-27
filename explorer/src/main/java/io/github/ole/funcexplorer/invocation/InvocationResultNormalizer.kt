@@ -2,8 +2,8 @@ package io.github.ole.funcexplorer.invocation
 
 /** Bounded, provider-neutral result normalization for Compose and future history consumers. */
 class InvocationResultNormalizer(
-    private val maxDepth: Int = 5,
-    private val maxNodes: Int = 32,
+    private val maxDepth: Int = 10,
+    private val maxNodes: Int = 128,
 ) {
     fun normalize(value: RawInvocationValue): InvocationResultNode {
         var nodes = 0

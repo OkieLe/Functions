@@ -73,3 +73,13 @@ One approved hierarchy dump captured `Invocation result` with paths `result.andr
 ## Post-Depth-Fix Query Attempt
 
 After installing the depth-bound artifact, Explorer remained on Readiness with only `App Functions support` visible; the `Browse functions` action did not become available after one refresh. No query form was opened or dispatched, no history outcome was created, and no provider state changed.
+
+## Approved Todo Diagnostics Check
+
+The Todo package opened to its main `Todo - AI` Upcoming screen. The bounded hierarchy contained Todo rows (`Exploer - New`, `Explorer - Id`, `Explorer - Test`, `Explorer - create`) and dates, but no diagnostics/history/searchTodos labels or terminal invocation status. No navigation beyond launch, invocation, query, or mutation occurred; searchTodos remains unverified.
+
+## Decoder Numeric and Iterable Coverage
+
+Extended `AppFunctionDataResultDecoder` to normalize bounded `Number` variants (including `Int`, `Float`, `Double`, and `Short`), iterable/list containers, and primitive numeric/boolean arrays. Byte arrays and other unsafe values remain explicit unsupported nodes, while depth and node limits are enforced for every container and scalar. Added focused regression tests for numeric variants, iterable decoding, and byte-array rejection.
+
+Full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon` passed (131 tests; debug assembly successful). No device actions were performed.

@@ -56,6 +56,20 @@ class InvocationResultNormalizerTest {
     }
 
     @Test
+    fun preservesStableTodoIdsAcrossMultipleItemsWithinExpandedBudget() {
+        val result = InvocationResultNormalizer().normalize(
+            RawInvocationValue.ListValue(
+                (0 until 6).map { index ->
+                    RawInvocationValue.ObjectValue(
+                        mapOf("todoId" to RawInvocationValue.StringValue("todo_$index")),
+                    )
+                },
+            ),
+        )
+        assertTrue(result.toString().contains("todo_5"))
+    }
+
+    @Test
     fun unwrapsTodoQueryResponseEnvelopeWithinBoundedDepth() {
         val result = InvocationResultNormalizer().normalize(
             RawInvocationValue.ObjectValue(
@@ -80,5 +94,32 @@ class InvocationResultNormalizerTest {
         )
         val rendered = result.toString()
         assertTrue(rendered.contains("todo_123"))
+    }
+
+    @Test
+    fun wrappedTodoIdAtSecondListItemIsNotDepthUnsupported() {
+        val result = InvocationResultNormalizer().normalize(
+            RawInvocationValue.ObjectValue(
+                mapOf(
+                    "androidAppfunctionsReturnValue" to RawInvocationValue.ListValue(
+                        listOf(
+                            RawInvocationValue.ObjectValue(
+                                mapOf(
+                                    "todos" to RawInvocationValue.ListValue(
+                                        listOf(
+                                            RawInvocationValue.ObjectValue(mapOf("todoId" to RawInvocationValue.StringValue("todo_1"))),
+                                            RawInvocationValue.ObjectValue(mapOf("todoId" to RawInvocationValue.StringValue("todo_2"))),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val rendered = result.toString()
+        assertTrue(rendered.contains("todo_2"))
+        assertTrue(!rendered.contains("todos[1].todoId[0]: depth exceeds supported limit"))
     }
 }
