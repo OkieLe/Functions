@@ -36,3 +36,23 @@ data class HistoryArgumentSummaryEntity(
     val type: String,
     val shape: String,
 )
+
+@Entity(
+    tableName = "history_result_summaries",
+    primaryKeys = ["recordId", "ordinal"],
+    foreignKeys = [ForeignKey(
+        entity = HistoryRecordEntity::class,
+        parentColumns = ["recordId"],
+        childColumns = ["recordId"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index(value = ["recordId"])],
+)
+data class HistoryResultSummaryEntity(
+    val recordId: String,
+    val ordinal: Int,
+    val path: String,
+    val kind: String,
+    val type: String?,
+    val shape: String?,
+)

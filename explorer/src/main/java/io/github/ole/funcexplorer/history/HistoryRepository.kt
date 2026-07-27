@@ -11,6 +11,7 @@ data class SanitizedHistoryRecord(
     val status: String,
     val outcomeCategory: String?,
     val arguments: List<HistoryArgumentSummaryEntity> = emptyList(),
+    val results: List<HistoryResultSummaryEntity> = emptyList(),
 )
 
 class HistoryRepository(private val dao: HistoryDao) {
@@ -23,6 +24,7 @@ class HistoryRepository(private val dao: HistoryDao) {
                 value.capturedAtMillis, value.status, value.outcomeCategory,
             ),
             value.arguments,
+            value.results,
         )
     }
 

@@ -18,6 +18,9 @@ interface HistoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertArguments(arguments: List<HistoryArgumentSummaryEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertResults(results: List<HistoryResultSummaryEntity>)
+
     @Query("SELECT * FROM history_argument_summaries WHERE recordId = :recordId ORDER BY ordinal")
     suspend fun arguments(recordId: String): List<HistoryArgumentSummaryEntity>
 
@@ -31,8 +34,13 @@ interface HistoryDao {
     suspend fun deleteOldest(count: Int)
 
     @Transaction
-    suspend fun insertAggregate(record: HistoryRecordEntity, arguments: List<HistoryArgumentSummaryEntity>) {
+    suspend fun insertAggregate(
+        record: HistoryRecordEntity,
+        arguments: List<HistoryArgumentSummaryEntity>,
+        results: List<HistoryResultSummaryEntity> = emptyList(),
+    ) {
         insertRecord(record)
         insertArguments(arguments)
+        insertResults(results)
     }
 }
