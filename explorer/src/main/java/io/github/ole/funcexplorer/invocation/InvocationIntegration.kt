@@ -9,6 +9,9 @@ import io.github.ole.funcexplorer.history.SanitizedHistoryRecord
 import io.github.ole.funcexplorer.platform.AppFunctionExecutionResult
 import io.github.ole.funcexplorer.platform.AppFunctionGateway
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 
 sealed interface InvocationReviewPreparation {
     data class Ready(val request: ReviewedInvocation) : InvocationReviewPreparation
@@ -49,6 +52,7 @@ suspend fun executeAndRecordInvocation(
     schema: FormSchema,
     gateway: AppFunctionGateway,
     history: HistoryRepository,
+    timeoutMillis: Long = DISPATCH_TIMEOUT_MILLIS,
 ): RecordedInvocationOutcome {
     val recordId = UUID.randomUUID().toString()
     history.record(
@@ -63,12 +67,14 @@ suspend fun executeAndRecordInvocation(
         ),
     )
     return try {
-        when (val outcome = gateway.execute(
-            request.functionKey.packageName,
-            request.functionKey.functionId,
-            schema,
-            request.arguments,
-        )) {
+        when (val outcome = withTimeout(timeoutMillis) {
+            gateway.execute(
+                request.functionKey.packageName,
+                request.functionKey.functionId,
+                schema,
+                request.arguments,
+            )
+        }) {
             is AppFunctionExecutionResult.Success -> {
                 history.complete(
                     recordId,
@@ -83,6 +89,11 @@ suspend fun executeAndRecordInvocation(
                 RecordedInvocationOutcome(recordId, failure = InvocationFailureCategory.PROVIDER_ERROR)
             }
         }
+    } catch (_: TimeoutCancellationException) {
+        history.complete(recordId, "UNKNOWN", InvocationFailureCategory.TIMEOUT_OR_UNKNOWN.name)
+        RecordedInvocationOutcome(recordId, failure = InvocationFailureCategory.TIMEOUT_OR_UNKNOWN)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (_: SecurityException) {
         history.complete(recordId, "FAILED", InvocationFailureCategory.PERMISSION_DENIED.name)
         RecordedInvocationOutcome(recordId, failure = InvocationFailureCategory.PERMISSION_DENIED)
@@ -91,3 +102,6 @@ suspend fun executeAndRecordInvocation(
         RecordedInvocationOutcome(recordId, failure = InvocationFailureCategory.PLATFORM_ERROR)
     }
 }
+
+/** Bounds a platform call so interrupted evidence cannot remain DISPATCHING forever. */
+private const val DISPATCH_TIMEOUT_MILLIS = 15_000L

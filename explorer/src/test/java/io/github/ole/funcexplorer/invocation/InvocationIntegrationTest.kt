@@ -14,6 +14,7 @@ import io.github.ole.funcexplorer.platform.AppFunctionExecutionResult
 import io.github.ole.funcexplorer.platform.AppFunctionGateway
 import io.github.ole.funcexplorer.platform.CatalogSearchResult
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import android.content.Context
 import org.robolectric.RuntimeEnvironment
@@ -87,6 +88,28 @@ class InvocationIntegrationTest {
         assertEquals("provider.example", record.packageName)
         assertEquals("text(6 chars)", repository.arguments(record.recordId).single().shape)
         assertEquals("bounded scalar", database.historyDao().results(record.recordId).single().shape)
+        database.close()
+    }
+
+    @Test
+    fun hangingGatewayBecomesTerminalUnknownWithinBound() = runBlocking {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val database = HistoryDatabase.open(context, "timeout-${System.nanoTime()}.db")
+        val repository = HistoryRepository(database.historyDao())
+        val request = ReviewedInvocation(key, CanonicalArguments(emptyList()), AuthorizationToken("confirm"))
+        val gateway = object : AppFunctionGateway {
+            override fun isSupported() = true
+            override suspend fun searchCatalog() = CatalogSearchResult.Success(emptyList())
+            override suspend fun hasTargetMetadata(packageName: String, functionIdentifier: String) = true
+            override suspend fun isTargetEnabled(packageName: String, functionIdentifier: String) = true
+            override suspend fun execute(packageName: String, functionIdentifier: String, schema: FormSchema, arguments: CanonicalArguments): AppFunctionExecutionResult {
+                delay(10_000)
+                return AppFunctionExecutionResult.Failure
+            }
+        }
+        val outcome = executeAndRecordInvocation(request, FormSchema.Supported(emptyList()), gateway, repository, timeoutMillis = 20)
+        assertEquals(InvocationFailureCategory.TIMEOUT_OR_UNKNOWN, outcome.failure)
+        assertEquals("UNKNOWN", repository.observeRecords().first().single().status)
         database.close()
     }
 }

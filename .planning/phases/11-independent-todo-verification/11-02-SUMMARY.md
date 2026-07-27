@@ -60,6 +60,12 @@ Raised the transient decoder/normalizer depth budget to safely unwrap the App Fu
 
 Full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon` passed. No device actions were performed for this fix.
 
+## Dispatch Timeout Fix
+
+Bounded platform dispatch with a documented 15-second timeout. Timeout cancellation completes the existing row as `UNKNOWN` with `TIMEOUT_OR_UNKNOWN`; ordinary coroutine cancellation is rethrown, preserving structured cancellation and no-replay semantics. A hanging-gateway test verifies terminal history and surfaced typed failure.
+
+Focused and full Explorer tests plus `assembleDebug` pass. No device actions were performed.
+
 ## Approved Result-Screen Dump
 
 One approved hierarchy dump captured `Invocation result` with paths `result.androidAppfunctionsReturnValue[0].count` and `.todos`, both rendered as unsupported because the configured depth limit was exceeded. No `todoId` text was visible. No navigation or state mutation occurred.
