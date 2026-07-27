@@ -23,12 +23,12 @@
 
 ### Schemas and Forms
 
-- [ ] **FORM-01**: A developer can enter string, boolean, `Int`, `Long`, `Float`, and `Double` arguments using metadata-derived controls.
-- [ ] **FORM-02**: A developer can select string-enum arguments only from values advertised by the function metadata.
-- [ ] **FORM-03**: A developer can distinguish omitted, explicit-null, and entered values for optional or nullable arguments.
-- [ ] **FORM-04**: A developer can enter one shallow object layer whose fields use supported scalar or enum types.
-- [ ] **FORM-05**: A developer receives local validation for required values, numeric syntax and ranges, finite numbers, enum membership, and serialization bounds before review.
-- [ ] **FORM-06**: A developer can inspect a blocked function's exact unsupported schema path and reason, and cannot execute it.
+- [x] **FORM-01**: A developer can enter string, boolean, `Int`, `Long`, `Float`, and `Double` arguments using metadata-derived controls.
+- [x] **FORM-02**: A developer can select string-enum arguments only from values advertised by the function metadata.
+- [x] **FORM-03**: A developer can distinguish omitted, explicit-null, and entered values for optional or nullable arguments.
+- [x] **FORM-04**: A developer can enter one shallow object layer whose fields use supported scalar or enum types.
+- [x] **FORM-05**: A developer receives local validation for required values, numeric syntax and ranges, finite numbers, enum membership, and serialization bounds before review.
+- [x] **FORM-06**: A developer can inspect a blocked function's exact unsupported schema path and reason, and cannot execute it.
 
 ### Confirmation and Execution
 
@@ -101,12 +101,12 @@
 | DISC-03 | Phase 7 | Complete |
 | DISC-04 | Phase 7 | Complete |
 | DISC-05 | Phase 7 | Complete |
-| FORM-01 | Phase 8 | Pending |
-| FORM-02 | Phase 8 | Pending |
-| FORM-03 | Phase 8 | Pending |
-| FORM-04 | Phase 8 | Pending |
-| FORM-05 | Phase 8 | Pending |
-| FORM-06 | Phase 8 | Pending |
+| FORM-01 | Phase 8 | Complete |
+| FORM-02 | Phase 8 | Complete |
+| FORM-03 | Phase 8 | Complete |
+| FORM-04 | Phase 8 | Complete |
+| FORM-05 | Phase 8 | Complete |
+| FORM-06 | Phase 8 | Complete |
 | EXEC-01 | Phase 9 | Pending |
 | EXEC-02 | Phase 9 | Pending |
 | EXEC-03 | Phase 9 | Pending |
