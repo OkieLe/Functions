@@ -15,7 +15,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 - [x] **Phase 7: Provider-Neutral Function Catalog** - Developers can browse, filter, refresh, and inspect installed App Functions and their current states without provider-specific knowledge. (completed 2026-07-27)
 - [x] **Phase 8: Bounded Metadata-Driven Forms** - Developers can construct validated common-type arguments while unsupported schemas are blocked with exact explanations. (completed 2026-07-27)
 - [x] **Phase 9: Confirmed Single-Flight Invocation** - Every invocation is bound to an immutable reviewed request and produces a structured success or typed failure without duplicate dispatch or automatic retry. (completed 2026-07-27)
-- [ ] **Phase 10: Sanitized Durable History** - Developers can inspect bounded restart-safe invocation evidence without the Explorer persisting or logging raw cross-app payloads.
+- [x] **Phase 10: Sanitized Durable History** - Developers can inspect bounded restart-safe invocation evidence without the Explorer persisting or logging raw cross-app payloads. (completed 2026-07-27)
 - [ ] **Phase 11: Independent Todo Verification** - The finished Explorer proves provider-independent discovery, execution, failure handling, and human-visible correlation against Functions Todo.
 
 ## Phase Details
@@ -172,7 +172,7 @@ Plans:
   4. A developer can browse newest-first history, filter and inspect it, clear it, and observe a bounded retention policy.
   5. Explorer history is excluded from Android backup, and production logs do not contain cross-app request or response payloads.
 
-**Plans**: 10-01 through 10-05 completed locally; 10-06 gap-closure plan adds the missing form-confirmation, dispatcher, and durable-history integration before installed verification.
+**Plans**: 10-01 through 10-06 complete; installed end-to-end and light-mode UAT passed.
 **UI hint**: yes
 
 ### Phase 11: Independent Todo Verification
@@ -199,5 +199,5 @@ Plans:
 | 7. Provider-Neutral Function Catalog | v2.0 | 12/12 | Complete    | 2026-07-27 |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 7/7 | Complete    | 2026-07-27 |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 5/5 | Complete    | 2026-07-27 |
-| 10. Sanitized Durable History | v2.0 | 0/TBD | Not started | - |
+| 10. Sanitized Durable History | v2.0 | 6/6 | Complete | 2026-07-27 |
 | 11. Independent Todo Verification | v2.0 | 0/TBD | Not started | - |
