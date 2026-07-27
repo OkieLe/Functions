@@ -1,5 +1,7 @@
 package io.github.ole.funcexplorer.catalog
 
+import io.github.ole.funcexplorer.forms.FormSchema
+
 data class FunctionKey(
     val packageName: String,
     val functionId: String,
@@ -36,6 +38,7 @@ data class FunctionMetadata(
 data class CatalogFunction(
     val key: FunctionKey,
     val metadata: FunctionMetadata,
+    val formSchema: FormSchema? = null,
 ) {
     val applicationLabel: String
         get() = metadata.applicationLabel

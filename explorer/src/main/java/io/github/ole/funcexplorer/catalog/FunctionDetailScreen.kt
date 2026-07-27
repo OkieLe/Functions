@@ -35,6 +35,7 @@ const val DETAIL_PARAMETERS_TAG = "function_detail_section_parameters"
 const val DETAIL_RESPONSE_TAG = "function_detail_section_response"
 const val DETAIL_SCOPE_TAG = "function_detail_section_scope"
 const val DETAIL_DEPRECATION_TAG = "function_detail_deprecation"
+const val DETAIL_OPEN_FORM_TAG = "function_detail_open_form"
 
 fun parameterRowTag(index: Int): String = "function_detail_parameter_$index"
 
@@ -45,6 +46,7 @@ fun responseRowTag(index: Int): String = "function_detail_response_$index"
 fun FunctionDetailScreen(
     detail: CatalogDetailLookup,
     onBack: () -> Unit,
+    onOpenForm: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val function = (detail as? CatalogDetailLookup.Present)?.function
@@ -68,7 +70,7 @@ fun FunctionDetailScreen(
         if (function == null) {
             NotPresentContent(scaffoldPadding)
         } else {
-            DetailContent(function, scaffoldPadding)
+            DetailContent(function, scaffoldPadding, onOpenForm)
         }
     }
 }
@@ -98,6 +100,7 @@ private fun NotPresentContent(scaffoldPadding: PaddingValues) {
 private fun DetailContent(
     function: CatalogFunction,
     scaffoldPadding: PaddingValues,
+    onOpenForm: () -> Unit,
 ) {
     val metadata = function.metadata
     LazyColumn(
@@ -143,6 +146,10 @@ private fun DetailContent(
                     Text("Not advertised")
                 }
             }
+            TextButton(
+                onClick = onOpenForm,
+                modifier = Modifier.testTag(DETAIL_OPEN_FORM_TAG),
+            ) { Text("Open form") }
         }
         itemsIndexed(
             items = metadata.parameters,

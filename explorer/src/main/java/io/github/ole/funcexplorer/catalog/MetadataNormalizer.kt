@@ -95,6 +95,7 @@ class MetadataNormalizer {
                 deprecation = advertised(source.deprecation?.message),
                 enabled = source.isEnabled,
             ),
+            formSchema = normalizeFormSchema(source),
         )
     }
 

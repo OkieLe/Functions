@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,6 +25,10 @@ import io.github.ole.funcexplorer.platform.ReadinessRepository
 import io.github.ole.funcexplorer.readiness.ExplorerTheme
 import io.github.ole.funcexplorer.readiness.ReadinessScreen
 import io.github.ole.funcexplorer.readiness.ReadinessViewModel
+import io.github.ole.funcexplorer.forms.FormScreen
+import io.github.ole.funcexplorer.forms.FormViewModel
+import io.github.ole.funcexplorer.forms.FormSchema
+import io.github.ole.funcexplorer.forms.UnsupportedSchema
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,7 +71,28 @@ class MainActivity : ComponentActivity() {
                         onBack = {
                             route = CatalogRoute.Catalog
                         },
+                        onOpenForm = {
+                            route = CatalogRoute.Form(currentRoute.functionKey)
+                        },
                     )
+                    is CatalogRoute.Form -> {
+                        val detail = checkNotNull(catalogViewModel).detail(currentRoute.functionKey)
+                        val function = (detail as? io.github.ole.funcexplorer.catalog.CatalogDetailLookup.Present)?.function
+                        val schema = function?.formSchema
+                            ?: FormSchema.Unsupported(
+                                UnsupportedSchema("", "Function metadata is unavailable in the current snapshot"),
+                            )
+                        val formViewModel: FormViewModel = viewModel(
+                            key = "form:${currentRoute.functionKey.packageName}:${currentRoute.functionKey.functionId}",
+                            factory = FormViewModelFactory(schema),
+                        )
+                        FormScreen(
+                            uiState = formViewModel.uiState.collectAsState().value,
+                            onBack = { route = CatalogRoute.Detail(currentRoute.functionKey) },
+                            onSetPresence = formViewModel::setPresence,
+                            onSetRaw = formViewModel::setRaw,
+                        )
+                    }
                 }
             }
         }
@@ -79,6 +105,8 @@ private sealed interface CatalogRoute {
     data object Catalog : CatalogRoute
 
     data class Detail(val functionKey: FunctionKey) : CatalogRoute
+
+    data class Form(val functionKey: FunctionKey) : CatalogRoute
 }
 
 private class ExplorerDependencies(activity: ComponentActivity) {
@@ -121,5 +149,15 @@ private class CatalogViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass.isAssignableFrom(CatalogViewModel::class.java))
         return CatalogViewModel(repository = repository) as T
+    }
+}
+
+private class FormViewModelFactory(
+    private val schema: FormSchema,
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        require(modelClass.isAssignableFrom(FormViewModel::class.java))
+        return FormViewModel(schema) as T
     }
 }
