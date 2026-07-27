@@ -196,7 +196,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 6. Authorized Explorer Foundation | v2.0 | 9/9 | Complete   | 2026-07-24 |
-| 7. Provider-Neutral Function Catalog | v2.0 | 12/12 | Complete   | 2026-07-27 |
+| 7. Provider-Neutral Function Catalog | v2.0 | 12/12 | Complete    | 2026-07-27 |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 0/TBD | Not started | - |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 0/TBD | Not started | - |
 | 10. Sanitized Durable History | v2.0 | 0/TBD | Not started | - |
