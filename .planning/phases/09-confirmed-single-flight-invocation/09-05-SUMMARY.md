@@ -41,3 +41,9 @@ Fresh approval is required before any installed invocation verification. The app
 ## Self-Check: PASSED
 
 Integration source/test files and summary are present; installed authority remains pending.
+
+## Installed Verification Attempt
+
+Approval received: `APPROVE 09-05 INSTALLED CONFIRMED INVOCATION ON emulator-5554`.
+
+The installed APK exposed no Phase 9 review/confirm surface (`Review invocation`, `Confirm`, `Function form`, and execution affordance labels were absent from the UI hierarchy). The artifact is the Phase 8 readiness-fixed build and does not contain the Phase 9 integration code. No FunctionKey was opened, no arguments were reviewed, and no invocation/provider mutation/retry occurred. Installed EXEC evidence remains pending a Phase 9-built APK.
