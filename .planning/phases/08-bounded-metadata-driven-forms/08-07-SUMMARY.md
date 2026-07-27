@@ -109,3 +109,9 @@ Remote `ubuntu:~/latest` was rebuilt with lunch `sdk_phone64_arm64-bp4a-userdebu
 | `ubuntu:~/latest/out/target/product/emu64a/product/app/AppFunctionsExplorerSmokeProvider/AppFunctionsExplorerSmokeProvider.apk` | `989a9ab9118c4a79bd2eb8228e55cba9760a090b29968045bbb37b68b19219aa` | Same Android platform certificate |
 
 No emulator, ADB, installation, or device verification was performed for this rebuilt artifact.
+
+## Readiness-Fixed Deployment Result
+
+Approval received for the exact rebuilt platform APK. Copied to `/tmp/AppFunctionsExplorer-readiness-platform.apk`; local SHA-256 matched `8634242697ec0006fc997b657c1205bc2d73a8fe672e8768e66ed9323bf85ccc`. `adb -s emulator-5554 install -r` returned `Success`. Package identity verified at `package:/data/app/~~ZAhKcC4v9E84lOvxvhmWxA==/io.github.ole.funcexplorer-4LXGQwVAc4JYK0eUlbO_7Q==/base.apk`, versionCode 1, minSdk 36, targetSdk 36. No refresh, rotation, invocation, provider mutation, or UI inspection occurred.
+
+Next step requires fresh approval for Readiness landscape verification only.
