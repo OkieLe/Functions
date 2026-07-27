@@ -49,3 +49,7 @@ Verification: full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebu
 ## Approved Query Attempt
 
 Explorer launched and refreshed; the Todo catalog was reached. A filtered `searchTodos` field was visible, but bounded UI navigation returned to a function-detail surface instead of opening the query form. No query dispatch occurred, no history/query outcome was created, and no provider state changed. Therefore no stable ID correlation is claimed.
+
+## Result-Decoder Query Attempt
+
+After the decoder deployment, bounded navigation did not reach the Explorer catalog; hierarchy text showed the launcher app drawer (`Search apps`, Calendar, Camera, Todo - AI) rather than a function form. No query dispatch, history outcome, stable-ID observation, or provider mutation occurred. No correlation is claimed.
