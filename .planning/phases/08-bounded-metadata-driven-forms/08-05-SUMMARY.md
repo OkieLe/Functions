@@ -42,3 +42,9 @@ The following evidence is intentionally not claimed until separately approved:
 ## Self-Check: PASSED
 
 Summary file created. Local unit authority is recorded separately from all installed claims.
+
+## Task 2 Installed Inspection Attempt
+
+Approval received: `APPROVE 08-05 TASK 2 SUPPORTED-FORM INSPECTION ON emulator-5554`.
+
+The approved emulator was reachable and Explorer opened. The only discovered FunctionKey was `io.github.ole.funcexplorer.smokeprovider::io.github.ole.funcexplorer.smokeprovider.BaseExplorerSmokeAppFunctionService#proveCrossPackageExecution`. Its installed detail reported `Parameters: Not advertised`; no Open form control or supported scalar/enum/presence surface was present. No fields were edited, no refresh/rotation occurred, and no Review or invocation action was entered. Therefore no supported-form evidence is claimed; the installed APK/catalog must be refreshed by a later approved action before Task 2 can produce evidence.
