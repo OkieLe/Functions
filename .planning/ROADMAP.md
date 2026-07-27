@@ -12,7 +12,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 ## Phases
 
 - [x] **Phase 6: Authorized Explorer Foundation** - An independent Explorer can be included and authorized on a generic Android 16 image, diagnose platform gates, and prove a cross-package smoke call. (completed 2026-07-24)
-- [ ] **Phase 7: Provider-Neutral Function Catalog** - Developers can browse, filter, refresh, and inspect installed App Functions and their current states without provider-specific knowledge.
+- [x] **Phase 7: Provider-Neutral Function Catalog** - Developers can browse, filter, refresh, and inspect installed App Functions and their current states without provider-specific knowledge. (completed 2026-07-27)
 - [ ] **Phase 8: Bounded Metadata-Driven Forms** - Developers can construct validated common-type arguments while unsupported schemas are blocked with exact explanations.
 - [ ] **Phase 9: Confirmed Single-Flight Invocation** - Every invocation is bound to an immutable reviewed request and produces a structured success or typed failure without duplicate dispatch or automatic retry.
 - [ ] **Phase 10: Sanitized Durable History** - Developers can inspect bounded restart-safe invocation evidence without the Explorer persisting or logging raw cross-app payloads.
@@ -74,7 +74,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
   3. A developer can inspect a function's identity, descriptions, parameters, response schema, scope, deprecation information, and current enabled state.
   4. The catalog presents distinct loading, empty, permission, visibility, stale-metadata, and platform-error states instead of treating them all as an empty result.
 
-**Plans**: 11/12 plans executed
+**Plans**: 12/12 plans complete
 
 Plans:
 **Wave 1**
@@ -123,7 +123,7 @@ Plans:
 
 **Wave 12** *(blocked on Wave 11 completion)*
 
-- [ ] 07-12-PLAN.md — Verify detail, large-font, and rotation behavior under separate approvals.
+- [x] 07-12-PLAN.md — Verify detail, large-font, and rotation behavior under separate approvals.
 
 **UI hint**: yes
 
@@ -196,7 +196,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 6. Authorized Explorer Foundation | v2.0 | 9/9 | Complete   | 2026-07-24 |
-| 7. Provider-Neutral Function Catalog | v2.0 | 11/12 | In Progress|  |
+| 7. Provider-Neutral Function Catalog | v2.0 | 12/12 | Complete   | 2026-07-27 |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 0/TBD | Not started | - |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 0/TBD | Not started | - |
 | 10. Sanitized Durable History | v2.0 | 0/TBD | Not started | - |
