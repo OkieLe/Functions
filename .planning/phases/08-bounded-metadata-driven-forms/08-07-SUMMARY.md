@@ -75,6 +75,12 @@ Approval received for the exact platform-signed Explorer artifact. The remote AP
 
 Next step requires separate fresh approval for the landscape navigation-bar re-check.
 
+## Landscape Re-check Result
+
+Approval received: `APPROVE 08-07 LANDSCAPE NAVIGATION-BAR RECHECK ON emulator-5554`.
+
+After launching the newly installed package, the UI hierarchy reported `rotation="0"` (portrait), not the approved landscape configuration. Because the bounded action explicitly forbade rotating again or other device interaction, the corrected catalog/detail/form landscape surfaces were not inspected and no landscape evidence is claimed. No refresh, edit, Review/Confirm/Execute, invocation, provider mutation, or rotation occurred during this attempt.
+
 ## Self-Check: PASSED
 
 Clean source provenance, successful local gates, artifact digests, and signing limitations are recorded. Deployment and landscape inspection remain pending.
