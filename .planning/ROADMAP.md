@@ -172,7 +172,7 @@ Plans:
   4. A developer can browse newest-first history, filter and inspect it, clear it, and observe a bounded retention policy.
   5. Explorer history is excluded from Android backup, and production logs do not contain cross-app request or response payloads.
 
-**Plans**: TBD
+**Plans**: 10-01 through 10-05 completed locally; 10-06 gap-closure plan adds the missing form-confirmation, dispatcher, and durable-history integration before installed verification.
 **UI hint**: yes
 
 ### Phase 11: Independent Todo Verification
