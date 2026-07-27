@@ -32,12 +32,12 @@
 
 ### Confirmation and Execution
 
-- [ ] **EXEC-01**: A developer must review the exact target package, function, and canonical arguments before every invocation.
-- [ ] **EXEC-02**: A developer is required to review again if fresh metadata or enabled-state validation shows that the function contract changed.
-- [ ] **EXEC-03**: The invocation executes only the immutable target and canonical arguments that the developer confirmed.
-- [ ] **EXEC-04**: A developer cannot start duplicate or concurrent invocations from repeated taps or restored UI state.
-- [ ] **EXEC-05**: A developer can inspect structured success values, including explicit unsupported or truncated result nodes.
-- [ ] **EXEC-06**: A developer sees typed failure categories, and the Explorer never automatically retries an uncertain invocation.
+- [x] **EXEC-01**: A developer must review the exact target package, function, and canonical arguments before every invocation.
+- [x] **EXEC-02**: A developer is required to review again if fresh metadata or enabled-state validation shows that the function contract changed.
+- [x] **EXEC-03**: The invocation executes only the immutable target and canonical arguments that the developer confirmed.
+- [x] **EXEC-04**: A developer cannot start duplicate or concurrent invocations from repeated taps or restored UI state.
+- [x] **EXEC-05**: A developer can inspect structured success values, including explicit unsupported or truncated result nodes.
+- [x] **EXEC-06**: A developer sees typed failure categories, and the Explorer never automatically retries an uncertain invocation.
 
 ### History and Privacy
 
@@ -107,12 +107,12 @@
 | FORM-04 | Phase 8 | Complete |
 | FORM-05 | Phase 8 | Complete |
 | FORM-06 | Phase 8 | Complete |
-| EXEC-01 | Phase 9 | Pending |
-| EXEC-02 | Phase 9 | Pending |
-| EXEC-03 | Phase 9 | Pending |
-| EXEC-04 | Phase 9 | Pending |
-| EXEC-05 | Phase 9 | Pending |
-| EXEC-06 | Phase 9 | Pending |
+| EXEC-01 | Phase 9 | Complete |
+| EXEC-02 | Phase 9 | Complete |
+| EXEC-03 | Phase 9 | Complete |
+| EXEC-04 | Phase 9 | Complete |
+| EXEC-05 | Phase 9 | Complete |
+| EXEC-06 | Phase 9 | Complete |
 | HIST-01 | Phase 10 | Pending |
 | HIST-02 | Phase 10 | Pending |
 | HIST-03 | Phase 10 | Pending |

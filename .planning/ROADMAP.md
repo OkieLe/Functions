@@ -14,7 +14,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 - [x] **Phase 6: Authorized Explorer Foundation** - An independent Explorer can be included and authorized on a generic Android 16 image, diagnose platform gates, and prove a cross-package smoke call. (completed 2026-07-24)
 - [x] **Phase 7: Provider-Neutral Function Catalog** - Developers can browse, filter, refresh, and inspect installed App Functions and their current states without provider-specific knowledge. (completed 2026-07-27)
 - [x] **Phase 8: Bounded Metadata-Driven Forms** - Developers can construct validated common-type arguments while unsupported schemas are blocked with exact explanations. (completed 2026-07-27)
-- [ ] **Phase 9: Confirmed Single-Flight Invocation** - Every invocation is bound to an immutable reviewed request and produces a structured success or typed failure without duplicate dispatch or automatic retry.
+- [x] **Phase 9: Confirmed Single-Flight Invocation** - Every invocation is bound to an immutable reviewed request and produces a structured success or typed failure without duplicate dispatch or automatic retry. (completed 2026-07-27)
 - [ ] **Phase 10: Sanitized Durable History** - Developers can inspect bounded restart-safe invocation evidence without the Explorer persisting or logging raw cross-app payloads.
 - [ ] **Phase 11: Independent Todo Verification** - The finished Explorer proves provider-independent discovery, execution, failure handling, and human-visible correlation against Functions Todo.
 
@@ -198,6 +198,6 @@ Plans:
 | 6. Authorized Explorer Foundation | v2.0 | 9/9 | Complete   | 2026-07-24 |
 | 7. Provider-Neutral Function Catalog | v2.0 | 12/12 | Complete    | 2026-07-27 |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 7/7 | Complete    | 2026-07-27 |
-| 9. Confirmed Single-Flight Invocation | v2.0 | 0/TBD | Not started | - |
+| 9. Confirmed Single-Flight Invocation | v2.0 | 5/5 | Complete    | 2026-07-27 |
 | 10. Sanitized Durable History | v2.0 | 0/TBD | Not started | - |
 | 11. Independent Todo Verification | v2.0 | 0/TBD | Not started | - |
