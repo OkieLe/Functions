@@ -69,3 +69,7 @@ History and invocation outcome roots now explicitly paint `MaterialTheme.colorSc
 ## Approved Light-Mode Deployment
 
 Unsigned release input SHA-256: `a342144aac8ddc4e5687af1d04950b0fb16459747aef64835f2a82c6dd2bb2b1`. Remote `sdk_phone64_arm64-bp4a-userdebug` / `m AppFunctionsExplorer` completed successfully. Platform-signed APK SHA-256: `0e6d10d392c9b2ed54e8b79222a6a164819ababd265ab0553edc84fe542379aa`; `adb -s emulator-5554 install -r` returned `Success`. No UI verification, invocation, or provider mutation was performed after installation.
+
+## Manual Light-Mode Verification
+
+The user manually verified the newly installed APK in system light mode. Invocation history and invocation result both rendered with the expected light styling. Result: PASS.
