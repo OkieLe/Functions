@@ -66,3 +66,9 @@ No emulator, ADB, installation, or device verification performed for this artifa
 Approval received for the exact platform-signed artifact. Copied to `/tmp/AppFunctionsExplorer-phase9-platform.apk`; SHA-256 matched `6ed853ad93112530473007b01e4f4c9091ffdcd449cfc11ef1e2e8fda3c4c804`. `adb -s emulator-5554 install -r` returned `Success`. Package identity verified at `package:/data/app/~~s3G7DDNFlMJqGwulUJT9xw==/io.github.ole.funcexplorer-_TcCXpgjz51oOAakAfW7BQ==/base.apk`, versionCode 1, minSdk 36, targetSdk 36. No refresh, invocation, provider mutation, rotation, or UI inspection performed.
 
 Fresh approval is required before inspecting the installed Phase 9 review/confirm flow.
+
+## Installed Review Flow Inspection
+
+Approval received: `APPROVE 09-05 INSPECT INSTALLED PHASE9 REVIEW FLOW ON emulator-5554`.
+
+The installed Phase 9 APK launched to the Readiness root. Its UI hierarchy exposed package/API identity and `App Functions support`, but no Browse-functions/catalog control, FunctionKey, Function form, `Review invocation`, canonical argument summary, revalidation status, or Confirm control. Per scope, no refresh or other state-changing interaction was attempted. No confirmation or invocation occurred; actual single-invocation evidence remains blocked until the installed readiness flow exposes a supported target.
