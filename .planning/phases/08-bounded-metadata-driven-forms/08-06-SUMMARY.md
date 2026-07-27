@@ -41,4 +41,14 @@ Fresh approval is required for one installed landscape navigation-bar re-check o
 
 ## Self-Check: PASSED
 
-Production and regression-test files exist; local unit verification passed. Installed authority remains pending the blocking-human checkpoint.
+Production and regression-test files exist; local unit verification passed.
+
+## Installed Landscape Re-check
+
+Approval received: `APPROVE 08-06 LANDSCAPE NAVIGATION-BAR RE-CHECK ON emulator-5554`.
+
+The emulator was already in landscape (`uiautomator` rotation `1`) with a right-side navigation bar occupying x=2298..2424. Catalog toolbar controls stayed left of the bar; however, the only installed function row had bounds x=42..2382 and extended 84 px beneath the navigation-bar region. Detail Back remained reachable at x=11..187, and the detail exposed no form/validation/blocked surface. This confirms the installed APK still exhibits the side-inset gap; the source fix is not yet installed. No refresh, edits, Review, Confirm, Execute, invocation, provider mutation, or further rotation occurred.
+
+## Self-Check: PASSED
+
+Production and regression-test files exist; local unit verification passed. Installed evidence records the remaining stale-APK clipping.
