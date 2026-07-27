@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="database" path="explorer-history.db" />
+    <exclude domain="database" path="explorer-history.db-shm" />
+    <exclude domain="database" path="explorer-history.db-wal" />
+</full-backup-content>

@@ -29,6 +29,8 @@ import io.github.ole.funcexplorer.forms.FunctionInputScreen
 import io.github.ole.funcexplorer.forms.FormViewModel
 import io.github.ole.funcexplorer.forms.FormSchema
 import io.github.ole.funcexplorer.forms.UnsupportedSchema
+import io.github.ole.funcexplorer.history.HistoryRepository
+import io.github.ole.funcexplorer.history.HistoryDestination
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +56,7 @@ class MainActivity : ComponentActivity() {
                             )[CatalogViewModel::class.java]
                             route = CatalogRoute.Catalog
                         },
+                        onOpenHistory = { route = CatalogRoute.History },
                     )
                     CatalogRoute.Catalog -> {
                         BackHandler {
@@ -93,6 +96,10 @@ class MainActivity : ComponentActivity() {
                             onSetRaw = formViewModel::setRaw,
                         )
                     }
+                    CatalogRoute.History -> {
+                        BackHandler { route = CatalogRoute.Readiness }
+                        HistoryDestination(repository = dependencies.historyRepository)
+                    }
                 }
             }
         }
@@ -107,6 +114,8 @@ private sealed interface CatalogRoute {
     data class Detail(val functionKey: FunctionKey) : CatalogRoute
 
     data class Input(val functionKey: FunctionKey) : CatalogRoute
+
+    data object History : CatalogRoute
 }
 
 private class ExplorerDependencies(activity: ComponentActivity) {
@@ -122,6 +131,7 @@ private class ExplorerDependencies(activity: ComponentActivity) {
         applicationIdentityGateway = PackageManagerApplicationIdentityGateway(appContext),
         appFunctionGateway = appFunctionGateway,
     )
+    val historyRepository = HistoryRepository.open(appContext)
 }
 
 private class ReadinessViewModelFactory(

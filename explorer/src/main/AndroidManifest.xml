@@ -12,7 +12,9 @@
         android:icon="@drawable/ic_app_functions_explorer"
         android:label="@string/app_name"
         android:roundIcon="@drawable/ic_app_functions_explorer"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"

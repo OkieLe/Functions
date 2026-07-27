@@ -46,6 +46,7 @@ import io.github.ole.funcexplorer.smoke.SmokeState
 const val READINESS_LIST_TAG = "readiness_list"
 const val READINESS_CARD_TAG = "readiness_card"
 const val BROWSE_FUNCTIONS_TAG = "browse_functions"
+const val HISTORY_BUTTON_TAG = "history_button"
 const val SMOKE_REVIEW_TAG = "smoke_review"
 const val SMOKE_REVIEW_PANEL_TAG = "smoke_review_panel"
 const val SMOKE_AUTHORIZE_TAG = "smoke_authorize"
@@ -60,12 +61,14 @@ fun copyTag(id: ReadinessCardId): String = "copy_readiness_${id.name}"
 fun ReadinessScreen(
     viewModel: ReadinessViewModel,
     onBrowseFunctions: () -> Unit,
+    onOpenHistory: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ReadinessScreen(
         uiState = uiState,
         onRefresh = viewModel::refresh,
         onBrowseFunctions = onBrowseFunctions,
+        onOpenHistory = onOpenHistory,
         onOpenSmokeReview = viewModel::openSmokeReview,
         onAuthorizeSmoke = viewModel::authorizeSmoke,
         onResetSmoke = viewModel::resetSmokeToReady,
@@ -81,6 +84,7 @@ fun ReadinessScreen(
     onOpenSmokeReview: () -> Unit,
     onAuthorizeSmoke: () -> Unit,
     onResetSmoke: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -150,6 +154,12 @@ fun ReadinessScreen(
                     ) {
                         Text("Browse functions")
                     }
+                }
+                item(key = "history") {
+                    TextButton(
+                        onClick = onOpenHistory,
+                        modifier = Modifier.fillMaxWidth().testTag(HISTORY_BUTTON_TAG),
+                    ) { Text("Invocation history") }
                 }
             }
             when (val smokeState = uiState.smokeState) {
