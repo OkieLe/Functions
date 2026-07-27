@@ -55,6 +55,8 @@ Approval text required before any device action:
 
 Blocked before invocation. `adb devices` observed `emulator-5554 device`; the following package-state inspection was interrupted before producing output. No invocation, restart, clear, retention mutation, or provider state mutation occurred. Consequently, no history id, installed status/category, or installed UI evidence is claimed.
 
+Retry approval status: package inspection eventually returned `io.github.ole.funcexplorer` and `io.github.ole.funcexplorer.smokeprovider`, but exceeded the bounded command window and was terminated. No invocation was started; no installed history evidence is claimed.
+
 ## Self-Check: PASSED
 
 All local/source files and verification artifacts listed above exist.
