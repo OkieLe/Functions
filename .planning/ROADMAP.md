@@ -140,7 +140,7 @@ Plans:
   4. Invalid required values, numeric syntax or ranges, non-finite numbers, enum values, and serialization bounds are rejected locally before review.
   5. A function outside the supported schema boundary shows the exact unsupported path and reason and offers no route to execution.
 
-**Plans**: TBD
+**Plans**: 7/7 plans complete
 **UI hint**: yes
 
 ### Phase 9: Confirmed Single-Flight Invocation
@@ -156,7 +156,7 @@ Plans:
   4. A successful call displays a structured result whose unsupported or bounded-away nodes are explicitly marked as unsupported or truncated.
   5. A failed or uncertain call displays a typed category and is never retried automatically.
 
-**Plans**: TBD
+**Plans**: 5/5 plans complete
 **UI hint**: yes
 
 ### Phase 10: Sanitized Durable History
@@ -186,7 +186,7 @@ Plans:
   2. A developer can complete the form-to-confirmation flow for a successful Todo mutation, a Todo query, and a provider-generated typed failure.
   3. A developer can correlate each Explorer outcome and sanitized history record with visible Functions Todo state and the provider's invocation history.
 
-**Plans**: TBD
+**Plans**: 4 plans
 **UI hint**: yes
 
 ## Progress
@@ -200,4 +200,4 @@ Plans:
 | 8. Bounded Metadata-Driven Forms | v2.0 | 7/7 | Complete    | 2026-07-27 |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 5/5 | Complete    | 2026-07-27 |
 | 10. Sanitized Durable History | v2.0 | 6/6 | Complete | 2026-07-27 |
-| 11. Independent Todo Verification | v2.0 | 0/TBD | Not started | - |
+| 11. Independent Todo Verification | v2.0 | 0/4 | Planned | - |
