@@ -81,6 +81,12 @@ Approval received: `APPROVE 08-07 LANDSCAPE NAVIGATION-BAR RECHECK ON emulator-5
 
 After launching the newly installed package, the UI hierarchy reported `rotation="0"` (portrait), not the approved landscape configuration. Because the bounded action explicitly forbade rotating again or other device interaction, the corrected catalog/detail/form landscape surfaces were not inspected and no landscape evidence is claimed. No refresh, edit, Review/Confirm/Execute, invocation, provider mutation, or rotation occurred during this attempt.
 
+## Approved Rotate-Once Landscape Re-check
+
+Approval received: `APPROVE 08-07 ROTATE ONCE THEN LANDSCAPE RECHECK ON emulator-5554`.
+
+The emulator was rotated once to landscape (`uiautomator` rotation `1`); the right navigation bar occupied x=2298..2424. The deployed Explorer readiness surface was reachable and its toolbar Refresh control ended at x=2255, clear of the bar. However, this fresh installed state exposed only readiness cards (`App Functions support: Local probe passed`) and no Browse-functions/catalog navigation control, so catalog/detail/form final-row, validation/blocked, and Back evidence could not be collected without additional state-changing interaction. No refresh, edit, Review/Confirm/Execute, invocation, provider mutation, or second rotation occurred.
+
 ## Self-Check: PASSED
 
 Clean source provenance, successful local gates, artifact digests, and signing limitations are recorded. Deployment and landscape inspection remain pending.
