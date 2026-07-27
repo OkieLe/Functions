@@ -90,3 +90,9 @@ The emulator was rotated once to landscape (`uiautomator` rotation `1`); the rig
 ## Self-Check: PASSED
 
 Clean source provenance, successful local gates, artifact digests, and signing limitations are recorded. Deployment and landscape inspection remain pending.
+
+## Readiness Inset Gap Closure
+
+`ReadinessScreen` now preserves Scaffold-provided horizontal insets using `LocalLayoutDirection` and `calculateLeftPadding`/`calculateRightPadding`, matching catalog/detail. The large-font landscape regression test was renamed to cover side-inset safety. `./gradlew :explorer:testDebugUnitTest` passes (98 tests).
+
+This source change post-dates the previously platform-signed APK, so that artifact is no longer bound to the complete inset fix. A new local/AOSP rebuild and separate deployment approval are required before claiming installed readiness evidence.

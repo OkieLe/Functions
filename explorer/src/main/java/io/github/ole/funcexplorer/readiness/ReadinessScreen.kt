@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.contentDescription
@@ -96,14 +97,15 @@ fun ReadinessScreen(
             )
         },
     ) { scaffoldPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag(READINESS_LIST_TAG),
             contentPadding = PaddingValues(
-                start = 16.dp,
+                start = scaffoldPadding.calculateLeftPadding(layoutDirection) + 16.dp,
                 top = scaffoldPadding.calculateTopPadding() + 12.dp,
-                end = 16.dp,
+                end = scaffoldPadding.calculateRightPadding(layoutDirection) + 16.dp,
                 bottom = scaffoldPadding.calculateBottomPadding() + 24.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),

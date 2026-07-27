@@ -126,7 +126,7 @@ class ReadinessScreenTest {
     }
 
     @Test
-    fun statusSemanticsAndLargeFontKeepLastCardReachableByScrolling() {
+    fun statusSemanticsAndLargeFontKeepLastCardReachableByScrollingWithSideInset() {
         val state = state("filtered")
         composeRule.setContent {
             val density = LocalDensity.current
