@@ -1,8 +1,8 @@
 package io.github.ole.funcexplorer.forms
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class FormViewModelTest {
     @Test
@@ -19,12 +19,12 @@ class FormViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(listOf("title", "done"), schema.fields.map(FormFieldSchema::path))
         assertEquals(ArgumentPresence.Entered("Ship"), state.draft.presence("title"))
-        assertIs<FormValidationResult.Valid>(state.validation)
+        assertTrue(state.validation is FormValidationResult.Valid)
     }
 
     @Test
     fun unsupportedSchemaRemainsBlocked() {
         val viewModel = FormViewModel(FormSchema.Unsupported(UnsupportedSchema("items", "arrays are not supported")))
-        assertIs<FormValidationResult.Unsupported>(viewModel.uiState.value.validation)
+        assertTrue(viewModel.uiState.value.validation is FormValidationResult.Unsupported)
     }
 }

@@ -1,10 +1,10 @@
 package io.github.ole.funcexplorer.forms
 
-import androidx.compose.ui.test.assertExists
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import io.github.ole.funcexplorer.readiness.ExplorerTheme
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +29,7 @@ class FormScreenTest {
         )
         composeRule.setContent {
             ExplorerTheme {
-                FormScreen(
+                FunctionInputScreen(
                     uiState = FormUiState(schema),
                     onBack = {},
                     onSetPresence = { _, _ -> },
@@ -40,6 +40,8 @@ class FormScreenTest {
         composeRule.onNodeWithTag(FORM_LIST_TAG).assertExists()
         composeRule.onNodeWithTag(formFieldTag("title")).assertExists()
         composeRule.onNodeWithTag(formFieldTag("done")).assertExists()
+        composeRule.onNodeWithTag(FORM_LIST_TAG)
+            .performScrollToNode(hasTestTag(formFieldTag("status")))
         composeRule.onNodeWithTag(formFieldTag("status")).assertExists()
         composeRule.onNodeWithText("open").assertDoesNotExist()
     }
@@ -49,12 +51,12 @@ class FormScreenTest {
         val schema = FormSchema.Unsupported(UnsupportedSchema("items", "arrays are not supported"))
         composeRule.setContent {
             ExplorerTheme {
-                FormScreen(FormUiState(schema), {}, { _, _ -> }, { _, _ -> })
+                FunctionInputScreen(FormUiState(schema), {}, { _, _ -> }, { _, _ -> })
             }
         }
         composeRule.onNodeWithTag(FORM_BLOCKED_TAG).assertExists()
-        composeRule.onNodeWithText("items").assertExists()
-        composeRule.onNodeWithText("arrays are not supported").assertExists()
+        composeRule.onNodeWithText("Path: items").assertExists()
+        composeRule.onNodeWithText("Reason: arrays are not supported").assertExists()
         composeRule.onNodeWithText("Execute").assertDoesNotExist()
     }
 }

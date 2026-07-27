@@ -39,7 +39,7 @@ fun formFieldTag(path: String): String = "form_field_${path.replace(Regex("[^A-Z
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun FormScreen(
+fun FunctionInputScreen(
     uiState: FormUiState,
     onBack: () -> Unit,
     onSetPresence: (String, ArgumentPresence) -> Unit,

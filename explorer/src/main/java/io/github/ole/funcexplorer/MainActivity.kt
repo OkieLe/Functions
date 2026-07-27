@@ -25,7 +25,7 @@ import io.github.ole.funcexplorer.platform.ReadinessRepository
 import io.github.ole.funcexplorer.readiness.ExplorerTheme
 import io.github.ole.funcexplorer.readiness.ReadinessScreen
 import io.github.ole.funcexplorer.readiness.ReadinessViewModel
-import io.github.ole.funcexplorer.forms.FormScreen
+import io.github.ole.funcexplorer.forms.FunctionInputScreen
 import io.github.ole.funcexplorer.forms.FormViewModel
 import io.github.ole.funcexplorer.forms.FormSchema
 import io.github.ole.funcexplorer.forms.UnsupportedSchema
@@ -72,10 +72,10 @@ class MainActivity : ComponentActivity() {
                             route = CatalogRoute.Catalog
                         },
                         onOpenForm = {
-                            route = CatalogRoute.Form(currentRoute.functionKey)
+                            route = CatalogRoute.Input(currentRoute.functionKey)
                         },
                     )
-                    is CatalogRoute.Form -> {
+                    is CatalogRoute.Input -> {
                         val detail = checkNotNull(catalogViewModel).detail(currentRoute.functionKey)
                         val function = (detail as? io.github.ole.funcexplorer.catalog.CatalogDetailLookup.Present)?.function
                         val schema = function?.formSchema
@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
                             key = "form:${currentRoute.functionKey.packageName}:${currentRoute.functionKey.functionId}",
                             factory = FormViewModelFactory(schema),
                         )
-                        FormScreen(
+                        FunctionInputScreen(
                             uiState = formViewModel.uiState.collectAsState().value,
                             onBack = { route = CatalogRoute.Detail(currentRoute.functionKey) },
                             onSetPresence = formViewModel::setPresence,
@@ -106,7 +106,7 @@ private sealed interface CatalogRoute {
 
     data class Detail(val functionKey: FunctionKey) : CatalogRoute
 
-    data class Form(val functionKey: FunctionKey) : CatalogRoute
+    data class Input(val functionKey: FunctionKey) : CatalogRoute
 }
 
 private class ExplorerDependencies(activity: ComponentActivity) {
