@@ -1,0 +1,38 @@
+package io.github.ole.funcexplorer.history
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface HistoryDao {
+    @Query("SELECT * FROM history_records ORDER BY capturedAtMillis DESC, recordId DESC")
+    fun observeRecords(): Flow<List<HistoryRecordEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRecord(record: HistoryRecordEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertArguments(arguments: List<HistoryArgumentSummaryEntity>)
+
+    @Query("SELECT * FROM history_argument_summaries WHERE recordId = :recordId ORDER BY ordinal")
+    suspend fun arguments(recordId: String): List<HistoryArgumentSummaryEntity>
+
+    @Query("DELETE FROM history_records")
+    suspend fun clearRecords()
+
+    @Query("SELECT COUNT(*) FROM history_records")
+    suspend fun countRecords(): Int
+
+    @Query("DELETE FROM history_records WHERE recordId IN (SELECT recordId FROM history_records ORDER BY capturedAtMillis ASC, recordId ASC LIMIT :count)")
+    suspend fun deleteOldest(count: Int)
+
+    @Transaction
+    suspend fun insertAggregate(record: HistoryRecordEntity, arguments: List<HistoryArgumentSummaryEntity>) {
+        insertRecord(record)
+        insertArguments(arguments)
+    }
+}
