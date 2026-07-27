@@ -63,3 +63,7 @@ Full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon`
 ## Approved Result-Screen Dump
 
 One approved hierarchy dump captured `Invocation result` with paths `result.androidAppfunctionsReturnValue[0].count` and `.todos`, both rendered as unsupported because the configured depth limit was exceeded. No `todoId` text was visible. No navigation or state mutation occurred.
+
+## Post-Depth-Fix Query Attempt
+
+After installing the depth-bound artifact, Explorer remained on Readiness with only `App Functions support` visible; the `Browse functions` action did not become available after one refresh. No query form was opened or dispatched, no history outcome was created, and no provider state changed.
