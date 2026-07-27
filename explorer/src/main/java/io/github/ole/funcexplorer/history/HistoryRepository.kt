@@ -34,8 +34,16 @@ class HistoryRepository(private val dao: HistoryDao) {
 
     suspend fun recoverInterrupted(): Int = HistoryRecovery(dao).recoverInterrupted()
 
-    suspend fun complete(recordId: String, status: String, category: String?): Boolean =
-        dao.completeDispatch(recordId, status, category) == 1
+    suspend fun complete(
+        recordId: String,
+        status: String,
+        category: String?,
+        results: List<HistoryResultSummaryEntity> = emptyList(),
+    ): Boolean {
+        val updated = dao.completeDispatch(recordId, status, category) == 1
+        if (updated && results.isNotEmpty()) dao.insertResults(results)
+        return updated
+    }
 
     suspend fun enforceRetention(maxRecords: Int) {
         require(maxRecords > 0)

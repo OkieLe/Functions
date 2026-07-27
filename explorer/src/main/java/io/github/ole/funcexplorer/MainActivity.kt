@@ -10,6 +10,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,6 +33,14 @@ import io.github.ole.funcexplorer.forms.FormSchema
 import io.github.ole.funcexplorer.forms.UnsupportedSchema
 import io.github.ole.funcexplorer.history.HistoryRepository
 import io.github.ole.funcexplorer.history.HistoryDestination
+import io.github.ole.funcexplorer.invocation.InvocationReviewScreen
+import io.github.ole.funcexplorer.invocation.InvocationReviewPreparation
+import io.github.ole.funcexplorer.invocation.InvocationFailureCategory
+import io.github.ole.funcexplorer.invocation.InvocationResultNode
+import io.github.ole.funcexplorer.invocation.RecordedInvocationOutcome
+import io.github.ole.funcexplorer.invocation.executeAndRecordInvocation
+import io.github.ole.funcexplorer.invocation.prepareInvocationReview
+import io.github.ole.funcexplorer.invocation.InvocationOutcomeScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,8 +53,11 @@ class MainActivity : ComponentActivity() {
             val readinessViewModel: ReadinessViewModel = viewModel(
                 factory = readinessFactory,
             )
-            var route by remember { mutableStateOf<CatalogRoute>(CatalogRoute.Readiness) }
             var catalogViewModel by remember { mutableStateOf<CatalogViewModel?>(null) }
+            var route by remember { mutableStateOf<CatalogRoute>(CatalogRoute.Readiness) }
+            var reviewedRequest by remember { mutableStateOf<io.github.ole.funcexplorer.invocation.ReviewedInvocation?>(null) }
+            var invocationOutcome by remember { mutableStateOf<RecordedInvocationOutcome?>(null) }
+            val scope = rememberCoroutineScope()
             ExplorerTheme {
                 when (val currentRoute = route) {
                     CatalogRoute.Readiness -> ReadinessScreen(
@@ -94,7 +107,38 @@ class MainActivity : ComponentActivity() {
                             onBack = { route = CatalogRoute.Detail(currentRoute.functionKey) },
                             onSetPresence = formViewModel::setPresence,
                             onSetRaw = formViewModel::setRaw,
+                            onOpenReview = {
+                                when (val preparation = prepareInvocationReview(currentRoute.functionKey, formViewModel.uiState.value.validation, "")) {
+                                    is InvocationReviewPreparation.Ready -> { reviewedRequest = preparation.request; route = CatalogRoute.Review }
+                                    is InvocationReviewPreparation.Blocked -> Unit
+                                }
+                            },
                         )
+                    }
+                    CatalogRoute.Review -> {
+                        val request = checkNotNull(reviewedRequest)
+                        val detail = checkNotNull(catalogViewModel).detail(request.functionKey)
+                        val function = (detail as? io.github.ole.funcexplorer.catalog.CatalogDetailLookup.Present)?.function
+                        InvocationReviewScreen(
+                            request = request,
+                            onBack = { route = CatalogRoute.Input(request.functionKey) },
+                            onConfirm = {
+                                scope.launch {
+                                    invocationOutcome = executeAndRecordInvocation(
+                                        request = request,
+                                        schema = function?.formSchema ?: FormSchema.Unsupported(UnsupportedSchema("", "Unavailable")),
+                                        gateway = dependencies.appFunctionGateway,
+                                        history = dependencies.historyRepository,
+                                    )
+                                    route = CatalogRoute.Outcome
+                                }
+                            },
+                        )
+                    }
+                    CatalogRoute.Outcome -> {
+                        BackHandler { route = CatalogRoute.Readiness }
+                        val outcome = checkNotNull(invocationOutcome)
+                        InvocationOutcomeScreen(outcome.result, outcome.failure)
                     }
                     CatalogRoute.History -> {
                         BackHandler { route = CatalogRoute.Readiness }
@@ -116,6 +160,10 @@ private sealed interface CatalogRoute {
     data class Input(val functionKey: FunctionKey) : CatalogRoute
 
     data object History : CatalogRoute
+
+    data object Review : CatalogRoute
+
+    data object Outcome : CatalogRoute
 }
 
 private class ExplorerDependencies(activity: ComponentActivity) {

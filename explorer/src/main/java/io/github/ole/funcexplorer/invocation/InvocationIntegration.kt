@@ -2,6 +2,13 @@ package io.github.ole.funcexplorer.invocation
 
 import io.github.ole.funcexplorer.catalog.FunctionKey
 import io.github.ole.funcexplorer.forms.FormValidationResult
+import io.github.ole.funcexplorer.forms.FormSchema
+import io.github.ole.funcexplorer.history.HistoryRepository
+import io.github.ole.funcexplorer.history.HistorySanitizer
+import io.github.ole.funcexplorer.history.SanitizedHistoryRecord
+import io.github.ole.funcexplorer.platform.AppFunctionExecutionResult
+import io.github.ole.funcexplorer.platform.AppFunctionGateway
+import java.util.UUID
 
 sealed interface InvocationReviewPreparation {
     data class Ready(val request: ReviewedInvocation) : InvocationReviewPreparation
@@ -29,4 +36,58 @@ fun prepareInvocationReview(
     is FormValidationResult.Unsupported -> InvocationReviewPreparation.Blocked(
         "Unsupported schema at ${validation.issue.path}: ${validation.issue.reason}",
     )
+}
+
+data class RecordedInvocationOutcome(
+    val recordId: String,
+    val result: InvocationResultNode? = null,
+    val failure: InvocationFailureCategory? = null,
+)
+
+suspend fun executeAndRecordInvocation(
+    request: ReviewedInvocation,
+    schema: FormSchema,
+    gateway: AppFunctionGateway,
+    history: HistoryRepository,
+): RecordedInvocationOutcome {
+    val recordId = UUID.randomUUID().toString()
+    history.record(
+        SanitizedHistoryRecord(
+            recordId = recordId,
+            packageName = request.functionKey.packageName,
+            functionId = request.functionKey.functionId,
+            capturedAtMillis = System.currentTimeMillis(),
+            status = "DISPATCHING",
+            outcomeCategory = null,
+            arguments = HistorySanitizer.arguments(recordId, request.arguments),
+        ),
+    )
+    return try {
+        when (val outcome = gateway.execute(
+            request.functionKey.packageName,
+            request.functionKey.functionId,
+            schema,
+            request.arguments,
+        )) {
+            is AppFunctionExecutionResult.Success -> {
+                history.complete(
+                    recordId,
+                    "SUCCEEDED",
+                    null,
+                    HistorySanitizer.results(recordId, outcome.result),
+                )
+                RecordedInvocationOutcome(recordId, outcome.result)
+            }
+            AppFunctionExecutionResult.Failure -> {
+                history.complete(recordId, "FAILED", InvocationFailureCategory.PROVIDER_ERROR.name)
+                RecordedInvocationOutcome(recordId, failure = InvocationFailureCategory.PROVIDER_ERROR)
+            }
+        }
+    } catch (_: SecurityException) {
+        history.complete(recordId, "FAILED", InvocationFailureCategory.PERMISSION_DENIED.name)
+        RecordedInvocationOutcome(recordId, failure = InvocationFailureCategory.PERMISSION_DENIED)
+    } catch (_: Exception) {
+        history.complete(recordId, "FAILED", InvocationFailureCategory.PLATFORM_ERROR.name)
+        RecordedInvocationOutcome(recordId, failure = InvocationFailureCategory.PLATFORM_ERROR)
+    }
 }

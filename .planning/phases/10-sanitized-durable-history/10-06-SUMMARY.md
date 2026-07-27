@@ -1,0 +1,55 @@
+---
+phase: 10-sanitized-durable-history
+plan: "06"
+subsystem: invocation-history
+tags: [invocation, review, dispatch, history, checkpoint]
+dependency_graph:
+  requires: [10-05]
+  provides: [form-review-confirm-dispatch-flow, terminal-history-recording]
+  affects: [installed-verification]
+tech_stack:
+  added: []
+  patterns: [single-flight-review, dispatching-to-terminal-history]
+key_files:
+  created: []
+  modified:
+    - explorer/src/main/java/io/github/ole/funcexplorer/MainActivity.kt
+    - explorer/src/main/java/io/github/ole/funcexplorer/forms/FormScreen.kt
+    - explorer/src/main/java/io/github/ole/funcexplorer/history/HistoryDao.kt
+    - explorer/src/main/java/io/github/ole/funcexplorer/history/HistoryRepository.kt
+    - explorer/src/main/java/io/github/ole/funcexplorer/invocation/InvocationIntegration.kt
+    - explorer/src/main/java/io/github/ole/funcexplorer/platform/AppFunctionGateway.kt
+    - explorer/src/test/java/io/github/ole/funcexplorer/invocation/InvocationIntegrationTest.kt
+decisions:
+  - Serialize canonical form arguments only after review confirmation and fresh target lookup.
+  - Create one DISPATCHING history row before the platform call and conditionally complete it with bounded result summaries.
+metrics:
+  duration: pending
+  completed_date: 2026-07-27
+status: checkpoint
+---
+
+# Phase 10 Plan 6: Invocation-to-History Wiring Summary
+
+Connected the manual form action to immutable review, one-time confirmation, platform dispatch, terminal outcome rendering, and sanitized durable history recording. The platform gateway now serializes canonical arguments from fresh metadata and emits only a bounded success marker to the UI/history boundary.
+
+## Verification
+
+- `./gradlew :explorer:testDebugUnitTest --no-daemon` — passed (121 tests).
+- `./gradlew :explorer:compileDebugAndroidTestKotlin :explorer:assembleDebug --no-daemon` — passed; Android-test source set is `NO-SOURCE`.
+- Focused integration test proves one terminal record, sanitized argument shape, and bounded result summary.
+- No emulator, ADB, remote AOSP, or installed invocation was performed.
+
+## Deviations from Plan
+
+None for local/source execution. Installed verification is paused at the required human-verify checkpoint.
+
+## Checkpoint: Installed End-to-End Verification Required
+
+Fresh approval is required before any device action. Exact approval text:
+
+> I approve exactly one harmless installed end-to-end invocation for Phase 10 Plan 10-06. You may open the newly visible form action, proceed through Review and Confirm once, inspect the resulting sanitized history record and bounded summaries, restart/recover if needed, and verify newest-first/filter/detail/clear/retention behavior. Do not invoke a second call, mutate unrelated provider state, or claim raw cross-app payload visibility. Stop after reporting history id, target/category/status, sanitized summaries, restart result, filter/detail/clear/retention observations, and backup/log authority.
+
+## Self-Check: PASSED
+
+All modified source/test files and this summary exist; local verification passed.

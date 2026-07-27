@@ -34,6 +34,7 @@ const val FORM_LIST_TAG = "form_list"
 const val FORM_BLOCKED_TAG = "form_blocked"
 const val FORM_BACK_TAG = "form_back"
 const val FORM_ERROR_TAG = "form_error"
+const val FORM_REVIEW_TAG = "form_review"
 
 fun formFieldTag(path: String): String = "form_field_${path.replace(Regex("[^A-Za-z0-9_]"), "_")}"
 
@@ -44,6 +45,7 @@ fun FunctionInputScreen(
     onBack: () -> Unit,
     onSetPresence: (String, ArgumentPresence) -> Unit,
     onSetRaw: (String, String) -> Unit,
+    onOpenReview: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     Scaffold(
@@ -60,7 +62,7 @@ fun FunctionInputScreen(
     ) { padding ->
         when (val schema = uiState.schema) {
             is FormSchema.Unsupported -> UnsupportedForm(schema.issue, padding)
-            is FormSchema.Supported -> SupportedForm(schema, uiState, padding, onSetPresence, onSetRaw)
+            is FormSchema.Supported -> SupportedForm(schema, uiState, padding, onSetPresence, onSetRaw, onOpenReview)
         }
     }
 }
@@ -85,6 +87,7 @@ private fun SupportedForm(
     padding: PaddingValues,
     onSetPresence: (String, ArgumentPresence) -> Unit,
     onSetRaw: (String, String) -> Unit,
+    onOpenReview: () -> Unit,
 ) {
     val errors = (state.validation as? FormValidationResult.Invalid)?.errors.orEmpty()
     LazyColumn(
@@ -104,6 +107,13 @@ private fun SupportedForm(
                     }
                 }
             }
+        }
+        item {
+            Button(
+                onClick = onOpenReview,
+                enabled = state.validation is FormValidationResult.Valid,
+                modifier = Modifier.fillMaxWidth().testTag(FORM_REVIEW_TAG),
+            ) { Text("Review invocation") }
         }
     }
 }

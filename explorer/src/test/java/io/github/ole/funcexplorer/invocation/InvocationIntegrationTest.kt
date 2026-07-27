@@ -7,11 +7,26 @@ import io.github.ole.funcexplorer.forms.CanonicalField
 import io.github.ole.funcexplorer.forms.CanonicalValue
 import io.github.ole.funcexplorer.forms.FormValidationError
 import io.github.ole.funcexplorer.forms.FormValidationResult
+import io.github.ole.funcexplorer.forms.FormSchema
+import io.github.ole.funcexplorer.history.HistoryDatabase
+import io.github.ole.funcexplorer.history.HistoryRepository
+import io.github.ole.funcexplorer.platform.AppFunctionExecutionResult
+import io.github.ole.funcexplorer.platform.AppFunctionGateway
+import io.github.ole.funcexplorer.platform.CatalogSearchResult
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import android.content.Context
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.junit.runner.RunWith
 import io.github.ole.funcexplorer.forms.UnsupportedSchema
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class InvocationIntegrationTest {
     private val key = FunctionKey("provider.example", "create")
 
@@ -41,5 +56,37 @@ class InvocationIntegrationTest {
             "schema-v1",
         )
         assertTrue(unsupported is InvocationReviewPreparation.Blocked)
+    }
+
+    @Test
+    fun confirmedInvocationCreatesOneSanitizedTerminalRecord() = runBlocking {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val database = HistoryDatabase.open(context, "invocation-${System.nanoTime()}.db")
+        val repository = HistoryRepository(database.historyDao())
+        val args = CanonicalArguments(
+            listOf(CanonicalField("title", ArgumentPresence.Entered("secret"), CanonicalValue.StringValue("secret"))),
+        )
+        val request = ReviewedInvocation(key, args, AuthorizationToken("confirm"))
+        val gateway = object : AppFunctionGateway {
+            override fun isSupported() = true
+            override suspend fun searchCatalog() = CatalogSearchResult.Success(emptyList())
+            override suspend fun hasTargetMetadata(packageName: String, functionIdentifier: String) = true
+            override suspend fun isTargetEnabled(packageName: String, functionIdentifier: String) = true
+            override suspend fun execute(packageName: String, functionIdentifier: String, schema: FormSchema, arguments: CanonicalArguments) =
+                AppFunctionExecutionResult.Success(InvocationResultNode.Scalar("raw-result", "string"))
+        }
+        val outcome = executeAndRecordInvocation(
+            request,
+            FormSchema.Supported(emptyList()),
+            gateway,
+            repository,
+        )
+        assertTrue(outcome.result != null)
+        val record = repository.observeRecords().first().single()
+        assertEquals("SUCCEEDED", record.status)
+        assertEquals("provider.example", record.packageName)
+        assertEquals("text(6 chars)", repository.arguments(record.recordId).single().shape)
+        assertEquals("bounded scalar", database.historyDao().results(record.recordId).single().shape)
+        database.close()
     }
 }

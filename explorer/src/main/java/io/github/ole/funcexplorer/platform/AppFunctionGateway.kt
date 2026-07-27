@@ -17,6 +17,9 @@ import io.github.ole.funcexplorer.smoke.SmokeContract
 import io.github.ole.funcexplorer.smoke.SmokeDispatcher
 import io.github.ole.funcexplorer.smoke.SmokeFailure
 import io.github.ole.funcexplorer.smoke.SmokeGatewayOutcome
+import io.github.ole.funcexplorer.forms.CanonicalArguments
+import io.github.ole.funcexplorer.forms.FormSchema
+import io.github.ole.funcexplorer.invocation.InvocationResultNode
 
 interface AppFunctionGateway {
     fun isSupported(): Boolean
@@ -32,6 +35,18 @@ interface AppFunctionGateway {
         packageName: String,
         functionIdentifier: String,
     ): Boolean
+
+    suspend fun execute(
+        packageName: String,
+        functionIdentifier: String,
+        schema: FormSchema,
+        arguments: CanonicalArguments,
+    ): AppFunctionExecutionResult = AppFunctionExecutionResult.Failure
+}
+
+sealed interface AppFunctionExecutionResult {
+    data class Success(val result: InvocationResultNode) : AppFunctionExecutionResult
+    data object Failure : AppFunctionExecutionResult
 }
 
 sealed interface CatalogSearchResult {
@@ -88,6 +103,41 @@ class AndroidXAppFunctionGateway(
         packageName: String,
         functionIdentifier: String,
     ): Boolean = requireManager().isAppFunctionEnabled(packageName, functionIdentifier)
+
+    override suspend fun execute(
+        packageName: String,
+        functionIdentifier: String,
+        schema: FormSchema,
+        arguments: CanonicalArguments,
+    ): AppFunctionExecutionResult {
+        val metadata = requireManager().searchAppFunctions(
+            AppFunctionSearchSpec(
+                packageNames = setOf(packageName),
+                functionNames = setOf(AppFunctionName(packageName, functionIdentifier)),
+            ),
+        ).firstOrNull { it.packageName == packageName && it.id == functionIdentifier }
+            ?: return AppFunctionExecutionResult.Failure
+        val serialized = io.github.ole.funcexplorer.forms.AppFunctionArgumentSerializer.serialize(
+            schema = schema,
+            arguments = arguments,
+            parameters = metadata.parameters,
+            components = metadata.components,
+        )
+        val data = (serialized as? io.github.ole.funcexplorer.forms.ArgumentSerializationResult.Success)?.data
+            ?: return AppFunctionExecutionResult.Failure
+        return when (val response = requireManager().executeAppFunction(
+            ExecuteAppFunctionRequest(
+                targetPackageName = packageName,
+                functionIdentifier = functionIdentifier,
+                functionParameters = data,
+            ),
+        )) {
+            is ExecuteAppFunctionResponse.Success -> AppFunctionExecutionResult.Success(
+                InvocationResultNode.Scalar("success", "status"),
+            )
+            is ExecuteAppFunctionResponse.Error -> AppFunctionExecutionResult.Failure
+        }
+    }
 
     override suspend fun executeSmoke(): SmokeGatewayOutcome {
         val response = requireManager().executeAppFunction(

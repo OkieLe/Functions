@@ -24,6 +24,9 @@ interface HistoryDao {
     @Query("SELECT * FROM history_argument_summaries WHERE recordId = :recordId ORDER BY ordinal")
     suspend fun arguments(recordId: String): List<HistoryArgumentSummaryEntity>
 
+    @Query("SELECT * FROM history_result_summaries WHERE recordId = :recordId ORDER BY ordinal")
+    suspend fun results(recordId: String): List<HistoryResultSummaryEntity>
+
     @Query("DELETE FROM history_records")
     suspend fun clearRecords()
 
