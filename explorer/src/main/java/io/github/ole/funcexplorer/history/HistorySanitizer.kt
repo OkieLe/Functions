@@ -19,6 +19,10 @@ object HistorySanitizer {
                 is InvocationResultNode.Unsupported -> rows += HistoryResultSummaryEntity(recordId, rows.size, path, "UNSUPPORTED", null, "reason category")
                 is InvocationResultNode.Truncated -> rows += HistoryResultSummaryEntity(recordId, rows.size, path, "TRUNCATED", null, "bounded limit")
                 is InvocationResultNode.Object -> node.fields.forEach { entry -> visit(entry.path, entry.value) }
+                is InvocationResultNode.List -> {
+                    rows += HistoryResultSummaryEntity(recordId, rows.size, path, "LIST", null, "${node.items.size} bounded items")
+                    node.items.forEachIndexed { index, item -> visit("$path[$index]", item) }
+                }
             }
         }
         visit("result", result)

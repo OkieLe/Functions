@@ -33,3 +33,9 @@ Functions Todo is not installed or discoverable on the approved emulator image. 
 ## Approved Retry Evidence
 
 After the approved Todo APK installation, Explorer readiness refreshed and the catalog displayed the `Todo - AI` application. A filtered catalog view exposed `createTodo` and metadata text referencing the complete six-function contract. However, bounded UI hierarchy/scroll commands became unstable before the create row could be opened. No form, Review/Confirm, mutation, query, history inspection, or provider state mutation occurred. No stable ID or installed outcome evidence is claimed.
+
+## Local Result Projection Fix
+
+Added bounded list nodes to transient invocation results, including nested object paths such as `result[0].todoId`, and rendered list contents in the outcome screen. Sanitized history stores only list shape/count plus bounded child summaries; raw values remain excluded.
+
+Verification: focused normalizer/outcome tests passed; full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon` passed (125 tests; debug assembly successful). No device actions were performed for this fix.

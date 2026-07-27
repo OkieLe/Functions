@@ -14,6 +14,12 @@ class InvocationResultNormalizer(
                 is RawInvocationValue.StringValue -> InvocationResultNode.Scalar(current.value, "string")
                 is RawInvocationValue.BooleanValue -> InvocationResultNode.Scalar(current.value.toString(), "boolean")
                 is RawInvocationValue.NumberValue -> InvocationResultNode.Scalar(current.value, "number")
+                is RawInvocationValue.ListValue -> InvocationResultNode.List(
+                    path = path,
+                    items = current.items.mapIndexed { index, item ->
+                        visit("$path[$index]", item, depth + 1)
+                    },
+                )
                 is RawInvocationValue.UnsupportedValue -> InvocationResultNode.Unsupported(path, current.description)
                 is RawInvocationValue.ObjectValue -> InvocationResultNode.Object(
                     current.fields.toSortedMap().map { (name, child) ->

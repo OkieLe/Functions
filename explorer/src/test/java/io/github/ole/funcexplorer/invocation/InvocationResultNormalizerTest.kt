@@ -38,4 +38,20 @@ class InvocationResultNormalizerTest {
         ) as InvocationResultNode.Object
         assertTrue(result.fields.any { it.value is InvocationResultNode.Truncated })
     }
+
+    @Test
+    fun normalizesBoundedListsWithStableTodoIds() {
+        val result = InvocationResultNormalizer().normalize(
+            RawInvocationValue.ListValue(
+                listOf(
+                    RawInvocationValue.ObjectValue(
+                        mapOf("todoId" to RawInvocationValue.StringValue("todo_123")),
+                    ),
+                ),
+            ),
+        ) as InvocationResultNode.List
+        val item = result.items.single() as InvocationResultNode.Object
+        assertEquals("result[0].todoId", item.fields.single().path)
+        assertEquals("todo_123", (item.fields.single().value as InvocationResultNode.Scalar).value)
+    }
 }

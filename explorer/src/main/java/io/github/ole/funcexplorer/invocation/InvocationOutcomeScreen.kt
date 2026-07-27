@@ -54,5 +54,9 @@ private fun ResultNode(node: InvocationResultNode) {
             Text(entry.path, style = MaterialTheme.typography.labelLarge)
             ResultNode(entry.value)
         }
+        is InvocationResultNode.List -> {
+            Text(node.path, style = MaterialTheme.typography.labelLarge)
+            node.items.forEach { item -> ResultNode(item) }
+        }
     }
 }
