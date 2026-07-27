@@ -115,3 +115,11 @@ No emulator, ADB, installation, or device verification was performed for this re
 Approval received for the exact rebuilt platform APK. Copied to `/tmp/AppFunctionsExplorer-readiness-platform.apk`; local SHA-256 matched `8634242697ec0006fc997b657c1205bc2d73a8fe672e8768e66ed9323bf85ccc`. `adb -s emulator-5554 install -r` returned `Success`. Package identity verified at `package:/data/app/~~ZAhKcC4v9E84lOvxvhmWxA==/io.github.ole.funcexplorer-4LXGQwVAc4JYK0eUlbO_7Q==/base.apk`, versionCode 1, minSdk 36, targetSdk 36. No refresh, rotation, invocation, provider mutation, or UI inspection occurred.
 
 Next step requires fresh approval for Readiness landscape verification only.
+
+## Readiness Landscape Verification
+
+Approval received: `APPROVE 08-07 READINESS LANDSCAPE VERIFICATION ON emulator-5554`.
+
+The emulator was rotated once to landscape using the window manager (`uiautomator` rotation `1`). The right navigation bar occupied x=2298..2424. The Readiness toolbar Refresh action ended at x=2255, leaving a 43 px gap before the bar. Visible Readiness content remained inside the viewport: the final visible card content ended at y=1058 while the display height was 1080; no clipping was observed. The Readiness page exposed no Back control (it is the root surface), and no catalog/form navigation was entered. No refresh, edit, Review/Confirm/Execute, invocation, provider mutation, or second rotation occurred.
+
+The readiness horizontal inset fix is therefore visually protected in the approved landscape configuration for the reachable surface.
