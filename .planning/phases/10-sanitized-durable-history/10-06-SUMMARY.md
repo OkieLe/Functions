@@ -65,3 +65,7 @@ All modified source/test files and this summary exist; local verification passed
 ## Follow-up UI Bug Fix
 
 History and invocation outcome roots now explicitly paint `MaterialTheme.colorScheme.background` via `Surface`, preventing the platform window's dark base theme from showing around Compose content when the system is in light mode. `:explorer:testDebugUnitTest` and `:explorer:assembleDebug` both pass after the fix.
+
+## Approved Light-Mode Deployment
+
+Unsigned release input SHA-256: `a342144aac8ddc4e5687af1d04950b0fb16459747aef64835f2a82c6dd2bb2b1`. Remote `sdk_phone64_arm64-bp4a-userdebug` / `m AppFunctionsExplorer` completed successfully. Platform-signed APK SHA-256: `0e6d10d392c9b2ed54e8b79222a6a164819ababd265ab0553edc84fe542379aa`; `adb -s emulator-5554 install -r` returned `Success`. No UI verification, invocation, or provider mutation was performed after installation.
