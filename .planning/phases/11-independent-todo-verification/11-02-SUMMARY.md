@@ -39,3 +39,7 @@ After the approved Todo APK installation, Explorer readiness refreshed and the c
 Added bounded list nodes to transient invocation results, including nested object paths such as `result[0].todoId`, and rendered list contents in the outcome screen. Sanitized history stores only list shape/count plus bounded child summaries; raw values remain excluded.
 
 Verification: focused normalizer/outcome tests passed; full `./gradlew :explorer:testDebugUnitTest :explorer:assembleDebug --no-daemon` passed (125 tests; debug assembly successful). No device actions were performed for this fix.
+
+## Approved Query Attempt
+
+Explorer launched and refreshed; the Todo catalog was reached. A filtered `searchTodos` field was visible, but bounded UI navigation returned to a function-detail surface instead of opening the query form. No query dispatch occurred, no history/query outcome was created, and no provider state changed. Therefore no stable ID correlation is claimed.
