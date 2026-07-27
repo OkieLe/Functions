@@ -54,6 +54,10 @@ Fresh approval is required before any device action. Exact approval text:
 
 Retry blocked before launch: the bounded package inspection exceeded its timeout and was terminated; it eventually reported both Explorer packages. No activity launch, form interaction, invocation, restart, or provider mutation occurred. No installed history evidence is claimed.
 
+## Approved Deployment Evidence
+
+Current source was built as `explorer-release-unsigned.apk` (input SHA-256 `10d22d52ce867c5e82030f18bbd5b65d9130cf2c5eb0d521702ac6365b244a63`), copied to `ubuntu:~/latest/packages/apps/funcexplorer/prebuilt/AppFunctionsExplorer-unsigned.apk`, and built with `lunch sdk_phone64_arm64-bp4a-userdebug` / `m AppFunctionsExplorer`. The resulting platform-signed artifact was copied to `/tmp/AppFunctionsExplorer-plan10-06.apk`, SHA-256 `a3551ad8ac95e8ba6b9758acf7046a84620df6bdc7e1ed63c0eb25480a57484a`, and installed on `emulator-5554` with `adb install -r` returning `Success`. No UI verification, invocation, or provider mutation was performed after installation.
+
 ## Self-Check: PASSED
 
 All modified source/test files and this summary exist; local verification passed.
