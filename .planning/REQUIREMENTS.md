@@ -69,7 +69,7 @@
 
 - [x] **VERI-04**: A platform developer can reproduce the complete integration from a clean generic AOSP 16 build and capture installed permission and package-visibility evidence. — validated by the Phase 6 clean-image installed report and `.planning/VERI-04-EVIDENCE.md`.
 - [x] **VERI-05**: A verifier can bind installed evidence to the AOSP build fingerprint and hashes of the Explorer APK, provider APK, and integration assets. — validated in `.planning/VERI-05-EVIDENCE.md`.
-- **VERI-06**: A verifier can complete the extended reboot, provider-update/stale-metadata, light/dark, rotation, large-font, keyboard, and accessibility matrix.
+- [x] **VERI-06**: A verifier can complete the extended reboot, provider-update/stale-metadata, light/dark, rotation, large-font, keyboard, and accessibility matrix. — validated by `.planning/VERI-06-EVIDENCE.md`; all seven checks PASS.
 
 ### Expanded Schemas
 

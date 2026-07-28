@@ -1,6 +1,6 @@
 # VERI-06 Evidence
 
-Status: platform-signed deployment complete; landscape matrix recheck pending
+Status: PASS
 
 The manual matrix reported one failure: in landscape, the History, Review invocation, and Invocation result destinations could draw beneath the navigation bar. The shared edge-to-edge activity now applies `safeDrawingPadding()` at each affected destination root:
 
@@ -20,4 +20,4 @@ Verification completed:
 - Deployment target: `emulator-5554`, API 36, `sdk_phone64_arm64-bp4a-userdebug`.
 - `adb install -r` result: `Success`; existing persisted history was retained.
 
-The platform-signed artifact is now installed. The remaining action is the manual landscape pass through History, Review invocation, and Invocation result to turn the reported item 4 into a device-level PASS.
+The platform-signed artifact was verified in landscape. History, Review invocation, and Invocation result no longer clip beneath the navigation bar. The complete extended matrix is PASS.
