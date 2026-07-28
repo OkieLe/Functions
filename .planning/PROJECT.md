@@ -55,6 +55,7 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ Successful Todo mutations and their invocation audits commit atomically, while typed failures remain caller-visible and auditable — Phase 05.1.
 - ✓ Foreground App Function feedback is privacy-safe, one-shot, non-replaying, and visibly recoverable after an invalid call — Phase 05.1.
 - ✓ Light/dark, portrait/landscape, large-font, keyboard, direct-retry, History, and six-function Contract surfaces passed the SHA-bound Android 16 human matrix — Phase 05.1.
+- ✓ Installed end-to-end verification proves provider-independent discovery, successful Todo mutation/query correlation, typed failure handling, sanitized history behavior, reopen persistence, and no automatic replay — Phase 11, with history-ID and artifact-identity caveats.
 
 ### Active
 
@@ -63,7 +64,6 @@ An authorized independent application can reliably discover and invoke installed
 - [ ] Every invocation requires explicit confirmation of the target application, function, and arguments.
 - [ ] The Explorer displays structured successes and typed failures and retains a sanitized invocation history across restarts.
 - [ ] A generic AOSP 16 build can include and authorize the Explorer using repository-supplied integration assets and instructions.
-- [ ] Installed end-to-end verification proves independent discovery and execution against Functions Todo.
 
 ### Out of Scope
 
@@ -142,4 +142,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-23 after starting v2.0 milestone*
+*Last updated: 2026-07-28 after completing Phase 11 verification*
