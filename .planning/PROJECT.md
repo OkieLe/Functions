@@ -12,15 +12,17 @@ An authorized independent application can reliably discover and invoke installed
 
 ## Current State
 
-**Shipped:** v1.0 MVP on 2026-07-23
+**Shipped:** v2.0 App Functions Explorer on 2026-07-28; v1.0 MVP shipped on 2026-07-23
 
 - Six service-backed App Functions cover create, complete, delete, due-date change, deadline listing, and partial-description search.
 - Room persists Todo state and complete success/typed-failure invocation audits across process restarts.
 - The Material Todo and Diagnostics UI visibly verifies exact stable-ID lifecycle changes and the shared function contract.
 - All 52 v1 and hardening requirements, 28 plans, and six phase verifications passed at the approved authorized-adb provider boundary.
 - The codebase contains approximately 8,108 lines of Kotlin and targets Android 16+.
+- The independent privileged Explorer now provides readiness, provider-neutral Functions catalog, bounded forms, confirmed invocation, sanitized durable History, and installed Todo correlation.
+- All 30 v2.0 requirements, six phase verifications, and 43 plans passed; the remaining audit note is that history IDs are not rendered in the UI and were captured through read-only database inspection.
 
-## Current Milestone: v2.0 App Functions Explorer
+## Current Milestone: v2.0 App Functions Explorer — Complete
 
 **Goal:** Deliver an independent privileged Android application and generic AOSP 16 integration package that lets platform developers discover, inspect, and safely invoke installed App Functions.
 
@@ -32,6 +34,8 @@ An authorized independent application can reliably discover and invoke installed
 - Persistent sanitized invocation history across process restarts.
 - Generic AOSP 16 build, product inclusion, and privileged-permission integration assets.
 - End-to-end validation against Functions Todo without coupling the Explorer to that provider.
+
+**Next:** Define a fresh milestone before starting additional feature work. Candidate follow-ups are richer history evidence, expanded schema coverage, external-Agent proof, and extended accessibility/build evidence.
 
 ## Requirements
 
@@ -120,9 +124,9 @@ An authorized independent application can reliably discover and invoke installed
 | Use authorized `adb shell cmd app_function` as the Phase 5 caller boundary | The repository can prove the installed provider on API 36 without misrepresenting an unavailable separate Agent application | ✓ Phase 5 installed and human-visible verification passed with its execution-history caveat; intended external-Agent UAT remains deferred |
 | Commit successful Todo mutations and invocation audits through one Room transaction | A caller-visible success must never outlive a missing or partial audit record | ✓ Forced-failure and full-suite evidence validated in Phase 05.1 |
 | Bind corrected human evidence to one fully tested APK SHA-256 | Failed attempts and corrected runs must remain distinguishable and reproducible | ✓ All 16 blocking foreground/configuration rows passed in Phase 05.1; external-Agent and real TalkBack proof remain residual |
-| Build v2.0 as an independent privileged Explorer plus generic AOSP integration | Device-wide discovery and execution require platform authorization and must remain reusable across products | — Pending |
-| Require confirmation before every Explorer invocation | A generic caller can trigger consequential behavior in arbitrary providers | — Pending |
-| Support common metadata-derived inputs before recursive schemas | Scalar, enum, and simple-object coverage delivers a useful generic caller while unsupported complexity remains explicit | — Pending |
+| Build v2.0 as an independent privileged Explorer plus generic AOSP integration | Device-wide discovery and execution require platform authorization and must remain reusable across products | ✓ Shipped in v2.0 |
+| Require confirmation before every Explorer invocation | A generic caller can trigger consequential behavior in arbitrary providers | ✓ Shipped in v2.0 |
+| Support common metadata-derived inputs before recursive schemas | Scalar, enum, and simple-object coverage delivers a useful generic caller while unsupported complexity remains explicit | ✓ Shipped in v2.0 |
 
 ## Evolution
 
@@ -142,4 +146,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-28 after completing Phase 11 verification*
+*Last updated: 2026-07-28 after archiving milestone v2.0*

@@ -7,7 +7,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 1–5 plus inserted Phase 05.1; 28/28 plans shipped on 2026-07-23. [Archived roadmap](./milestones/v1.0-ROADMAP.md)
-- 📋 **v2.0 App Functions Explorer** — Phases 6–11; planned.
+- ✅ **v2.0 App Functions Explorer** — Phases 6–11; 43/43 plans shipped on 2026-07-28. [Archived roadmap](./milestones/v2.0-ROADMAP.md)
 
 ## Phases
 
@@ -190,6 +190,8 @@ Plans:
 **UI hint**: yes
 
 ## Progress
+
+Milestone v2.0 is complete and archived. Phase directories remain in `.planning/phases/` as implementation history.
 
 **Execution Order:** Phase 6 → Phase 7 → Phase 8 → Phase 9 → Phase 10 → Phase 11
 

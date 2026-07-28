@@ -2,44 +2,42 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: App Functions Explorer
-current_phase: 11
-current_phase_name: Independent Todo Verification
-status: planning
+current_phase: 0
+status: Awaiting next milestone
 stopped_at: Completed 07-11-PLAN.md
-last_updated: "2026-07-28T01:35:24.798Z"
+last_updated: "2026-07-28T03:12:54.529Z"
 last_activity: 2026-07-28
-last_activity_desc: Phase 10 complete, transitioned to Phase 11
+last_activity_desc: Milestone v2.0 completed and archived
 progress:
   total_phases: 6
   completed_phases: 6
   total_plans: 43
   completed_plans: 43
   percent: 100
+current_phase_name: Independent Todo Verification
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-23)
+See: .planning/PROJECT.md (updated 2026-07-28)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 07 — Provider-Neutral Function Catalog
+**Current focus:** v2.0 milestone archived; awaiting next milestone definition
 
 ## Current Position
 
-Phase: 11 — Independent Todo Verification
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-07-28 — Phase 10 complete, transitioned to Phase 11
-
-Progress: ███████░░░ 67%
+Phase: Milestone v2.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-07-28 — Milestone v2.0 completed and archived
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 29
+- Total plans completed: 43
 - Average duration: -
 - Total execution time: -
 
@@ -48,7 +46,7 @@ Progress: ███████░░░ 67%
 | Phase | Plans | Status |
 |-------|-------|--------|
 | 01–05.1 | 28 | Shipped in v1.0 |
-| 06–11 | 1 | In progress |
+| 06–11 | 15 | Shipped in v2.0 |
 
 **Recent Trend:**
 
@@ -160,10 +158,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-27T01:18:31.491Z
-Stopped at: Completed 07-11-PLAN.md
+Last session: 2026-07-28T03:12:54.529Z
+Stopped at: v2.0 milestone archived
 Resume file: None
 
 ## Operator Next Steps
 
-- Plan 07-07 requires a separate fresh approval before opening Explorer or the catalog.
+- Start the next milestone with /gsd-new-milestone
