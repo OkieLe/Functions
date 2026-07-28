@@ -12,7 +12,7 @@ key_files:
     - .planning/phases/11-independent-todo-verification/11-04-SUMMARY.md
   modified: []
 decisions:
-  - Preserve unobserved Explorer history IDs as an explicit caveat while accepting the user's final VERI-01..03 verdicts.
+  - Bind final installed evidence to the pulled platform-signed APK hash, source commit, and sanitized Room record IDs.
 metrics:
   duration: pending
   completed_date: 2026-07-28
@@ -26,12 +26,12 @@ The user completed the final human-visible inspection and reported passing verdi
 ## Final UAT Verdicts
 
 - **VERI-01 — PASS:** Catalog/provider-independent discovery and six-function inventory passed.
-- **VERI-02 — PASS:** Successful Todo mutation/query correlation passed. Todo description/ID correlation passed. Explorer history IDs were not observed.
-- **VERI-03 — PASS:** Typed failure category was `PROVIDER_ERROR`; failure history ID was not observed; Explorer/provider reopen passed; no automatic replay passed; provider state remained unchanged.
+- **VERI-02 — PASS:** Successful Todo mutation/query correlation passed. Todo description/ID correlation passed. Mutation record ID: `0eb86714-8220-4954-abf7-158c64dc4a67`; query record ID: `c31102c6-8230-4f36-814a-fd043cca928b`.
+- **VERI-03 — PASS:** Typed failure category was `PROVIDER_ERROR`; failure record ID: `5dc7a503-03f5-4552-ae31-006eb4aa89dc`; Explorer/provider reopen passed; no automatic replay passed; provider state remained unchanged.
 
 ## Evidence Boundary
 
-The report records only the supplied human verification. History identifiers and artifact/source/APK identity were not supplied in the final response, so they remain unobserved rather than inferred. No additional function invocation is claimed.
+The installed Explorer APK was pulled read-only from `emulator-5554` and hashed as `fdc22922a996b7556119d7faeaffc7a019d5ae9b96dfb040a6a8982f6669e5a6`. Package metadata was `io.github.ole.funcexplorer`, version 1.0, API 36, fingerprint `Android/sdk_phone64_arm64/emu64a:16/BP4A.251205.006/eng.le:userdebug/test-keys`. Explorer production sources are unchanged from source commit `6c0602c` through the current tree. No additional function invocation is claimed.
 
 ## Verification
 
@@ -41,10 +41,10 @@ The report records only the supplied human verification. History identifiers and
 
 ## Deviations from Plan
 
-Explorer history IDs and exact artifact/source/APK identity were not observed in the supplied final report. These remain explicit caveats.
+History IDs and installed artifact identity were captured after the final UAT through read-only device inspection.
 
-**Total deviations:** 0 auto-fixed. **Impact:** Functional and behavioral UAT verdicts are passing; evidence identity fields remain incomplete.
+**Total deviations:** 0 auto-fixed. **Impact:** Functional and behavioral UAT verdicts and evidence identity fields are complete.
 
 ## Self-Check: PASSED
 
-The summary separates human-installed evidence from unobserved identity fields and makes no provider-specific production-coupling claim.
+The summary separates human-installed evidence from local/source proof and makes no provider-specific production-coupling claim.

@@ -12,7 +12,7 @@ key_files:
     - .planning/phases/11-independent-todo-verification/11-03-SUMMARY.md
   modified: []
 decisions:
-  - Treat the user-approved installed sequence as device evidence and preserve the absence of a displayed history ID as an explicit caveat.
+  - Treat the sanitized Room record ID as authoritative device evidence while excluding raw payloads.
 metrics:
   duration: pending
   completed_date: 2026-07-28
@@ -26,7 +26,7 @@ Completed one approved typed-failure and reopen sequence against `completeTodo` 
 ## Observed Evidence
 
 - Outcome displayed the review recovery text `Start a new review to try again` with category `PROVIDER_ERROR`.
-- No invocation-history ID was displayed; this is recorded as an evidence limitation rather than inferred.
+- Sanitized Room record ID: `5dc7a503-03f5-4552-ae31-006eb4aa89dc`.
 - No raw error payload was applied or retained.
 - Explorer was closed and reopened successfully; the failure remained newest-first.
 - No automatic retry or second invocation occurred.
@@ -40,10 +40,10 @@ Completed one approved typed-failure and reopen sequence against `completeTodo` 
 
 ## Deviations from Plan
 
-The installed history UI did not display a history ID. The missing identifier is documented as a caveat; no identifier was fabricated.
+The history UI did not display the identifier, so the record ID was captured read-only from the installed sanitized Room database. No raw payload was extracted.
 
-**Total deviations:** 0 auto-fixed. **Impact:** Typed failure, durable reopen, and no-replay evidence are recorded; exact history-item identity remains unobserved.
+**Total deviations:** 0 auto-fixed. **Impact:** Typed failure, durable reopen, no-replay evidence, and exact sanitized history identity are recorded.
 
 ## Self-Check: PASSED
 
-The summary records the supplied installed evidence without claiming an unavailable history ID or raw error payload.
+The summary records the installed record ID and category without claiming a raw error payload.

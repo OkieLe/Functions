@@ -42,7 +42,7 @@ Evidence:
 - `HistorySanitizer`, `InvocationIntegration`, history persistence, and backup exclusion rules are present and wired.
 - `InvocationIntegrationTest`, `InvocationNoRetryTest`, `HistorySanitizerTest`, and related Explorer tests cover terminal records, sanitization, and no-retry behavior.
 - Final user UAT reports provider state unchanged after reopen and no automatic replay.
-- Explorer history IDs were not observed in the final human report; this is retained as an explicit caveat, not filled by inference.
+- Read-only inspection of the installed sanitized Room database captured mutation record `0eb86714-8220-4954-abf7-158c64dc4a67`, query record `c31102c6-8230-4f36-814a-fd043cca928b`, and typed-failure record `5dc7a503-03f5-4552-ae31-006eb4aa89dc`.
 
 ## Automated Verification
 
@@ -57,8 +57,8 @@ Evidence:
 
 ## Warnings
 
-- Exact Explorer history IDs were not displayed or supplied for the successful and typed-failure records.
-- Exact artifact/source/APK identity was not supplied in the final UAT response.
+- The history UI did not display IDs directly; IDs were captured read-only from the installed database.
+- Installed APK hash and package/build identity were captured after UAT; source code is unchanged from commit `6c0602c`.
 
 These warnings limit audit identity detail but do not contradict the reported functional verdicts.
 
