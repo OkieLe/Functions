@@ -16,7 +16,7 @@ Milestone v2.0 adds an independent, privileged App Functions Explorer to the shi
 - [x] **Phase 8: Bounded Metadata-Driven Forms** - Developers can construct validated common-type arguments while unsupported schemas are blocked with exact explanations. (completed 2026-07-27)
 - [x] **Phase 9: Confirmed Single-Flight Invocation** - Every invocation is bound to an immutable reviewed request and produces a structured success or typed failure without duplicate dispatch or automatic retry. (completed 2026-07-27)
 - [x] **Phase 10: Sanitized Durable History** - Developers can inspect bounded restart-safe invocation evidence without the Explorer persisting or logging raw cross-app payloads. (completed 2026-07-27)
-- [ ] **Phase 11: Independent Todo Verification** - The finished Explorer proves provider-independent discovery, execution, failure handling, and human-visible correlation against Functions Todo.
+- [x] **Phase 11: Independent Todo Verification** - The finished Explorer proves provider-independent discovery, execution, failure handling, and human-visible correlation against Functions Todo. (completed 2026-07-28)
 
 ## Phase Details
 
@@ -200,4 +200,4 @@ Plans:
 | 8. Bounded Metadata-Driven Forms | v2.0 | 7/7 | Complete    | 2026-07-27 |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 5/5 | Complete    | 2026-07-27 |
 | 10. Sanitized Durable History | v2.0 | 6/6 | Complete | 2026-07-27 |
-| 11. Independent Todo Verification | v2.0 | 0/4 | Planned | - |
+| 11. Independent Todo Verification | v2.0 | 4/4 | Complete    | 2026-07-28 |

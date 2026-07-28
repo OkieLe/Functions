@@ -50,9 +50,9 @@
 
 ### Independent Verification
 
-- [ ] **VERI-01**: A developer can discover and inspect all six Functions Todo functions without Explorer code containing Todo-specific package, function, or DTO knowledge.
-- [ ] **VERI-02**: A developer can execute a successful Todo mutation, a Todo query, and a provider-generated typed failure through the complete form-to-confirmation UI flow.
-- [ ] **VERI-03**: A developer can correlate Explorer results and sanitized history with visible Functions Todo state and provider invocation history.
+- [x] **VERI-01**: A developer can discover and inspect all six Functions Todo functions without Explorer code containing Todo-specific package, function, or DTO knowledge.
+- [x] **VERI-02**: A developer can execute a successful Todo mutation, a Todo query, and a provider-generated typed failure through the complete form-to-confirmation UI flow.
+- [x] **VERI-03**: A developer can correlate Explorer results and sanitized history with visible Functions Todo state and provider invocation history.
 
 ## Future Requirements
 
@@ -119,9 +119,9 @@
 | HIST-04 | Phase 10 | Pending |
 | HIST-05 | Phase 10 | Pending |
 | HIST-06 | Phase 10 | Pending |
-| VERI-01 | Phase 11 | Pending |
-| VERI-02 | Phase 11 | Pending |
-| VERI-03 | Phase 11 | Pending |
+| VERI-01 | Phase 11 | Complete |
+| VERI-02 | Phase 11 | Complete |
+| VERI-03 | Phase 11 | Complete |
 
 **Coverage:**
 
