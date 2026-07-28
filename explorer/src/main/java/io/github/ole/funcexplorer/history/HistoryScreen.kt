@@ -48,7 +48,21 @@ fun HistoryScreen(
             contentWindowInsets = WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
             ),
-            topBar = { TopAppBar(title = { Text("Invocation history") }) },
+            topBar = {
+                TopAppBar(
+                    title = { Text("Invocation history") },
+                    actions = {
+                        IconButton(
+                            onClick = onClear,
+                            modifier = Modifier
+                                .testTag(HISTORY_CLEAR_TAG)
+                                .semantics { contentDescription = "Clear invocation history" },
+                        ) {
+                            Icon(Icons.Default.DeleteSweep, contentDescription = null)
+                        }
+                    },
+                )
+            },
         ) { scaffoldPadding ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize().testTag(HISTORY_LIST_TAG),
@@ -61,25 +75,12 @@ fun HistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
         item("filter") {
-            Row(
+            OutlinedTextField(
+                value = state.filter.query,
+                onValueChange = onQueryChange,
+                label = { Text("Filter package or function") },
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(
-                    onClick = onClear,
-                    modifier = Modifier
-                        .testTag(HISTORY_CLEAR_TAG)
-                        .semantics { contentDescription = "Clear invocation history" },
-                ) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = null)
-                }
-                OutlinedTextField(
-                    value = state.filter.query,
-                    onValueChange = onQueryChange,
-                    label = { Text("Filter package or function") },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            )
         }
         if (state.visibleRecords.isEmpty()) {
             item("empty") { Text("No history yet", modifier = Modifier.testTag(HISTORY_EMPTY_TAG)) }

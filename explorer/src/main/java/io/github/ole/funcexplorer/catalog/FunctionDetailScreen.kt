@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -138,7 +136,6 @@ private fun DetailContent(
                 order = 2,
                 title = "Identity and current status",
             ) {
-                MetadataValue("Application", metadata.applicationLabel)
                 MetadataValue("Package", function.key.packageName)
                 MetadataValue("Function", function.key.functionId)
                 MetadataValue("Enabled state", if (metadata.enabled) "Enabled" else "Disabled")
@@ -150,20 +147,12 @@ private fun DetailContent(
                 order = 3,
                 title = "Parameters",
             ) {
-                if (metadata.parameters.isEmpty()) {
-                    Text("Not advertised")
-                }
+                SchemaSummaryRows(metadata.parameters, ::parameterRowTag)
             }
             TextButton(
                 onClick = onOpenForm,
                 modifier = Modifier.testTag(DETAIL_OPEN_FORM_TAG),
             ) { Text("Open form") }
-        }
-        itemsIndexed(
-            items = metadata.parameters,
-            key = { index, row -> "parameter:$index:${row.path}" },
-        ) { index, row ->
-            SchemaRowCard(row, parameterRowTag(index))
         }
         item("response") {
             DetailSection(
@@ -171,18 +160,9 @@ private fun DetailContent(
                 order = 4,
                 title = "Response schema",
             ) {
-                MetadataValue("Schema", metadata.schema.displayText())
                 MetadataValue("Description", metadata.responseDescription.displayText())
-                if (metadata.response.isEmpty()) {
-                    Text("Not advertised")
-                }
+                SchemaSummaryRows(metadata.response, ::responseRowTag)
             }
-        }
-        itemsIndexed(
-            items = metadata.response,
-            key = { index, row -> "response:$index:${row.path}" },
-        ) { index, row ->
-            SchemaRowCard(row, responseRowTag(index))
         }
         item("scope") {
             DetailSection(
@@ -225,32 +205,30 @@ private fun DetailSection(
 }
 
 @Composable
-private fun SchemaRowCard(row: SchemaRow, tag: String) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = (row.depth.coerceAtLeast(0) * 16).dp)
-            .testTag(tag),
-    ) {
-        SelectionContainer {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+private fun SchemaSummaryRows(
+    rows: List<SchemaRow>,
+    tagFor: (Int) -> String,
+) {
+    if (rows.isEmpty()) {
+        Text("Not advertised")
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.forEachIndexed { index, row ->
+            Column(modifier = Modifier.fillMaxWidth().testTag(tagFor(index))) {
                 Text(row.path, style = MaterialTheme.typography.titleMedium)
-                MetadataValue("Type", row.type)
-                MetadataValue(
-                    "Presence",
-                    when (row.required) {
-                        true -> "Required"
-                        false -> "Optional"
-                        null -> "Not advertised"
+                Text(
+                    buildString {
+                        append(row.type)
+                        append(" · ")
+                        append(if (row.required == true) "Required" else "Optional")
+                        if (row.nullable) append(" · Nullable")
                     },
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-                MetadataValue("Nullability", if (row.nullable) "Nullable" else "Not nullable")
-                MetadataValue("Depth", row.depth.toString())
-                MetadataValue("Children", row.note ?: "Not advertised")
-                MetadataValue("Description", row.description.displayText())
+                row.description
+                    .takeIf { it is AdvertisedText.Value }
+                    ?.let { Text(it.displayText(), style = MaterialTheme.typography.bodySmall) }
             }
         }
     }

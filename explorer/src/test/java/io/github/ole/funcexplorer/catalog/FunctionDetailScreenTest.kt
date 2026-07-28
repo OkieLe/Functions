@@ -49,7 +49,6 @@ class FunctionDetailScreenTest {
         }
         composeRule.onNodeWithTag(DETAIL_LIST_TAG)
             .performScrollToNode(hasTestTag(DETAIL_IDENTITY_TAG))
-        composeRule.onNodeWithText("Todo Provider").assertExists()
         composeRule.onNodeWithText("com.example.todo").assertExists()
         composeRule.onNodeWithText("createTodo").assertExists()
         composeRule.onNodeWithText("Enabled").assertExists()
@@ -64,15 +63,13 @@ class FunctionDetailScreenTest {
         composeRule.onNodeWithTag(parameterRowTag(1)).assertIsDisplayed()
         listOf(
             "request.title",
-            "String",
-            "Optional",
-            "Nullable",
-            "1",
-            "0 children",
+            "String · Optional · Nullable",
             "Title to create",
         ).forEach { value ->
             composeRule.onNodeWithText(value).assertExists()
         }
+        composeRule.onNodeWithText("1").assertDoesNotExist()
+        composeRule.onNodeWithText("0 children").assertDoesNotExist()
 
         composeRule.onNodeWithTag(DETAIL_LIST_TAG)
             .performScrollToNode(hasTestTag(responseRowTag(0)))
@@ -100,7 +97,7 @@ class FunctionDetailScreenTest {
         composeRule.onAllNodes(hasTestTag(DETAIL_DEPRECATION_TAG)).fetchSemanticsNodes()
             .also { assertEquals(1, it.size) }
         assertTrue(
-            composeRule.onAllNodesWithText("Not advertised").fetchSemanticsNodes().size >= 5,
+            composeRule.onAllNodesWithText("Not advertised").fetchSemanticsNodes().size >= 4,
         )
     }
 
