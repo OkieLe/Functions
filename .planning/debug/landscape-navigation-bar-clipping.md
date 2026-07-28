@@ -25,12 +25,12 @@ updated: 2026-07-28
 - timestamp: 2026-07-28 — focused destination tests passed after the inset fix.
 - timestamp: 2026-07-28 — full Explorer unit test suite passed.
 - timestamp: 2026-07-28 — debug APK assembled successfully.
-- timestamp: 2026-07-28 — device install was blocked by signing mismatch with the existing AOSP-signed package; existing app data was preserved.
+- timestamp: 2026-07-28 — regenerated unsigned APKs were staged and platform-signed through the authorized AOSP builder.
+- timestamp: 2026-07-28 — platform-signed APK installed with `adb install -r` success; existing app data was preserved.
 
 ## Resolution
 
 - root_cause: affected edge-to-edge roots did not apply a consistent safe drawing boundary.
 - fix: apply `safeDrawingPadding()` to History, Review Scaffold, and Outcome Surface roots.
-- verification: automated tests pass; signed-device landscape recheck pending.
+- verification: automated tests and signed deployment pass; signed-device landscape recheck pending.
 - files_changed: three destination composables and this debug evidence.
-
