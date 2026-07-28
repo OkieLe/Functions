@@ -140,6 +140,12 @@ None yet.
 - [Phase 8] Plan against the pinned AppFunctions alpha10 metadata and builder behavior; older examples may not match.
 - [Phase 9] Installed verification must cover metadata races and exact typed exception mapping without cancellation or retry claims.
 
+## Quick Tasks Completed
+
+| Task | Date | Summary |
+|------|------|---------|
+| `260728-elh-change-explorer-text-actions-to-accessib` | 2026-07-28 | Replaced requested Explorer text actions with accessible icon buttons; focused and full Explorer tests pass. |
+
 ## Deferred Items
 
 | Category | Item | Status | Deferred At |

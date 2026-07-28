@@ -17,6 +17,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,6 +38,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Refresh
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ole.funcexplorer.R
 import io.github.ole.funcexplorer.smoke.SmokeFailure
@@ -91,11 +96,14 @@ fun ReadinessScreen(
             TopAppBar(
                 title = { Text(text = "App Functions Explorer") },
                 actions = {
-                    TextButton(
+                    IconButton(
                         onClick = onRefresh,
-                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                        enabled = !uiState.isRefreshing,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (uiState.isRefreshing) "Checking readiness" else "Refresh readiness"
+                        },
                     ) {
-                        Text(if (uiState.isRefreshing) "Checking…" else "Refresh")
+                        Icon(Icons.Default.Refresh, contentDescription = null)
                     }
                 },
             )
@@ -365,7 +373,7 @@ private fun ReadinessCard(card: ReadinessCardPresentation) {
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
-                FilledTonalButton(
+                IconButton(
                     onClick = {
                         val clipboard = context.getSystemService(ClipboardManager::class.java)
                         clipboard.setPrimaryClip(
@@ -373,14 +381,12 @@ private fun ReadinessCard(card: ReadinessCardPresentation) {
                         )
                     },
                     modifier = Modifier
-                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .testTag(copyTag(card.id))
                         .semantics {
                             contentDescription = "Copy ${card.title} evidence and remediation"
                         },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
-                    Text("Copy")
+                    Icon(Icons.Default.ContentCopy, contentDescription = null)
                 }
             }
             EvidenceSection(label = "Evidence", value = card.evidence)

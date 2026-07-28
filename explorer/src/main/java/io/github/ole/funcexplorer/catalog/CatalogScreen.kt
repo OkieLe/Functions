@@ -16,6 +16,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -32,6 +34,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Refresh
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 const val CATALOG_LIST_TAG = "catalog_list"
@@ -89,14 +95,20 @@ fun CatalogScreen(
             TopAppBar(
                 title = { Text("Function catalog") },
                 actions = {
-                    TextButton(
+                    IconButton(
                         onClick = onRefresh,
                         enabled = ready?.isRefreshing != true,
                         modifier = Modifier
-                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                            .testTag(CATALOG_REFRESH_TAG),
+                            .testTag(CATALOG_REFRESH_TAG)
+                            .semantics {
+                                contentDescription = if (ready?.isRefreshing == true) {
+                                    "Refreshing function catalog"
+                                } else {
+                                    "Refresh function catalog"
+                                }
+                            },
                     ) {
-                        Text(if (ready?.isRefreshing == true) "Refreshing…" else "Refresh")
+                        Icon(Icons.Default.Refresh, contentDescription = null)
                     }
                 },
             )
@@ -242,11 +254,30 @@ private fun ApplicationHeader(
             ) {
                 Text(application.label, style = MaterialTheme.typography.titleMedium)
                 Text(application.packageName, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    if (isExpanded) "Collapse ${application.functions.size} functions"
-                    else "Expand ${application.functions.size} functions",
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        "${application.functions.size} functions",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    IconButton(
+                        onClick = onToggle,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (isExpanded) {
+                                "Collapse ${application.functions.size} functions"
+                            } else {
+                                "Expand ${application.functions.size} functions"
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null,
+                        )
+                    }
+                }
             }
         }
     }
@@ -338,16 +369,27 @@ private fun StateCard(
                 Text(body, style = MaterialTheme.typography.bodyMedium)
             }
             if (actionLabel != null && onAction != null) {
-                FilledTonalButton(
-                    onClick = onAction,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .sizeIn(minHeight = 48.dp)
-                        .then(
-                            if (actionTag == null) Modifier else Modifier.testTag(actionTag),
-                        ),
-                ) {
-                    Text(actionLabel)
+                if (actionLabel == "Refresh") {
+                    IconButton(
+                        onClick = onAction,
+                        modifier = Modifier
+                            .then(if (actionTag == null) Modifier else Modifier.testTag(actionTag))
+                            .semantics { contentDescription = "Refresh function catalog" },
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = null)
+                    }
+                } else {
+                    FilledTonalButton(
+                        onClick = onAction,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = 48.dp)
+                            .then(
+                                if (actionTag == null) Modifier else Modifier.testTag(actionTag),
+                            ),
+                    ) {
+                        Text(actionLabel)
+                    }
                 }
             }
         }

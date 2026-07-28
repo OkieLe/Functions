@@ -9,14 +9,20 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteSweep
 
 const val HISTORY_LIST_TAG = "history_list"
 const val HISTORY_CLEAR_TAG = "history_clear"
@@ -45,8 +51,13 @@ fun HistoryScreen(
                 label = { Text("Filter package or function") },
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = onClear, modifier = Modifier.testTag(HISTORY_CLEAR_TAG)) {
-                Text("Clear history")
+            IconButton(
+                onClick = onClear,
+                modifier = Modifier
+                    .testTag(HISTORY_CLEAR_TAG)
+                    .semantics { contentDescription = "Clear invocation history" },
+            ) {
+                Icon(Icons.Default.DeleteSweep, contentDescription = null)
             }
         }
         if (state.visibleRecords.isEmpty()) {
