@@ -5,12 +5,29 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -59,7 +76,8 @@ class MainActivity : ComponentActivity() {
             var invocationOutcome by remember { mutableStateOf<RecordedInvocationOutcome?>(null) }
             val scope = rememberCoroutineScope()
             ExplorerTheme {
-                when (val currentRoute = route) {
+                val content: @Composable () -> Unit = {
+                    when (val currentRoute = route) {
                     CatalogRoute.Readiness -> ReadinessScreen(
                         viewModel = readinessViewModel,
                         onBrowseFunctions = {
@@ -139,11 +157,51 @@ class MainActivity : ComponentActivity() {
                         BackHandler { route = CatalogRoute.Readiness }
                         val outcome = checkNotNull(invocationOutcome)
                         InvocationOutcomeScreen(outcome.result, outcome.failure)
-                    }
+                        }
                     CatalogRoute.History -> {
                         BackHandler { route = CatalogRoute.Readiness }
                         HistoryDestination(repository = dependencies.historyRepository)
                     }
+                    }
+                }
+                if (route.isTopLevel()) {
+                    Scaffold(
+                        contentWindowInsets = WindowInsets.safeDrawing.only(
+                            WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+                        ),
+                        bottomBar = {
+                            NavigationBar {
+                                NavigationBarItem(
+                                    selected = route == CatalogRoute.Readiness,
+                                    onClick = { route = CatalogRoute.Readiness },
+                                    icon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
+                                    label = { Text("Readiness") },
+                                )
+                                NavigationBarItem(
+                                    selected = route == CatalogRoute.Catalog,
+                                    onClick = {
+                                        catalogViewModel = catalogViewModel ?: ViewModelProvider(
+                                            this@MainActivity,
+                                            catalogFactory,
+                                        )[CatalogViewModel::class.java]
+                                        route = CatalogRoute.Catalog
+                                    },
+                                    icon = { Icon(Icons.Default.Apps, contentDescription = null) },
+                                    label = { Text("Functions") },
+                                )
+                                NavigationBarItem(
+                                    selected = route == CatalogRoute.History,
+                                    onClick = { route = CatalogRoute.History },
+                                    icon = { Icon(Icons.Default.History, contentDescription = null) },
+                                    label = { Text("History") },
+                                )
+                            }
+                        },
+                    ) { paddingValues ->
+                        Box(Modifier.padding(paddingValues)) { content() }
+                    }
+                } else {
+                    content()
                 }
             }
         }
@@ -164,6 +222,8 @@ private sealed interface CatalogRoute {
     data object Review : CatalogRoute
 
     data object Outcome : CatalogRoute
+
+    fun isTopLevel(): Boolean = this == Readiness || this == Catalog || this == History
 }
 
 private class ExplorerDependencies(activity: ComponentActivity) {

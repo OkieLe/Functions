@@ -77,28 +77,28 @@ class ReadinessScreenTest {
     }
 
     @Test
-    fun blockedFixturesExposeNoReadyActionsAndReadyExposesSmokeAndCatalogActions() {
+    fun blockedFixturesExposeNoReadyActionsAndReadinessHasNoDuplicateNavigationActions() {
         val updateState = setMutableContent(state("unavailable"))
         listOf("unavailable", "denied", "filtered", "metadata-missing", "disabled")
             .forEach { fixture ->
                 updateState(state(fixture))
                 composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).assertDoesNotExist()
                 composeRule.onNodeWithTag(BROWSE_FUNCTIONS_TAG).assertDoesNotExist()
-            }
+        }
 
         updateState(state("ready"))
-        scrollToTag(BROWSE_FUNCTIONS_TAG)
-
+        scrollToTag(SMOKE_REVIEW_TAG)
         composeRule.onNodeWithTag(SMOKE_REVIEW_TAG)
             .assertExists()
             .assert(hasClickAction())
         composeRule.onNodeWithTag(BROWSE_FUNCTIONS_TAG)
-            .assertExists()
-            .assert(hasClickAction())
+            .assertDoesNotExist()
+        composeRule.onNodeWithTag(HISTORY_BUTTON_TAG)
+            .assertDoesNotExist()
     }
 
     @Test
-    fun browseFunctionsInvokesItsDedicatedCallbackWithoutChangingSmokeWorkflow() {
+    fun removedBrowseActionDoesNotInvokeItsLegacyCallback() {
         var browseCalls = 0
         var reviewCalls = 0
         composeRule.setContent {
@@ -113,15 +113,14 @@ class ReadinessScreenTest {
             }
         }
 
-        scrollToTag(BROWSE_FUNCTIONS_TAG)
         composeRule.onNodeWithTag(BROWSE_FUNCTIONS_TAG)
-            .performClick()
-        assertEquals(1, browseCalls)
+            .assertDoesNotExist()
+        assertEquals(0, browseCalls)
         assertEquals(0, reviewCalls)
 
         scrollToTag(SMOKE_REVIEW_TAG)
         composeRule.onNodeWithTag(SMOKE_REVIEW_TAG).performClick()
-        assertEquals(1, browseCalls)
+        assertEquals(0, browseCalls)
         assertEquals(1, reviewCalls)
     }
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.RemoveCircleOutline
 
 const val FORM_LIST_TAG = "form_list"
 const val FORM_BLOCKED_TAG = "form_blocked"
@@ -139,7 +140,24 @@ private fun FieldControl(
     val presence = draft.presence(field.path)
     Card(modifier = Modifier.fillMaxWidth().testTag(formFieldTag(field.path))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(field.path, style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    field.path,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                IconButton(
+                    onClick = { onSetPresence(field.path, ArgumentPresence.Omitted) },
+                    modifier = Modifier.semantics {
+                        contentDescription = "Omit ${field.path}"
+                    },
+                ) {
+                    Icon(Icons.Default.RemoveCircleOutline, contentDescription = null)
+                }
+            }
             PresenceControls(field, presence, onSetPresence, onSetRaw)
             if (field.kind is FormFieldKind.Object && presence is ArgumentPresence.Entered && presence.raw.isEmpty()) {
                 field.kind.children.forEach { child ->
@@ -158,7 +176,6 @@ private fun PresenceControls(
     onSetRaw: (String, String) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextButton(onClick = { onSetPresence(field.path, ArgumentPresence.Omitted) }) { Text("Omit") }
         if (field.nullable) {
             TextButton(onClick = { onSetPresence(field.path, ArgumentPresence.ExplicitNull) }) { Text("Null") }
         }

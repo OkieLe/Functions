@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -92,9 +96,12 @@ fun ReadinessScreen(
     onOpenHistory: () -> Unit = {},
 ) {
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing.only(
+            WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+        ),
         topBar = {
             TopAppBar(
-                title = { Text(text = "App Functions Explorer") },
+                title = { Text(text = "Readiness") },
                 actions = {
                     IconButton(
                         onClick = onRefresh,
@@ -125,10 +132,6 @@ fun ReadinessScreen(
             item(key = "readiness_intro") {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "Readiness",
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
                         text = "Local diagnostics only. Clean-image installed acceptance " +
                             "remains the authority for product integration.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -151,23 +154,6 @@ fun ReadinessScreen(
             if (uiState.smokeState != SmokeState.Blocked) {
                 item(key = "smoke_stage_evidence") {
                     SmokeStageEvidence(uiState.smokeState)
-                }
-                item(key = "browse_functions") {
-                    FilledTonalButton(
-                        onClick = onBrowseFunctions,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .sizeIn(minHeight = 48.dp)
-                            .testTag(BROWSE_FUNCTIONS_TAG),
-                    ) {
-                        Text("Browse functions")
-                    }
-                }
-                item(key = "history") {
-                    TextButton(
-                        onClick = onOpenHistory,
-                        modifier = Modifier.fillMaxWidth().testTag(HISTORY_BUTTON_TAG),
-                    ) { Text("Invocation history") }
                 }
             }
             when (val smokeState = uiState.smokeState) {

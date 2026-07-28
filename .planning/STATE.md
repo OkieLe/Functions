@@ -145,6 +145,8 @@ None yet.
 | Task | Date | Summary |
 |------|------|---------|
 | `260728-elh-change-explorer-text-actions-to-accessib` | 2026-07-28 | Replaced requested Explorer text actions with accessible icon buttons; focused and full Explorer tests pass. |
+| `260728-exc-refine-explorer-layouts-with-bottom-navi` | 2026-07-28 | Added top-level bottom navigation, removed duplicate readiness navigation buttons, and refined history/form controls; full Explorer tests pass. |
+| `260728-f8t-refine-explorer-tab-headers-and-remove-r` | 2026-07-28 | Renamed tab headers and removed redundant bottom safe-area padding; focused and full Explorer tests pass. |
 
 ## Deferred Items
 
