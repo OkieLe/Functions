@@ -69,6 +69,11 @@ The completed `10-UAT.md` reports 6/6 tests passed, 0 issues, 0 pending, 0 skipp
 | HIST-05 | PASS |
 | HIST-06 | PASS |
 
+## Post-Milestone Hardening
+
+- HIST-07 — PASS: `HistoryDatabaseTest.migratesVersionOneDatabaseAndAddsResultSummaries` verifies the explicit v1→v2 migration and legacy data preservation.
+- HIST-08 — PASS: `HistoryIntegrationTest.adversarialSecretsDoNotReachPersistedRows` verifies adversarial secrets are absent from persisted rows; the production history source scan finds no `Log.*` or `println` calls.
+
 ## Self-Check: PASSED
 
 All six Phase 10 plans have summaries, the phase UAT is complete with no gaps, and the local unit suite passes.

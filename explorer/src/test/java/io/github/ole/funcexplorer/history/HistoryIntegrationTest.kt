@@ -2,6 +2,11 @@ package io.github.ole.funcexplorer.history
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import io.github.ole.funcexplorer.forms.ArgumentPresence
+import io.github.ole.funcexplorer.forms.CanonicalArguments
+import io.github.ole.funcexplorer.forms.CanonicalField
+import io.github.ole.funcexplorer.forms.CanonicalValue
+import io.github.ole.funcexplorer.invocation.InvocationResultNode
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
@@ -17,6 +22,53 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class HistoryIntegrationTest {
+    @Test
+    fun adversarialSecretsDoNotReachPersistedRows() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val database = HistoryDatabase.open(context, "secret-${System.nanoTime()}.db")
+        val repository = HistoryRepository(database.historyDao())
+        val recordId = "secret-record"
+        val secretArgument = "argument-secret-7f3d"
+        val secretResult = "provider-secret-9a21"
+        repository.record(
+            SanitizedHistoryRecord(
+                recordId = recordId,
+                packageName = "provider.example",
+                functionId = "createTodo",
+                capturedAtMillis = 1,
+                status = "FAILED",
+                outcomeCategory = "PROVIDER_ERROR",
+                arguments = HistorySanitizer.arguments(
+                    recordId,
+                    CanonicalArguments(
+                        listOf(
+                            CanonicalField(
+                                "description",
+                                ArgumentPresence.Entered(secretArgument),
+                                CanonicalValue.StringValue(secretArgument),
+                            ),
+                        ),
+                    ),
+                ),
+                results = HistorySanitizer.results(
+                    recordId,
+                    InvocationResultNode.Scalar(secretResult, "string"),
+                ),
+            ),
+        )
+
+        val persisted = buildString {
+            append(repository.observeRecords().first())
+            append(repository.arguments(recordId))
+            append(database.historyDao().results(recordId))
+        }
+        assertTrue(!persisted.contains(secretArgument))
+        assertTrue(!persisted.contains(secretResult))
+        assertTrue(persisted.contains("text(${secretArgument.length} chars)"))
+        assertTrue(persisted.contains("bounded scalar"))
+        database.close()
+    }
+
     @Test
     fun repositoryPersistsSanitizedRecordAndEnforcesRetentionAndClear() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()

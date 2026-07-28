@@ -62,8 +62,8 @@
 
 ### History Hardening
 
-- **HIST-07**: A developer retains valid sanitized history across database upgrades through explicit Room migration coverage.
-- **HIST-08**: A verifier can prove with adversarial secret values that Explorer databases and production logs contain no raw cross-app payloads.
+- [x] **HIST-07**: A developer retains valid sanitized history across database upgrades through explicit Room migration coverage. — validated by `HistoryDatabaseTest.migratesVersionOneDatabaseAndAddsResultSummaries`.
+- [x] **HIST-08**: A verifier can prove with adversarial secret values that Explorer databases and production logs contain no raw cross-app payloads. — validated by `HistoryIntegrationTest.adversarialSecretsDoNotReachPersistedRows` and the production-log scan.
 
 ### Extended Verification
 
