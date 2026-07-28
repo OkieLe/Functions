@@ -199,5 +199,5 @@ Plans:
 | 7. Provider-Neutral Function Catalog | v2.0 | 12/12 | Complete    | 2026-07-27 |
 | 8. Bounded Metadata-Driven Forms | v2.0 | 7/7 | Complete    | 2026-07-27 |
 | 9. Confirmed Single-Flight Invocation | v2.0 | 5/5 | Complete    | 2026-07-27 |
-| 10. Sanitized Durable History | v2.0 | 6/6 | Complete | 2026-07-27 |
+| 10. Sanitized Durable History | v2.0 | 6/6 | Complete    | 2026-07-27 |
 | 11. Independent Todo Verification | v2.0 | 4/4 | Complete    | 2026-07-28 |

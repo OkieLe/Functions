@@ -41,12 +41,12 @@
 
 ### History and Privacy
 
-- [ ] **HIST-01**: A developer can inspect persisted invocation identities, target packages, function identifiers, timestamps, and outcome categories after restarting the Explorer.
-- [ ] **HIST-02**: Persisted argument evidence contains only presence, type, and shape summaries, never raw argument values.
-- [ ] **HIST-03**: Explorer storage never retains raw results, provider messages, exception extras, or stack traces.
-- [ ] **HIST-04**: A pre-dispatch attempt interrupted by process death is recovered as an `unknown` outcome and is never replayed.
-- [ ] **HIST-05**: A developer can browse newest-first history, filter it, inspect details, clear it, and rely on a bounded retention policy.
-- [ ] **HIST-06**: Explorer history is excluded from Android backup, and production logs contain no cross-app request or response payloads.
+- [x] **HIST-01**: A developer can inspect persisted invocation identities, target packages, function identifiers, timestamps, and outcome categories after restarting the Explorer.
+- [x] **HIST-02**: Persisted argument evidence contains only presence, type, and shape summaries, never raw argument values.
+- [x] **HIST-03**: Explorer storage never retains raw results, provider messages, exception extras, or stack traces.
+- [x] **HIST-04**: A pre-dispatch attempt interrupted by process death is recovered as an `unknown` outcome and is never replayed.
+- [x] **HIST-05**: A developer can browse newest-first history, filter it, inspect details, clear it, and rely on a bounded retention policy.
+- [x] **HIST-06**: Explorer history is excluded from Android backup, and production logs contain no cross-app request or response payloads.
 
 ### Independent Verification
 
@@ -113,12 +113,12 @@
 | EXEC-04 | Phase 9 | Complete |
 | EXEC-05 | Phase 9 | Complete |
 | EXEC-06 | Phase 9 | Complete |
-| HIST-01 | Phase 10 | Pending |
-| HIST-02 | Phase 10 | Pending |
-| HIST-03 | Phase 10 | Pending |
-| HIST-04 | Phase 10 | Pending |
-| HIST-05 | Phase 10 | Pending |
-| HIST-06 | Phase 10 | Pending |
+| HIST-01 | Phase 10 | Complete |
+| HIST-02 | Phase 10 | Complete |
+| HIST-03 | Phase 10 | Complete |
+| HIST-04 | Phase 10 | Complete |
+| HIST-05 | Phase 10 | Complete |
+| HIST-06 | Phase 10 | Complete |
 | VERI-01 | Phase 11 | Complete |
 | VERI-02 | Phase 11 | Complete |
 | VERI-03 | Phase 11 | Complete |
