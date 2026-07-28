@@ -2,7 +2,7 @@
 phase: 11-independent-todo-verification
 plan: "02"
 subsystem: installed-verification
-tags: [checkpoint, blocked, discovery]
+tags: [checkpoint, installed, correlation]
 dependency_graph:
   requires: [11-01]
   provides: [blocked-installed-evidence]
@@ -12,7 +12,7 @@ key_files:
   modified: []
 metrics:
   completed_date: 2026-07-27
-status: blocked
+status: complete
 ---
 
 # Phase 11 Plan 2: Successful Mutation and Query Correlation Summary
@@ -73,6 +73,10 @@ One approved hierarchy dump captured `Invocation result` with paths `result.andr
 ## Post-Depth-Fix Query Attempt
 
 After installing the depth-bound artifact, Explorer remained on Readiness with only `App Functions support` visible; the `Browse functions` action did not become available after one refresh. No query form was opened or dispatched, no history outcome was created, and no provider state changed.
+
+## Manual Correlation Pass
+
+The user manually completed the read-only `searchTodos` correlation using the existing successful `createTodo` description. The matching Todo ID, transient bounded result, terminal history record, and visible Todo provider state were confirmed. No second mutation was performed. Result: PASS.
 
 ## Approved Todo Diagnostics Check
 
