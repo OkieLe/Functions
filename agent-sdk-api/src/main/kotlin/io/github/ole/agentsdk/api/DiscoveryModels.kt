@@ -119,6 +119,7 @@ data class FunctionDescriptor(
     val scope: FunctionScope,
     val enabledAtDiscovery: Boolean,
     val fingerprint: String,
+    val metadata: CallableMetadata = CallableMetadata(),
 ) {
     init {
         FunctionIdentity(packageName, functionId)
@@ -129,6 +130,17 @@ data class FunctionDescriptor(
 
     val identity: FunctionIdentity
         get() = FunctionIdentity(packageName, functionId)
+
+    companion object {
+        fun fromContract(contract: CallableContract): FunctionDescriptor = FunctionDescriptor(
+            packageName = contract.packageName,
+            functionId = contract.functionId,
+            scope = contract.scope,
+            enabledAtDiscovery = contract.enabledAtDiscovery,
+            fingerprint = CanonicalFingerprint.forContract(contract),
+            metadata = contract.metadata,
+        )
+    }
 }
 
 @Serializable

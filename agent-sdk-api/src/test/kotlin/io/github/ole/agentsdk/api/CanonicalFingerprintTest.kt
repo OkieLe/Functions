@@ -122,7 +122,7 @@ class CanonicalFingerprintTest {
             ParameterNode(
                 name = "request",
                 required = true,
-                node = MetadataNode.Object(properties, setOf("id")),
+                node = MetadataNode.Object(properties, properties.keys.toSet()),
             ),
         ),
         response = ResponseNode(responseNode),
