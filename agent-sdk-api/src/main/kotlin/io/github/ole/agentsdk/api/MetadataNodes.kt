@@ -28,6 +28,22 @@ enum class ScalarKind { STRING, INTEGER, LONG, FLOAT, DOUBLE, BOOLEAN, BYTES, UN
 @Serializable
 enum class TruncationKind { DEPTH_BUDGET, NODE_BUDGET, TEXT_BUDGET }
 
+@Serializable
+enum class CollectionBudgetKind { PARAMETERS, OBJECT_PROPERTIES, COMPONENTS, ENUM_VALUES, ALL_OF_CHILDREN, ONE_OF_CHILDREN }
+
+/** Evidence that a canonicalized provider collection was bounded before publication. */
+@Serializable
+data class CollectionTruncation(
+    val path: String,
+    val kind: CollectionBudgetKind,
+    val omittedCount: Int,
+) {
+    init {
+        require(path.isNotBlank() && path.length <= 512)
+        require(omittedCount > 0)
+    }
+}
+
 /** Normalized portable schema tree. Loss and unfamiliar platform shapes remain observable. */
 @Serializable
 sealed interface MetadataNode {
@@ -42,6 +58,7 @@ sealed interface MetadataNode {
         val maxLength: Int? = null,
         val pattern: String? = null,
         val description: ProviderText = ProviderText.NotAdvertised,
+        val enumValuesTruncation: CollectionTruncation? = null,
     ) : MetadataNode
 
     @Serializable
@@ -59,6 +76,7 @@ sealed interface MetadataNode {
         val requiredNames: Set<String> = emptySet(),
         val nullable: Boolean = false,
         val description: ProviderText = ProviderText.NotAdvertised,
+        val propertiesTruncation: CollectionTruncation? = null,
     ) : MetadataNode {
         init { require(requiredNames.all(properties::containsKey)) { "Required names must be properties" } }
     }
@@ -73,10 +91,18 @@ sealed interface MetadataNode {
     }
 
     @Serializable
-    data class AllOf(val identity: String? = null, val children: List<MetadataNode>) : MetadataNode
+    data class AllOf(
+        val identity: String? = null,
+        val children: List<MetadataNode>,
+        val childrenTruncation: CollectionTruncation? = null,
+    ) : MetadataNode
 
     @Serializable
-    data class OneOf(val identity: String? = null, val children: List<MetadataNode>) : MetadataNode
+    data class OneOf(
+        val identity: String? = null,
+        val children: List<MetadataNode>,
+        val childrenTruncation: CollectionTruncation? = null,
+    ) : MetadataNode
 
     @Serializable
     data class Parcelable(val className: String) : MetadataNode {
@@ -92,8 +118,8 @@ sealed interface MetadataNode {
     }
 
     @Serializable
-    data class Truncated(val path: String, val kind: TruncationKind) : MetadataNode {
-        init { require(path.isNotBlank() && path.length <= 512) }
+    data class Truncated(val path: String, val kind: TruncationKind, val omittedCount: Int = 1) : MetadataNode {
+        init { require(path.isNotBlank() && path.length <= 512 && omittedCount > 0) }
     }
 
     @Serializable
@@ -125,8 +151,10 @@ data class CallableMetadata(
     val schema: ProviderText = ProviderText.NotAdvertised,
     val deprecated: Boolean = false,
     val parameters: List<ParameterNode> = emptyList(),
+    val parametersTruncation: CollectionTruncation? = null,
     val response: ResponseNode? = null,
     val components: Map<String, MetadataNode> = emptyMap(),
+    val componentsTruncation: CollectionTruncation? = null,
 ) {
     init { require(parameters.map(ParameterNode::name).distinct().size == parameters.size) { "Parameter names must be unique" } }
 }

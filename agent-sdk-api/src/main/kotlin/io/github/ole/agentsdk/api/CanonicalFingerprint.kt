@@ -24,9 +24,9 @@ private class CanonicalWriter {
 
     private fun metadata(value: CallableMetadata): Unit = record("metadata") {
         text(value.description); text(value.schema); bool(value.deprecated)
-        list(value.parameters.sortedBy(ParameterNode::name)) { parameter(it) }
+        list(value.parameters.sortedBy(ParameterNode::name)) { parameter(it) }; nullable(value.parametersTruncation) { collectionTruncation(it) }
         nullable(value.response) { response(it) }
-        map(value.components) { key, node -> string(key); node(node) }
+        map(value.components) { key, node -> string(key); node(node) }; nullable(value.componentsTruncation) { collectionTruncation(it) }
     }
 
     private fun parameter(value: ParameterNode): Unit = record("parameter") { string(value.name); bool(value.required); node(value.node); text(value.description) }
@@ -39,20 +39,21 @@ private class CanonicalWriter {
     }
 
     private fun node(value: MetadataNode): Unit = when (value) {
-        is MetadataNode.Scalar -> record("scalar") { string(value.kind.name); bool(value.nullable); list(value.enumValues.sorted()) { string(it) }; nullable(value.minimum) { string(it) }; nullable(value.maximum) { string(it) }; nullable(value.minLength) { number(it) }; nullable(value.maxLength) { number(it) }; nullable(value.pattern) { string(it) }; text(value.description) }
+        is MetadataNode.Scalar -> record("scalar") { string(value.kind.name); bool(value.nullable); list(value.enumValues.sorted()) { string(it) }; nullable(value.enumValuesTruncation) { collectionTruncation(it) }; nullable(value.minimum) { string(it) }; nullable(value.maximum) { string(it) }; nullable(value.minLength) { number(it) }; nullable(value.maxLength) { number(it) }; nullable(value.pattern) { string(it) }; text(value.description) }
         is MetadataNode.Array -> record("array") { node(value.element); bool(value.nullable); nullable(value.minItems) { number(it) }; nullable(value.maxItems) { number(it) }; text(value.description) }
-        is MetadataNode.Object -> record("object") { map(value.properties) { key, child -> string(key); node(child) }; list(value.requiredNames.sorted()) { string(it) }; bool(value.nullable); text(value.description) }
+        is MetadataNode.Object -> record("object") { map(value.properties) { key, child -> string(key); node(child) }; nullable(value.propertiesTruncation) { collectionTruncation(it) }; list(value.requiredNames.sorted()) { string(it) }; bool(value.nullable); text(value.description) }
         is MetadataNode.Reference -> record("reference") { string(value.name); nullable(value.resolved) { node(it) }; bool(value.nullable) }
-        is MetadataNode.AllOf -> record("allOf") { nullable(value.identity) { string(it) }; list(value.children) { node(it) } }
-        is MetadataNode.OneOf -> record("oneOf") { nullable(value.identity) { string(it) }; list(value.children) { node(it) } }
+        is MetadataNode.AllOf -> record("allOf") { nullable(value.identity) { string(it) }; list(value.children) { node(it) }; nullable(value.childrenTruncation) { collectionTruncation(it) } }
+        is MetadataNode.OneOf -> record("oneOf") { nullable(value.identity) { string(it) }; list(value.children) { node(it) }; nullable(value.childrenTruncation) { collectionTruncation(it) } }
         is MetadataNode.Parcelable -> record("parcelable") { string(value.className) }
         MetadataNode.Unit -> record("unit") {}
         is MetadataNode.Cycle -> record("cycle") { string(value.path) }
-        is MetadataNode.Truncated -> record("truncated") { string(value.path); string(value.kind.name) }
+        is MetadataNode.Truncated -> record("truncated") { string(value.path); string(value.kind.name); number(value.omittedCount) }
         is MetadataNode.Unsupported -> record("unsupported") { string(value.path); string(value.category) }
     }
 
     private inline fun record(tag: String, block: () -> Unit) { string(tag); block() }
+    private fun collectionTruncation(value: CollectionTruncation): Unit = record("collection-truncation") { string(value.path); string(value.kind.name); number(value.omittedCount) }
     private fun bool(value: Boolean) = string(if (value) "1" else "0")
     private fun number(value: Int) = string(value.toString())
     private fun string(value: String) { val bytes = value.toByteArray(StandardCharsets.UTF_8); output.write(bytes.size.toString().toByteArray(StandardCharsets.US_ASCII)); output.write(':'.code); output.write(bytes) }
