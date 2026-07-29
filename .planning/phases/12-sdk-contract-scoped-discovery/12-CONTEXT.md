@@ -38,7 +38,7 @@ Create the independent, UI-neutral SDK contract and Android implementation bound
 - **D-18:** Fingerprint mismatch produces a structured stale-selection result; the SDK never refreshes, replaces, or substitutes a target.
 - **D-19:** Selections are minimal portable tokens: package name, function ID, scope, and fingerprint only.
 - **D-20:** A serialized selection may survive a process restart but must be explicitly matched/revalidated against fresh discovery before later use. Revalidation returns only `Valid` or `Stale`.
-- **D-21:** Discover activity-scoped and unknown-scope functions, but mark them unselectable (`UnsupportedScope` where applicable). Only enabled global functions can produce a v2.1 selection.
+- **D-21:** On API 37+, discover the platform-reported global, activity, and unknown scopes; activity and unknown functions are unselectable (`UnsupportedScope` where applicable). On Android 16/API 36, standard service-declared App Functions are treated as global because activity-scoped runtime registration and per-function scope metadata are not platform capabilities there; only enabled global functions can produce a v2.1 selection.
 
 ### Descriptor detail
 - **D-22:** Expose the full normalized metadata tree through a typed portable node algebra, not raw AndroidX objects or schema blobs.

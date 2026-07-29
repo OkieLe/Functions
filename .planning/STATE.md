@@ -4,9 +4,9 @@ milestone: v2.1
 milestone_name: App Functions Agent SDK
 current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
-status: planning
+status: executing
 stopped_at: Phase 12 context gathered
-last_updated: "2026-07-29T03:48:51.855Z"
+last_updated: "2026-07-29T04:39:09.212Z"
 last_activity: 2026-07-29
 last_activity_desc: Created the v2.1 App Functions Agent SDK roadmap.
 progress:
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 
 Phase: 12 of 14 (SDK Contract & Scoped Discovery)
 Plan: Not yet planned
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-07-29 — Created the v2.1 App Functions Agent SDK roadmap.
 
 Progress: [░░░░░░░░░░] 0%
