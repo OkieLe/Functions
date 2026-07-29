@@ -4,6 +4,7 @@ import androidx.appfunctions.metadata.AppFunctionArrayTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionMetadata
 import androidx.appfunctions.metadata.AppFunctionObjectTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionParameterMetadata
+import androidx.appfunctions.metadata.AppFunctionReferenceTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionResponseMetadata
 import androidx.appfunctions.metadata.AppFunctionStringTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
@@ -78,6 +79,96 @@ class AndroidMetadataNormalizerTest {
         assertTrue(values.all { it is EnumValue.Truncated })
         assertTrue(values.distinct().size == 2)
     }
+
+    @Test fun cycleEvidenceConsumesTheSharedBudgetAndStopsAtOneTerminalMarker() {
+        val components = mapOf(
+            "A" to AppFunctionReferenceTypeMetadata("B", isNullable = false),
+            "B" to AppFunctionReferenceTypeMetadata("A", isNullable = false),
+        )
+
+        val node = AndroidMetadataNormalizer(maxNodes = 2).normalizeType(
+            "input", AppFunctionReferenceTypeMetadata("A", isNullable = false), components,
+        )
+
+        assertTrue(countNodes(node) <= 2)
+        assertEquals(1, terminalMarkers(node))
+    }
+
+    @Test fun providerTextAlsoConsumesTheSharedBudget() {
+        val node = AndroidMetadataNormalizer(maxNodes = 2).normalizeType(
+            "input",
+            AppFunctionArrayTypeMetadata(
+                AppFunctionStringTypeMetadata(false, description = "x".repeat(32)),
+                false,
+            ),
+            emptyMap(),
+        )
+
+        assertTrue(outputItems(node) <= 2)
+        assertEquals(1, terminalMarkers(node))
+    }
+
+    @Test fun collectionLossEvidenceConsumesTheSharedBudget() {
+        val node = AndroidMetadataNormalizer(maxNodes = 2, maxProperties = 1).normalizeType(
+            "input",
+            AppFunctionObjectTypeMetadata(
+                mapOf(
+                    "a" to AppFunctionStringTypeMetadata(false),
+                    "b" to AppFunctionStringTypeMetadata(false),
+                ),
+                emptyList(), null, false,
+            ),
+            emptyMap(),
+        )
+
+        assertTrue(outputItems(node) <= 2)
+        assertEquals(1, terminalMarkers(node))
+    }
+
+    @Test fun repeatedResolvedReferencesAreNotGlobalCycles() {
+        val components = mapOf("Value" to AppFunctionStringTypeMetadata(false))
+        val first = AndroidMetadataNormalizer(maxNodes = 8).normalizeType(
+            "first", AppFunctionReferenceTypeMetadata("Value", isNullable = false), components,
+        ) as MetadataNode.Reference
+        val second = AndroidMetadataNormalizer(maxNodes = 8).normalizeType(
+            "second", AppFunctionReferenceTypeMetadata("Value", isNullable = false), components,
+        ) as MetadataNode.Reference
+
+        assertTrue(first.resolved is MetadataNode.Scalar)
+        assertTrue(second.resolved is MetadataNode.Scalar)
+    }
+
+    private fun countNodes(node: MetadataNode): Int = 1 + when (node) {
+        is MetadataNode.Array -> countNodes(node.element)
+        is MetadataNode.Object -> node.properties.values.sumOf(::countNodes)
+        is MetadataNode.Reference -> node.resolved?.let(::countNodes) ?: 0
+        is MetadataNode.AllOf -> node.children.sumOf(::countNodes)
+        is MetadataNode.OneOf -> node.children.sumOf(::countNodes)
+        else -> 0
+    }
+
+    private fun terminalMarkers(node: MetadataNode): Int = (node as? MetadataNode.Truncated)
+        ?.takeIf { it.kind == io.github.ole.agentsdk.api.TruncationKind.NODE_BUDGET }
+        ?.let { 1 }
+        ?: when (node) {
+            is MetadataNode.Array -> terminalMarkers(node.element)
+            is MetadataNode.Object -> node.properties.values.sumOf(::terminalMarkers)
+            is MetadataNode.Reference -> node.resolved?.let(::terminalMarkers) ?: 0
+            is MetadataNode.AllOf -> node.children.sumOf(::terminalMarkers)
+            is MetadataNode.OneOf -> node.children.sumOf(::terminalMarkers)
+            else -> 0
+        }
+
+    private fun outputItems(node: MetadataNode): Int = countNodes(node) + when (node) {
+        is MetadataNode.Scalar -> textItems(node.description)
+        is MetadataNode.Array -> textItems(node.description) + outputItems(node.element) - countNodes(node.element)
+        is MetadataNode.Object -> textItems(node.description) +
+            (if (node.propertiesTruncation == null) 0 else 1) +
+            node.properties.values.sumOf(::outputItems) - node.properties.values.sumOf(::countNodes)
+        else -> 0
+    }
+
+    private fun textItems(value: ProviderText): Int = if (value is ProviderText.NotAdvertised) 0 else 1
 
     private fun nestedArray(depth: Int): AppFunctionArrayTypeMetadata = AppFunctionArrayTypeMetadata(
         if (depth == 0) AppFunctionStringTypeMetadata(false) else nestedArray(depth - 1), false,
