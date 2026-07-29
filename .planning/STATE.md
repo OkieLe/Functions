@@ -6,14 +6,14 @@ current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
 status: verifying
 stopped_at: Completed 12-04-PLAN.md
-last_updated: "2026-07-29T07:20:09.141Z"
+last_updated: "2026-07-29T07:44:44.780Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 5
+  completed_plans: 5
   percent: 33
 ---
 
@@ -61,6 +61,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P02 | 14min | 3 tasks | 10 files |
 | Phase 12 P03 | 28min | 3 tasks | 9 files |
 | Phase 12 P04 | 32min | 2 tasks | 11 files |
+| Phase 12 P05 | 7min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 12]: Metadata collection loss is explicit, fingerprinted, and deterministically bounded.
 - [Phase 12]: Production selection is authorized by the issuing AppFunctionClient's bounded witness registry, not public structural equality.
 - [Phase 12]: Oversized enum values carry canonical retained-prefix, original-length, and SHA-256 evidence.
+- [Phase 12]: Production selection authority is an Android-client identity registry, not a serializable public witness value.
+- [Phase 12]: Metadata conversion reserves its final capacity slot for one terminal node-budget marker.
 
 ### Pending Todos
 
@@ -98,6 +101,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T07:20:09.137Z
+Last session: 2026-07-29T07:44:21.476Z
 Stopped at: Completed 12-04-PLAN.md
 Resume file: None
