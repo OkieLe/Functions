@@ -8,9 +8,9 @@
 
 ### Discovery
 
-- [ ] **SDKD-01**: A privileged host can request the visible App Functions for one explicit package and receive deterministic, serializable descriptors.
-- [ ] **SDKD-02**: Discovery distinguishes unsupported platform, missing privilege, package-visibility restriction, package/function absence, and successful empty results.
-- [ ] **SDKD-03**: A host can create an immutable explicit selection only from a discovered descriptor, including its package, function identity, scope, and metadata fingerprint.
+- [x] **SDKD-01**: A privileged host can request the visible App Functions for one explicit package and receive deterministic, serializable descriptors.
+- [x] **SDKD-02**: Discovery distinguishes unsupported platform, missing privilege, package-visibility restriction, package/function absence, and successful empty results.
+- [x] **SDKD-03**: A host can create an immutable explicit selection only from a discovered descriptor, including its package, function identity, scope, and metadata fingerprint.
 
 ### Conversion
 
@@ -24,7 +24,7 @@
 - [ ] **SDKI-02**: Before dispatch, the SDK rejects stale, disabled, unsupported, malformed, or foreign selections without executing a function.
 - [ ] **SDKI-03**: A confirmed invocation dispatches at most once and never selects an alternative target, retries, replays, or batches calls.
 - [ ] **SDKI-04**: A host receives a closed serializable outcome taxonomy that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch outcomes.
-- [ ] **SDKI-05**: The SDK remains independent of Functions Todo and Explorer, while exposing an API seam suitable for a later Explorer integration.
+- [x] **SDKI-05**: The SDK remains independent of Functions Todo and Explorer, while exposing an API seam suitable for a later Explorer integration.
 
 ## Future Requirements
 
@@ -53,9 +53,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SDKD-01 | Phase 12 | Pending |
-| SDKD-02 | Phase 12 | Pending |
-| SDKD-03 | Phase 12 | Pending |
+| SDKD-01 | Phase 12 | Complete |
+| SDKD-02 | Phase 12 | Complete |
+| SDKD-03 | Phase 12 | Complete |
 | SDKC-01 | Phase 13 | Pending |
 | SDKC-02 | Phase 13 | Pending |
 | SDKC-03 | Phase 13 | Pending |
@@ -63,9 +63,10 @@
 | SDKI-02 | Phase 14 | Pending |
 | SDKI-03 | Phase 14 | Pending |
 | SDKI-04 | Phase 14 | Pending |
-| SDKI-05 | Phase 12 | Pending |
+| SDKI-05 | Phase 12 | Complete |
 
 **Coverage:**
+
 - v2.1 requirements: 11 total
 - Mapped to phases: 11
 - Unmapped: 0

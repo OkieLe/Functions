@@ -19,36 +19,48 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 ## Phase Details
 
 ### Phase 12: SDK Contract & Scoped Discovery
+
 **Goal**: Privileged hosts can discover visible App Functions for one named package and freeze an explicit, portable target without coupling to Explorer, Functions Todo, or AndroidX transport APIs.
 **Depends on**: Phase 11
 **Requirements**: SDKD-01, SDKD-02, SDKD-03, SDKI-05
 **Success Criteria** (what must be TRUE):
+
   1. A privileged host can request one explicit package and receive deterministically ordered, serializable descriptors for its visible App Functions.
   2. A host receives distinct serializable discovery outcomes for unsupported platform, missing privilege, package-visibility restriction, package or function absence, and a successful empty result.
   3. A host can create an immutable selection only from a returned descriptor, retaining the exact package, function identity, scope, and metadata fingerprint.
   4. A host can use the SDK public API without importing Functions Todo, Explorer, Room, Bundle, Parcelable, or AndroidX App Functions types.
-**Plans**: TBD
+
+**Plans**: 1/2 plans executed
+
+- [x] 12-01-PLAN.md
+- [ ] 12-02-PLAN.md
 
 ### Phase 13: Portable Value Conversion
+
 **Goal**: Hosts can exchange bounded serializable values with a selected function while preserving value meaning and seeing exactly where unsupported conversion occurs.
 **Depends on**: Phase 12
 **Requirements**: SDKC-01, SDKC-02, SDKC-03
 **Success Criteria** (what must be TRUE):
+
   1. A host can submit canonical bounded serializable argument values for an immutable selected function without public AndroidX, Bundle, Parcelable, Room, Explorer, or Todo types.
   2. The SDK preserves omitted object fields separately from explicit null values when converting supported arguments to platform data.
   3. Unsupported, malformed, or over-budget request values are rejected before dispatch with a serializable diagnostic that identifies the relevant field path.
   4. A host receives a bounded serializable result tree whose nodes explicitly identify conversion loss or unsupported platform values.
+
 **Plans**: TBD
 
 ### Phase 14: Exact Explicit Invocation
+
 **Goal**: Hosts can invoke only a still-valid explicit selection once and reliably distinguish every terminal outcome without SDK-directed retries, replay, batching, or target substitution.
 **Depends on**: Phase 13
 **Requirements**: SDKI-01, SDKI-02, SDKI-03, SDKI-04
 **Success Criteria** (what must be TRUE):
+
   1. A host can invoke an immutable discovered selection with canonical portable arguments, and the SDK dispatches that exact package and function at most once.
   2. A stale, disabled, unsupported, malformed, or foreign selection is rejected locally before execution and does not cause a substitute target to run.
   3. The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation.
   4. A host receives a closed serializable outcome that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch results.
+
 **Plans**: TBD
 
 ## Progress
@@ -57,6 +69,6 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 12. SDK Contract & Scoped Discovery | v2.1 | 0/TBD | Not started | - |
+| 12. SDK Contract & Scoped Discovery | v2.1 | 1/2 | In Progress|  |
 | 13. Portable Value Conversion | v2.1 | 0/TBD | Not started | - |
 | 14. Exact Explicit Invocation | v2.1 | 0/TBD | Not started | - |

@@ -6,14 +6,14 @@ current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
 status: executing
 stopped_at: Phase 12 plan created
-last_updated: "2026-07-29T04:39:09.212Z"
+last_updated: "2026-07-29T05:32:48.075Z"
 last_activity: 2026-07-29
-last_activity_desc: Created the Phase 12 SDK contract and scoped discovery plan.
+last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 
 ## Current Position
 
-Phase: 12 of 14 (SDK Contract & Scoped Discovery)
-Plan: 2 plans ready
+Phase: 12 (SDK Contract & Scoped Discovery) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-07-29 — Created the Phase 12 SDK contract and scoped discovery plan.
+Last activity: 2026-07-29 — Phase 12 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -57,6 +57,8 @@ Progress: [░░░░░░░░░░] 0%
 - Last 5 plans: -
 - Trend: No current-milestone data
 
+| Phase 12 P01 | 29min | 3 tasks | 13 files |
+
 ## Accumulated Context
 
 ### Decisions
@@ -67,6 +69,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [v2.1]: A caller must explicitly select a discovered function; the SDK never performs autonomous selection, retries, replay, batching, or fallback targeting.
 - [v2.1]: Keep all public contracts serializable and free of AndroidX App Functions, Room, Explorer, Todo, Bundle, and Parcelable types.
 - [v2.1]: Defer diagnostic history, full payload capture, AOSP host hardening, and Explorer migration until after the core SDK contract is established.
+- [Phase 12]: API 36 standard service App Functions are Global; API 37 scope authority. — Preserves D-21 while keeping API 36 service-declared functions selectable only as enabled globals.
 
 ### Pending Todos
 
@@ -87,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T03:48:51.851Z
+Last session: 2026-07-29T05:32:48.072Z
 Stopped at: Phase 12 context gathered
 Resume file: .planning/phases/12-sdk-contract-scoped-discovery/12-CONTEXT.md
