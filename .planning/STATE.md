@@ -2,9 +2,13 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: App Functions Agent SDK
+current_phase: 12
+current_phase_name: SDK Contract & Scoped Discovery
 status: planning
-last_updated: "2026-07-29"
+stopped_at: Phase 12 context gathered
+last_updated: "2026-07-29T03:48:51.855Z"
 last_activity: 2026-07-29
+last_activity_desc: Created the v2.1 App Functions Agent SDK roadmap.
 progress:
   total_phases: 3
   completed_phases: 0
@@ -82,6 +86,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29
-Stopped at: v2.1 roadmap created; Phase 12 is ready for planning.
-Resume file: None
+Last session: 2026-07-29T03:48:51.851Z
+Stopped at: Phase 12 context gathered
+Resume file: .planning/phases/12-sdk-contract-scoped-discovery/12-CONTEXT.md
