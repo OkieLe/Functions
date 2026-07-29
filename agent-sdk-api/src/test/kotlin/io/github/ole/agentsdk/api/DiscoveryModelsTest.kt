@@ -72,7 +72,7 @@ class DiscoveryModelsTest {
         assertEquals("com.example.provider", token.packageName)
         assertEquals("global", token.functionId)
         assertEquals(FunctionScope.GLOBAL, token.scope)
-        assertEquals("fingerprint-global", token.fingerprint)
+        assertEquals(fingerprintFor("global"), token.fingerprint)
         assertTrue(select(activity) is SelectionResult.UnsupportedScope)
         assertTrue(select(unknown) is SelectionResult.UnsupportedScope)
         assertTrue(select(disabled) is SelectionResult.Disabled)
@@ -85,7 +85,7 @@ class DiscoveryModelsTest {
         val matching = PackageSnapshot.create("com.example.provider", listOf(descriptor))
         val changed = PackageSnapshot.create(
             "com.example.provider",
-            listOf(descriptor(functionId = "global", fingerprint = "changed")),
+            listOf(descriptor(functionId = "global", fingerprint = fingerprintFor("changed"))),
         )
         val missing = PackageSnapshot.create("com.example.provider", emptyList())
 
@@ -99,7 +99,7 @@ class DiscoveryModelsTest {
         functionId: String,
         scope: FunctionScope = FunctionScope.GLOBAL,
         enabled: Boolean = true,
-        fingerprint: String = "fingerprint-$functionId",
+        fingerprint: String = fingerprintFor(functionId),
     ) = FunctionDescriptor(
         packageName = "com.example.provider",
         functionId = functionId,
@@ -107,6 +107,9 @@ class DiscoveryModelsTest {
         enabledAtDiscovery = enabled,
         fingerprint = fingerprint,
     )
+
+    private fun fingerprintFor(value: String): String =
+        value.hashCode().toUInt().toString(16).padStart(64, '0')
 
     private class FakeClient(private val result: DiscoveryResult) : AppFunctionClient {
         override suspend fun discover(packageName: String): DiscoveryResult = result
