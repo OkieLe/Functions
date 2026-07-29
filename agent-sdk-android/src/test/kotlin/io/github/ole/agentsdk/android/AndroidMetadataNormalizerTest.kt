@@ -168,6 +168,33 @@ class AndroidMetadataNormalizerTest {
         assertTrue(normalized.components.isEmpty())
     }
 
+    @Test fun nonblankTextAtGlobalBudgetExhaustionRetainsExplicitBoundedLossEvidence() {
+        val providerText = "provider supplied parameter text"
+        val metadata = AppFunctionMetadata(
+            id = "create", packageName = "com.example.target", isEnabled = true, schema = null,
+            description = "",
+            parameters = listOf(
+                AppFunctionParameterMetadata(
+                    "request",
+                    true,
+                    AppFunctionStringTypeMetadata(false),
+                    providerText,
+                ),
+            ),
+            response = AppFunctionResponseMetadata(AppFunctionStringTypeMetadata(false)),
+            components = androidx.appfunctions.metadata.AppFunctionComponentsMetadata(emptyMap()),
+        )
+
+        val normalized = AndroidMetadataNormalizer(maxNodes = 2).normalize(metadata).metadata
+
+        assertEquals(ProviderText.NotAdvertised, normalized.description)
+        assertEquals(
+            ProviderText.Exhausted(providerText.length, sha256(providerText)),
+            normalized.parameters.single().description,
+        )
+        assertTrue(normalized.response?.node is MetadataNode.Truncated)
+    }
+
     private fun countNodes(node: MetadataNode): Int = 1 + when (node) {
         is MetadataNode.Array -> countNodes(node.element)
         is MetadataNode.Object -> node.properties.values.sumOf(::countNodes)
@@ -199,6 +226,9 @@ class AndroidMetadataNormalizerTest {
     }
 
     private fun textItems(value: ProviderText): Int = if (value is ProviderText.NotAdvertised) 0 else 1
+
+    private fun sha256(value: String): String = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
     private fun nestedArray(depth: Int): AppFunctionArrayTypeMetadata = AppFunctionArrayTypeMetadata(
         if (depth == 0) AppFunctionStringTypeMetadata(false) else nestedArray(depth - 1), false,

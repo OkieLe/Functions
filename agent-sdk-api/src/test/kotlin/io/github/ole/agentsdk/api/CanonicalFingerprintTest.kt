@@ -103,6 +103,26 @@ class CanonicalFingerprintTest {
     }
 
     @Test
+    fun exhaustedProviderTextIsDistinctAndAllBoundedEvidenceIsFingerprinted() {
+        val baseline = contract(metadata(description = ProviderText.NotAdvertised))
+        val retained = contract(metadata(description = ProviderText.Value("advertised")))
+        val truncated = contract(metadata(description = ProviderText.Truncated(32, "advertised")))
+        val exhausted = contract(metadata(description = ProviderText.Exhausted(32, "a".repeat(64))))
+
+        assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(retained))
+        assertNotEquals(CanonicalFingerprint.forContract(retained), CanonicalFingerprint.forContract(truncated))
+        assertNotEquals(CanonicalFingerprint.forContract(truncated), CanonicalFingerprint.forContract(exhausted))
+        assertNotEquals(
+            CanonicalFingerprint.forContract(exhausted),
+            CanonicalFingerprint.forContract(contract(metadata(description = ProviderText.Exhausted(33, "a".repeat(64))))),
+        )
+        assertNotEquals(
+            CanonicalFingerprint.forContract(exhausted),
+            CanonicalFingerprint.forContract(contract(metadata(description = ProviderText.Exhausted(32, "b".repeat(64))))),
+        )
+    }
+
+    @Test
     fun longEnumValuesKeepLengthAndDigestSoSamePrefixesCannotCollide() {
         val prefix = "p".repeat(32)
         val left = EnumValue.Truncated(prefix, 33, "a".repeat(64))
