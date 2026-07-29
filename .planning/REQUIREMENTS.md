@@ -53,23 +53,23 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SDKD-01 | Unmapped | Pending |
-| SDKD-02 | Unmapped | Pending |
-| SDKD-03 | Unmapped | Pending |
-| SDKC-01 | Unmapped | Pending |
-| SDKC-02 | Unmapped | Pending |
-| SDKC-03 | Unmapped | Pending |
-| SDKI-01 | Unmapped | Pending |
-| SDKI-02 | Unmapped | Pending |
-| SDKI-03 | Unmapped | Pending |
-| SDKI-04 | Unmapped | Pending |
-| SDKI-05 | Unmapped | Pending |
+| SDKD-01 | Phase 12 | Pending |
+| SDKD-02 | Phase 12 | Pending |
+| SDKD-03 | Phase 12 | Pending |
+| SDKC-01 | Phase 13 | Pending |
+| SDKC-02 | Phase 13 | Pending |
+| SDKC-03 | Phase 13 | Pending |
+| SDKI-01 | Phase 14 | Pending |
+| SDKI-02 | Phase 14 | Pending |
+| SDKI-03 | Phase 14 | Pending |
+| SDKI-04 | Phase 14 | Pending |
+| SDKI-05 | Phase 12 | Pending |
 
 **Coverage:**
 - v2.1 requirements: 11 total
-- Mapped to phases: 0
-- Unmapped: 11
+- Mapped to phases: 11
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-07-29*
-*Last updated: 2026-07-29 after initial definition*
+*Last updated: 2026-07-29 after roadmap mapping*
