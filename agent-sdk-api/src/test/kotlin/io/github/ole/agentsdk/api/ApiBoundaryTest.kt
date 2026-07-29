@@ -24,6 +24,7 @@ class ApiBoundaryTest {
         assertTrue(settings.contains("include(\":agent-sdk-android\")"))
 
         assertSdkModuleBoundary(root.resolve("agent-sdk-api"), root.resolve("agent-sdk-android"))
+        assertApiSourcesIndependent(root.resolve("agent-sdk-api/src/main/kotlin"))
     }
 
     @Test
