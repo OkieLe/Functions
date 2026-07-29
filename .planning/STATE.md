@@ -6,14 +6,14 @@ current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
 status: verifying
 stopped_at: Completed 12-06-PLAN.md
-last_updated: "2026-07-29T08:09:44.325Z"
+last_updated: "2026-07-29T08:30:56.413Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 7
+  completed_plans: 7
   percent: 33
 ---
 
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P04 | 32min | 2 tasks | 11 files |
 | Phase 12 P05 | 7min | 2 tasks | 7 files |
 | Phase 12 P06 | 11min | 2 tasks | 10 files |
+| Phase 12 P07 | 9min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 12]: Metadata conversion reserves its final capacity slot for one terminal node-budget marker.
 - [Phase 12]: D-23 terminal exhaustion omits every later metadata sibling after one marker.
 - [Phase 12]: Release Android implementation classes are Java package-private behind AppFunctionSdk.create(Context).
+- [Phase 12]: Exhausted provider text retains bounded original-length and SHA-256 evidence instead of becoming NotAdvertised. — Preserves explicit deterministic loss evidence after the call-scoped normalization budget is exhausted.
+- [Phase 12]: AppFunctionSdk privately owns production Android client/gateway construction; test gateway fixtures do not ship in the AAR. — Removes Java/JVM-reachable gateway injection and alternate minting paths while retaining portable fakeability.
 
 ### Pending Todos
 
@@ -104,6 +107,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T08:09:44.322Z
+Last session: 2026-07-29T08:30:27.991Z
 Stopped at: Completed 12-06-PLAN.md
 Resume file: None
