@@ -29,7 +29,7 @@ class AndroidSdkAbiTest {
             }
             val clientImplementation = "io.github.ole.agentsdk.android.AppFunctionSdk\$AndroidDiscoveryClient"
             val clientAbi = javap(classesJar, clientImplementation)
-            assertTrue(clientAbi.lineSequence().any { it.contains("$clientImplementation(") && it.contains("PlatformGateway") })
+            assertFalse("The ABI guard must reject the inverted expectation that a client constructor is a permitted seam", clientAbi.lineSequence().any { it.contains("$clientImplementation(") && it.contains("PlatformGateway") })
             assertTrue(javapVerbose(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk").contains("private static") && javapVerbose(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk").contains("AndroidDiscoveryClient"))
             assertEquals(1, classes.count { javap(classesJar, it).contains("io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context)") })
         } finally {
