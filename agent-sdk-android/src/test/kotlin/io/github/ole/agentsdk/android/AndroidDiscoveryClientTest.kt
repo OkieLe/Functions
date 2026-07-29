@@ -1,10 +1,10 @@
 package io.github.ole.agentsdk.android
 
 import androidx.test.core.app.ApplicationProvider
-import io.github.ole.agentsdk.android.internal.AndroidDiscoveryClient
 import io.github.ole.agentsdk.android.internal.PackageEvidence
 import io.github.ole.agentsdk.android.internal.PlatformGateway
 import io.github.ole.agentsdk.android.internal.RawFunction
+import io.github.ole.agentsdk.android.internal.productionClientFor
 import io.github.ole.agentsdk.api.DiscoveryResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
@@ -24,16 +24,16 @@ class AndroidDiscoveryClientTest {
 
     @Test fun invalidPackageNeverCallsGateway() = runTest {
         val gateway = FakeGateway()
-        val result = AndroidDiscoveryClient(gateway).discover("not a package")
+        val result = productionClientFor(gateway).discover("not a package")
         assertEquals(DiscoveryResult.InvalidPackage::class, result::class)
         assertEquals(0, gateway.searchCalls)
     }
 
     @Test fun evidenceMapsClosedOutcomesAndOnlyPresentMayBeEmpty() = runTest {
-        val absent = AndroidDiscoveryClient(FakeGateway(evidence = PackageEvidence.ConfirmedAbsent)).discover("com.example.target")
-        val restricted = AndroidDiscoveryClient(FakeGateway(evidence = PackageEvidence.ConfirmedVisibilityRestricted)).discover("com.example.target")
-        val ambiguous = AndroidDiscoveryClient(FakeGateway(evidence = PackageEvidence.AmbiguousUnavailable)).discover("com.example.target")
-        val empty = AndroidDiscoveryClient(FakeGateway(evidence = PackageEvidence.ConfirmedPresent)).discover("com.example.target")
+        val absent = productionClientFor(FakeGateway(evidence = PackageEvidence.ConfirmedAbsent)).discover("com.example.target")
+        val restricted = productionClientFor(FakeGateway(evidence = PackageEvidence.ConfirmedVisibilityRestricted)).discover("com.example.target")
+        val ambiguous = productionClientFor(FakeGateway(evidence = PackageEvidence.AmbiguousUnavailable)).discover("com.example.target")
+        val empty = productionClientFor(FakeGateway(evidence = PackageEvidence.ConfirmedPresent)).discover("com.example.target")
         assertEquals(DiscoveryResult.PackageNotFound::class, absent::class)
         assertEquals(DiscoveryResult.VisibilityRestricted::class, restricted::class)
         assertEquals(DiscoveryResult.PackageUnavailable::class, ambiguous::class)
@@ -42,7 +42,7 @@ class AndroidDiscoveryClientTest {
 
     @Test(expected = CancellationException::class)
     fun cancellationEscapes() = runTest {
-        AndroidDiscoveryClient(FakeGateway(searchError = CancellationException())).discover("com.example.target")
+        productionClientFor(FakeGateway(searchError = CancellationException())).discover("com.example.target")
     }
 
     private class FakeGateway(

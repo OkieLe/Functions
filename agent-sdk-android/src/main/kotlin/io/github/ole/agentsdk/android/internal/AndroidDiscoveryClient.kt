@@ -14,7 +14,7 @@ import kotlinx.coroutines.CancellationException
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
 
-internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : AppFunctionClient {
+private class AndroidDiscoveryClient(private val gateway: PlatformGateway) : AppFunctionClient {
     private val normalizer = AndroidMetadataNormalizer()
     private val discoveries = IdentityHashMap<PackageSnapshot, DiscoveryRecord>()
     private val discoveryOrder = ArrayDeque<PackageSnapshot>()
@@ -103,3 +103,7 @@ internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : Ap
 
     private companion object { const val maxWitnesses = 64 }
 }
+
+/** Kotlin-only test and factory bridge; ACC_SYNTHETIC keeps gateway injection out of Java callers. */
+@JvmSynthetic
+internal fun productionClientFor(gateway: PlatformGateway): AppFunctionClient = AndroidDiscoveryClient(gateway)

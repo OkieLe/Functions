@@ -33,7 +33,7 @@ internal interface PlatformGateway {
     suspend fun platformScopes(packageName: String): List<PlatformScope>
 }
 
-internal class AndroidPlatformGateway(private val context: Context) : PlatformGateway {
+private class AndroidPlatformGateway(private val context: Context) : PlatformGateway {
     private val manager: AppFunctionManager? by lazy { AppFunctionManager.getInstance(context) }
     override val apiLevel: Int get() = Build.VERSION.SDK_INT
 
@@ -72,6 +72,10 @@ internal class AndroidPlatformGateway(private val context: Context) : PlatformGa
         return Api37ScopeReader.search(context, packageName)
     }
 }
+
+/** Kotlin-only implementation wiring; Java consumers cannot use this synthetic minting seam. */
+@JvmSynthetic
+internal fun platformGatewayFor(context: Context): PlatformGateway = AndroidPlatformGateway(context)
 
 /** Kept in an API-guarded object so API 37 metadata never becomes an API 36 fallback. */
 @RequiresApi(37)

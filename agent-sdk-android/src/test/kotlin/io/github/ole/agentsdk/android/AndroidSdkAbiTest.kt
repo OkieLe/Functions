@@ -21,12 +21,14 @@ class AndroidSdkAbiTest {
                 "io.github.ole.agentsdk.android.internal.AndroidDiscoveryClient",
                 "io.github.ole.agentsdk.android.internal.AndroidPlatformGateway",
             ).forEach { className ->
-                val abi = javap(classesJar, className)
-                assertTrue("$className constructor must be JVM synthetic", abi.contains("ACC_SYNTHETIC"))
+                val abi = javap(classesJar, className, publicOnly = true)
+                assertFalse("$className must be package-private to external Java callers", abi.lineSequence().first { it.contains(className) }.startsWith("public "))
             }
 
             val gateway = javap(classesJar, "io.github.ole.agentsdk.android.internal.PlatformGateway")
             assertFalse("The release ABI must not publish a factory that mints AppFunctionClient", gateway.contains("AppFunctionClient"))
+            assertTrue(javap(classesJar, "io.github.ole.agentsdk.android.internal.AndroidDiscoveryClientKt").contains("ACC_SYNTHETIC"))
+            assertTrue(javap(classesJar, "io.github.ole.agentsdk.android.internal.PlatformGatewayKt").contains("ACC_SYNTHETIC"))
         } finally {
             Files.walk(classesJar.parent).use { paths ->
                 paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
@@ -45,12 +47,13 @@ class AndroidSdkAbiTest {
         return classesJar
     }
 
-    private fun javap(classesJar: Path, className: String): String {
+    private fun javap(classesJar: Path, className: String, publicOnly: Boolean = false): String {
         val output = ByteArrayOutputStream()
+        val options = if (publicOnly) listOf("-public") else listOf("-v", "-p")
         val exitCode = ToolProvider.findFirst("javap").orElseThrow().run(
             java.io.PrintWriter(output, true),
             java.io.PrintWriter(output, true),
-            "-v", "-p", "-classpath", classesJar.toString(), className,
+            *(options + listOf("-classpath", classesJar.toString(), className)).toTypedArray(),
         )
         check(exitCode == 0) { "javap failed for $className" }
         return output.toString(Charsets.UTF_8)

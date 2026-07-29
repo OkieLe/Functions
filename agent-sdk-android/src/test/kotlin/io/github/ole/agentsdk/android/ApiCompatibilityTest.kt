@@ -1,10 +1,10 @@
 package io.github.ole.agentsdk.android
 
-import io.github.ole.agentsdk.android.internal.AndroidDiscoveryClient
 import io.github.ole.agentsdk.android.internal.PackageEvidence
 import io.github.ole.agentsdk.android.internal.PlatformGateway
 import io.github.ole.agentsdk.android.internal.PlatformScope
 import io.github.ole.agentsdk.android.internal.RawFunction
+import io.github.ole.agentsdk.android.internal.productionClientFor
 import io.github.ole.agentsdk.api.DiscoveryResult
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.RejectionCategory
@@ -16,7 +16,7 @@ import org.junit.Test
 
 class ApiCompatibilityTest {
     @Test fun api37ScopeIsAuthoritativeAndUnsupportedScopesRemainVisible() = runTest {
-        val client = AndroidDiscoveryClient(FakeGateway(37, listOf(
+        val client = productionClientFor(FakeGateway(37, listOf(
             PlatformScope("com.example.target", "activity", FunctionScope.ACTIVITY),
             PlatformScope("com.example.target", "global", FunctionScope.GLOBAL),
         ), listOf(RawFunction("com.example.target", "activity"), RawFunction("com.example.target", "global"))))
@@ -28,7 +28,7 @@ class ApiCompatibilityTest {
 
     @Test fun api36DoesNotReadPlatformScopeAndTreatsServiceFunctionsAsGlobal() = runTest {
         val gateway = FakeGateway(36)
-        val client = AndroidDiscoveryClient(gateway)
+        val client = productionClientFor(gateway)
         val result = client.discover("com.example.target") as DiscoveryResult.Success
         val descriptor = result.snapshot.functions.single()
         assertEquals(FunctionScope.GLOBAL, descriptor.scope)
@@ -37,18 +37,18 @@ class ApiCompatibilityTest {
     }
 
     @Test fun selectionRequiresThisClientsExactDiscoveryWitnessAndContract() = runTest {
-        val client = AndroidDiscoveryClient(FakeGateway())
+        val client = productionClientFor(FakeGateway())
         val result = client.discover("com.example.target") as DiscoveryResult.Success
         val descriptor = result.snapshot.functions.single()
 
         assertTrue(client.select(result, descriptor) is SelectionResult.Selected)
         assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(packageName = "com.example.other")), descriptor) is SelectionResult.ProvenanceUnavailable)
         assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(functions = listOf(descriptor.copy(enabledAtDiscovery = false)))), descriptor) is SelectionResult.ProvenanceUnavailable)
-        assertTrue(AndroidDiscoveryClient(FakeGateway()).select(result, descriptor) is SelectionResult.ProvenanceUnavailable)
+        assertTrue(productionClientFor(FakeGateway()).select(result, descriptor) is SelectionResult.ProvenanceUnavailable)
     }
 
     @Test fun duplicateIdentityBecomesRejectionWhileValidFunctionRemains() = runTest {
-        val result = AndroidDiscoveryClient(FakeGateway(36, raw = listOf(
+        val result = productionClientFor(FakeGateway(36, raw = listOf(
             RawFunction("com.example.target", "same"), RawFunction("com.example.target", "same"),
             RawFunction("com.example.target", "valid"),
         ))).discover("com.example.target") as DiscoveryResult.Success
@@ -57,7 +57,7 @@ class ApiCompatibilityTest {
     }
 
     @Test fun api37PlatformOnlyIdentityIsRetainedAsPlatformMismatch() = runTest {
-        val result = AndroidDiscoveryClient(FakeGateway(37,
+        val result = productionClientFor(FakeGateway(37,
             suppliedScopes = listOf(
                 PlatformScope("com.example.target", "matched", FunctionScope.GLOBAL),
                 PlatformScope("com.example.target", "platformOnly", FunctionScope.ACTIVITY),
