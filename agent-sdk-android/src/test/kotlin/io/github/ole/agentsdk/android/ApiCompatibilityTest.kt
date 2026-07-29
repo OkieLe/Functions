@@ -43,6 +43,21 @@ class ApiCompatibilityTest {
         assertEquals(RejectionCategory.DUPLICATE_IDENTITY, result.snapshot.rejectedFunctions.single().category)
     }
 
+    @Test fun api37PlatformOnlyIdentityIsRetainedAsPlatformMismatch() = runTest {
+        val result = AndroidDiscoveryClient(FakeGateway(37,
+            suppliedScopes = listOf(
+                PlatformScope("com.example.target", "matched", FunctionScope.GLOBAL),
+                PlatformScope("com.example.target", "platformOnly", FunctionScope.ACTIVITY),
+            ),
+            raw = listOf(RawFunction("com.example.target", "matched")),
+        )).discover("com.example.target") as DiscoveryResult.Success
+
+        assertEquals(listOf("matched"), result.snapshot.functions.map { it.functionId })
+        val rejection = result.snapshot.rejectedFunctions.single()
+        assertEquals("platformOnly", rejection.identity!!.functionId)
+        assertEquals(RejectionCategory.PLATFORM_MISMATCH, rejection.category)
+    }
+
     private class FakeGateway(
         override val apiLevel: Int = 36,
         private val suppliedScopes: List<PlatformScope> = emptyList(),
