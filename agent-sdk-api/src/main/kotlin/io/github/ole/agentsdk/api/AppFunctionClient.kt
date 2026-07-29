@@ -7,7 +7,8 @@ package io.github.ole.agentsdk.api
 interface AppFunctionClient {
     suspend fun discover(packageName: String): DiscoveryResult
 
-    fun select(descriptor: FunctionDescriptor): SelectionResult = selectDescriptor(descriptor)
+    fun select(snapshot: PackageSnapshot, descriptor: FunctionDescriptor): SelectionResult =
+        io.github.ole.agentsdk.api.select(snapshot, descriptor)
 
     fun revalidate(
         selection: SelectedFunction,

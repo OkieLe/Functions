@@ -23,6 +23,10 @@ sealed interface SelectionResult {
     @Serializable
     data class Selected(val selection: SelectedFunction) : SelectionResult
 
+    /** The caller-supplied descriptor is not an exact member of the successful snapshot. */
+    @Serializable
+    data object NotInSnapshot : SelectionResult
+
     @Serializable
     data class UnsupportedScope(val scope: FunctionScope) : SelectionResult
 
@@ -39,7 +43,15 @@ sealed interface RevalidationResult {
     data object Stale : RevalidationResult
 }
 
-fun select(descriptor: FunctionDescriptor): SelectionResult = selectDescriptor(descriptor)
+/**
+ * Issues a selection only for the exact descriptor published by the supplied discovery snapshot.
+ * A host may deserialize or construct descriptors, but those values cannot manufacture a target.
+ */
+fun select(snapshot: PackageSnapshot, descriptor: FunctionDescriptor): SelectionResult {
+    val discovered = snapshot.functions.firstOrNull { it == descriptor }
+        ?: return SelectionResult.NotInSnapshot
+    return selectDescriptor(discovered)
+}
 
 internal fun selectDescriptor(descriptor: FunctionDescriptor): SelectionResult = when {
     !descriptor.enabledAtDiscovery -> SelectionResult.Disabled

@@ -21,7 +21,8 @@ class ApiCompatibilityTest {
             PlatformScope("com.example.target", "global", FunctionScope.GLOBAL),
         ), listOf(RawFunction("com.example.target", "activity"), RawFunction("com.example.target", "global")))).discover("com.example.target") as DiscoveryResult.Success
         assertEquals(FunctionScope.ACTIVITY, result.snapshot.functions.first { it.functionId == "activity" }.scope)
-        assertTrue(result.snapshot.functions.first { it.functionId == "activity" }.let { AndroidDiscoveryClient(FakeGateway()).select(it) } is SelectionResult.UnsupportedScope)
+        val activity = result.snapshot.functions.first { it.functionId == "activity" }
+        assertTrue(AndroidDiscoveryClient(FakeGateway()).select(result.snapshot, activity) is SelectionResult.UnsupportedScope)
     }
 
     @Test fun api36DoesNotReadPlatformScopeAndTreatsServiceFunctionsAsGlobal() = runTest {
@@ -30,7 +31,7 @@ class ApiCompatibilityTest {
         val descriptor = result.snapshot.functions.single()
         assertEquals(FunctionScope.GLOBAL, descriptor.scope)
         assertEquals(0, gateway.scopeCalls)
-        assertTrue(AndroidDiscoveryClient(gateway).select(descriptor) is SelectionResult.Selected)
+        assertTrue(AndroidDiscoveryClient(gateway).select(result.snapshot, descriptor) is SelectionResult.Selected)
     }
 
     @Test fun duplicateIdentityBecomesRejectionWhileValidFunctionRemains() = runTest {
