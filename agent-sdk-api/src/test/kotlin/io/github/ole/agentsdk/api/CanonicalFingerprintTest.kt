@@ -97,6 +97,7 @@ class CanonicalFingerprintTest {
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(scope = FunctionScope.ACTIVITY)))
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(enabledAtDiscovery = false)))
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(description = ProviderText.Truncated(40, "truncated")))))
+        assertNotEquals(CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(description = ProviderText.Truncated(40, "retained-left")))), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(description = ProviderText.Truncated(40, "retained-right")))))
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(referenceChild = MetadataNode.Scalar(ScalarKind.INTEGER)))))
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(responseNode = MetadataNode.Cycle("response")))))
     }
