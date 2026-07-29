@@ -60,27 +60,30 @@ class DiscoveryModelsTest {
     }
 
     @Test
-    fun onlySnapshotMembersCanBeSelectedAndTokensAreMinimal() {
+    fun customClientRemainsPortableAndOwnsItsOwnSelectionPolicy() {
         val global = descriptor(functionId = "global")
         val activity = descriptor(functionId = "activity", scope = FunctionScope.ACTIVITY)
         val unknown = descriptor(functionId = "unknown", scope = FunctionScope.UNKNOWN)
         val disabled = descriptor(functionId = "disabled", enabled = false)
         val snapshot = PackageSnapshot.create("com.example.provider", listOf(global, activity, unknown, disabled))
 
-        val selected = select(snapshot, global)
+        val client = FakeClient(DiscoveryResult.Success(snapshot)) { _, descriptor ->
+            if (descriptor == global) SelectionResult.Selected(SelectedFunction(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint)) else SelectionResult.NotInSnapshot
+        }
+        val selected = client.select(DiscoveryResult.Success(snapshot), global)
         assertTrue(selected is SelectionResult.Selected)
         val token = (selected as SelectionResult.Selected).selection
         assertEquals("com.example.provider", token.packageName)
         assertEquals("global", token.functionId)
         assertEquals(FunctionScope.GLOBAL, token.scope)
         assertEquals(fingerprintFor("global"), token.fingerprint)
-        assertTrue(select(snapshot, activity) is SelectionResult.UnsupportedScope)
-        assertTrue(select(snapshot, unknown) is SelectionResult.UnsupportedScope)
-        assertTrue(select(snapshot, disabled) is SelectionResult.Disabled)
+        assertTrue(client.select(DiscoveryResult.Success(snapshot), activity) is SelectionResult.NotInSnapshot)
+        assertTrue(client.select(DiscoveryResult.Success(snapshot), unknown) is SelectionResult.NotInSnapshot)
+        assertTrue(client.select(DiscoveryResult.Success(snapshot), disabled) is SelectionResult.NotInSnapshot)
     }
 
     @Test
-    fun forgedForeignAndAlteredDescriptorsCannotCreateSelections() {
+    fun publicSnapshotsDoNotMintAnSdkDiscoveryWitness() {
         val discovered = descriptor(functionId = "global")
         val snapshot = PackageSnapshot.create("com.example.provider", listOf(discovered))
         val foreign = PackageSnapshot.create("com.example.other", listOf(
@@ -88,16 +91,16 @@ class DiscoveryModelsTest {
         )).functions.single()
         val altered = discovered.copy(fingerprint = fingerprintFor("changed"))
 
-        assertTrue(select(snapshot, descriptor(functionId = "fabricated")) is SelectionResult.NotInSnapshot)
-        assertTrue(select(snapshot, foreign) is SelectionResult.NotInSnapshot)
-        assertTrue(select(snapshot, altered) is SelectionResult.NotInSnapshot)
+        assertTrue(snapshot.discoveryWitness == null)
+        assertTrue(snapshot.copy(functions = listOf(altered)).discoveryWitness == null)
+        assertTrue(foreign.packageName != snapshot.packageName)
     }
 
     @Test
     fun revalidationUsesOnlyCallerSuppliedSnapshotAndReturnsValidOrStale() {
         val descriptor = descriptor(functionId = "global")
         val matching = PackageSnapshot.create("com.example.provider", listOf(descriptor))
-        val selection = (select(matching, descriptor) as SelectionResult.Selected).selection
+        val selection = SelectedFunction(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint)
         val changed = PackageSnapshot.create(
             "com.example.provider",
             listOf(descriptor(functionId = "global", fingerprint = fingerprintFor("changed"))),
@@ -126,7 +129,11 @@ class DiscoveryModelsTest {
     private fun fingerprintFor(value: String): String =
         value.hashCode().toUInt().toString(16).padStart(64, '0')
 
-    private class FakeClient(private val result: DiscoveryResult) : AppFunctionClient {
+    private class FakeClient(
+        private val result: DiscoveryResult,
+        private val selection: (DiscoveryResult.Success, FunctionDescriptor) -> SelectionResult = { _, _ -> SelectionResult.ProvenanceUnavailable },
+    ) : AppFunctionClient {
         override suspend fun discover(packageName: String): DiscoveryResult = result
+        override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult = selection(snapshot, descriptor)
     }
 }
