@@ -1,0 +1,56 @@
+package io.github.ole.agentsdk.android
+
+import io.github.ole.agentsdk.android.internal.AndroidDiscoveryClient
+import io.github.ole.agentsdk.android.internal.PackageEvidence
+import io.github.ole.agentsdk.android.internal.PlatformGateway
+import io.github.ole.agentsdk.android.internal.PlatformScope
+import io.github.ole.agentsdk.android.internal.RawFunction
+import io.github.ole.agentsdk.api.DiscoveryResult
+import io.github.ole.agentsdk.api.FunctionScope
+import io.github.ole.agentsdk.api.RejectionCategory
+import io.github.ole.agentsdk.api.SelectionResult
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ApiCompatibilityTest {
+    @Test fun api37ScopeIsAuthoritativeAndUnsupportedScopesRemainVisible() = runTest {
+        val result = AndroidDiscoveryClient(FakeGateway(37, listOf(
+            PlatformScope("com.example.target", "activity", FunctionScope.ACTIVITY),
+            PlatformScope("com.example.target", "global", FunctionScope.GLOBAL),
+        ))).discover("com.example.target") as DiscoveryResult.Success
+        assertEquals(FunctionScope.ACTIVITY, result.snapshot.functions.first { it.functionId == "activity" }.scope)
+        assertTrue(result.snapshot.functions.first { it.functionId == "activity" }.let { AndroidDiscoveryClient(FakeGateway()).select(it) } is SelectionResult.UnsupportedScope)
+    }
+
+    @Test fun api36DoesNotReadPlatformScopeAndTreatsServiceFunctionsAsGlobal() = runTest {
+        val gateway = FakeGateway(36)
+        val result = AndroidDiscoveryClient(gateway).discover("com.example.target") as DiscoveryResult.Success
+        val descriptor = result.snapshot.functions.single()
+        assertEquals(FunctionScope.GLOBAL, descriptor.scope)
+        assertEquals(0, gateway.scopeCalls)
+        assertTrue(AndroidDiscoveryClient(gateway).select(descriptor) is SelectionResult.Selected)
+    }
+
+    @Test fun duplicateIdentityBecomesRejectionWhileValidFunctionRemains() = runTest {
+        val result = AndroidDiscoveryClient(FakeGateway(36, raw = listOf(
+            RawFunction("com.example.target", "same"), RawFunction("com.example.target", "same"),
+            RawFunction("com.example.target", "valid"),
+        ))).discover("com.example.target") as DiscoveryResult.Success
+        assertEquals(listOf("valid"), result.snapshot.functions.map { it.functionId })
+        assertEquals(RejectionCategory.DUPLICATE_IDENTITY, result.snapshot.rejectedFunctions.single().category)
+    }
+
+    private class FakeGateway(
+        override val apiLevel: Int = 36,
+        private val suppliedScopes: List<PlatformScope> = emptyList(),
+        private val raw: List<RawFunction> = listOf(RawFunction("com.example.target", "global")),
+    ) : PlatformGateway {
+        var scopeCalls = 0
+        override fun discoverySupport() = true
+        override fun packageEvidence(packageName: String) = PackageEvidence.ConfirmedPresent
+        override suspend fun searchPackage(packageName: String) = raw
+        override suspend fun platformScopes(packageName: String): List<PlatformScope> { scopeCalls++; return suppliedScopes }
+    }
+}
