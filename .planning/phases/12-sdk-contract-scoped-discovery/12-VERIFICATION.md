@@ -1,6 +1,6 @@
 ---
 phase: 12
-status: gaps_found
+status: passed
 verified: 2026-07-29
 ---
 
@@ -8,13 +8,16 @@ verified: 2026-07-29
 
 ## Result
 
-Phase 12 is incomplete. SDKI-05 is verified; SDKD-01 and SDKD-03 need gap closure.
+Phase 12 is verified complete.
 
-## Required fixes
+## Verified evidence
 
-1. **Descriptor provenance:** selection must only be creatable from a descriptor returned by discovery. Publicly fabricated descriptors/selections must not bypass snapshot membership/provenance.
-2. **Bounded normalized metadata:** bound total node/cardinality growth for parameters, object properties, components, and enum/text values. Emit explicit truncation/cycle markers; add cardinality, node-budget, and cycle tests.
-3. **API 37 reconciliation:** platform-only scope identities must become `RejectedFunction` entries (identity when available, closed category, bounded reason), not be silently omitted. Add the missing-counterpart test.
+- The release AAR exposes `AppFunctionSdk.create(Context)` as the sole production construction route; compiled same-package Java adversaries cannot construct or inject discovery internals.
+- Package-scoped discovery returns closed serializable outcomes, including a successful empty snapshot for a confirmed visible package.
+- Only a discovery-issued client-owned witness can authorize production selection; fresh revalidation returns `Valid` or `Stale` without substitution.
+- Metadata normalization has bounded pre-materialization collections, explicit loss evidence, deterministic fingerprints, and terminal exhaustion behavior.
+- API 36 service functions are global; API 37 scope metadata is authoritative, with activity/unknown functions unselectable.
+- The public API has no AndroidX App Functions, Todo, Explorer, Room, Bundle, or Parcelable dependency.
 
 ## Verified constraints to retain
 
