@@ -43,10 +43,10 @@ internal class AndroidMetadataNormalizer(
     private val maxEnumValues: Int = 64,
     private val maxCompositionChildren: Int = 64,
 ) {
-    private var nodes = 0
+    private lateinit var budget: OutputBudget
 
     fun normalize(source: AppFunctionMetadata, scope: FunctionScope = FunctionScope.GLOBAL): FunctionDescriptor {
-        nodes = 0
+        budget = OutputBudget(maxNodes)
         val components = source.components.dataTypes
         val parameterEntries = retainSorted(source.parameters, maxParameters, compareBy { it.name })
         val componentEntries = retainSorted(components.entries, maxComponents, compareBy { it.key })
@@ -65,12 +65,14 @@ internal class AndroidMetadataNormalizer(
         return FunctionDescriptor.fromContract(CallableContract(source.packageName, source.id, scope, source.isEnabled, metadata))
     }
 
-    fun normalizeType(path: String, source: AppFunctionDataTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>): MetadataNode =
-        normalizeType(path, source, components, emptySet(), 0)
+    fun normalizeType(path: String, source: AppFunctionDataTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>): MetadataNode {
+        budget = OutputBudget(maxNodes)
+        return normalizeType(path, source, components, emptySet(), 0)
+    }
 
     private fun normalizeType(path: String, source: AppFunctionDataTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String> = emptySet(), depth: Int = 0): MetadataNode {
-        if (depth > maxDepth) return truncation(path, TruncationKind.DEPTH_BUDGET)
-        if (!reserveNode()) return truncation(path, TruncationKind.NODE_BUDGET)
+        if (depth > maxDepth) return budget.terminal(path, TruncationKind.DEPTH_BUDGET)
+        if (!budget.reserve()) return budget.terminal(path, TruncationKind.NODE_BUDGET)
         return when (source) {
             is AppFunctionStringTypeMetadata -> scalarWithEnum(ScalarKind.STRING, source.isNullable, source.enumValues.orEmpty(), path, source.description)
             is AppFunctionIntTypeMetadata -> scalarWithEnum(ScalarKind.INTEGER, source.isNullable, source.enumValues.orEmpty().map(Int::toString), path, source.description)
@@ -86,18 +88,21 @@ internal class AndroidMetadataNormalizer(
             is AppFunctionOneOfTypeMetadata -> oneOfNode(path, source, components, active, depth)
             is AppFunctionParcelableTypeMetadata -> MetadataNode.Parcelable(source.qualifiedName)
             is AppFunctionUnitTypeMetadata -> MetadataNode.Unit
-            else -> MetadataNode.Unsupported(path, source::class.java.name.take(160))
+            else -> if (budget.reserve()) MetadataNode.Unsupported(path, source::class.java.name.take(160))
+            else budget.terminal(path, TruncationKind.NODE_BUDGET)
         }
     }
 
-    private fun objectNode(path: String, source: AppFunctionObjectTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode.Object {
+    private fun objectNode(path: String, source: AppFunctionObjectTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode {
         val entries = retainSorted(source.properties.entries, maxProperties, compareBy { it.key })
+        val truncation = collectionMarker(path, CollectionBudgetKind.OBJECT_PROPERTIES, entries.omitted)
+        if (entries.omitted > 0 && truncation == null) return budget.terminal(path, TruncationKind.NODE_BUDGET)
         return MetadataNode.Object(
             properties = entries.values.associate { (name, child) -> name to normalizeType("$path.$name", child, components, active, depth + 1) },
             requiredNames = source.required.filter { it in entries.values.asSequence().map { entry -> entry.key }.toSet() }.toSortedSet(),
             nullable = source.isNullable,
             description = text(source.description),
-            propertiesTruncation = collectionMarker(path, CollectionBudgetKind.OBJECT_PROPERTIES, entries.omitted),
+            propertiesTruncation = truncation,
         )
     }
 
@@ -106,38 +111,44 @@ internal class AndroidMetadataNormalizer(
         return Retained(retained.values.mapIndexed { index, child -> normalizeType("$path[$index]", child, components, active, depth + 1) }, retained.omitted)
     }
 
-    private fun allOfNode(path: String, source: AppFunctionAllOfTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode.AllOf {
+    private fun allOfNode(path: String, source: AppFunctionAllOfTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode {
         val children = normalizeChildren("$path.allOf", source.matchAll, components, active, depth)
-        return MetadataNode.AllOf(source.qualifiedName, children.values, collectionMarker("$path.allOf", CollectionBudgetKind.ALL_OF_CHILDREN, children.omitted))
+        val truncation = collectionMarker("$path.allOf", CollectionBudgetKind.ALL_OF_CHILDREN, children.omitted)
+        return if (children.omitted > 0 && truncation == null) budget.terminal(path, TruncationKind.NODE_BUDGET)
+        else MetadataNode.AllOf(source.qualifiedName, children.values, truncation)
     }
 
-    private fun oneOfNode(path: String, source: AppFunctionOneOfTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode.OneOf {
+    private fun oneOfNode(path: String, source: AppFunctionOneOfTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode {
         val children = normalizeChildren("$path.oneOf", source.matchOneOf, components, active, depth)
-        return MetadataNode.OneOf(source.qualifiedName, children.values, collectionMarker("$path.oneOf", CollectionBudgetKind.ONE_OF_CHILDREN, children.omitted))
+        val truncation = collectionMarker("$path.oneOf", CollectionBudgetKind.ONE_OF_CHILDREN, children.omitted)
+        return if (children.omitted > 0 && truncation == null) budget.terminal(path, TruncationKind.NODE_BUDGET)
+        else MetadataNode.OneOf(source.qualifiedName, children.values, truncation)
     }
 
-    private fun scalarWithEnum(kind: ScalarKind, nullable: Boolean, values: Collection<String>, path: String, description: String): MetadataNode.Scalar {
+    private fun scalarWithEnum(kind: ScalarKind, nullable: Boolean, values: Collection<String>, path: String, description: String): MetadataNode {
         val retained = retainSorted(values, maxEnumValues, naturalOrder<String>())
-        return MetadataNode.Scalar(kind, nullable, retained.values.map(::enumValue), description = text(description), enumValuesTruncation = collectionMarker("$path.enum", CollectionBudgetKind.ENUM_VALUES, retained.omitted))
+        val truncation = collectionMarker("$path.enum", CollectionBudgetKind.ENUM_VALUES, retained.omitted)
+        return if (retained.omitted > 0 && truncation == null) budget.terminal(path, TruncationKind.NODE_BUDGET)
+        else MetadataNode.Scalar(kind, nullable, retained.values.map(::enumValue), description = text(description), enumValuesTruncation = truncation)
     }
 
     private fun reference(path: String, source: AppFunctionReferenceTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode {
         val name = source.referenceDataType
-        if (name in active) return MetadataNode.Reference(name, MetadataNode.Cycle("$path.\$ref[$name]"), source.isNullable)
+        if (name in active) {
+            if (!budget.reserve()) return budget.terminal(path, TruncationKind.NODE_BUDGET)
+            return MetadataNode.Reference(name, MetadataNode.Cycle("$path.\$ref[$name]"), source.isNullable)
+        }
         val resolved = components[name]?.let { normalizeType("$path.\$ref[$name]", it, components, active + name, depth + 1) }
+        if (resolved == null && !budget.reserve()) return budget.terminal(path, TruncationKind.NODE_BUDGET)
         return MetadataNode.Reference(name, resolved ?: MetadataNode.Unsupported(path, "unknown-reference"), source.isNullable)
     }
 
     private fun scalar(kind: ScalarKind, source: AppFunctionDataTypeMetadata) = MetadataNode.Scalar(kind, source.isNullable, description = text(source.description))
-    private fun reserveNode(): Boolean = if (nodes < maxNodes - 1) { nodes++; true } else false
-    private fun truncation(path: String, kind: TruncationKind): MetadataNode.Truncated {
-        if (nodes < maxNodes) nodes++
-        return MetadataNode.Truncated(path, kind)
-    }
     private fun collectionMarker(path: String, kind: CollectionBudgetKind, omitted: Int): CollectionTruncation? =
-        if (omitted > 0) CollectionTruncation(path, kind, omitted) else null
+        if (omitted > 0 && budget.reserve()) CollectionTruncation(path, kind, omitted) else null
     private fun text(value: String?): ProviderText = when {
         value.isNullOrBlank() -> ProviderText.NotAdvertised
+        !budget.reserve() -> ProviderText.NotAdvertised
         value.length <= maxText -> ProviderText.Value(value)
         else -> ProviderText.Truncated(value.length, value.take(maxText))
     }
@@ -152,6 +163,22 @@ internal class AndroidMetadataNormalizer(
         .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
     private data class Retained<T>(val values: List<T>, val omitted: Int)
+
+    /** One call-scoped budget; the final slot is reserved for a single terminal marker. */
+    private class OutputBudget(private val limit: Int) {
+        private var used = 0
+        private var terminalEmitted = false
+
+        fun reserve(): Boolean = !terminalEmitted && used < limit - 1 && run { used++; true }
+
+        fun terminal(path: String, kind: TruncationKind): MetadataNode.Truncated {
+            if (!terminalEmitted && used < limit) {
+                used++
+                terminalEmitted = true
+            }
+            return MetadataNode.Truncated(path, kind)
+        }
+    }
 
     private fun <T> retainFirst(values: Iterable<T>, cap: Int): Retained<T> {
         val retained = ArrayList<T>(cap)
