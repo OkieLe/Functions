@@ -9,7 +9,6 @@ import io.github.ole.agentsdk.api.DiscoveryResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,10 +18,8 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class AndroidDiscoveryClientTest {
     @Test fun factoryReturnsPortableClient() {
-        assertSame(
-            AppFunctionSdk.create(ApplicationProvider.getApplicationContext()),
-            AppFunctionSdk.create(ApplicationProvider.getApplicationContext()),
-        )
+        val client = AppFunctionSdk.create(ApplicationProvider.getApplicationContext())
+        assertEquals("io.github.ole.agentsdk.android.internal.AndroidDiscoveryClient", client::class.qualifiedName)
     }
 
     @Test fun invalidPackageNeverCallsGateway() = runTest {
