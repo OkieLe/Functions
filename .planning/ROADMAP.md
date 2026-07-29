@@ -30,7 +30,9 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   3. A host can create an immutable selection only from a returned descriptor, retaining the exact package, function identity, scope, and metadata fingerprint.
   4. A host can use the SDK public API without importing Functions Todo, Explorer, Room, Bundle, Parcelable, or AndroidX App Functions types.
 
-**Plans**: 8/8 plans complete
+**Plans**: 9/9 plans complete
+
+- [x] 12-09-PLAN.md
 
 - [x] 12-08-PLAN.md
 
@@ -81,6 +83,6 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 12. SDK Contract & Scoped Discovery | v2.1 | 8/8 | Complete   | 2026-07-29 |
+| 12. SDK Contract & Scoped Discovery | v2.1 | 9/9 | Complete   | 2026-07-29 |
 | 13. Portable Value Conversion | v2.1 | 0/TBD | Not started | - |
 | 14. Exact Explicit Invocation | v2.1 | 0/TBD | Not started | - |

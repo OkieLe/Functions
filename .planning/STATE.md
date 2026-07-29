@@ -5,15 +5,15 @@ milestone_name: App Functions Agent SDK
 current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
 status: verifying
-stopped_at: Completed 12-08-PLAN.md
-last_updated: "2026-07-29T08:59:58.929Z"
+stopped_at: Completed 12-09-PLAN.md
+last_updated: "2026-07-29T10:07:01.443Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 9
+  completed_plans: 9
   percent: 33
 ---
 
@@ -65,6 +65,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P06 | 11min | 2 tasks | 10 files |
 | Phase 12 P07 | 9min | 2 tasks | 10 files |
 | Phase 12 P08 | 29min | 1 tasks | 1 files |
+| Phase 12 P09 | 47min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 12]: Exhausted provider text retains bounded original-length and SHA-256 evidence instead of becoming NotAdvertised. — Preserves explicit deterministic loss evidence after the call-scoped normalization budget is exhausted.
 - [Phase 12]: AppFunctionSdk privately owns production Android client/gateway construction; test gateway fixtures do not ship in the AAR. — Removes Java/JVM-reachable gateway injection and alternate minting paths while retaining portable fakeability.
 - [Phase 12]: Release AAR construction authority is guarded by complete javap bytecode root-to-capability analysis. — Retains release-artifact evidence rather than Kotlin source visibility assumptions.
+- [Phase 12]: Use Java private nestmates for source-level JVM factory authority. — Kotlin enclosing objects cannot call nested private constructors.
 
 ### Pending Todos
 
@@ -109,6 +111,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T08:59:58.925Z
-Stopped at: Completed 12-08-PLAN.md
+Last session: 2026-07-29T10:06:51.263Z
+Stopped at: Completed 12-09-PLAN.md
 Resume file: None
