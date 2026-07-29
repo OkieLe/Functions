@@ -1,0 +1,126 @@
+package io.github.ole.agentsdk.api
+
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class ApiBoundaryTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
+    private val root: Path by lazy(::repositoryRoot)
+
+    @Test
+    fun sdkModulesHaveOneWayAndroidToApiDependency() {
+        val settings = root.resolve("settings.gradle.kts").readText()
+        assertTrue(settings.contains("include(\":agent-sdk-api\")"))
+        assertTrue(settings.contains("include(\":agent-sdk-android\")"))
+
+        assertSdkModuleBoundary(root.resolve("agent-sdk-api"), root.resolve("agent-sdk-android"))
+    }
+
+    @Test
+    fun moduleBoundaryRejectsReversedAndProductProjectDependencies() {
+        val fixtureRoot = temporaryFolder.newFolder("sdk-fixture").toPath()
+        val apiRoot = fixtureRoot.resolve("agent-sdk-api")
+        val androidRoot = fixtureRoot.resolve("agent-sdk-android")
+
+        writeBuildFile(apiRoot, "implementation(project(\":agent-sdk-android\"))")
+        writeBuildFile(androidRoot, "implementation(project(\":agent-sdk-api\"))")
+        assertThrows(AssertionError::class.java) {
+            assertSdkModuleBoundary(apiRoot, androidRoot)
+        }
+
+        writeBuildFile(apiRoot, "")
+        writeBuildFile(androidRoot, "implementation(project(\":explorer\"))")
+        assertThrows(AssertionError::class.java) {
+            assertSdkModuleBoundary(apiRoot, androidRoot)
+        }
+    }
+
+    @Test
+    fun apiBoundaryRejectsPlatformAndProductImports() {
+        val fixtureRoot = temporaryFolder.newFolder("source-fixture").toPath()
+        writeSourceFile(fixtureRoot, "import android.os.Bundle")
+        assertThrows(AssertionError::class.java) { assertApiSourcesIndependent(fixtureRoot) }
+
+        writeSourceFile(fixtureRoot, "import androidx.room.Room")
+        assertThrows(AssertionError::class.java) { assertApiSourcesIndependent(fixtureRoot) }
+
+        writeSourceFile(fixtureRoot, "import io.github.ole.todo.domain.Todo")
+        assertThrows(AssertionError::class.java) { assertApiSourcesIndependent(fixtureRoot) }
+
+        writeSourceFile(fixtureRoot, "import kotlinx.serialization.Serializable")
+        assertApiSourcesIndependent(fixtureRoot)
+    }
+
+    private fun assertSdkModuleBoundary(apiRoot: Path, androidRoot: Path) {
+        val apiBuild = apiRoot.resolve("build.gradle.kts").readText()
+        val androidBuild = androidRoot.resolve("build.gradle.kts").readText()
+        assertForbiddenProjectDependency(apiBuild, apiRoot)
+        assertForbiddenProjectDependency(androidBuild, androidRoot, allowApi = true)
+        assertTrue("$apiRoot must use Kotlin/JVM", apiBuild.contains("libs.plugins.kotlin.jvm"))
+        assertTrue("$apiRoot must not use Android Gradle configuration", !apiBuild.contains("android {"))
+    }
+
+    private fun assertApiSourcesIndependent(sourceRoot: Path) {
+        if (!Files.exists(sourceRoot)) return
+        Files.walk(sourceRoot).use { paths ->
+            paths.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".kt") }
+                .forEach { source ->
+                    FORBIDDEN_IMPORTS.forEach { forbidden ->
+                        assertTrue("$source contains forbidden import $forbidden", !source.readText().contains(forbidden))
+                    }
+                }
+        }
+    }
+
+    private fun assertForbiddenProjectDependency(buildScript: String, source: Path, allowApi: Boolean = false) {
+        PROJECT_DEPENDENCIES.findAll(buildScript).forEach { match ->
+            val dependency = match.groupValues[1]
+            assertTrue(
+                "$source has forbidden project dependency :$dependency",
+                allowApi && dependency == "agent-sdk-api",
+            )
+        }
+    }
+
+    private fun writeBuildFile(moduleRoot: Path, dependency: String) {
+        moduleRoot.createDirectories()
+        moduleRoot.resolve("build.gradle.kts").writeText(dependency)
+    }
+
+    private fun writeSourceFile(sourceRoot: Path, importLine: String) {
+        sourceRoot.createDirectories()
+        sourceRoot.resolve("Fixture.kt").writeText("package fixture\n$importLine\n")
+    }
+
+    private fun repositoryRoot(): Path {
+        var candidate = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize()
+        while (candidate.parent != null) {
+            if (Files.exists(candidate.resolve("settings.gradle.kts"))) return candidate
+            candidate = candidate.parent
+        }
+        error("Unable to locate repository root from ${System.getProperty("user.dir")}")
+    }
+
+    private companion object {
+        val PROJECT_DEPENDENCIES = Regex("""project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)""")
+        val FORBIDDEN_IMPORTS = listOf(
+            "import android.",
+            "import androidx.",
+            "import io.github.ole.todo.",
+            "import io.github.ole.funcexplorer.",
+            "import android.os.Bundle",
+            "import android.os.Parcelable",
+            "import androidx.room.",
+        )
+    }
+}

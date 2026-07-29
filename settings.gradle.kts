@@ -16,5 +16,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "FunctionsTodo"
 include(":app")
+include(":agent-sdk-api")
 include(":explorer")
 include(":explorer-smoke-provider")
