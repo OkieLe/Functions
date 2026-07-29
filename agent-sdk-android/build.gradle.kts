@@ -31,3 +31,7 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.appfunctions.testing)
 }
+
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+    dependsOn("bundleReleaseAar")
+}
