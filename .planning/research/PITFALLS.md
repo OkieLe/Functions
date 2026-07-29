@@ -1,515 +1,265 @@
-# Pitfalls Research
+# Domain Pitfalls
 
-**Domain:** Independent privileged Android 16 App Functions Explorer integrated into generic AOSP
-**Researched:** 2026-07-23
+**Domain:** Independent Kotlin/Android SDK for privileged Android 16+ App Functions agent callers
+**Researched:** 2026-07-29
 **Confidence:** MEDIUM
 
-The confidence ceiling is MEDIUM because App Functions remains an experimental preview and its AndroidX client surface changed materially in `1.0.0-alpha10`. The permission, package-visibility, metadata-staleness, API-level, schema, error, and AOSP allowlist findings are cross-checked against current official Android Developers and AOSP sources. Product-specific signing, partition, user-type, and SELinux details cannot be proven until the integration assets are applied to a concrete AOSP 16 product.
+The evidence is current official Android documentation, but the AndroidX App Functions dependency is still `1.0.0-alpha10`; its provider entry-point changed in this release. SDK architecture and all public transport types must therefore isolate the AndroidX/platform bridge and be revalidated on every alpha upgrade. Findings based on the official platform APIs are high-confidence; preview-specific behavior and product privilege provisioning remain medium-confidence until tested in the target AOSP image.
 
 ## Critical Pitfalls
 
-### Pitfall 1: Treating a Privileged APK as an Authorized App Functions Caller
+### Pitfall 1: Full-content diagnostics become a cross-app sensitive-data archive
 
-**What goes wrong:**
-The Explorer is installed under a `priv-app` path and launches normally, but cross-package discovery is empty or execution returns a denied error. Under stricter allowlist enforcement, the image may fail to boot because the requested privileged permission was not explicitly granted or denied.
+**What goes wrong:** An agent opts into capture once, and the SDK retains arbitrary function inputs, returned objects, identifiers, provider error messages, URIs, or credentials indefinitely. Even private-app storage may subsequently be exposed through backups, screenshots, bug reports, developer exports, or accidental log statements.
 
-**Why it happens:**
-On API 36, cross-package discovery and execution through the AndroidX manager require `android.permission.EXECUTE_APP_FUNCTIONS`. The permission is `internal|privileged|knownSigner`; ordinary `adb install`, platform API availability, or merely setting `privileged: true` does not prove that it was granted. AOSP additionally requires permissions defined by the `android` package to be handled by a privileged-permission allowlist on the same partition as the requesting privileged app.
+**Why it happens:** App Function payloads are controlled by unrelated provider schemas, so a privileged caller cannot safely assume their fields are non-sensitive. “The database is private” is not a retention policy, and using a raw serialized request/result as the display model makes later redaction impossible.
 
-**How to avoid:**
+**Consequences:** Confidentiality breach, noncompliant data retention, and a difficult cleanup migration once raw rows exist. Privileged deployment increases the blast radius; Android specifically advises against logging potentially sensitive data and recommends minimization.
 
-- Declare exactly `android.permission.EXECUTE_APP_FUNCTIONS` in the Explorer manifest for the Android 16 acceptance path. Do not substitute API 37-only `DISCOVER_APP_FUNCTIONS` or `EXECUTE_APP_FUNCTIONS_SYSTEM` behavior.
-- Install the module as privileged on one documented partition and install the matching `privapp-permissions-*.xml` on that same partition.
-- Keep the allowlist narrow: grant only `EXECUTE_APP_FUNCTIONS` unless another permission has a separately justified feature and test.
-- Add a startup capability diagnostic that distinguishes unsupported feature, missing permission, package-visibility filtering, and empty registry.
-- Gate the phase on `pm path`, `dumpsys package`, and an actual cross-package search/execute result, not a manifest or build-file inspection alone.
+**Prevention:**
 
-**Warning signs:**
-`checkSelfPermission(EXECUTE_APP_FUNCTIONS)` is denied; `dumpsys package <explorer>` omits the grant; logcat reports a privileged permission missing from the allowlist; the app sees only its own package; a sideloaded debug APK is presented as acceptance evidence.
+- Make capture an explicit SDK configuration with a secure default of `OFF`; do not infer consent from an agent call or a debug build.
+- Separate the always-safe attempt envelope (timestamp, package, stable function ID, outcome category, duration, metadata fingerprint, byte counts) from the optional encrypted/full-content payload. Persist neither payload nor serialization failure text while capture is off.
+- Capture only canonical bounded serializations: per-field, per-collection, and total-byte caps; no `Parcelable`, file descriptor, arbitrary `Bundle` extras, stack trace, or `toString()` fallback. Record truncation/redaction flags rather than silently claiming completeness.
+- Treat provider strings and serialized content as untrusted display data: plain text only, length-limited, never executable/linkified, never sent to logcat. Disable backup/data transfer for diagnostic payloads unless a product owner deliberately approves it; provide a transactional clear-history/clear-captured-content action and a documented TTL/max-row retention policy.
+- Model enabling capture as prospective. Do not resurrect old payloads when re-enabled; disabling must immediately block new full capture and make existing-content deletion possible.
 
-**Recovery:**
-Move or rebuild the app and allowlist onto the same partition, correct the package name and permission spelling, wipe/reflash the affected image if stale system-package state obscures the change, then rerun the grant and cross-package probes.
+**Detection:** Database inspection finds unbounded raw TEXT/BLOB columns; `Log.*` includes request/result or throwable data; capture is enabled after process restoration without a caller action; backup rules omit the database; test fixtures can place secrets in a provider result and see them in history.
 
-**Phase to address:**
-Phase 1 — AOSP authorization and API-36 foundation. This is a blocking gate before generic discovery UI work.
+**Phase to address:** **Phase 4 — Opt-in diagnostic persistence and privacy controls**, with redaction/retention adversarial tests as its exit gate.
 
----
+### Pitfall 2: Privilege and package visibility are conflated with discovery correctness
 
-### Pitfall 2: Assuming Privileged Placement Bypasses Package Visibility
+**What goes wrong:** The SDK returns an empty list for a target package and callers conclude the provider has no functions. Or an ordinary host tries to use a privileged SDK and receives denied execution, while the API surface makes this look like a provider error.
 
-**What goes wrong:**
-The Explorer is authorized to execute functions but silently misses provider packages. The UI misleadingly reports “no functions installed,” while `adb shell cmd app_function` can list them.
+**Why it happens:** Cross-package search/execution requires `EXECUTE_APP_FUNCTIONS`; search is additionally limited to packages the caller may query through `PackageManager.canPackageQuery`. Android 11+ filters package information by default, and visibility is separate from App Functions permission. In AOSP, a privileged app still needs correctly placed, allowlisted restricted permissions.
 
-**Why it happens:**
-App Functions search is constrained to packages for which `PackageManager.canPackageQuery(caller, target)` is true. Android 11+ filters installed-package information by default. The official AndroidX search contract explicitly retains this queryability check; privileged status is not documented as a universal bypass.
+**Consequences:** False “not found” diagnoses, product-specific hacks such as hardcoding providers, and accidental claims that the SDK works in an unprivileged APK.
 
-**How to avoid:**
+**Prevention:**
 
-- Design device-wide visibility explicitly. For a platform developer tool whose purpose is inventory of arbitrary providers, declare and justify `QUERY_ALL_PACKAGES`, or provide a product-controlled package visibility mechanism that is proven to make every provider queryable.
-- Before blaming indexing, compare the App Functions registry with `PackageManager.canPackageQuery` for a known installed fixture.
-- Display “not queryable / authorization incomplete” separately from “query succeeded with zero matches.”
-- Test a provider not named in Explorer source or manifest to prove the integration is genuinely generic.
+- Define the SDK preflight result as a first-class sealed type: `UnsupportedPlatform`, `PermissionMissing`, `PackageNotQueryable`, `ProviderNotFound`, `FunctionNotFound`, `Disabled`, and `Ready`; never collapse these into `emptyList`.
+- Require explicit target package input for discovery; perform and expose package-queryability diagnostics before search. The host/AOSP integration, not the SDK, owns the minimal `<queries>`/visibility and privileged-permission allowlist policy.
+- Keep test-only/sideload paths visibly unsupported for cross-package acceptance. Verify `checkSelfPermission`, `canPackageQuery`, target-package search, and explicit invocation on an installed API-36 product image.
+- Do not request `QUERY_ALL_PACKAGES` from the SDK by default. If a host genuinely needs device-wide inventory, make that host-level policy an explicit, justified integration choice.
 
-**Warning signs:**
-Functions appear only after adding a provider-specific `<queries><package>` entry; known fixture package returns false from `canPackageQuery`; package inventory and App Functions inventory disagree; implementation hardcodes `io.github.ole.todo`.
+**Detection:** A known provider appears in shell tooling but not SDK results; all failures map to “empty”; fixture-specific manifest queries appear in SDK code; a build checks only manifest declarations rather than installed grants.
 
-**Recovery:**
-Correct the visibility policy, rebuild/reflash, and rerun inventory comparison. Do not add a provider-specific query entry as the final “device-wide” solution.
+**Phase to address:** **Phase 1 — SDK capability/preflight and package-scoped discovery contract**, then repeat the installed privilege check in **Phase 5 — integration verification**.
 
-**Phase to address:**
-Phase 1 — AOSP authorization and visibility, with a regression gate repeated in Phase 6.
+### Pitfall 3: Search metadata and function identity are treated as immutable
 
----
+**What goes wrong:** An agent selects a function from catalog data, the provider updates, disables it, or changes its schema, and the SDK executes stale parameters. The function can fail with invalid argument/not found, or invoke a same-ID function whose meaning changed.
 
-### Pitfall 3: Crossing the Android 16 / Android 17 API Boundary Accidentally
+**Why it happens:** The platform documents that search state is not guaranteed current between search and execution. `AppFunctionMetadata` is static catalog information, while enabled/activity state changes independently; package updates are a classic time-of-check/time-of-use boundary.
 
-**What goes wrong:**
-Code compiles against SDK 37 and works on a newer emulator, then crashes, returns null, or lacks expected discovery/attribution behavior on the required Android 16/API 36 image.
+**Consequences:** Wrong target or wrong semantics, misleading retry behavior, and incorrect history attribution.
 
-**Why it happens:**
-The current AndroidX wrapper supports API 36+, but the underlying platform surface expands at API 37. Current documentation mentions API 37-only discovery permissions, platform metadata/search APIs, attribution, and activity-scoped behavior beside API 36-compatible AndroidX methods. Compile SDK availability can hide runtime incompatibility.
+**Prevention:**
 
-**How to avoid:**
+- Use an explicit selection token containing exactly `(targetPackageName, functionIdentifier, scope/activity identity when supported, canonical metadata fingerprint, discoveredAt)`. Do not let SDK APIs accept only a loose display name or an agent-produced function ID.
+- Immediately before platform conversion/execution, re-fetch targeted metadata and enabled state; compare an execution-relevant fingerprint (package, ID, scope, argument/response schema, required/nullability, enum constraints, deprecation). On mismatch return `SelectionStale`, retain no armed request, and require caller re-selection.
+- Subscribe to App Function observations to invalidate cached catalog entries promptly, but still make the final check because observers are not a lock. Treat package replacement/removal as invalidation.
+- Bind history to both selected and revalidated fingerprints, never silently overwrite the selection record.
 
-- Treat API 36 as the acceptance runtime and the AndroidX `1.0.0-alpha10` manager as the client seam.
-- Keep all API 37 symbols behind explicit runtime guards and out of the v2 required path.
-- Assert that `AppFunctionManager.getInstance(context)` is non-null; show “feature unavailable” if it is null instead of crashing.
-- Maintain an API-36 compile/lint check plus a real API-36 installed test. Never accept an API-37-only emulator run for v2.
-- Pin App Functions versions and add a dependency/API review task before any alpha upgrade.
+**Detection:** Tests update/reinstall/disable a fixture between discovery and execution and the SDK still dispatches; selection is modeled as label + method name; metadata cache has no TTL/invalidation; a changed schema produces an automatic retry.
 
-**Warning signs:**
-Use of `Build.VERSION_CODES.CINNAMON_BUN`, `DISCOVER_APP_FUNCTIONS`, `EXECUTE_APP_FUNCTIONS_SYSTEM`, API 37 attribution constructors, or direct `android.app.appfunctions` methods with no API guard; `NoSuchMethodError` on API 36.
+**Phase to address:** **Phase 1 — selection identity and catalog cache semantics**, enforced in **Phase 3 — explicit invocation**.
 
-**Recovery:**
-Move the caller back behind the AndroidX compatibility boundary, replace API 37-only calls, and rerun the full API-36 installed matrix.
+### Pitfall 4: A “serializable” SDK leaks or corrupts platform transport semantics
 
-**Phase to address:**
-Phase 1 — toolchain/API contract; repeat compatibility review in every phase that changes App Functions dependencies.
+**What goes wrong:** SDK DTOs expose Android `Bundle`/`Parcelable`, accept arbitrary JSON, coerce numeric values, conflate absent/null/empty, or serialize recursive metadata without bounds. At runtime conversion throws, silently changes a request, or exceeds Binder limits.
 
----
+**Why it happens:** App Functions accepts constrained metadata-described values and AndroidX conversion validates types. Kotlin/JSON defaults are not equivalent to platform schema semantics. Binder's transaction buffer is currently 1 MB shared by concurrent transactions, and `TransactionTooLargeException` cannot determine whether the request reached the provider or the response failed.
 
-### Pitfall 4: Treating Search Results as an Execution Contract
+**Consequences:** Lossy calls, unpredictable provider behavior, memory/CPU denial of service from hostile metadata/content, and an outcome that must not be retried blindly.
 
-**What goes wrong:**
-A user reviews one package, function, schema, enabled state, and argument set, but the Explorer executes against a different installed version or stale state. The call may fail, or worse, an identically named function may now have changed semantics.
+**Prevention:**
 
-**Why it happens:**
-The official search contract states that returned metadata is not guaranteed to be current because the provider may update between search and execution. Enabled state can also change. Keeping a metadata object in navigation state makes the browse-to-confirm interval a classic time-of-check/time-of-use gap.
+- Publish SDK-owned, versioned serializable algebraic types for metadata, values, request, success, and failure. Keep `AppFunctionData`, `Bundle`, and all platform classes internal to one adapter module.
+- Validate against the revalidated schema before conversion: exact numeric range and finite floating values, enum membership, required vs omitted vs explicit null, object property names, depth/node/collection/string/byte limits, and cycle detection for metadata references.
+- Define a conservative v2 conversion matrix and return `UnsupportedSchema(path, reason)` rather than guessing. Preserve canonical value ordering and format so diagnostic hashing is stable.
+- Enforce a deliberately low serialized-size budget well below Binder capacity for both request and decoded response. Reject oversize locally before dispatch; classify a Binder-too-large failure as `OutcomeUnknown` unless a provider-independent proof says no call ran.
+- Never use `toString()` as a transport, persistence, or UI decoder. Conversion exceptions become structured SDK conversion failures with sanitized type/path diagnostics.
 
-**How to avoid:**
+**Detection:** Platform objects cross a public SDK boundary; JSON round-trip changes `Long`/null/missing values; no recursion or payload budgets; a response is rendered via `toString`; large-payload test reports a safe retry.
 
-- Model a draft as `(packageName, functionId, metadata fingerprint, typed user values)`, not as an indefinitely valid executable request.
-- Immediately before showing final confirmation, perform a fresh targeted search and fresh enabled-state check.
-- Fingerprint execution-relevant metadata: package, function ID, scope, parameter names/order, type tree, required/nullable flags, enum values, response type, deprecation, and provider version identity when available.
-- If the fingerprint changed, invalidate confirmation, preserve only values that can be safely remapped, and require the user to review again.
-- Build `AppFunctionData` from the freshly validated metadata only after confirmation; never reuse a serialized request made on the browse screen.
-- Collect `observeAppFunctions` while relevant screens are active, but still perform the final explicit check because coalesced or delayed observations are not an execution lock.
+**Phase to address:** **Phase 2 — serializable model and platform adapter**, with fuzz/property tests for limits, nullability, numeric boundaries, schema cycles, and size accounting.
 
-**Warning signs:**
-Confirmation accepts a metadata object passed through navigation; update/reinstall during form entry does not invalidate the form; an enabled function can be confirmed after being disabled; function-not-found/invalid-argument failures spike after provider updates.
+### Pitfall 5: The SDK permits autonomous or ambiguous target selection
 
-**Recovery:**
-Classify stale-contract failures as recoverable, refresh targeted metadata, discard the executable request, and return the user to a clearly marked changed-contract review screen. Never auto-retry a mutation.
+**What goes wrong:** A convenience method takes an intent/keyword, searches all packages, chooses the “first” or “best” function, and invokes it. Alternatively, a caller passes a package/function string assembled by an LLM without a selection record.
 
-**Phase to address:**
-Phase 2 — discovery/state model establishes fingerprints; Phase 4 — confirmation/execution enforces revalidation.
+**Why it happens:** Discovery and execution are technically adjacent, so a generic agent SDK can accidentally reintroduce planner behavior through an overloaded `invoke` helper or cache fallback.
 
----
+**Consequences:** A privileged agent can perform consequential cross-app actions without a deterministic, attributable explicit selection. This violates the milestone boundary even if each platform invocation is authorized.
 
-### Pitfall 5: Building a “Generic” Form Renderer That Guesses at Schemas
+**Prevention:**
 
-**What goes wrong:**
-The form renders some nested or polymorphic schema as plausible text fields and produces semantically wrong `AppFunctionData`. Missing optional inputs become JVM defaults, enum strings are mistyped, numeric values overflow, or object/list structure is flattened incorrectly.
+- Make discovery, selection, request construction, and invocation distinct types/stages. `invoke` accepts only an unexpired `SelectedFunction` created from a package-scoped discovery result plus a caller-provided request; it never accepts natural language, a query spec, or a bare function ID.
+- Keep automatic refresh/reselection out of invocation. A stale selection returns a failure; it must not pick a replacement or retry a mutation.
+- Include exact package name and stable function ID in every SDK result/history row. Document that host apps own their own human/agent authorization policy; the SDK provides no ranking, intent matching, or confirmation bypass.
+- Test that empty, multiple, stale, disabled, and unsupported discoveries cannot reach dispatch.
 
-**Why it happens:**
-Alpha10 metadata includes scalar types, string enums, arrays, objects, references/components, `allOf`, `oneOf`, byte arrays, and Parcelable shapes. The provider serialization contract also has non-obvious optional behavior: omitted non-null primitives become JVM defaults, omitted collections become empty, nullable values become null, and Kotlin constructor defaults are not used. A recursive “best effort” renderer hides unsupported semantics.
+**Detection:** APIs named `invokeBestMatch`, `execute(query)`, or `invoke(package, id, values)` with no selection token; package omitted from history; first-result selection; automatic retry after a stale/missing function error.
 
-**How to avoid:**
+**Phase to address:** **Phase 1 — public API and safety contract**, with negative API tests maintained through **Phase 3**.
 
-- Define a closed v2 support matrix before writing UI:
-  - supported: `String`, enum-constrained `String`, `Int`, `Long`, `Float`, `Double`, `Boolean`, plus bounded simple objects composed only of those supported leaf types;
-  - unsupported unless explicitly added and tested: arrays/lists, bytes, Parcelable, references that cannot be resolved, `oneOf`, `allOf`, recursive/cyclic objects, activity-scoped invocation, URI grants, and unknown future metadata subclasses.
-- Parse metadata into a sealed internal schema model with explicit `Supported` or `Unsupported(reason, metadataPath)` at every node.
-- Resolve component references with cycle and depth detection before rendering.
-- Use locale-independent numeric parsing, reject overflow/non-finite values, retain exact `Long` precision, and use enum pickers rather than free text.
-- Represent omission separately from empty/zero/false/null. Explain optional-field semantics on the confirmation screen.
-- Construct data with metadata-bound `AppFunctionData.Builder`, and treat any builder `IllegalArgumentException` as a caller conversion defect, not a provider failure.
-- Never execute a function if any required input or output interpretation is unsupported.
+### Pitfall 6: Cancellation, timeout, and retry are misreported as non-execution
 
-**Warning signs:**
-One text field component handles every metadata type; `toString()` output is parsed; optional numeric fields default silently to zero; unsupported metadata crashes composition; arbitrary nesting causes stack overflow; an enum accepts free-form text.
+**What goes wrong:** A coroutine is cancelled or Binder fails, and the SDK automatically retries a mutation or records “cancelled/no action.” The provider may already have completed a side effect; duplicate calls result.
 
-**Recovery:**
-Disable execution for the affected function, persist only a sanitized unsupported-schema diagnostic, add a focused fixture/test for the shape, and expand the support matrix only in a separately reviewed change.
+**Why it happens:** The platform passes cancellation into execution and the AndroidX provider coroutine is cancellable, but cancellation is cooperative and cannot roll back provider work. Binder transport likewise has partial-failure ambiguity. A remote side effect cannot be made atomic with the caller's local coroutine/history transaction.
 
-**Phase to address:**
-Phase 3 — schema parser, conversion layer, and metadata-derived forms.
+**Consequences:** Duplicate payment/message/create-like operations, false audit records, and misleading agent decisions.
 
----
+**Prevention:**
 
-### Pitfall 6: Confirmation That Does Not Bind the Exact Request
+- Use an attempt state machine: `Created → Dispatching → TerminalSuccess | TerminalFailure | CancelRequested | OutcomeUnknown`. Persist/emit a unique local attempt ID before dispatch; no terminal callback may be processed twice.
+- Propagate caller cancellation to the platform signal and stop local work, but classify cancellation after dispatch as at least `OutcomeUnknown` unless a documented platform response proves it was rejected before execution.
+- Never auto-retry after timeout, cancellation, process death, `TransactionTooLargeException`, system error, or callback loss. Retry is a new explicit attempt requiring a new selected-function check and caller policy; the SDK should offer idempotency guidance, not invent tokens the provider does not support.
+- Make callback completion exactly-once; dispose observers/cancellation handles with lifecycle-safe structured concurrency. Do not replay dispatch from `SavedStateHandle`, database rows, or process restoration.
 
-**What goes wrong:**
-The product technically shows a confirmation dialog, but target package, function, or values can change underneath it; a double tap sends duplicate mutations; rotation or process recreation resubmits; a background update leaves an old “Confirm” button active.
+**Detection:** A cancelled attempt becomes `Failed`/`NotExecuted`; retries occur from catch blocks; app relaunch replays a pending row; duplicate callbacks create two terminal records; tests only cancel before dispatch.
 
-**Why it happens:**
-Confirmation is treated as a visual modal rather than a state transition over an immutable request. Async metadata refresh, editable fields, Compose recomposition, and lifecycle restoration can all mutate or replay execution state.
+**Phase to address:** **Phase 3 — invocation state machine and failure taxonomy**, with device tests that cancel before, during, and after a mutating fixture call.
 
-**How to avoid:**
+### Pitfall 7: Error categories are flattened into one “SDK error”
 
-- Freeze an immutable, freshly validated confirmation snapshot containing app label **and package name**, function description **and stable ID**, every argument with type-aware formatting, metadata fingerprint, and a unique local attempt ID.
-- Make the confirmation surface read-only; editing returns to draft and invalidates the snapshot.
-- On confirm, atomically transition `Ready -> Executing`; disable repeated submission until a terminal result.
-- Never execute from initialization, restoration, navigation, or an event replay. Process death must restore a draft or abandoned attempt, never an armed confirmation.
-- Require confirmation for every call, including queries. Highlight mutations/destructive-looking functions without pretending metadata descriptions are trustworthy enough to classify risk perfectly.
-- Cancellation must update UI/history, but never claim rollback: the provider may have committed before cancellation was observed.
+**What goes wrong:** Consumers cannot distinguish missing privilege, visibility, function not found, disabled function, bad argument, provider rejection, enterprise policy, cancellation, and system failure. They either prompt the user incorrectly or retry unsafe cases.
 
-**Warning signs:**
-Confirm button remains enabled during execution; two history records share the same tap; rotating on the dialog sends a call; confirmation omits package name or stable function ID; values remain editable in the confirmation surface.
+**Why it happens:** The platform has explicit `AppFunctionException` codes/categories, and AndroidX has typed subclasses, but a simplistic `Result<T>` maps every throwable to a message.
 
-**Recovery:**
-Mark ambiguous in-flight attempts as outcome unknown, refresh provider-visible state where possible, and require a new confirmation for any retry. Do not automatically retry timed-out, cancelled, binder-failed, or system-error mutations.
+**Consequences:** Security failures look like provider defects; invalid input is retried; cancelled/ambiguous calls are declared safe; diagnostics disclose arbitrary provider error text.
 
-**Phase to address:**
-Phase 4 — immutable confirmation and single-flight execution state machine.
+**Prevention:**
 
----
+- Provide a closed, serializable SDK failure taxonomy that preserves stable semantic categories and original platform code/class only as bounded diagnostics. Include at minimum `Unsupported`, `PermissionDenied`, `PackageNotQueryable`, `FunctionNotFound`, `Disabled`, `InvalidRequest`, `ProviderFailure`, `EnterpriseDisallowed`, `CancelledOrUnknownOutcome`, `SystemFailure`, `ConversionFailure`, and `UnsupportedSchema`.
+- Separate preflight/search failures from platform execution failures; classify unknown new alpha codes conservatively as non-retryable system/unknown outcome until reviewed.
+- Keep provider message/extras untrusted and redacted by default. State retry guidance per category: local conversion/invalid request can be corrected; selection/freshness requires rediscovery; permission/policy requires host/admin action; post-dispatch transport/cancellation requires explicit reconciliation, not retry.
 
-### Pitfall 7: Flattening Structured Results and Typed Failures
+**Detection:** `catch (Throwable)` becomes `Unknown`; only `message` persists; denied versus disabled have identical UI/API output; unknown alpha exception gets automatically retried.
 
-**What goes wrong:**
-Success is shown as an opaque `toString()`, typed provider errors collapse to “Something went wrong,” unsupported response schemas crash rendering, or a system transport failure is presented as a provider rejection.
+**Phase to address:** **Phase 3 — failure/result adapter**, validated jointly with cancellation and stale-selection tests.
 
-**Why it happens:**
-Input and output both use metadata-described structured data, while AndroidX exposes a typed App Function exception hierarchy. It is tempting to make one generic string/result path and lose the distinction between denied, disabled, invalid argument, not found, cancelled, limit exceeded, provider error, permission required, unsupported, and system error.
+### Pitfall 8: History paging is nondeterministic, unbounded, or leaks payload through list queries
 
-**How to avoid:**
+**What goes wrong:** A viewport query repeats/skips rows as new calls arrive, latest history reads all rows into memory, two same-millisecond entries reorder, or the list endpoint accidentally returns full captured content.
 
-- Decode responses with the response metadata captured by the validated attempt, using the same bounded schema interpreter as inputs.
-- Preserve a stable local outcome taxonomy and map every known AndroidX exception subtype explicitly; retain unknown code/class as sanitized diagnostics.
-- Show provider-supplied error messages as untrusted text: escape/render as plain text, label the source, cap length, and do not treat embedded URLs/instructions as actions.
-- If execution succeeds but response decoding is unsupported or malformed, record “execution succeeded; response not renderable” instead of rewriting it as execution failure.
-- Provide copy/export only for a sanitized representation and clearly distinguish request error, provider error, system error, cancellation, and unknown outcome.
+**Why it happens:** Ordering by timestamp alone is not a total order; offset paging shifts under concurrent inserts; a single entity/view is reused for both summary and detail; history is mistaken for a cache rather than durable diagnostic evidence.
 
-**Warning signs:**
-UI/history stores only `Throwable.message`; `AppFunctionData.toString()` is the public result format; unknown metadata causes a crash; cancellation is labeled failure; provider messages can create clickable links or UI markup.
+**Consequences:** Agents cannot reliably inspect recent activity, memory scales with retained data, and privacy defaults are bypassed through a convenient query API.
 
-**Recovery:**
-Retain sanitized raw type/class diagnostics sufficient for development, add a decoder fixture, and keep the original execution outcome immutable.
+**Prevention:**
 
-**Phase to address:**
-Phase 4 — execution/result model; Phase 5 — durable sanitized projection.
+- Store a monotonic local attempt ID and use a total order such as `createdAt DESC, attemptId DESC`. Expose viewport/keyset APIs (`before`/`after` opaque cursor containing the full ordering tuple plus filter version), bounded page size, and explicit snapshot/next-cursor semantics; do not make offset paging the canonical SDK contract.
+- Return a summary projection only from viewport queries. Full payload, if capture is enabled at all, is a separately gated detail read by immutable attempt ID and must honor current privacy policy/retention.
+- Add indexes for the query predicate/order, max page-size validation, cancellation-aware DAO calls, and transactionally prune by the same total ordering. Verify queries during concurrent inserts, clock ties/skew, clear-history, and migration.
 
----
+**Detection:** `ORDER BY timestamp` alone; `LIMIT/OFFSET` is the only public API; no maximum size; summaries expose serialized request/result; history loading uses `SELECT *` into a list.
 
-### Pitfall 8: Persisting a Privileged Cross-App Data Lake
+**Phase to address:** **Phase 4 — Room history and viewport query API**.
 
-**What goes wrong:**
-The Explorer’s history accumulates arbitrary arguments, returned objects, stable identifiers, and provider error text from every app on the device. That data leaks through logcat, screenshots, backups, bug reports, clipboard, or a world-readable export and survives far longer than needed.
+### Pitfall 9: Schema evolution, retention, and clear-history are handled destructively
 
-**Why it happens:**
-“Diagnostics” is mistaken for authorization to retain exact payloads. App Function inputs and outputs can contain personal or confidential data. Auto Backup includes most private app data by default, and privileged device images often contain other privileged apps able to read logs.
+**What goes wrong:** First updates either crash on a missing migration or use `fallbackToDestructiveMigration`, deleting diagnostic evidence. A later privacy fix cannot remove raw content safely, and retention pruning leaves rows/detail payloads inconsistent.
 
-**How to avoid:**
+**Why it happens:** Room schema history and migrations are deferred until after initial persistence. The history table stores several data classes in one row, so a privacy policy change is assumed to be only a UI change.
 
-- Define sanitization as a schema-aware projection before persistence, not a UI redaction over raw stored blobs.
-- Persist only: timestamp, target package, function ID, metadata fingerprint/version, outcome category, duration, supported/unsupported marker, and redacted field summaries. Do not persist full request/response payloads by default.
-- Apply deterministic field-name/value redaction, value-length limits, collection counts, and total record-size bounds. Never store Parcelables, byte arrays, URIs, file descriptors, stack traces, or exception extras.
-- Sanitize before any log statement. Production logcat should contain only predictable constants and non-sensitive categories.
-- Set an explicit retention bound and provide clear-history with confirmation. Make deletion transactional and test it across restart.
-- Decide backup behavior explicitly. For a local developer diagnostic history, exclude the Room database from cloud and device-transfer backup unless the milestone consciously requires migration.
-- Protect sensitive detail screens from screenshots/screen sharing where the usability tradeoff is accepted, and avoid automatic clipboard copies.
+**Consequences:** Lost audit history, upgrade crashes, legacy sensitive data remains, and an Explorer migration later cannot trust SDK data.
 
-**Warning signs:**
-Room columns named `rawInput`, `rawOutput`, or `stackTrace`; unbounded TEXT/BLOB fields; `Log.e(..., throwable)` on provider errors; no `dataExtractionRules`; history has no clear/retention control; screenshots are part of routine proof and display live payloads.
+**Prevention:**
 
-**Recovery:**
-Ship a migration that irreversibly deletes/redacts legacy raw payloads, rotate/remove affected backups where under product control, clear unsafe logs, and document the exposure window.
+- Export Room schemas into version control from the first SDK database version; supply migration-test fixtures for every released version. Installed/production configuration must not use destructive fallback.
+- Keep full-capture payload in a separable table keyed by attempt ID so a privacy-remediation migration can delete/drop it without corrupting the safe envelope. Make deletion/pruning transactional and test foreign-key/WAL behavior from the SDK's observable APIs.
+- State retention semantics precisely: disabling capture stops future content; clear-history removes envelope and payload; TTL/max-row pruning is deterministic and audited only by aggregate counts, never content.
+- Preserve migrations as SDK compatibility obligations. Bump a schema/policy version in cursors and reject incompatible cursors instead of silently returning shifted data.
 
-**Phase to address:**
-Phase 5 — privacy model and persistent history, with schema finalized before the first installed build.
+**Detection:** No exported schemas or migration tests; destructive fallback present; one giant raw history entity; upgrading an old DB leaves full capture readable when capture is off; cursor decoded across an ordering migration.
 
----
+**Phase to address:** **Phase 4 — database contract and retention**, with migration/privacy-remediation tests before public SDK release.
 
-### Pitfall 9: Losing History or Re-executing Calls Through Storage/Lifecycle Mistakes
+### Pitfall 10: Alpha API changes leak across the SDK public surface
 
-**What goes wrong:**
-History disappears after update, clear-history leaves WAL remnants visible to the app, an execution succeeds but no history exists, or a pending database row causes an invocation to replay after restart.
+**What goes wrong:** An AndroidX alpha upgrade forces every SDK client to recompile, changes serializable behavior, or causes an API-37 call to reach an Android-16/API-36 device. Existing alpha10 code examples are copied despite `AppFunctionServiceEntryPoint` and API surface changes.
 
-**Why it happens:**
-Persistence, execution, and UI state have different atomicity boundaries. Room cannot transactionally include a remote provider’s side effect. Destructive migrations and “resume pending job” patterns are especially dangerous for generic mutations.
+**Why it happens:** Preview library types and extension functions are exported in SDK method signatures, compile SDK is mistaken for runtime support, and upgrades occur as routine dependency bumps.
 
-**How to avoid:**
+**Consequences:** Binary/source incompatibility, device-specific crashes, and an SDK that cannot become the stable seam for Explorer migration.
 
-- Use Room migrations from the first shipped Explorer schema; prohibit destructive fallback in installed acceptance builds.
-- Persist an attempt record before dispatch with a unique attempt ID and immutable sanitized request identity, then update it to a terminal category. A crash can leave `outcome unknown`, never “safe to retry.”
-- Do not use the history table as a work queue. No startup worker may re-execute incomplete attempts.
-- Test database migration, clear-history, process death before callback, process death after callback, and provider-side success followed by local history-write failure.
-- Keep bounded retention pruning transactional and off the main thread.
+**Prevention:**
 
-**Warning signs:**
-`fallbackToDestructiveMigration`; pending rows are automatically retried; remote execution and Room write are described as atomic; duplicate calls appear after force-stop; migration test assets are absent.
+- Put all AndroidX/platform interaction behind an `internal` bridge module; public SDK interfaces use only SDK-owned Kotlin serializable types and capability results. Pin exact alpha versions.
+- Maintain API-36 runtime guards and preflight manager availability. No API-37-only attribution/discovery behavior belongs in the required path without an optional guarded capability.
+- Treat each App Functions alpha bump as a breaking-change review: release notes/API diff, compile against pinned artifacts, conversion and installed API-36 smoke tests, then an intentional SDK version decision.
+- Keep a deterministic fake bridge for unit tests, but do not use it as installed-platform proof.
 
-**Recovery:**
-Mark orphaned attempts unknown, reconstruct only observable provider state without claiming causality, add a non-destructive migration, and never synthesize a success row.
+**Detection:** `androidx.appfunctions.*` appears in public ABI; dynamic/latest versions; no release-note check; only API-37 emulator tests; `NoSuchMethodError`/null manager on API 36.
 
-**Phase to address:**
-Phase 5 — history persistence and lifecycle fault tests.
+**Phase to address:** **Phase 1 — module boundary/toolchain baseline**, with an upgrade gate in **Phase 5 — release verification**.
 
----
+## Moderate Pitfalls
 
-### Pitfall 10: Shipping Product-Specific or Partition-Inconsistent AOSP Assets
+### Pitfall 1: Main-thread or unbounded decoding work blocks a privileged agent
 
-**What goes wrong:**
-The module builds in one local tree but is not installed in another product, the permission XML lands on a different partition, the package is omitted for a human user, or integrators must edit core platform files by hand.
+**What goes wrong:** Large metadata/result decoding or Room history work runs on a main/callback executor and freezes the host; cancellation arrives too late.
 
-**Why it happens:**
-An `Android.bp` module only defines a build unit. Product configuration still determines installation through `PRODUCT_PACKAGES` and namespace visibility. Partition properties such as `product_specific: true`, privileged placement, permission XML placement, signing, and preinstalled user types must agree.
+**Prevention:** Use explicit dispatchers/executors, bounded parse work, cooperative cancellation checks, and never perform database or deep conversion work on the main thread. The AppFunction docs explicitly warn that annotated functions run on the main thread by default; the SDK should apply the same discipline at its receiving boundary.
 
-**How to avoid:**
+**Phase to address:** **Phase 2**, verified under **Phase 3** load/cancellation tests.
 
-- Supply generic, separable integration assets:
-  - an `android_app` or clearly documented `android_app_import` module;
-  - a same-partition `prebuilt_etc` privileged-permission allowlist module;
-  - a small product `.mk` fragment adding both modules to `PRODUCT_PACKAGES`;
-  - `PRODUCT_SOONG_NAMESPACES` guidance when the module is outside the root namespace;
-  - signing assumptions and a source-vs-prebuilt choice;
-  - optional preinstalled-user-type XML if the target product enforces it.
-- Do not hardcode a device codename, absolute checkout path, vendor-private certificate, or Functions Todo fixture into reusable assets.
-- Parse with `m nothing`, build the individual modules, then build and boot at least one clean generic AOSP 16/Cuttlefish product.
-- Verify final image paths rather than inferring partition placement from source.
+### Pitfall 2: Provider-controlled metadata or messages are trusted as SDK instructions
 
-**Warning signs:**
-The APK exists in `out/soong` but not the image; permission XML is under `/system/etc/permissions` while APK is under `/product/priv-app`; app exists only for user 0 on a headless-system-user product; README says “copy these files manually.”
+**What goes wrong:** KDoc descriptions, labels, or errors are shown as actionable markup, injected into prompts, used to classify mutating risk, or logged verbatim.
 
-**Recovery:**
-Align module partition properties, include both modules from one product fragment, fix namespaces/user-type policy, clean affected outputs, rebuild and reflash.
+**Prevention:** Handle all provider data as untrusted content. Plain-text render, cap lengths, preserve source provenance, and do not let metadata trigger automatic execution, navigation, network actions, or policy changes.
 
-**Phase to address:**
-Phase 1 creates the integration skeleton; Phase 6 must prove it in a clean generic product build.
+**Phase to address:** **Phase 1** safety API and **Phase 2** conversion/UI-neutral renderer.
 
----
+### Pitfall 3: Future Explorer migration reverses the dependency direction
 
-### Pitfall 11: Confusing Host/Unit Success with Installed-System Proof
+**What goes wrong:** The SDK imports Explorer UI, Room entities, resource IDs, or Functions Todo fixtures so migration becomes a fork rather than adoption.
 
-**What goes wrong:**
-Parser, Compose, and repository tests all pass, yet the final system image lacks the grant, visibility, platform index, cold-start execution, persistence, or generic provider interoperability.
+**Prevention:** Ship a pure SDK API/bridge/persistence boundary with no app module dependencies; make storage, clock, dispatchers, and diagnostic capture configuration injectable. Explorer later adapts its UI to the SDK rather than being a transitive dependency.
 
-**Why it happens:**
-The hardest properties exist only after Soong/product assembly, boot-time permission enforcement, package installation, platform indexing, and binder execution. Robolectric and same-process fakes cannot establish them.
+**Phase to address:** **Phase 1 — module/API architecture**, enforced by dependency and ABI checks in **Phase 5**.
 
-**How to avoid:**
+## Minor Pitfalls
 
-- Use host tests for the schema support matrix, numeric boundaries, cycles/depth, redaction, exception mapping, and state machine.
-- Use instrumented tests for lifecycle, Room migration, process recreation, and Compose accessibility.
-- Reserve a blocking installed-build matrix for authorization, device-wide discovery, metadata freshness, closed-provider execution, cancellation ambiguity, sanitized persistence, and update behavior.
-- Bind evidence to the AOSP build fingerprint and hashes of the Explorer APK, Functions Todo APK, permission XML, and product fragment.
-- Run from a clean/reproducible product integration, not only from a modified emulator snapshot.
+### Pitfall 1: Diagnostic timestamps imply a global execution order
 
-**Warning signs:**
-Acceptance report contains only Gradle test output; Explorer APK was sideloaded after boot; no `pm path`/permission evidence; Todo is the only provider and its identifiers appear in Explorer code; reinstall/update tests are absent.
+**What goes wrong:** Wall-clock time moves backward or ties, and consumers interpret it as causal provider ordering.
 
-**Recovery:**
-Treat the milestone as unverified, build/flash the intended image, capture the exact installed proof obligations below, and fix failures in their owning phase.
+**Prevention:** Use attempt ID for total local ordering, record wall-clock time for display only, and describe cross-package timing as observational.
 
-**Phase to address:**
-Every phase owns local tests; Phase 6 — clean-image installed end-to-end proof is the release gate.
+**Phase to address:** **Phase 4**.
 
----
+### Pitfall 2: Debug defaults become release defaults
 
-### Pitfall 12: A Developer Tool UX That Hides Risk or State
+**What goes wrong:** Test fixtures enable full capture, verbose logs, or permissive visibility and the configuration survives publication.
 
-**What goes wrong:**
-Users cannot tell whether a function is disabled, stale, unsupported, executing, cancelled, failed, or succeeded. Long metadata/result text becomes unusable; a package label impersonates another app; accessibility users cannot review the request.
+**Prevention:** Test opt-in defaults in release variants, make test configuration explicit, and add a release-build assertion that full capture and verbose payload logging are off.
 
-**Why it happens:**
-The happy path is designed as a demo list plus generic JSON dialog. System apps are treated as trusted, labels are treated as identities, and confirmation/results are optimized for visual density rather than auditability.
+**Phase to address:** **Phase 4** and final **Phase 5** verification.
 
-**How to avoid:**
+## Phase-Specific Warnings
 
-- Group by verified package name and display label/icon only as secondary, untrusted presentation.
-- Expose enabled, deprecated, unsupported-schema, stale/changed, and execution states explicitly.
-- Keep function IDs and parameter metadata inspectable/copyable without requiring raw database access.
-- Make confirmation and result surfaces scrollable, selectable where safe, keyboard navigable, screen-reader labeled, and resilient to large fonts/landscape.
-- Preserve draft input across configuration changes, but never preserve an armed or executing action as replayable.
-- Empty, permission-denied, package-filtered, unsupported, loading, and error states must be distinct and actionable.
-
-**Warning signs:**
-Only app labels identify targets; unsupported functions disappear; disabled function rows look executable; progress spinner has no target; typed errors show in snackbars that vanish; TalkBack reads unlabeled text fields.
-
-**Recovery:**
-Add explicit state models and accessibility semantics before expanding schema coverage; rerun the human verification matrix on the exact release image.
-
-**Phase to address:**
-Phases 2–5 for each surface; Phase 6 for the complete human matrix.
-
-## Technical Debt Patterns
-
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Hardcode the Todo package/functions | Fast demo | Falsely proves a provider-specific client, not generic discovery | Only in isolated test fixtures, never production source |
-| Treat metadata classes directly as Compose state | Fewer mappings | Alpha churn, stale objects, and UI/execution coupling | Never |
-| Recursive renderer with “best effort” fallback | More demos appear supported | Silent semantic corruption and unsafe calls | Never |
-| Persist raw `AppFunctionData`/exception text | Easy diagnostics | Cross-app sensitive-data store and migration burden | Never |
-| Use `fallbackToDestructiveMigration` | Avoid migration work | Deletes required persistent history on update | Only disposable local prototypes |
-| Sideload the Explorer | Faster iteration | Does not prove privileged placement or grants | Development loop only, never acceptance |
-| Put product edits in one device tree | Quick first image | Non-reusable deliverable | Temporary spike; extract before Phase 6 |
-| Auto-retry transport/system errors | Smooth-looking UX | Duplicates consequential mutations | Never |
-
-## Integration Gotchas
-
-| Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| AndroidX App Functions | Mix provider examples, API 37 platform APIs, and alpha10 client APIs | Pin alpha10 and keep Explorer calls behind one API-36-compatible adapter |
-| Permission | Request `EXECUTE_APP_FUNCTIONS` but never verify grant | Same-partition privileged allowlist plus installed `dumpsys package` proof |
-| Package visibility | Equate permission with device-wide discovery | Prove `canPackageQuery` for arbitrary providers; configure deliberate broad visibility |
-| Metadata updates | Collect one search result forever | Observe updates and do a fresh targeted pre-confirmation check |
-| `AppFunctionData.Builder` | Set values by guessed keys/types | Build against freshly validated parameter/components metadata |
-| AOSP Soong/Make | Define `Android.bp` but omit product inclusion/namespace | Add modules through reusable `PRODUCT_PACKAGES` fragment and namespace guidance |
-| Partitioning | APK and allowlist install to different partitions | Give both modules matching partition properties and inspect final image paths |
-| Multi-user | Verify only shell/system user | Verify app availability and function discovery in the intended human user |
-| Provider update | Reinstall and immediately trust cached UI | Wait for/observe index change, refresh fingerprint, invalidate drafts |
-
-## Performance Traps
-
-| Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| Re-search and fully reparse registry on every keystroke | UI jank, binder/search churn | Observe once per screen scope; parse off main thread; filter immutable snapshots locally | Dozens of packages/functions |
-| Unbounded metadata recursion | Stack overflow or frozen UI | Cycle detection, depth/node limits, explicit unsupported result | A malicious or complex schema |
-| Unbounded result/history rendering | Binder/Compose memory pressure | Size/count limits, lazy lists, sanitized summaries, bounded retention | Large lists/objects or long-running test devices |
-| Main-thread database/conversion work | Confirmation/result freezes | Coroutines with explicit dispatchers and cancellation-aware state | Large metadata/results |
-| One observer per row | Excess work and inconsistent snapshots | One repository-level observation shared as state | Any nontrivial device inventory |
-
-## Security Mistakes
-
-| Priority | Mistake | Risk | Prevention |
-|----------|---------|------|------------|
-| CRITICAL | Broad privileged caller without mandatory bound confirmation | Arbitrary consequential cross-app actions | Immutable exact-request confirmation and no automatic/replayed execution |
-| CRITICAL | Trust stale metadata at execution | User confirms different contract than executes | Fresh targeted search, enabled check, fingerprint comparison |
-| HIGH | Over-grant privileged permissions | Enlarged system-app attack surface and boot enforcement failures | Least-privilege allowlist with exact installed audit |
-| HIGH | Store/log raw cross-app payloads | Persistent exposure of personal/confidential data | Sanitize before persistence/logging; retention, clear, backup exclusion |
-| HIGH | Guess unsupported schema | Wrong or destructive arguments | Closed support matrix and fail-closed behavior |
-| HIGH | Auto-retry unknown outcomes | Duplicate mutations | Outcome-unknown state; human-confirmed new attempt only |
-| MEDIUM | Trust app label/provider error text | Spoofing or social-engineering UI | Show package ID; render external text inert, labeled, and bounded |
-| MEDIUM | Export/copy without warning | Data leaves app sandbox | Sanitized export only, explicit user action, no automatic clipboard |
-
-## UX Pitfalls
-
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| Empty discovery conflates permission, visibility, and no providers | Debugging dead end | Separate capability diagnostics with corrective next steps |
-| Unsupported functions disappear | False claim of complete discovery | Show metadata and exact unsupported path/reason; disable execution |
-| Package label is primary identity | Target spoofing | Always show package name beside label/icon |
-| Confirmation summarizes or truncates values silently | User cannot verify exact call | Type-aware full review with explicit redaction/truncation markers |
-| Cancel implies rollback | False safety | State that cancellation may not undo provider work |
-| Error shown only transiently | Evidence lost | Durable sanitized result/history entry with retry-from-draft |
-| Process restore returns to live confirm | Accidental execution | Restore unarmed draft and require fresh validation/confirmation |
-
-## Exact Installed-Build Proof Obligations
-
-Phase 6 should not pass until one evidence bundle, bound to a single clean AOSP 16 build, proves all of the following:
-
-- [ ] **Artifact identity:** Record AOSP build fingerprint, API level 36, AndroidX App Functions version, Explorer APK SHA-256, Functions Todo APK SHA-256, and integration asset hashes.
-- [ ] **Image placement:** `pm path <explorer-package>` resolves to the intended `priv-app` partition; the allowlist XML is present on that same partition.
-- [ ] **Grant:** `dumpsys package <explorer-package>` shows `android.permission.EXECUTE_APP_FUNCTIONS` granted; no unexpected privileged grants exist; boot log has no privapp allowlist violation.
-- [ ] **Product integration:** A clean product build includes both Explorer and permission modules via the documented fragment; no manual post-build copy or sideload is used.
-- [ ] **Human-user availability:** Explorer is installed and launchable for the intended full human user, not merely system user 0 or shell.
-- [ ] **Generic visibility:** A known provider package is queryable, and the Explorer discovers it without provider package/function constants in production code.
-- [ ] **Independent inventory:** Explorer’s Functions Todo inventory matches authoritative installed `adb shell cmd app_function list-app-functions` output for all six functions.
-- [ ] **Metadata inspection:** Package, stable function ID, descriptions, enabled state, parameters, required/nullable/type/enum/object structure, response, deprecation/scope where present are visibly inspectable.
-- [ ] **Supported forms:** Installed calls prove String, numeric, Boolean, enum, and simple-object conversion using fixtures whose expected serialized values are independently observable.
-- [ ] **Unsupported schemas:** At least one array/list, polymorphic/reference-cycle/Parcelable or other declared-out-of-scope fixture is shown with a precise reason and cannot reach confirmation/execution.
-- [ ] **Mandatory confirmation:** Every invocation, including queries, shows exact package, function ID, and values; back/edit cancels the snapshot; double tap, rotation, and process recreation cannot duplicate or replay.
-- [ ] **Freshness/TOCTOU:** Updating or disabling a provider after form entry invalidates confirmation; the Explorer refreshes metadata and never executes the stale request.
-- [ ] **Closed-UI execution:** With Functions Todo activity closed, create/query/mutate calls execute from Explorer and the Todo UI/Diagnostics later show the same stable IDs and persisted outcomes.
-- [ ] **All six Todo functions:** Discovery and execution cover create, complete, delete, due-date change, deadline list, and search, including at least one typed invalid-argument or element-not-found failure.
-- [ ] **Result/error taxonomy:** Structured success is readable; denied, disabled, invalid argument, function not found, cancelled/unknown outcome, provider failure, and system failure paths are distinguishable where deterministically injectable.
-- [ ] **No automatic retry:** A cancelled, timed-out, process-killed, or system-error mutation remains unknown/failed and is not reissued after restart.
-- [ ] **Sanitized persistence:** History survives force-stop/reboot, contains required attribution/outcome fields, contains no raw sensitive payloads or stack traces, obeys size/retention limits, and can be cleared.
-- [ ] **Privacy boundaries:** Production logcat contains no entered arguments/results; backup rules exclude diagnostic history according to policy; screenshot/copy behavior matches the documented threat model.
-- [ ] **Update/migration:** Explorer database upgrade preserves valid sanitized history without destructive fallback; provider update changes inventory and fingerprints without reinstalling Explorer.
-- [ ] **Accessibility/configuration:** Light/dark, portrait/landscape, large font, keyboard, and TalkBack can browse metadata, fill supported forms, review confirmation, and understand results on the exact evidence build.
-
-## “Looks Done But Isn’t” Checklist
-
-- [ ] **Privilege:** App is under `priv-app` — verify the actual permission grant and absence of boot allowlist violations.
-- [ ] **Device-wide discovery:** Todo appears — verify an arbitrary second provider and `canPackageQuery`, with no source constants.
-- [ ] **API compatibility:** It builds with SDK 37 — run every required flow on API 36.
-- [ ] **Metadata freshness:** Observation updates — update/disable between form and confirm and prove invalidation.
-- [ ] **Generic forms:** Scalars work — prove enum/simple-object boundaries and fail-closed unsupported shapes.
-- [ ] **Confirmation:** A dialog appears — prove immutable binding, single-flight, no restore replay, and edit invalidation.
-- [ ] **Cancellation:** Callback says cancelled — verify no rollback claim or automatic retry.
-- [ ] **Results:** Output is visible — verify structured decoding and typed error taxonomy.
-- [ ] **History:** Rows persist — inspect for raw secrets, migration loss, backup inclusion, and unbounded growth.
-- [ ] **AOSP assets:** Module builds — prove final image placement, product inclusion, human-user install, boot, and grant.
-- [ ] **E2E:** One Todo call works — execute all six functions with stable-ID/UI/Diagnostics correlation.
-
-## Recovery Strategies
-
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
-| Permission/allowlist mismatch | MEDIUM | Correct same-partition modules and package name, rebuild/flash, audit boot log and grant |
-| Package visibility gap | MEDIUM | Implement deliberate broad queryability, rebuild, compare arbitrary-provider inventory |
-| API 37 dependency on API 36 | MEDIUM | Restore AndroidX compat adapter, guard/remove newer calls, rerun API-36 matrix |
-| Stale metadata execution | HIGH | Add fingerprints and final targeted refresh, invalidate drafts, prohibit automatic retry |
-| Incorrect schema conversion | HIGH | Disable affected shape, introduce sealed parser/support matrix, add fixture and round-trip tests |
-| Duplicate/ambiguous execution | HIGH | Add attempt IDs/single-flight state; mark historical ambiguous attempts unknown |
-| Raw history leakage | HIGH | Migrate-delete/redact old payloads, add backup/log controls, document exposure |
-| Destructive Room migration | HIGH | Restore from controlled backup if available, add explicit migrations; lost rows cannot be honestly recreated |
-| Product-specific integration | MEDIUM | Extract generic modules/product fragment, parameterize signing/partition assumptions, prove on clean target |
-| Incomplete installed proof | LOW–HIGH | Keep milestone open and rerun the exact proof bundle; cost depends on failed layer |
-
-## Pitfall-to-Phase Mapping
-
-| Pitfall | Prevention Phase | Blocking Verification |
-|---------|------------------|-----------------------|
-| Unauthorized privileged caller | Phase 1 — AOSP authorization/API foundation | Same-partition image placement, exact grant, clean boot, first cross-package execute |
-| Package visibility filtering | Phase 1 | `canPackageQuery` and discovery for non-hardcoded provider |
-| API 36/37 mismatch | Phase 1 | Required flows on real API 36 with guarded newer APIs |
-| Stale metadata/TOCTOU | Phase 2 + Phase 4 | Provider update/disable between draft and confirmation invalidates request |
-| Unsupported/incorrect schema conversion | Phase 3 | Closed support matrix, metadata fixtures, builder round trips, fail-closed unsupported cases |
-| Unbound/duplicate confirmation | Phase 4 | Exact immutable review, single-flight, rotation/process-death/no-replay tests |
-| Flattened results/errors | Phase 4 | Structured success plus exhaustive known exception mapping |
-| Privacy/raw history | Phase 5 | Database/log/backup inspection, retention and clear proof |
-| Lifecycle/storage loss or replay | Phase 5 | Migration and fault-injection matrix; unknown attempts never retry |
-| Brittle AOSP assets | Phase 1 + Phase 6 | Clean generic product integration and final image-path inspection |
-| Host-only evidence | Phase 6 | SHA/fingerprint-bound installed proof bundle |
-| Risk-obscuring UX | Phases 2–6 | Human accessibility/configuration matrix on release image |
-
-**Phase ordering rule:** Phase 1 must prove authorization and visibility before the roadmap invests in browsing or forms. Phase 2 must establish a refreshable, fingerprinted discovery model before Phase 3 derives forms. Phase 3 must define fail-closed conversion before Phase 4 is allowed to execute. Phase 5 persists only a sanitized projection of Phase 4’s stable attempt/outcome model. Phase 6 integrates and proves the whole system without changing behavior to make the test pass.
+| Roadmap phase | Likely pitfall | Mitigation |
+|---|---|---|
+| 1. SDK boundary, capability, package discovery | Permission/visibility conflated; bare or autonomous IDs; stale catalog identity; alpha types leak public API | Sealed preflight + `SelectedFunction` contract, package-scoped APIs, queryability diagnostics, internal platform bridge, API-36 installed proof |
+| 2. Serializable models and conversions | Lossy null/numeric/schema conversion; recursion or Binder-size attack; untrusted metadata | SDK-owned algebraic DTOs, closed support matrix, schema/value budgets, exact validation, conversion fuzz tests |
+| 3. Explicit invocation | TOCTOU execution, duplicate mutations after cancellation/retry, flattened failures | Revalidate fingerprint/state, single-flight attempt state machine, exact-once callback handling, typed non-retryable failure taxonomy |
+| 4. History and opt-in full capture | Sensitive data retained by default; offset paging races; destructive schema/privacy changes | Default-off capture, bounded canonical payloads, safe envelope/detail separation, keyset viewport cursors, retention/clear controls, tested Room migrations |
+| 5. AOSP/Explorer adoption seam and release verification | Privileged host works only in one product; alpha regression; fake tests presented as device proof | Generic host integration contract, dependency-direction/ABI test, release-note review, API-36 clean-image discovery/invocation/cancellation/persistence matrix |
 
 ## Sources
 
-### Official Android Developers (cross-checked; MEDIUM confidence per research seam)
-
-- [Overview of AppFunctions](https://developer.android.com/ai/appfunctions) — Android 16 availability, authorized caller model, manager support checks, installed ADB verification.
-- [AndroidX AppFunctionManager](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager) — API 36 support, permission annotations, package queryability, observation updates, enabled checks, and explicit metadata staleness warning.
-- [AndroidX AppFunctionSearchSpec](https://developer.android.com/reference/androidx/appfunctions/AppFunctionSearchSpec) — package filtering and `canPackageQuery` constraint.
-- [Manifest.permission.EXECUTE_APP_FUNCTIONS](https://developer.android.com/reference/android/Manifest.permission#EXECUTE_APP_FUNCTIONS) — API 36 permission and `internal|privileged|knownSigner` protection level.
-- [Package visibility filtering](https://developer.android.com/training/package-visibility) — Android 11+ filtering and `QUERY_ALL_PACKAGES` policy.
-- [AndroidX metadata package](https://developer.android.com/reference/androidx/appfunctions/metadata/package-summary) — full type family, including object, array, reference, `oneOf`, `allOf`, bytes, and Parcelable.
-- [AppFunctionSerializable](https://developer.android.com/reference/androidx/appfunctions/AppFunctionSerializable) — supported provider types and non-obvious optional/default behavior.
-- [AppFunctionData.Builder](https://developer.android.com/reference/androidx/appfunctions/AppFunctionData.Builder) — metadata-bound key/type validation and structured setters.
-- [ExecuteAppFunctionRequest](https://developer.android.com/reference/androidx/appfunctions/ExecuteAppFunctionRequest) — package/function/parameter identity and defensive missing-parameter warning.
-- [AppFunctionException](https://developer.android.com/reference/androidx/appfunctions/AppFunctionException) — typed AndroidX error hierarchy.
-- [Add AppFunctions to your app](https://developer.android.com/ai/appfunctions/add-appfunctions) — narrow access, non-sensitive data, destructive-action confirmation, and installed ADB inspection.
-- [Log information disclosure](https://developer.android.com/privacy-and-security/risks/log-info-disclosure) — sanitizing production logs and avoiding sensitive logcat data.
-- [Auto Backup](https://developer.android.com/identity/data/autobackup) — most app data backed up by default and explicit database exclusion rules.
-- [FLAG_SECURE](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#FLAG_SECURE) — screenshot/non-secure display control for sensitive screens.
-
-### Official AOSP (cross-checked; MEDIUM confidence per research seam)
-
-- [Privileged permission allowlist](https://source.android.com/docs/core/permissions/perms-allowlist) — privileged placement, same-partition allowlist requirement, enforcement, boot/log failure behavior.
-- [Android.bp file format](https://source.android.com/docs/setup/reference/androidbp) — Soong modules, namespaces, and prebuilt behavior.
-- [Product partitions](https://source.android.com/docs/core/architecture/partitions/product-partitions) — `product_specific` placement and product partition rules.
-- [Product packages/build-system support](https://source.android.com/docs/core/architecture/vndk/build-system#product-packages) — `PRODUCT_PACKAGES` controls image installation.
-- [Preinstalled system packages](https://source.android.com/docs/core/permissions/preinstalled-packages) — user-type installation policy.
-- [Build Android](https://source.android.com/docs/setup/build/building) — clean product build and module-build workflow.
-
-### Research seam note
-
-The prescribed cache writes were attempted for all six research-plan keys but the sandbox rejected writes to `~/.gsd/research-cache` with `EPERM`. Findings and source URLs are preserved here; no cache-hit claim is made.
-
----
-*Pitfalls research for: Functions Todo v2.0 privileged App Functions Explorer milestone*
-*Researched: 2026-07-23*
+- [AppFunctionManager API reference — queryability, metadata staleness, observation and execution](https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager) — MEDIUM (official API; preview/platform boundary)
+- [Overview of App Functions — caller permission and API 36 support](https://developer.android.com/ai/appfunctions) — MEDIUM (official preview documentation)
+- [AndroidX App Functions alpha10 release notes](https://developer.android.com/jetpack/androidx/releases/appfunctions) — MEDIUM (official current alpha release notes)
+- [AppFunction cancellation and typed error guidance](https://developer.android.com/reference/androidx/appfunctions/AppFunction) — MEDIUM (official current alpha API)
+- [Platform AppFunctionException error categories/codes](https://developer.android.com/reference/android/app/appfunctions/AppFunctionException) — HIGH (official API 36 platform contract)
+- [Android package visibility guidance](https://developer.android.com/training/package-visibility/declaring) — HIGH (official platform policy/guidance)
+- [TransactionTooLargeException — shared Binder buffer and partial-failure ambiguity](https://developer.android.com/reference/android/os/TransactionTooLargeException) — HIGH (official platform API)
+- [Room migration and migration testing guidance](https://developer.android.com/training/data-storage/room/migrating-db-versions) — HIGH (official Android guidance)
+- [Android log information disclosure guidance](https://developer.android.com/privacy-and-security/risks/log-info-disclosure) — HIGH (official Android security guidance)

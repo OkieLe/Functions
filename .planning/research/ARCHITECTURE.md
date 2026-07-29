@@ -1,639 +1,218 @@
-# Architecture Research
+# Architecture Patterns
 
-**Domain:** Independent privileged Android 16 App Functions Explorer with reusable generic-AOSP integration
-**Researched:** 2026-07-23
-**Confidence:** HIGH for application boundaries and AOSP privilege layout; MEDIUM for preview App Functions API details that may change after `1.0.0-alpha10`
+**Domain:** Independent Kotlin/Android SDK for privileged Android 16+ AI-agent callers of App Functions
+**Researched:** 2026-07-29
+**Confidence:** MEDIUM — primary Android documentation was cross-checked; the AndroidX App Functions API remains alpha and therefore needs implementation-phase API verification.
 
-## Architectural Recommendation
+## Recommended Architecture
 
-Add a second Android application module, `:explorer`, beside the shipped `:app` Todo provider. Keep the Explorer a provider-independent metadata interpreter: the only knowledge it may have about an installed function comes from `AppFunctionMetadata`, package metadata, enabled state, and the eventual execution response. The existing Todo provider is an installed end-to-end fixture, not a compile dependency and not a source of form definitions.
-
-Use the AndroidX `androidx.appfunctions.AppFunctionManager` facade for Android 16. Its `1.0.0-alpha10` API supplies suspend discovery, state checks, execution, metadata, and `AppFunctionData` conversion across the Android 16 platform/extension boundary. Do not let these preview classes escape the platform adapter package. This is especially important because the platform `android.app.appfunctions.AppFunctionManager.searchAppFunctions` reference is now documented as API 37, while the AndroidX facade supplies the compatibility path required by this Android 16 milestone.
-
-The central safety rule is that three states must remain different types:
-
-1. **Discovered metadata** describes what the provider advertised and may become stale.
-2. **Editable draft** is untrusted, incomplete UI input and can change at any time.
-3. **Confirmed invocation** is an immutable, validated, encoded snapshot of the exact target and arguments shown on the confirmation screen.
-
-Never execute from a live draft or reconstruct arguments by rereading editable UI state after confirmation.
-
-## Standard Architecture
-
-### System Overview
+Build a small, layered SDK whose public contract consists only of Kotlin-serializable value objects and suspend/Flow APIs. Keep every AndroidX `AppFunction*` type, `Context`, `Bundle`/platform transport object, Room entity, and Explorer type behind internal adapters. An agent should discover a function in a chosen package, select a returned immutable target, construct a serializable request, and explicitly invoke that target. The SDK must never rank, choose, retry, or re-resolve a function on the caller's behalf.
 
 ```text
-┌──────────────────────────── Existing provider fixture ────────────────────────────┐
-│ :app / Functions Todo                                                             │
-│ generated AppFunctionService → Todo repository → provider Room DB → Todo UI       │
-└───────────────────────────────▲────────────────────────────────────────────────────┘
-                                │ Android App Functions system service / IPC
-┌───────────────────────────────┴──── New :explorer app ─────────────────────────────┐
-│                                                                                   │
-│  Compose screens                                                                  │
-│  Catalog → Metadata detail → Generated form → Confirmation → Result → History     │
-│      │              │                │               │          │          │        │
-│  ViewModels / state machines                                                      │
-│      │              │                │               │          │          │        │
-│  Stable Explorer models                                                          │
-│  DiscoveredFunction   FormSchema + Draft   ConfirmedInvocation   ResultNode        │
-│      ▲                    ▲                      ▲                   ▲               │
-│      │                    │ normalize/validate   │ freeze/encode      │ decode       │
-│  ┌───┴────────────────────┴──────────────────────┴───────────────────┴───────────┐   │
-│  │ Platform boundary: AndroidXAppFunctionGateway + SchemaMetadataAdapter         │   │
-│  │ All AndroidX App Functions metadata, AppFunctionData, requests, responses     │   │
-│  └──────────────────────────────┬────────────────────────────────────────────────┘   │
-│                                 │                                                    │
-│  HistorySanitizer → SanitizedHistoryRepository → Explorer Room DB                  │
-└─────────────────────────────────┼────────────────────────────────────────────────────┘
-                                  │ privileged permission
-┌─────────────────────────────────┴──── Generic AOSP integration ─────────────────────┐
-│ android_app_import + prebuilt_etc permission XML + product makefile fragment       │
-│ product/priv-app APK and product/etc/permissions allowlist stay on same partition  │
-└─────────────────────────────────────────────────────────────────────────────────────┘
+Privileged agent app
+  │ public serializable API: descriptors, request/result nodes, typed outcomes
+  ▼
+agent-sdk-api ── AgentAppFunctionsClient ── AgentHistoryStore
+  │                         │                         │
+  │                   internal ports                   │
+  ▼                         ▼                           ▼
+agent-sdk-android      AndroidXAppFunctionsGateway   RoomHistoryStore
+                              │                           │
+                              ▼                           ▼
+                  AppFunctionManager/AppFunctionData   app-private DB
+                              │
+                              ▼
+                    Android App Functions system service
 ```
 
-The Explorer owns no provider data and binds to no provider service directly. Discovery and invocation both go through the system API. The two apps may be built in one Gradle workspace for convenience, but there must be no Gradle dependency from `:explorer` to `:app`.
+AndroidX `AppFunctionManager` supplies `searchAppFunctions`, `isAppFunctionEnabled`, and `executeAppFunction`; its `getInstance` can be unavailable on unsupported devices. Cross-package discovery is constrained by both `EXECUTE_APP_FUNCTIONS` authorization and `PackageManager.canPackageQuery`, while discovery metadata can be stale between lookup and execution. Treat those as first-class readiness and execution outcomes, not exceptional hidden implementation details. [AppFunctionManager reference](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager)
 
-### Component Responsibilities
+### Module and Package Boundaries
 
-| Component | Responsibility | Must Not Own |
-|-----------|----------------|--------------|
-| `AppFunctionCatalogGateway` | Search device-wide metadata, expose enabled state, and resolve package display information | Compose state, form policy, Todo-specific rules |
-| `AndroidXAppFunctionGateway` | Contain `AppFunctionManager`, `AppFunctionSearchSpec`, `AppFunctionData`, request/response, and exception APIs | UI models or Room entities |
-| `SchemaNormalizer` | Resolve metadata references and convert only supported, bounded shapes to `FormSchema` | Editable values or Android UI widgets |
-| `SchemaSupportPolicy` | Decide supported scalar/enum/simple-object shapes and return a reason/path for unsupported shapes | Silent coercion or best-effort execution |
-| `DraftValidator` | Validate requiredness, numeric parsing/ranges, enums, nullability, and object fields | IPC request construction |
-| `InvocationPreparer` | Deep-copy validated values, bind them to target identity and metadata fingerprint, and encode an opaque argument payload | Reading mutable Compose state after creation |
-| `ConfirmationViewModel` | Render one immutable `ConfirmedInvocation`; allow execute or back-to-edit | Mutating the snapshot |
-| `ExecutionCoordinator` | Enforce one active call, propagate cancellation, map one terminal success/failure/cancelled outcome | Sanitization policy or persistence SQL |
-| `ResultDecoder` | Decode response metadata plus `AppFunctionData` into bounded `ResultNode` trees | Provider DTO classes or raw `toString()` dumps |
-| `HistorySanitizer` | Convert execution facts into a persistence-safe whitelist before any DAO call | Raw arguments, results, error messages, stack traces |
-| `SanitizedHistoryRepository` | Persist and stream already-sanitized history | Accepting platform responses or arbitrary strings |
-| AOSP integration assets | Install the APK as privileged, install the permission allowlist on the same partition, and include both in a product | Device-specific product names or signing secrets |
+| Module / package | Owns | Must not depend on |
+|---|---|---|
+| `:agent-sdk-api` / `...agent.sdk.api` | Stable serializable public models, `AgentAppFunctionsClient` interface, typed outcomes, history query/value models | AndroidX App Functions, Android framework, Room, Explorer, Functions Todo |
+| `:agent-sdk-android` / `...agent.sdk.android` | Android factory, readiness probe, AndroidX gateway, metadata/transport/error adapters | Explorer and provider application code |
+| `...android.platform` (internal) | `AppFunctionManager` access and `AppFunctionMetadata` ↔ `FunctionDescriptor`, `ValueNode` ↔ `AppFunctionData` conversion | Public callers directly importing AndroidX types |
+| `...android.history` (internal) | Room database, DAOs, retention, encrypted app-private storage selection, record recovery | Public Room/Paging entities and any UI model |
+| `...android.migration` (internal or a later optional adapter artifact) | Explorer-to-SDK adapter only after Explorer migration begins | SDK core depending on Explorer |
 
-## Stable Models and Ownership
+Make the API artifact JVM-friendly if practical (`kotlinx.serialization` models and interfaces only), with the Android artifact providing `AgentAppFunctions.create(context, config)`. If build simplicity makes separate Gradle artifacts premature, retain exactly these package/visibility seams inside one `:agent-sdk` module; do not let that temporary packaging decision leak AndroidX data classes into public signatures.
 
-### Catalog Models
+### Public API Boundary
 
 ```kotlin
-data class FunctionTarget(
-    val packageName: String,
-    val functionId: String,
-)
-
-data class DiscoveredFunction(
-    val target: FunctionTarget,
-    val appLabel: String,
-    val functionDescription: String,
-    val enabled: Boolean,
-    val deprecation: DeprecationInfo?,
-    val normalizedSchema: SchemaAssessment,
-    val metadataFingerprint: String,
-)
-
-sealed interface SchemaAssessment {
-    data class Supported(val form: FormSchema) : SchemaAssessment
-    data class Unsupported(val path: FieldPath, val reason: UnsupportedReason) : SchemaAssessment
-}
-```
-
-`FunctionTarget` is the durable identity. Labels and descriptions are presentation metadata and may change. `metadataFingerprint` is a deterministic digest of the normalized callable contract, not a security signature; it lets the UI explain that the metadata changed between catalog load and confirmation.
-
-Do not persist the raw AndroidX metadata catalog. It is system-owned, can become stale after app updates, and can be re-queried. Keep it in the gateway/cache for the active process and expose stable Explorer models upward.
-
-### Form Schema and Editable Draft
-
-The normalizer should produce a small closed model:
-
-```kotlin
-sealed interface FormType {
-    data object Text : FormType
-    data object BooleanValue : FormType
-    data class IntegerNumber(val width: Int) : FormType
-    data class DecimalNumber(val width: Int) : FormType
-    data class EnumChoice(val allowed: List<String>) : FormType
-    data class SimpleObject(val fields: List<FormField>) : FormType
+interface AgentAppFunctionsClient {
+    suspend fun readiness(): SdkReadiness
+    suspend fun discover(request: PackageDiscoveryRequest): DiscoveryResult
+    suspend fun invoke(request: ExplicitInvocation): InvocationOutcome
+    val history: InvocationHistory
 }
 
-data class FormField(
-    val path: FieldPath,
-    val label: String,
-    val description: String,
-    val required: Boolean,
-    val nullable: Boolean,
-    val type: FormType,
-)
-
-data class InvocationDraft(
-    val target: FunctionTarget,
-    val values: Map<FieldPath, DraftValue>,
+@Serializable data class PackageDiscoveryRequest(val packageName: String)
+@Serializable data class ExplicitInvocation(
+    val target: SelectedFunction,
+    val arguments: ObjectValue,
+    val requestId: String? = null,
 )
 ```
 
-In v2, support booleans; strings; string enums; `Int`, `Long`, `Float`, and `Double`; and acyclic simple objects composed only of those types. Resolve `AppFunctionReferenceTypeMetadata` through `components` only when it resolves to that supported shape. Reject arrays, bytes, parcelables, `oneOf`, `allOf`, unresolved references, cycles, and depth/node limits with an explicit path and reason. Never flatten an unsupported object into strings.
+`SelectedFunction` is the durable caller-selected identity: package name, function ID, scope/activity identity when applicable, and a metadata fingerprint/version obtained during discovery. It is not a mutable UI selection and it is not an arbitrary natural-language name. `FunctionDescriptor` returns display/instruction metadata plus serializable parameter and response schemas; the agent owns the decision to turn one descriptor into `SelectedFunction`.
 
-`InvocationDraft` is screen state only. Draft values preserve the user's text until validation so a partially typed number such as `-` is not prematurely coerced. It is neither executable nor persistable.
+Use a sealed, `@Serializable` value tree rather than a JSON string or AndroidX type in the public ABI: `Absent` is represented by a missing object key, while `Null`, string, boolean, integer/long, finite float/double, bytes only if explicitly supported, list, and object are distinct nodes. Preserve the difference between omitted and explicit null. The platform adapter validates every node against the returned descriptor before creating `AppFunctionData.Builder`; `AppFunctionData` itself is a metadata-validated key/type mapping, which is why the adapter must retain the exact platform metadata internally. [AppFunctionData reference](https://developer.android.com/reference/androidx/appfunctions/AppFunctionData)
 
-### Immutable Confirmation Snapshot
+Return `InvocationOutcome.Success(value, observation)` or `InvocationOutcome.Failure(error, observation)`—never throw platform exceptions through the public API. `observation` contains target, immutable request ID, timestamps, and history ID when recorded, but never a platform object or raw stack trace. A local validation failure never dispatches; an execution failure means dispatch may have reached the provider and is never automatically retried.
+
+### Component Boundaries
+
+| Component | Responsibility | Communicates with |
+|---|---|---|
+| `ReadinessProbe` | Separates unsupported feature, missing privilege, package-visibility limitation, and usable state | Android factory, platform gateway |
+| `DiscoveryService` | Runs package-scoped search, normalizes metadata to descriptors, preserves scope/schema support warnings | Platform gateway, public API |
+| `SelectionValidator` | Verifies target came from/equals caller's explicit selected descriptor; validates serializable arguments locally | Discovery descriptor, invocation service |
+| `InvocationService` | Creates durable attempt, performs final enabled check, sends immutable explicit request, maps terminal result | gateway, history repository |
+| `AndroidXAppFunctionsGateway` | Only component importing `AppFunctionManager`, `ExecuteAppFunctionRequest`, `AppFunctionData`, metadata classes and exceptions | Android platform |
+| `TransportCodec` | Metadata-aware encode/decode plus bounded conversion policy; no persistence | gateway |
+| `ErrorMapper` | Maps documented platform/AndroidX categories to stable SDK errors; preserves safe diagnostic code | gateway, invocation service |
+| `HistoryRepository` | Writes safe audit row transactionally, payload capture policy, viewport reads, retention/recovery | Room DAO, public history API |
+
+### Data Flow
+
+```text
+1. agent calls readiness() → SDK returns Ready / Unsupported / NotAuthorized / VisibilityLimited
+2. agent calls discover(package) → platform search → descriptor + schema-support notices
+3. agent explicitly selects returned target and supplies serializable arguments
+4. SDK validates request locally; invalid → failure, no dispatch
+5. SDK records DISPATCHING attempt → rechecks enabled state → encodes immutable AppFunctionData
+6. SDK executes exact package + function (+ required activity ID) once
+7. adapter decodes response or maps typed error → history terminal row → serializable outcome
+```
+
+The final enabled check is advisory rather than an authorization guarantee: metadata/state can change after discovery. The actual execution response is authoritative, so preserve `Disabled`, `FunctionNotFound`, and invalid-argument failures rather than silently discovering again and executing a changed target. Activity-scoped functions require an activity ID and otherwise produce function-not-found; global/service functions must not receive one. [AppFunctionMetadata scope reference](https://developer.android.com/reference/androidx/appfunctions/metadata/AppFunctionMetadata)
+
+## Patterns to Follow
+
+### Pattern 1: Capability-based readiness, not a Boolean permission check
+
+**What:** Return a sealed `SdkReadiness` describing `UnsupportedPlatform`, `ManagerUnavailable`, `NotAuthorized`, `PackageNotVisible(package)`, and `Ready` (with API/build diagnostics). `readiness()` should be inexpensive and safe before discovery.
+
+**When:** At agent startup and before surfacing a package-specific discovery failure.
+
+**Why:** API 36 is the Android 16 floor, but manager support and privileged authorization are device/product properties. `EXECUTE_APP_FUNCTIONS` is internal|privileged|knownSigner and is currently granted only to privileged system apps or known signers; package visibility is a second independent gate. [Permission reference](https://developer.android.com/reference/android/Manifest.permission#EXECUTE_APP_FUNCTIONS), [App Functions overview](https://developer.android.com/ai/appfunctions)
+
+### Pattern 2: Explicit immutable invocation
+
+**What:** Keep a discovered `SelectedFunction` and canonical `ObjectValue` immutable from the caller's final invocation call through dispatch. The SDK may reject a stale fingerprint before dispatch but may not replace it with a new function or arguments.
+
+**When:** Every execution, including headless agents.
+
+**Example:**
 
 ```kotlin
-data class ConfirmedInvocation(
-    val invocationId: String,
-    val target: FunctionTarget,
-    val appLabelSnapshot: String,
-    val functionDescriptionSnapshot: String,
-    val arguments: ArgumentObject,          // immutable deep copy
-    val argumentDisplay: List<DisplayField>,// derived from the same copy
-    val encodedArguments: EncodedArguments, // opaque platform-bound payload
-    val metadataFingerprint: String,
-    val confirmedAt: Instant,
-)
+when (val result = client.invoke(ExplicitInvocation(selected, args))) {
+    is InvocationOutcome.Success -> consume(result.value)
+    is InvocationOutcome.Failure -> agentHandles(result.error) // no SDK retry
+}
 ```
 
-`EncodedArguments` is an opaque type owned by the platform boundary; its implementation may wrap `AppFunctionData`, but no UI code can inspect or change it. `InvocationPreparer` must validate and build both `argumentDisplay` and `encodedArguments` from the same deep-copied `ArgumentObject` in one operation. Navigation passes the snapshot (or a ViewModel-scoped ID resolving to it), never a mutable draft map.
+**Why:** The platform exposes a direct execution API for the supplied request. Selection, confirmation policy, and retry policy belong to the privileged agent, while the SDK must guarantee that it calls only that caller-supplied target. [AppFunctionManager execution API](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager#executeAppFunction(androidx.appfunctions.ExecuteAppFunctionRequest))
 
-Immediately before execution, the gateway should recheck enabled state. A false state stops locally with a typed disabled outcome. A provider update can still race with this check, so stale metadata, missing function, disabled function, and invalid-argument responses remain ordinary mapped outcomes. Do not silently re-query metadata and rebuild the confirmed request; that would execute something different from what the user confirmed.
+### Pattern 3: Audit envelope plus opt-in payload blobs
 
-### Result and Error Models
+**What:** Persist a compact envelope for every invocation attempt by default—history ID, target package/function, selected metadata fingerprint, request ID, creation/dispatch/terminal times, outcome category, and error code. Store canonical serialized arguments and result only when `FullCapture.Enabled` is explicitly configured. Disabling capture stops new payload writes; it does not silently erase existing history. Provide an explicit purge API for callers that need deletion.
+
+**When:** All calls; capture policy changes take effect on the next attempt.
+
+**Why:** Diagnostic identity and full cross-app data have different privacy/retention requirements. This satisfies useful durable diagnosis without making raw request/result collection the SDK default.
+
+### Pattern 4: Keyset history viewport, not public Paging
+
+**What:** Expose a bounded, newest-first snapshot API:
 
 ```kotlin
-sealed interface ExecutionOutcome {
-    data class Success(val result: ResultNode) : ExecutionOutcome
-    data class Failure(val error: ExplorerError) : ExecutionOutcome
-    data object Cancelled : ExecutionOutcome
-}
-
-sealed interface ExplorerError {
-    data object Denied : ExplorerError
-    data object Disabled : ExplorerError
-    data object FunctionNotFound : ExplorerError
-    data class InvalidArguments(val safeMessage: String?) : ExplorerError
-    data class ProviderFailure(val category: String, val safeMessage: String?) : ExplorerError
-    data object SystemFailure : ExplorerError
-    data class UnsupportedSchema(val path: FieldPath, val reason: String) : ExplorerError
-}
+suspend fun query(query: HistoryQuery): HistoryViewport
+// HistoryQuery(limit 1..100, before: HistoryCursor?, packageName?, functionId?, outcome?)
+// HistoryViewport(entries, nextCursor, capturedAt)
 ```
 
-Map AndroidX typed exception subclasses explicitly. Do not use localized message parsing to classify failures. The current alpha10 hierarchy distinguishes denied, disabled, invalid argument, function not found, cancellation, limits/permission-required, provider-app failures, system failures, and unknown failures.
+Order by `(occurredAtEpochMillis DESC, historyId DESC)` and encode both fields in an opaque cursor. The DAO uses the same tuple predicate plus `LIMIT limit + 1` to derive `nextCursor`.
 
-Decode successful `AppFunctionData` using the advertised response metadata and the same bounded traversal policy used for inputs. `ResultNode` should have scalar, object, list, null/unit, and unsupported/truncated nodes. Unsupported result subtrees are displayed honestly; they do not turn a successful provider execution into a fake failure.
+**When:** Agent diagnostics, tool/UI adapters, and later Explorer migration.
 
-## Recommended Repository Structure
+**Why:** It provides deterministic bounded views that survive insertions better than offset pagination and does not commit the SDK ABI to Android Paging. Room can return `PagingSource`, but that is an implementation/UI integration option, not the SDK's public contract. [Room DAO paging guidance](https://developer.android.com/training/data-storage/room/accessing-data#paging)
+
+## Error and Recovery Model
+
+Map platform/AndroidX outcomes into a stable sealed error family: `Unsupported`, `NotAuthorized`, `PackageNotVisible`, `FunctionNotFound`, `Disabled`, `InvalidRequest` (with field path but no raw value), `UnsupportedSchema`, `CancelledBeforeDispatch`, `ProviderFailure(safeCode)`, `SystemFailure(safeCode)`, and `UnknownAfterDispatch`. Preserve the underlying category internally for diagnostics; raw exception text, extras, and stack traces are opt-in capture data only if they have a documented safe-redaction policy.
+
+Create an `Attempted`/`Dispatching` record immediately before the one actual platform invocation and close it atomically as terminal after a response. At SDK initialization, convert abandoned dispatching rows to `UnknownAfterDispatch`; never replay them. Cancellation before entering the dispatch boundary may be `CancelledBeforeDispatch`; cancellation once dispatch begins is uncertain and becomes `UnknownAfterDispatch` unless a terminal platform response was received. This makes retry an explicit agent choice with a new request ID.
+
+## Anti-Patterns to Avoid
+
+### Leaking AndroidX data types
+
+**Why bad:** It exposes an alpha API, couples every agent to API-level classes, makes test fakes difficult, and turns platform transport changes into binary/API breaking changes.
+
+**Instead:** Public serializable descriptors and value nodes; one internal AndroidX adapter.
+
+### Calling by a discovered display name or re-searching at dispatch
+
+**Why bad:** A display string is not stable identity; re-search may select a changed or different function and violate caller-selected execution.
+
+**Instead:** Require the package/function identity returned by discovery and execute the immutable `SelectedFunction` supplied by the caller.
+
+### Default full payload history
+
+**Why bad:** Function arguments and results can contain sensitive cross-app data. A history table that always captures them turns a diagnostic helper into a data-retention system.
+
+**Instead:** Safe envelope by default; explicit capture configuration, bounded retention, and deletion/purge controls.
+
+### Treating discovery success as execution readiness
+
+**Why bad:** Search metadata may be stale; function state, package visibility, privilege, or activity scope can differ at execution time.
+
+**Instead:** Report readiness separately, re-check enabled state immediately before dispatch, and map the execution response faithfully.
+
+## Explorer Migration Seam
+
+Do not move Explorer models into the SDK and do not add an SDK dependency on `:explorer`. Establish an adapter contract in Explorer later:
 
 ```text
-Functions/
-├── app/                                      # EXISTING shipped Todo provider; no Explorer dependency
-├── explorer/                                 # NEW independent Android application
-│   ├── build.gradle.kts
-│   ├── schemas/...                           # Room schema exports
-│   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml
-│       │   └── java/io/github/ole/appfunctionsexplorer/
-│       │       ├── ExplorerApplication.kt
-│       │       ├── platform/
-│       │       │   ├── AndroidXAppFunctionGateway.kt
-│       │       │   ├── AndroidXMetadataAdapter.kt
-│       │       │   ├── AppFunctionRequestEncoder.kt
-│       │       │   ├── AppFunctionResultDecoder.kt
-│       │       │   └── AppFunctionErrorMapper.kt
-│       │       ├── catalog/
-│       │       │   ├── FunctionTarget.kt
-│       │       │   ├── DiscoveredFunction.kt
-│       │       │   ├── CatalogRepository.kt
-│       │       │   └── PackageLabelResolver.kt
-│       │       ├── schema/
-│       │       │   ├── FormSchema.kt
-│       │       │   ├── SchemaNormalizer.kt
-│       │       │   ├── SchemaSupportPolicy.kt
-│       │       │   └── DraftValidator.kt
-│       │       ├── execution/
-│       │       │   ├── ConfirmedInvocation.kt
-│       │       │   ├── InvocationPreparer.kt
-│       │       │   ├── ExecutionCoordinator.kt
-│       │       │   ├── ExecutionOutcome.kt
-│       │       │   └── ResultNode.kt
-│       │       ├── history/
-│       │       │   ├── HistorySanitizer.kt
-│       │       │   ├── SanitizedHistoryRecord.kt
-│       │       │   ├── HistoryEntity.kt
-│       │       │   ├── HistoryDao.kt
-│       │       │   ├── ExplorerDatabase.kt
-│       │       │   └── SanitizedHistoryRepository.kt
-│       │       └── ui/
-│       │           ├── catalog/
-│       │           ├── detail/
-│       │           ├── form/
-│       │           ├── confirmation/
-│       │           ├── result/
-│       │           ├── history/
-│       │           └── theme/
-│       ├── test/...                           # Pure schema/state/sanitizer/gateway contract tests
-│       └── androidTest/...                    # Room, Compose, installed API tests
-├── aosp/                                      # NEW copyable integration bundle
-│   ├── packages/apps/FunctionsExplorer/
-│   │   ├── Android.bp
-│   │   ├── prebuilt/FunctionsExplorer.apk     # staged release artifact; policy decides tracking
-│   │   └── permissions/
-│   │       └── privapp-permissions-io.github.ole.appfunctionsexplorer.xml
-│   ├── product/functions-explorer.mk
-│   └── README.md
-├── scripts/
-│   ├── stage-explorer-aosp.sh                 # NEW deterministic APK staging/checksum helper
-│   └── verify-explorer-installed.sh           # NEW permission/discovery/execution E2E
-├── settings.gradle.kts                        # MODIFIED: include(":explorer")
-├── gradle/libs.versions.toml                   # MODIFIED only for Explorer dependencies not already cataloged
-├── build.gradle.kts                            # MODIFIED only if a root plugin alias/task is required
-└── README.md                                   # MODIFIED: two-app build and AOSP integration entry points
+Explorer UI/view-models → ExplorerSdkAdapter → AgentAppFunctionsClient
+                                         ↘ Explorer-only form/confirmation/presentation models
 ```
 
-### New Versus Modified Boundaries
-
-| Status | Area | Change |
-|--------|------|--------|
-| New | `explorer/` | Entire independent caller application, its database, tests, and resources |
-| New | `aosp/` | Soong prebuilt import, same-partition permission XML module, product inclusion fragment, integration instructions |
-| New | Explorer scripts | Artifact staging and installed-device E2E verification |
-| Modified | `settings.gradle.kts` | Add `include(":explorer")` |
-| Modified | version catalog/root build | Reuse pinned App Functions, Compose, coroutines, Lifecycle, Room, and test libraries; add only missing aliases |
-| Modified | root documentation | Explain provider vs Explorer packages, build outputs, image integration, and verification |
-| Unchanged | `app/src/main/**` | The Todo provider remains an independent installed fixture |
-| Unchanged | provider Room database | Explorer history has a separate package and database; no cross-app database access |
-
-Do not extract a shared Kotlin module between provider and Explorer in this milestone. Sharing provider DTOs or contracts would hide whether generic metadata interpretation actually works. Small duplicated presentation utilities are safer than coupling the verifier to its fixture.
-
-## Architectural Patterns
-
-### Pattern 1: Anti-Corruption Layer Around Preview APIs
-
-**What:** Put every AndroidX App Functions class behind `AppFunctionCatalogGateway` and `AppFunctionExecutionGateway`.
-**When to use:** At discovery, metadata conversion, request encoding, result decoding, and error mapping.
-**Trade-offs:** More adapters and model mapping, but alpha changes remain localized and pure UI/domain tests need no device service.
-
-The gateway interface should return stable models and sealed results rather than throw arbitrary platform exceptions:
-
-```kotlin
-interface AppFunctionCatalogGateway {
-    suspend fun discoverAll(): List<DiscoveredFunction>
-    suspend fun isEnabled(target: FunctionTarget): Boolean
-}
-
-interface AppFunctionExecutionGateway {
-    suspend fun execute(invocation: ConfirmedInvocation): ExecutionOutcome
-}
-```
-
-### Pattern 2: Parse, Validate, Freeze, Then Execute
-
-**What:** Treat metadata and user input as untrusted. Normalize a bounded schema, validate a draft, create an immutable snapshot, show that snapshot, then execute exactly it.
-**When to use:** Every invocation, including zero-argument functions.
-**Trade-offs:** One explicit preparation step and extra immutable objects; in exchange, confirmation has a provable relationship to execution.
-
-Zero-argument functions still require a `ConfirmedInvocation` and confirmation screen showing “No arguments.”
-
-### Pattern 3: Closed Support Policy With Budgeted Traversal
-
-**What:** Traverse metadata with maximum depth, maximum fields/nodes, cycle detection, resolved-reference tracking, and closed supported types.
-**When to use:** Both input normalization and output decoding.
-**Trade-offs:** Some technically representable functions are intentionally unavailable in v2, but unsupported functions are safe and diagnosable instead of producing malformed calls or UI hangs.
-
-The support result must include the first unsupported path and a stable reason enum. Do not catch all conversion failures and label them “unsupported”; distinguish malformed metadata, unsupported type, cycle, and exceeded budget for tests and diagnostics.
-
-### Pattern 4: Single-Flight Execution State Machine
-
-**What:** One coordinator owns one coroutine/job and one invocation ID:
-
-```text
-Idle → Confirming(snapshot) → Running(snapshot, job)
-                              ├→ Succeeded
-                              ├→ Failed
-                              └→ Cancelled
-```
-
-**When to use:** Across confirmation, execution, cancellation, rotation, and duplicate taps.
-**Trade-offs:** Slightly more state-machine code; prevents duplicate consequential calls and late callbacks overwriting a newer screen.
-
-Cancellation is a request, not proof that a provider rolled back work. The AndroidX suspend call propagates coroutine cancellation to the platform cancellation mechanism, but a remote function may already have committed a side effect. The result screen and history should say “cancellation requested/call cancelled,” never “action undone.”
-
-### Pattern 5: Sanitize Before Persistence
-
-**What:** Only `SanitizedHistoryRecord` can cross into `SanitizedHistoryRepository`; the DAO has no overload accepting arguments, `AppFunctionData`, results, exceptions, or arbitrary provider messages.
-**When to use:** On every terminal outcome.
-**Trade-offs:** Persistent history contains less forensic detail, but arbitrary cross-app user data cannot accidentally become a durable privacy leak.
-
-Recommended durable fields:
-
-- Explorer-generated invocation ID, start time, duration, and terminal status.
-- Package name, app-label snapshot, and function ID.
-- Argument field paths, declared types, and present/omitted/redacted markers — not values.
-- Result top-level type/shape and truncation marker — not result contents.
-- Stable error class/category/code — not stack traces or raw provider error messages.
-
-The live result screen may show structured values from the in-memory outcome. Navigating away discards them. If future requirements demand retaining values, that is a new privacy/storage decision with explicit per-field redaction policy and migrations.
-
-## Data Flow
-
-### Discovery and Grouping
-
-```text
-Catalog refresh
-    ↓
-AndroidX AppFunctionManager.searchAppFunctions(empty/device-wide spec)
-    ↓
-AndroidXMetadataAdapter
-    ├─ FunctionTarget(package, id)
-    ├─ package label/icon via PackageManager
-    ├─ enabled metadata state
-    └─ SchemaNormalizer(metadata.parameters, components)
-           ├─ Supported(FormSchema)
-           └─ Unsupported(path, reason)
-    ↓
-CatalogRepository sorts by app label/package, then function ID
-    ↓
-Compose grouped catalog and metadata detail
-```
-
-Discovery is a refreshable snapshot, not a database. Package visibility is part of the caller contract: the privileged execution permission does not exempt the app from the packages it is allowed to query. For a device-wide developer Explorer, declare an explicit broad package-query strategy appropriate to the system image (for example `<queries>`/`QUERY_ALL_PACKAGES` only if the platform product approves it) and verify `PackageManager.canPackageQuery` behavior on the target build. Do not interpret an empty result as “no functions” until permission and package visibility diagnostics pass.
-
-### Draft to Confirmation
-
-```text
-Supported FormSchema + user edits
-    ↓
-InvocationDraft (strings/booleans/selections; incomplete allowed)
-    ↓ user taps Review
-DraftValidator
-    ├─ errors → stay on form with field paths
-    └─ ArgumentObject
-          ↓
-InvocationPreparer
-    ├─ deep immutable copy
-    ├─ metadata fingerprint
-    ├─ display rows
-    └─ AppFunctionRequestEncoder → EncodedArguments
-          ↓
-ConfirmedInvocation → confirmation screen
-```
-
-Returning from confirmation discards the snapshot and resumes editing the draft. Any edit requires a new snapshot and a new confirmation.
-
-### Execution, Cancellation, and Result
-
-```text
-User confirms immutable snapshot
-    ↓
-ExecutionCoordinator atomically enters Running
-    ↓
-gateway.isEnabled(target) ─ false → Disabled outcome
-    ↓ true
-ExecuteAppFunctionRequest(target package, function ID, encoded arguments)
-    ↓
-AndroidX AppFunctionManager.executeAppFunction
-    ├─ user cancel → cancel coroutine/platform signal → Cancelled outcome
-    ├─ Error(exception) → AppFunctionErrorMapper → Failure
-    └─ Success(data) → ResultDecoder(response metadata) → ResultNode
-    ↓
-HistorySanitizer → sanitized Room transaction
-    ↓
-live structured result + persistent redacted history row
-```
-
-Disable the execute control as the coordinator enters `Running`, before suspension. Tag all callbacks/outcomes with `invocationId`; ignore a late outcome that is not the coordinator's current call. Record exactly one terminal history row with a database uniqueness constraint on `invocationId`.
-
-### Process Death
-
-- Catalog metadata is re-discovered.
-- Drafts, confirmation snapshots, encoded arguments, and raw live results are not restored from Room.
-- Sanitized terminal history is restored.
-- If the process dies during an external call, no reliable terminal result exists. At most, persist a sanitized “started” marker before IPC and reconcile it to “interrupted/unknown” on next launch; never claim success or failure. For v2 simplicity, prefer persisting only terminal rows and accept that process-killed in-flight calls are absent.
-
-## Persistence Seams
-
-Use a separate Room database inside the Explorer package. A minimal schema:
-
-```text
-invocation_history
-├── invocation_id TEXT PRIMARY KEY
-├── started_at_epoch_millis INTEGER
-├── duration_millis INTEGER
-├── package_name TEXT
-├── app_label_snapshot TEXT
-├── function_id TEXT
-├── argument_shape_json TEXT       # schema-owned serializer, values redacted
-├── outcome_kind TEXT              # success/failure/cancelled
-├── result_shape TEXT NULL
-├── error_category TEXT NULL
-├── error_code TEXT NULL
-└── was_truncated INTEGER
-```
-
-Use a versioned serializer for argument/result shape fields or normalized child tables; never serialize `AppFunctionData`, exceptions, Bundles, Parcelables, or platform metadata directly. Cap row count or age from the first schema version and provide a clear-history action. Deletion is local and recoverability is not promised.
-
-The data dependency must point one way:
-
-```text
-platform response
-    → ExecutionOutcome
-        → HistorySanitizer
-            → SanitizedHistoryRecord
-                → repository
-                    → DAO/entity
-```
-
-No persistence class may import `androidx.appfunctions.*`.
-
-## AOSP 16 Integration Layout
-
-Recommend a prebuilt integration rather than rebuilding the Gradle/Compose application under Soong. The repository remains the source of truth; CI produces the Explorer release APK, records its SHA-256, and stages it into the copyable AOSP bundle.
-
-Conceptual `Android.bp`:
-
-```bp
-android_app_import {
-    name: "FunctionsExplorer",
-    apk: "prebuilt/FunctionsExplorer.apk",
-    privileged: true,
-    product_specific: true,
-    certificate: "platform", // developer-image default; product owner may replace
-    required: ["privapp-permissions-functions-explorer"],
-}
-
-prebuilt_etc {
-    name: "privapp-permissions-functions-explorer",
-    src: "permissions/privapp-permissions-io.github.ole.appfunctionsexplorer.xml",
-    filename_from_src: true,
-    sub_dir: "permissions",
-    product_specific: true,
-}
-```
-
-Conceptual permission file:
-
-```xml
-<permissions>
-    <privapp-permissions package="io.github.ole.appfunctionsexplorer">
-        <permission name="android.permission.EXECUTE_APP_FUNCTIONS"/>
-    </privapp-permissions>
-</permissions>
-```
-
-Conceptual product fragment:
-
-```make
-PRODUCT_PACKAGES += \
-    FunctionsExplorer
-```
-
-The `android_app_import` and `prebuilt_etc` modules both use `product_specific: true`, so the APK lands under `/product/priv-app` and the allowlist under `/product/etc/permissions`. AOSP explicitly requires a privileged-permission allowlist to be on the same partition as its privileged app; under enforcement, missing entries can prevent the image from booting. Do not place the APK on `product` and its XML on `system`.
-
-`certificate: "platform"` is appropriate only for a controlled developer image and is not intrinsically required by this architecture. A production integrator should choose a dedicated product-owned certificate or configured known signer consistent with its security policy; no signing key belongs in this repository. The decisive Android 16 permission facts are privileged placement and same-partition allowlisting because `EXECUTE_APP_FUNCTIONS` is documented as `internal|privileged|knownSigner`.
-
-The product fragment must remain generic: it adds module names but does not inherit a specific device product or edit a device tree. Integration instructions tell a platform builder to copy/link the bundle into its tree and inherit the fragment from its own product makefile.
-
-### Installed-Image Verification Gates
-
-1. Confirm the Explorer APK path is a `priv-app` path on the intended partition.
-2. Confirm `dumpsys package io.github.ole.appfunctionsexplorer` reports `android.permission.EXECUTE_APP_FUNCTIONS` granted.
-3. Confirm package visibility includes the installed Todo provider.
-4. Confirm device-wide discovery returns the Todo package and six metadata-defined functions without hardcoded IDs.
-5. Confirm one create/query/mutation flow executes through generated forms and the provider UI visibly changes.
-6. Confirm cancellation and each reachable typed error category map once and create only sanitized history.
-7. Reboot and confirm Explorer history and provider state persist independently.
-8. Verify the staged APK SHA-256 matches the APK used for evidence.
-
-## Test Architecture
-
-### Pure JVM Tests
-
-| Seam | Test Focus |
-|------|------------|
-| `SchemaNormalizer` | Every supported scalar, enums, nested simple objects, optional/nullable fields, reference resolution, cycles, depth/node budgets, all unsupported types |
-| `DraftValidator` | Requiredness, blank vs omitted, numeric overflow/format, enum membership, nested field paths |
-| `InvocationPreparer` | Deep immutability, display and encoded payload derived from the same values, metadata fingerprint, zero-argument calls |
-| `ExecutionCoordinator` | Single flight, duplicate taps, cancellation races, stale outcomes, exactly one terminal result |
-| `AppFunctionErrorMapper` | Exhaustive typed subclass mapping with unknown fallback |
-| `ResultDecoder` | Scalars/objects/lists/unit, unsupported and truncated subtrees |
-| `HistorySanitizer` | Adversarial secrets in every argument/result/error field never reach the record |
-
-### Android/Robolectric Tests
-
-- Adapter contract tests against real alpha10 metadata classes and `AppFunctionData.Builder`.
-- Room migration, retention, uniqueness, clear-history, and process-recreation tests.
-- Compose tests for grouped catalog, unsupported-schema blocking, validation, mandatory confirmation, disabled execute button, cancellation messaging, and redacted history.
-- Package label/icon fallback when an app is updated or removed.
-
-### Installed API 36 Tests
-
-Local fakes cannot prove indexing, restricted permission grant, package visibility, system-mediated IPC, provider process wakeup, or cancellation propagation. Run final tests on a generic API 36 AOSP emulator/device image containing both independent APKs. The existing Todo provider is the deterministic fixture, but verification must first discover its package and function IDs from metadata.
-
-## Scaling and Robustness
-
-| Concern | Small developer image | Many packages/functions | Hostile or malformed metadata |
-|---------|-----------------------|-------------------------|-------------------------------|
-| Discovery | Full refresh is sufficient | Background dispatcher, grouped immutable snapshots, optional debounced refresh | Per-function normalization failure; do not drop the whole catalog |
-| Schema rendering | Direct Compose form | Lazy groups and stable field keys | Depth/node/string-length budgets and cycle detection |
-| Execution | One in-flight call | Keep single-flight for safety; queueing is out of scope | Request size limits, typed failures, timeout policy only if platform contract supports it |
-| Results | In-memory tree | Lazy rendering and truncation | Never call arbitrary parcelable/string dumps |
-| History | Bounded Room rows | Retention/pruning and indexed newest-first query | Sanitization before persistence and maximum field lengths |
-
-The first practical bottleneck is schema/result complexity, not user count. Put traversal budgets in one injected policy so tests can force limits and future milestones can adjust them without changing UI types.
-
-## Anti-Patterns
-
-### Anti-Pattern 1: Todo-Aware Explorer
-
-**What people do:** Import provider DTOs, key off `createTodo`, or special-case due dates.
-**Why it is wrong:** It proves a coupled demo rather than device-wide metadata interoperability.
-**Do this instead:** Test the normalizer and encoder against generic synthetic metadata; use Todo only for installed E2E evidence.
-
-### Anti-Pattern 2: One Mutable “Function Form” Object
-
-**What people do:** Reuse the same map for metadata, editing, confirmation, and request construction.
-**Why it is wrong:** Edits, recomposition, or stale callbacks can change what executes after the user confirmed.
-**Do this instead:** Use distinct `DiscoveredFunction`, `InvocationDraft`, and immutable `ConfirmedInvocation` types.
-
-### Anti-Pattern 3: Recursive Renderer With a Default Text Field
-
-**What people do:** Render unknown metadata as a text box or recursively follow references without bounds.
-**Why it is wrong:** It can create malformed requests, stack overflows, huge UIs, or misleading confirmation.
-**Do this instead:** Closed support policy, cycle/budget checks, and explicit unsupported-schema UI that cannot execute.
-
-### Anti-Pattern 4: Persist Then Redact
-
-**What people do:** Store raw requests/responses and redact when displaying history.
-**Why it is wrong:** Secrets already exist in backups, database files, logs, and migrations.
-**Do this instead:** Make the sanitizer the only constructor path to the repository's accepted record type.
-
-### Anti-Pattern 5: Cancellation Equals Rollback
-
-**What people do:** Display “cancelled, nothing happened.”
-**Why it is wrong:** Cross-process cancellation may arrive after a provider committed its side effect.
-**Do this instead:** Report the call as cancelled/cancellation requested and tell the verifier to inspect provider state when consequence matters.
-
-### Anti-Pattern 6: APK/XML Partition Mismatch
-
-**What people do:** Install a product privileged app but copy its allowlist to system.
-**Why it is wrong:** AOSP only grants privileged permissions from an allowlist on the app's partition and may fail boot under enforcement.
-**Do this instead:** Give both Soong modules the same partition property and make the APK require the XML module.
-
-## Dependency-Aware Build Order
-
-1. **Platform privilege walking skeleton**
-   - Create `:explorer`, package/manifest, AndroidX manager gateway shell, and generic AOSP `android_app_import` plus same-partition permission XML.
-   - Build an image early and prove permission grant, package visibility, discovery, and one temporary hardcoded smoke execution.
-   - Remove the temporary target constants before the next phase; this phase retires the highest-risk authorization/API assumptions.
-
-2. **Provider-independent catalog**
-   - Implement `FunctionTarget`, catalog gateway, AndroidX metadata adapter, package label fallback, grouping/sorting, refresh, and metadata detail.
-   - Test empty/denied/stale/removed-package states.
-
-3. **Bounded schema normalization and forms**
-   - Implement closed schema models, reference resolution, support policy, traversal budgets, draft state, validation, and generic Compose controls.
-   - Block unsupported functions before any execution code is reachable.
-
-4. **Immutable preparation and confirmation**
-   - Implement typed argument tree, alpha10 request encoder, metadata fingerprint, deep-copy snapshot, mandatory confirmation navigation, and edit/reconfirm behavior.
-   - Prove zero-argument functions and rotation cannot bypass confirmation.
-
-5. **Execution, cancellation, error, and result pipeline**
-   - Implement single-flight coordinator, enabled-state recheck, suspend execution/cancellation, exhaustive error mapping, bounded result decoding, and live result UI.
-   - Test stale metadata and provider-update races as expected typed outcomes.
-
-6. **Sanitized persistent history**
-   - Define the sanitizer whitelist first, then Room entity/DAO/repository, retention/clear behavior, and history UI.
-   - Run adversarial leakage tests before enabling database writes in production code.
-
-7. **Reproducible AOSP packaging and full E2E**
-   - Finalize release APK staging/SHA, Soong assets, generic product fragment, integration guide, and installed verification script.
-   - Validate discovery and all representative form/result/error/cancellation flows against the existing Todo provider with no Explorer compile dependency.
-
-**Ordering rationale:** authorization and compatibility are external blockers, so they are spiked first. Catalog metadata is required before schema normalization; normalized schema and draft validation are required before a truthful immutable confirmation; a confirmed encoded request is required before execution; terminal execution facts are required before sanitized history. Final AOSP packaging depends on the finished APK, while the minimal AOSP skeleton must exist in phase 1 to avoid discovering privilege failures at the end.
-
-## Research Flags for Planning
-
-- **Phase 1 needs a device-specific spike:** Verify exactly which Android 16 AOSP branch/extension supplies AndroidX alpha10 discovery and execution on the chosen image, and verify package visibility policy. Official current docs span API 36, AndroidX compatibility, and newer API 37 platform additions.
-- **Phase 3 needs API-surface tests:** Pin exact alpha10 metadata subclasses and builder/getter behavior from the artifact; do not plan from older alpha08/alpha09 examples.
-- **Phase 5 needs cancellation UAT:** The local caller can prove signal propagation and terminal mapping, but only installed provider behavior can show whether a side effect committed before cancellation.
-- **Phase 7 needs signing-policy confirmation:** `certificate: "platform"` is a practical developer-image default, not a universal production recommendation.
+Explorer can translate its existing catalog/form/result/history view state to SDK descriptors, `ObjectValue`, `InvocationOutcome`, and `HistoryViewport`. Its human confirmation remains a UI policy above `ExplicitInvocation`; SDK's guarantee is only that it executes exactly the supplied selected target. Initially keep the old Explorer gateway and SDK side-by-side behind one Explorer-local interface, run parity tests against the Todo fixture, then cut over. The SDK has no Gradle, source, resource, or test dependency on Explorer or Functions Todo.
+
+## Phased Build Ordering
+
+1. **Public contract and platform readiness** — Create API models, `AgentAppFunctionsClient`, Android factory, manager availability/authorization/visibility diagnostics, and fake gateway contract tests. This freezes the seam before Room or agents consume it.
+2. **Package discovery and serializable normalization** — Implement package-filtered AndroidX search, metadata-to-descriptor conversion, supported-schema notices, and immutable selected targets. Test package visibility and deterministic descriptors on an API-36 privileged image.
+3. **Explicit execution and codecs** — Implement metadata-aware request encoding, response decoding, final enabled check, single-dispatch state machine, and typed error mapping. Test success, disabled, missing, invalid request, and provider/system failure paths with an installed provider.
+4. **History envelopes and viewports** — Add Room persistence, crash recovery, retention, opaque keyset cursors, safe default summaries, and explicit purge. Test process death around dispatch and newest-first bounded queries.
+5. **Opt-in full capture and hardening** — Add versioned canonical payload serialization, enable/disable controls, retention/purge semantics, redaction limits, and migration tests. Confirm disabled-by-default behavior and no raw values in logs.
+6. **Explorer adapter migration (separate milestone)** — Introduce the Explorer-local adapter, preserve confirmation UX, run old/new parity on the Todo fixture, then remove the Explorer gateway only after installed end-to-end evidence passes.
+
+## Scalability Considerations
+
+| Concern | At 100 calls | At 10K calls | At 1M calls |
+|---|---|---|---|
+| Discovery | One-shot package search and in-memory descriptors | Cache per package with invalidation/refresh policy | Keep SDK package-scoped; agent owns catalog indexing |
+| Invocation | Serial coroutine calls and envelope writes | Indexed Room writes with bounded retention | Partition/archive is product policy; SDK must cap local history |
+| History | Keyset viewport over indexed target/time columns | Same query with composite `(timestamp, id)` index | Mandatory retention/purge and no unbounded payload capture |
+| Payload capture | Disabled by default | Explicit size caps and canonical serializer | Reject/truncate with explicit capture status; never unbounded blobs |
 
 ## Sources
 
-- [AndroidX AppFunctionManager API reference](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager) — alpha10 compatibility facade, search, enabled-state checks, execution permission (official; MEDIUM because preview)
-- [Android platform AppFunctionManager API reference](https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager) — API levels, platform execution/cancellation contract, metadata freshness (official; HIGH for platform contract)
-- [AndroidX AppFunctionMetadata API reference](https://developer.android.com/reference/androidx/appfunctions/metadata/AppFunctionMetadata) — callable identity, parameters, response, components, schema, enabled state (official; MEDIUM because preview)
-- [AndroidX metadata package reference](https://developer.android.com/reference/androidx/appfunctions/metadata/package-summary) — scalar, object, array, reference, parcelable, all-of, and one-of metadata hierarchy (official; MEDIUM because preview)
-- [AndroidX AppFunctionData.Builder API reference](https://developer.android.com/reference/androidx/appfunctions/AppFunctionData.Builder) — metadata-validated typed request construction (official; MEDIUM because preview)
-- [AndroidX AppFunctionException API reference](https://developer.android.com/reference/androidx/appfunctions/AppFunctionException) — typed alpha10 error hierarchy (official; MEDIUM because preview)
-- [Platform AppFunctionException API reference](https://developer.android.com/reference/android/app/appfunctions/AppFunctionException) — Android 16 error codes and cancellation semantics (official; HIGH)
-- [Android Manifest permission reference](https://developer.android.com/reference/android/Manifest.permission#EXECUTE_APP_FUNCTIONS) — `EXECUTE_APP_FUNCTIONS` protection and grant policy (official; HIGH)
-- [App Functions overview](https://developer.android.com/ai/appfunctions) — Android 16 availability, metadata indexing, caller permission, and ADB verification (official; MEDIUM because experimental feature)
-- [AOSP privileged permission allowlist](https://source.android.com/docs/core/permissions/perms-allowlist) — same-partition rule and enforcement behavior (official; HIGH)
-- [AOSP Android.bp format](https://source.android.com/docs/setup/reference/androidbp) — Soong module structure (official; HIGH)
-- [AOSP privileged app/permission Soong example](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-12.1.0_r2/tests/privapp-permissions/Android.bp) — `privileged`, `product_specific`, `required`, and `prebuilt_etc` co-location pattern (official source; HIGH)
-- [AOSP product configuration guide](https://source.android.com/docs/setup/create/new-device) — `PRODUCT_PACKAGES` inclusion (official; HIGH)
-- Locally inspected `androidx.appfunctions:appfunctions:1.0.0-alpha10` AAR public classes — verified sealed response, metadata subclasses, builders/getters, and suspend facade used by this repository (artifact evidence; HIGH for the pinned binary)
+- [Android App Functions overview](https://developer.android.com/ai/appfunctions) — Android 16+ availability and caller authorization model (primary, MEDIUM confidence after cross-check).
+- [AndroidX AppFunctionManager reference](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager) — discovery, visibility constraints, execution, enabled checks, and stale metadata warning (primary, MEDIUM).
+- [AndroidX AppFunctionData reference](https://developer.android.com/reference/androidx/appfunctions/AppFunctionData) — metadata-validated structured transport (primary, MEDIUM).
+- [AndroidX AppFunctionMetadata reference](https://developer.android.com/reference/androidx/appfunctions/metadata/AppFunctionMetadata) — global versus activity scope and activity-ID execution requirement (primary, MEDIUM).
+- [Android permission reference](https://developer.android.com/reference/android/Manifest.permission#EXECUTE_APP_FUNCTIONS) — Android 16 privileged/known-signer restriction (primary, MEDIUM).
+- [Room DAO access guidance](https://developer.android.com/training/data-storage/room/accessing-data#paging) — Room `PagingSource` availability, deliberately kept internal (primary, MEDIUM).
 
----
-*Architecture research for: Functions Todo v2.0 independent privileged App Functions Explorer*
-*Researched: 2026-07-23*
+## Open Research Flags
+
+- Validate the exact alpha10 exception/response surface and serialization support against the resolved artifacts before implementation; AndroidX reference pages evolve during alpha releases.
+- Verify the target AOSP product's permission grant and package-visibility policy with an installed privileged SDK sample; manifest declaration alone cannot grant `EXECUTE_APP_FUNCTIONS`.
+- Decide whether full capture needs an application-supplied encryption/key-management hook. The correct default is no raw capture; cryptography is not a substitute for that default.
