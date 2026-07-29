@@ -5,15 +5,15 @@ milestone_name: App Functions Agent SDK
 current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
 status: verifying
-stopped_at: Completed 12-04-PLAN.md
-last_updated: "2026-07-29T07:44:44.780Z"
+stopped_at: Completed 12-06-PLAN.md
+last_updated: "2026-07-29T08:09:44.325Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 6
+  completed_plans: 6
   percent: 33
 ---
 
@@ -62,6 +62,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P03 | 28min | 3 tasks | 9 files |
 | Phase 12 P04 | 32min | 2 tasks | 11 files |
 | Phase 12 P05 | 7min | 2 tasks | 7 files |
+| Phase 12 P06 | 11min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 12]: Oversized enum values carry canonical retained-prefix, original-length, and SHA-256 evidence.
 - [Phase 12]: Production selection authority is an Android-client identity registry, not a serializable public witness value.
 - [Phase 12]: Metadata conversion reserves its final capacity slot for one terminal node-budget marker.
+- [Phase 12]: D-23 terminal exhaustion omits every later metadata sibling after one marker.
+- [Phase 12]: Release Android implementation classes are Java package-private behind AppFunctionSdk.create(Context).
 
 ### Pending Todos
 
@@ -101,6 +104,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T07:44:21.476Z
-Stopped at: Completed 12-04-PLAN.md
+Last session: 2026-07-29T08:09:44.322Z
+Stopped at: Completed 12-06-PLAN.md
 Resume file: None
