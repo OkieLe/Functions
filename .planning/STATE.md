@@ -5,15 +5,15 @@ milestone_name: App Functions Agent SDK
 current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
 status: verifying
-stopped_at: Completed 12-02-PLAN.md
-last_updated: "2026-07-29T06:15:22.492Z"
+stopped_at: Completed 12-04-PLAN.md
+last_updated: "2026-07-29T07:20:09.141Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 4
+  completed_plans: 4
   percent: 33
 ---
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P01 | 29min | 3 tasks | 13 files |
 | Phase 12 P02 | 14min | 3 tasks | 10 files |
 | Phase 12 P03 | 28min | 3 tasks | 9 files |
+| Phase 12 P04 | 32min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 12]: API 36 standard service App Functions are Global; API 37 platform scope metadata is authoritative.
 - [Phase 12]: Selection issuance resolves only exact members of a successful PackageSnapshot.
 - [Phase 12]: Metadata collection loss is explicit, fingerprinted, and deterministically bounded.
+- [Phase 12]: Production selection is authorized by the issuing AppFunctionClient's bounded witness registry, not public structural equality.
+- [Phase 12]: Oversized enum values carry canonical retained-prefix, original-length, and SHA-256 evidence.
 
 ### Pending Todos
 
@@ -95,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T06:15:22.489Z
-Stopped at: Completed 12-02-PLAN.md
+Last session: 2026-07-29T07:20:09.137Z
+Stopped at: Completed 12-04-PLAN.md
 Resume file: None
