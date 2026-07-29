@@ -6,14 +6,14 @@ current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
 status: verifying
 stopped_at: Completed 12-02-PLAN.md
-last_updated: "2026-07-29T05:50:46.253Z"
+last_updated: "2026-07-29T06:15:22.492Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
+  total_plans: 3
+  completed_plans: 3
   percent: 33
 ---
 
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase 12 P01 | 29min | 3 tasks | 13 files |
 | Phase 12 P02 | 14min | 3 tasks | 10 files |
+| Phase 12 P03 | 28min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [v2.1]: Defer diagnostic history, full payload capture, AOSP host hardening, and Explorer migration until after the core SDK contract is established.
 - [Phase 12]: API 36 standard service App Functions are Global; API 37 scope authority. — Preserves D-21 while keeping API 36 service-declared functions selectable only as enabled globals.
 - [Phase 12]: API 36 standard service App Functions are Global; API 37 platform scope metadata is authoritative.
+- [Phase 12]: Selection issuance resolves only exact members of a successful PackageSnapshot.
+- [Phase 12]: Metadata collection loss is explicit, fingerprinted, and deterministically bounded.
 
 ### Pending Todos
 
@@ -92,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T05:50:46.249Z
+Last session: 2026-07-29T06:15:22.489Z
 Stopped at: Completed 12-02-PLAN.md
 Resume file: None
