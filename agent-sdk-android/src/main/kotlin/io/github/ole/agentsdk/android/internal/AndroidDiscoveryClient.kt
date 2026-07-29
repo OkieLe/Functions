@@ -4,7 +4,6 @@ import io.github.ole.agentsdk.api.AppFunctionClient
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.DiscoveryResult
-import io.github.ole.agentsdk.api.DiscoveryWitness
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.PackageSnapshot
@@ -12,18 +11,19 @@ import io.github.ole.agentsdk.api.RejectedFunction
 import io.github.ole.agentsdk.api.RejectionCategory
 import io.github.ole.agentsdk.api.isValidPackageName
 import kotlinx.coroutines.CancellationException
-import java.security.MessageDigest
-import java.security.SecureRandom
+import java.util.ArrayDeque
+import java.util.IdentityHashMap
 
 internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : AppFunctionClient {
     private val normalizer = AndroidMetadataNormalizer()
-    private val witnesses = LinkedHashMap<String, PackageSnapshot>()
+    private val discoveries = IdentityHashMap<PackageSnapshot, DiscoveryRecord>()
+    private val discoveryOrder = ArrayDeque<PackageSnapshot>()
 
     override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): io.github.ole.agentsdk.api.SelectionResult {
-        val witness = snapshot.snapshot.discoveryWitness ?: return io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
-        val registered = witnesses[witness.token] ?: return io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
-        // D-17: serialized public data is untrusted until it equals this client's completed record.
-        if (snapshot.snapshot.copy(discoveryWitness = null) != registered || descriptor !in registered.functions) {
+        val registered = discoveries[snapshot.snapshot] ?: return io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
+        // D-17: object identity is a private witness. Copies, serialized payloads, foreign clients,
+        // and altered descriptor values cannot recreate this Android client's completed discovery.
+        if (!registered.descriptors.containsKey(descriptor)) {
             return io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
         }
         return when {
@@ -83,18 +83,21 @@ internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : Ap
                 )
             }
             val canonicalSnapshot = PackageSnapshot.create(packageName, descriptors, rejected)
-            val token = MessageDigest.getInstance("SHA-256")
-                .digest(SecureRandom().generateSeed(32))
-                .joinToString("") { "%02x".format(it) }
-            val witnessedSnapshot = canonicalSnapshot.copy(discoveryWitness = DiscoveryWitness.issue(token))
             // Deterministic FIFO eviction; old discovery data is never replaced or substituted.
-            if (witnesses.size >= maxWitnesses) witnesses.remove(witnesses.entries.first().key)
-            witnesses[token] = canonicalSnapshot
-            DiscoveryResult.Success(witnessedSnapshot)
+            if (discoveryOrder.size >= maxWitnesses) discoveries.remove(discoveryOrder.removeFirst())
+            discoveries[canonicalSnapshot] = DiscoveryRecord(canonicalSnapshot.functions)
+            discoveryOrder.addLast(canonicalSnapshot)
+            DiscoveryResult.Success(canonicalSnapshot)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
             DiscoveryFailureMapper.map(error)
+        }
+    }
+
+    private data class DiscoveryRecord(val functions: List<FunctionDescriptor>) {
+        val descriptors = IdentityHashMap<FunctionDescriptor, Boolean>().apply {
+            functions.forEach { this[it] = true }
         }
     }
 

@@ -7,13 +7,9 @@ import org.junit.Test
 class DiscoveryWitnessAbiTest {
     @Test
     fun witnessHasNoPublicJvmConstructionCopyTokenOrMintingSurface() {
-        val witnessClass = Class.forName("io.github.ole.agentsdk.api.DiscoveryWitness")
-        val publicMembers = witnessClass.constructors.map { it.toString() } +
-            witnessClass.methods.map { it.toString() }
+        val witness = runCatching { Class.forName("io.github.ole.agentsdk.api.DiscoveryWitness") }
 
-        assertFalse(publicMembers.any { " issue(" in it || " getToken(" in it || " copy(" in it })
-        assertFalse(publicMembers.any { it.contains("DiscoveryWitness(java.lang.String") })
-        assertTrue(witnessClass.declaredConstructors.isEmpty())
+        assertTrue(witness.isFailure)
     }
 
     @Test
