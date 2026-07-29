@@ -3,10 +3,15 @@ package io.github.ole.agentsdk.android.internal
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.OutcomeReceiver
+import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionManager
 import androidx.appfunctions.AppFunctionSearchSpec
 import androidx.appfunctions.metadata.AppFunctionMetadata
 import io.github.ole.agentsdk.api.FunctionScope
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 internal enum class PackageEvidence { ConfirmedPresent, ConfirmedAbsent, ConfirmedVisibilityRestricted, AmbiguousUnavailable }
 
@@ -62,9 +67,29 @@ internal class AndroidPlatformGateway(private val context: Context) : PlatformGa
     }
 
     override suspend fun platformScopes(packageName: String): List<PlatformScope> {
-        // API 37 data is supplied by the platform-scope port in the next task. API 36 must never
-        // enter that path; the client applies the service-global rule locally.
+        // API 36 must never enter this path; standard service declarations are global there.
         if (apiLevel < 37) return emptyList()
-        return emptyList()
+        return Api37ScopeReader.search(context, packageName)
+    }
+}
+
+/** Kept in an API-guarded object so API 37 metadata never becomes an API 36 fallback. */
+@RequiresApi(37)
+private object Api37ScopeReader {
+    suspend fun search(context: Context, packageName: String): List<PlatformScope> = suspendCancellableCoroutine { continuation ->
+        val manager = context.getSystemService(android.app.appfunctions.AppFunctionManager::class.java)
+        val spec = android.app.appfunctions.AppFunctionSearchSpec.Builder().setPackageNames(setOf(packageName)).build()
+        manager.searchAppFunctions(spec, Runnable::run, object : OutcomeReceiver<List<android.app.appfunctions.AppFunctionMetadata>, Exception> {
+            override fun onResult(result: List<android.app.appfunctions.AppFunctionMetadata>) {
+                continuation.resume(result.filter { it.name.packageName == packageName }.map {
+                    PlatformScope(it.name.packageName, it.name.functionIdentifier, when (it.scope) {
+                        android.app.appfunctions.AppFunctionMetadata.SCOPE_GLOBAL -> FunctionScope.GLOBAL
+                        android.app.appfunctions.AppFunctionMetadata.SCOPE_ACTIVITY -> FunctionScope.ACTIVITY
+                        else -> FunctionScope.UNKNOWN
+                    })
+                })
+            }
+            override fun onError(error: Exception) = continuation.resumeWithException(error)
+        })
     }
 }
