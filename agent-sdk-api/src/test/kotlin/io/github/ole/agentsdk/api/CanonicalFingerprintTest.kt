@@ -1,0 +1,131 @@
+package io.github.ole.agentsdk.api
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CanonicalFingerprintTest {
+    @Test
+    fun typedMetadataAlgebraPreservesSchemaTreesAndExplicitLossMarkers() {
+        val metadata = CallableMetadata(
+            description = ProviderText.Value("Creates a todo"),
+            schema = ProviderText.NotAdvertised,
+            deprecated = false,
+            parameters = listOf(
+                ParameterNode(
+                    name = "request",
+                    required = true,
+                    node = MetadataNode.Object(
+                        properties = mapOf(
+                            "tags" to MetadataNode.Array(
+                                element = MetadataNode.Scalar(
+                                    kind = ScalarKind.STRING,
+                                    nullable = false,
+                                    enumValues = listOf("home", "work"),
+                                    minLength = 1,
+                                    maxLength = 20,
+                                ),
+                            ),
+                            "payload" to MetadataNode.Reference(
+                                name = "TodoPayload",
+                                resolved = MetadataNode.AllOf(
+                                    identity = "payload-composition",
+                                    children = listOf(
+                                        MetadataNode.Parcelable("com.example.Payload"),
+                                        MetadataNode.Unit,
+                                    ),
+                                ),
+                            ),
+                        ),
+                        requiredNames = setOf("tags"),
+                    ),
+                ),
+            ),
+            response = ResponseNode(
+                node = MetadataNode.OneOf(
+                    identity = "result",
+                    children = listOf(
+                        MetadataNode.Cycle("components.Todo"),
+                        MetadataNode.Truncated("components.Deep", TruncationKind.NODE_BUDGET),
+                        MetadataNode.Unsupported("components.Future", "future_type"),
+                    ),
+                ),
+            ),
+            components = mapOf("TodoPayload" to MetadataNode.Scalar(ScalarKind.STRING)),
+        )
+
+        assertEquals("Creates a todo", (metadata.description as ProviderText.Value).text)
+        assertTrue(metadata.response!!.node is MetadataNode.OneOf)
+        assertTrue(metadata.components.getValue("TodoPayload") is MetadataNode.Scalar)
+    }
+
+    @Test
+    fun equivalentCollectionsHaveTheSameLowercaseSha256Fingerprint() {
+        val first = metadata(
+            properties = linkedMapOf(
+                "b" to MetadataNode.Scalar(ScalarKind.STRING),
+                "a" to MetadataNode.Scalar(ScalarKind.INTEGER),
+            ),
+            components = linkedMapOf(
+                "B" to MetadataNode.Unit,
+                "A" to MetadataNode.Parcelable("example.A"),
+            ),
+        )
+        val second = metadata(
+            properties = linkedMapOf(
+                "a" to MetadataNode.Scalar(ScalarKind.INTEGER),
+                "b" to MetadataNode.Scalar(ScalarKind.STRING),
+            ),
+            components = linkedMapOf(
+                "A" to MetadataNode.Parcelable("example.A"),
+                "B" to MetadataNode.Unit,
+            ),
+        )
+
+        val firstFingerprint = CanonicalFingerprint.forContract(contract(first))
+        val secondFingerprint = CanonicalFingerprint.forContract(contract(second))
+
+        assertEquals(firstFingerprint, secondFingerprint)
+        assertTrue(firstFingerprint.matches(Regex("[0-9a-f]{64}")))
+    }
+
+    @Test
+    fun semanticFieldsAndLossMarkersChangeTheFingerprint() {
+        val baseline = contract(metadata())
+
+        assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(scope = FunctionScope.ACTIVITY)))
+        assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(enabledAtDiscovery = false)))
+        assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(description = ProviderText.Truncated(40, "truncated")))))
+        assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(referenceChild = MetadataNode.Scalar(ScalarKind.INTEGER)))))
+        assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(responseNode = MetadataNode.Cycle("response")))))
+    }
+
+    private fun contract(metadata: CallableMetadata) = CallableContract(
+        packageName = "com.example.provider",
+        functionId = "create_todo",
+        scope = FunctionScope.GLOBAL,
+        enabledAtDiscovery = true,
+        metadata = metadata,
+    )
+
+    private fun metadata(
+        description: ProviderText = ProviderText.Value("Creates a todo"),
+        properties: Map<String, MetadataNode> = mapOf("id" to MetadataNode.Scalar(ScalarKind.STRING)),
+        components: Map<String, MetadataNode> = mapOf("Payload" to MetadataNode.Scalar(ScalarKind.STRING)),
+        referenceChild: MetadataNode = MetadataNode.Scalar(ScalarKind.STRING),
+        responseNode: MetadataNode = MetadataNode.Reference("Payload", referenceChild),
+    ) = CallableMetadata(
+        description = description,
+        schema = ProviderText.NotAdvertised,
+        parameters = listOf(
+            ParameterNode(
+                name = "request",
+                required = true,
+                node = MetadataNode.Object(properties, setOf("id")),
+            ),
+        ),
+        response = ResponseNode(responseNode),
+        components = components,
+    )
+}
