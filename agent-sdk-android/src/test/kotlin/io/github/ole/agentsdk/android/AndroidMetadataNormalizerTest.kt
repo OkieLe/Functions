@@ -31,7 +31,9 @@ class AndroidMetadataNormalizerTest {
 
     @Test fun unknownAndDeepTypesBecomeExplicitMarkers() {
         val node = AndroidMetadataNormalizer(maxDepth = 1).normalizeType("input", nestedArray(3), emptyMap())
-        assertTrue(node is MetadataNode.Truncated)
+        val outer = node as MetadataNode.Array
+        val middle = outer.element as MetadataNode.Array
+        assertTrue(middle.element is MetadataNode.Truncated)
     }
 
     private fun nestedArray(depth: Int): AppFunctionArrayTypeMetadata = AppFunctionArrayTypeMetadata(

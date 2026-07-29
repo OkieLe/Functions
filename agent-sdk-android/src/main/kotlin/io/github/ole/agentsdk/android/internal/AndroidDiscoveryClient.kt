@@ -13,6 +13,7 @@ import io.github.ole.agentsdk.api.isValidPackageName
 import kotlinx.coroutines.CancellationException
 
 internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : AppFunctionClient {
+    private val normalizer = AndroidMetadataNormalizer()
     override suspend fun discover(packageName: String): DiscoveryResult {
         if (!isValidPackageName(packageName)) return DiscoveryResult.InvalidPackage("Package name is invalid")
         if (!gateway.discoverySupport()) return DiscoveryResult.UnsupportedPlatform("App Functions discovery is unsupported")
@@ -53,7 +54,7 @@ internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : Ap
                     // API 36 service declarations are standard global functions (D-21).
                     FunctionScope.GLOBAL
                 }
-                FunctionDescriptor.fromContract(
+                function.metadata?.let { normalizer.normalize(it, scope) } ?: FunctionDescriptor.fromContract(
                     CallableContract(function.packageName, function.functionId, scope, function.enabled, CallableMetadata()),
                 )
             }
