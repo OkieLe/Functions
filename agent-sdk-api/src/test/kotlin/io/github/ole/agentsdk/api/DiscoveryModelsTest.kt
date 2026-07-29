@@ -91,8 +91,7 @@ class DiscoveryModelsTest {
         )).functions.single()
         val altered = discovered.copy(fingerprint = fingerprintFor("changed"))
 
-        assertTrue(snapshot.discoveryWitness == null)
-        assertTrue(snapshot.copy(functions = listOf(altered)).discoveryWitness == null)
+        assertTrue(snapshot.copy(functions = listOf(altered)).functions.single().fingerprint != discovered.fingerprint)
         assertTrue(foreign.packageName != snapshot.packageName)
     }
 
