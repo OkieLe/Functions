@@ -10,6 +10,7 @@ import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
 import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
 import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.ProviderText
+import io.github.ole.agentsdk.api.CollectionBudgetKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,6 +35,33 @@ class AndroidMetadataNormalizerTest {
         val outer = node as MetadataNode.Array
         val middle = outer.element as MetadataNode.Array
         assertTrue(middle.element is MetadataNode.Truncated)
+    }
+
+    @Test fun canonicalCollectionsAreCappedWithPortableOmissionEvidence() {
+        val properties = linkedMapOf<String, androidx.appfunctions.metadata.AppFunctionDataTypeMetadata>()
+        repeat(3) { properties["p$it"] = AppFunctionStringTypeMetadata(false, enumValues = setOf("z", "a", "m")) }
+        val metadata = AppFunctionMetadata(
+            id = "create", packageName = "com.example.target", isEnabled = true, schema = null,
+            parameters = listOf(AppFunctionParameterMetadata("input", true, AppFunctionObjectTypeMetadata(properties, emptyList(), null, false))),
+            response = AppFunctionResponseMetadata(AppFunctionUnitTypeMetadata()),
+        )
+
+        val node = AndroidMetadataNormalizer(maxProperties = 2, maxEnumValues = 2).normalize(metadata).metadata.parameters.single().node as MetadataNode.Object
+
+        assertEquals(listOf("p0", "p1"), node.properties.keys.toList())
+        assertEquals(CollectionBudgetKind.OBJECT_PROPERTIES, node.propertiesTruncation!!.kind)
+        assertEquals(1, node.propertiesTruncation!!.omittedCount)
+        val scalar = node.properties.getValue("p0") as MetadataNode.Scalar
+        assertEquals(listOf("a", "m"), scalar.enumValues)
+        assertEquals(CollectionBudgetKind.ENUM_VALUES, scalar.enumValuesTruncation!!.kind)
+    }
+
+    @Test fun totalNodeBudgetStopsTraversalWithNodeMarker() {
+        val normalized = AndroidMetadataNormalizer(maxNodes = 3).normalizeType("input", nestedArray(5), emptyMap())
+        val outer = normalized as MetadataNode.Array
+        val middle = outer.element as MetadataNode.Array
+        assertTrue(middle.element is MetadataNode.Truncated)
+        assertEquals(io.github.ole.agentsdk.api.TruncationKind.NODE_BUDGET, (middle.element as MetadataNode.Truncated).kind)
     }
 
     private fun nestedArray(depth: Int): AppFunctionArrayTypeMetadata = AppFunctionArrayTypeMetadata(
