@@ -34,7 +34,7 @@ Create the independent, UI-neutral SDK contract and Android implementation bound
 - **D-16:** Include enabled state as snapshot-scoped advisory data only; dispatch must recheck it in Phase 14.
 
 ### Selection validity
-- **D-17:** `SelectedFunction` uses an opaque SDK-owned fingerprint over the full normalized callable contract.
+- **D-17:** `SelectedFunction` uses an opaque SDK-owned fingerprint over the full normalized callable contract. Only discovery may mint the opaque, serializable SDK-issued witness required to select a descriptor; fabricated descriptors or snapshots cannot authorize a production selection. Hosts retain fakeability by implementing the public `AppFunctionClient` interface.
 - **D-18:** Fingerprint mismatch produces a structured stale-selection result; the SDK never refreshes, replaces, or substitutes a target.
 - **D-19:** Selections are minimal portable tokens: package name, function ID, scope, and fingerprint only.
 - **D-20:** A serialized selection may survive a process restart but must be explicitly matched/revalidated against fresh discovery before later use. Revalidation returns only `Valid` or `Stale`.
@@ -42,7 +42,7 @@ Create the independent, UI-neutral SDK contract and Android implementation bound
 
 ### Descriptor detail
 - **D-22:** Expose the full normalized metadata tree through a typed portable node algebra, not raw AndroidX objects or schema blobs.
-- **D-23:** Full metadata is loss-aware and bounded: cycles, oversized trees, and oversized provider text use explicit cycle/truncation markers, never silent loss or unbounded traversal.
+- **D-23:** Full metadata is loss-aware and bounded: cap every provider collection before materializing or sorting it; one global node budget includes truncation/cycle markers; cycles, oversized trees, and oversized provider text use explicit bounded markers, never silent loss or unbounded traversal. Oversized enum values use an explicit truncated-value representation containing original length and a digest, so distinct values cannot silently collide after prefix truncation.
 - **D-24:** Provider text uses explicit `NotAdvertised`, `Value`, and `Truncated` states.
 - **D-25:** Canonicalize every metadata collection for stable serialization and fingerprints.
 - **D-26:** Preserve named-schema identity, parameter/response trees, scalar constraints, reference/composition identity, and resolved children where available.
