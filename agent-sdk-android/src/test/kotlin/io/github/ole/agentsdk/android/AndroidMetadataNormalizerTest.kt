@@ -13,6 +13,7 @@ import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.ProviderText
 import io.github.ole.agentsdk.api.CollectionBudgetKind
 import io.github.ole.agentsdk.api.EnumValue
+import io.github.ole.agentsdk.api.TruncationKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -136,6 +137,35 @@ class AndroidMetadataNormalizerTest {
 
         assertTrue(first.resolved is MetadataNode.Scalar)
         assertTrue(second.resolved is MetadataNode.Scalar)
+    }
+
+    @Test fun terminalBudgetMarkerStopsLaterMetadataSiblingsButRetainsEarlierTextLoss() {
+        // D-23: terminal exhaustion is call-scoped. Later siblings must be omitted, not
+        // represented by additional terminal markers or ordinary nodes.
+        val longDescription = "x".repeat(32)
+        val metadata = AppFunctionMetadata(
+            id = "create", packageName = "com.example.target", isEnabled = true, schema = null,
+            description = longDescription,
+            parameters = listOf(
+                AppFunctionParameterMetadata("first", true, AppFunctionStringTypeMetadata(false)),
+                AppFunctionParameterMetadata("second", true, AppFunctionStringTypeMetadata(false)),
+                AppFunctionParameterMetadata("third", true, AppFunctionStringTypeMetadata(false)),
+            ),
+            response = AppFunctionResponseMetadata(AppFunctionStringTypeMetadata(false)),
+            components = androidx.appfunctions.metadata.AppFunctionComponentsMetadata(
+                mapOf("later" to AppFunctionStringTypeMetadata(false)),
+            ),
+        )
+
+        val normalized = AndroidMetadataNormalizer(maxNodes = 4, maxText = 16).normalize(metadata).metadata
+
+        assertEquals(ProviderText.Truncated(longDescription.length, longDescription.take(16)), normalized.description)
+        assertEquals(listOf("first", "second", "third"), normalized.parameters.map { it.name })
+        assertTrue(normalized.parameters.last().node is MetadataNode.Truncated)
+        assertEquals(TruncationKind.NODE_BUDGET, (normalized.parameters.last().node as MetadataNode.Truncated).kind)
+        assertEquals(1, normalized.parameters.sumOf { terminalMarkers(it.node) })
+        assertEquals(null, normalized.response)
+        assertTrue(normalized.components.isEmpty())
     }
 
     private fun countNodes(node: MetadataNode): Int = 1 + when (node) {
