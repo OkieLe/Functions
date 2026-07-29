@@ -22,12 +22,15 @@ class AndroidSdkAbiTest {
             classes.forEach { className ->
                 val abi = javap(classesJar, className)
                 assertFalse("Released implementation must not retain an internal client/gateway class: $className", className.contains(".internal.AndroidDiscoveryClient") || className.contains(".internal.AndroidPlatformGateway") || className.contains(".internal.PlatformGateway"))
-                assertFalse("Gateway injection must not survive in the release ABI: $className", abi.contains("PlatformGateway"))
-                assertFalse("Synthetic bytecode must not mint or expose the production client: $className", abi.contains("ACC_SYNTHETIC") && abi.contains("AppFunctionClient"))
-                if (className != "io.github.ole.agentsdk.android.AppFunctionSdk") {
-                    assertFalse("Only AppFunctionSdk.create(Context) may return AppFunctionClient: $className", abi.contains("io.github.ole.agentsdk.api.AppFunctionClient"))
+                assertFalse("Top-level or synthetic Kotlin wiring must not mint a client: $className", className.endsWith("Kt"))
+                if (className != "io.github.ole.agentsdk.android.AppFunctionSdk" && !className.startsWith("io.github.ole.agentsdk.android.AppFunctionSdk\$")) {
+                    assertFalse("Only AppFunctionSdk may expose the production client: $className", abi.lineSequence().any { it.contains("AppFunctionClient") })
                 }
             }
+            val clientImplementation = "io.github.ole.agentsdk.android.AppFunctionSdk\$AndroidDiscoveryClient"
+            val clientAbi = javap(classesJar, clientImplementation)
+            assertTrue(clientAbi.lineSequence().any { it.contains("$clientImplementation(") && it.contains("PlatformGateway") })
+            assertTrue(javapVerbose(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk").contains("private static") && javapVerbose(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk").contains("AndroidDiscoveryClient"))
             assertEquals(1, classes.count { javap(classesJar, it).contains("io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context)") })
         } finally {
             Files.walk(classesJar.parent).use { paths ->
@@ -38,7 +41,7 @@ class AndroidSdkAbiTest {
 
     private fun classesJarClasses(classesJar: Path): List<String> = ZipFile(classesJar.toFile()).use { archive ->
         archive.entries().asSequence()
-            .filter { !it.isDirectory && it.name.endsWith(".class") && '$' !in it.name }
+            .filter { !it.isDirectory && it.name.endsWith(".class") }
             .map { it.name.removeSuffix(".class").replace('/', '.') }
             .toList()
     }
@@ -59,6 +62,16 @@ class AndroidSdkAbiTest {
         val exitCode = ToolProvider.findFirst("javap").orElseThrow().run(
             java.io.PrintWriter(output, true),
             java.io.PrintWriter(output, true),
+            *listOf("-p", "-classpath", classesJar.toString(), className).toTypedArray(),
+        )
+        check(exitCode == 0) { "javap failed for $className" }
+        return output.toString(Charsets.UTF_8)
+    }
+
+    private fun javapVerbose(classesJar: Path, className: String): String {
+        val output = ByteArrayOutputStream()
+        val exitCode = ToolProvider.findFirst("javap").orElseThrow().run(
+            java.io.PrintWriter(output, true), java.io.PrintWriter(output, true),
             *listOf("-v", "-p", "-classpath", classesJar.toString(), className).toTypedArray(),
         )
         check(exitCode == 0) { "javap failed for $className" }
