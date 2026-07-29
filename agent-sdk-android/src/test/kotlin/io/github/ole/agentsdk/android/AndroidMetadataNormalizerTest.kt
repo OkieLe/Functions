@@ -11,6 +11,7 @@ import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
 import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.ProviderText
 import io.github.ole.agentsdk.api.CollectionBudgetKind
+import io.github.ole.agentsdk.api.EnumValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -52,7 +53,7 @@ class AndroidMetadataNormalizerTest {
         assertEquals(CollectionBudgetKind.OBJECT_PROPERTIES, node.propertiesTruncation!!.kind)
         assertEquals(1, node.propertiesTruncation!!.omittedCount)
         val scalar = node.properties.getValue("p0") as MetadataNode.Scalar
-        assertEquals(listOf("a", "m"), scalar.enumValues)
+        assertEquals(listOf(EnumValue.Complete("a"), EnumValue.Complete("m")), scalar.enumValues)
         assertEquals(CollectionBudgetKind.ENUM_VALUES, scalar.enumValuesTruncation!!.kind)
     }
 
@@ -62,6 +63,20 @@ class AndroidMetadataNormalizerTest {
         val middle = outer.element as MetadataNode.Array
         assertTrue(middle.element is MetadataNode.Truncated)
         assertEquals(io.github.ole.agentsdk.api.TruncationKind.NODE_BUDGET, (middle.element as MetadataNode.Truncated).kind)
+    }
+
+    @Test fun oversizedEnumValuesCarryDistinctDigests() {
+        val longLeft = "x".repeat(16) + "left"
+        val longRight = "x".repeat(16) + "right"
+        val metadata = AppFunctionMetadata(
+            id = "create", packageName = "com.example.target", isEnabled = true, schema = null,
+            parameters = listOf(AppFunctionParameterMetadata("input", true, AppFunctionStringTypeMetadata(false, enumValues = setOf(longLeft, longRight)))),
+            response = AppFunctionResponseMetadata(AppFunctionUnitTypeMetadata()),
+        )
+        val values = (AndroidMetadataNormalizer(maxText = 16).normalize(metadata).metadata.parameters.single().node as MetadataNode.Scalar).enumValues
+        assertEquals(2, values.size)
+        assertTrue(values.all { it is EnumValue.Truncated })
+        assertTrue(values.distinct().size == 2)
     }
 
     private fun nestedArray(depth: Int): AppFunctionArrayTypeMetadata = AppFunctionArrayTypeMetadata(

@@ -101,6 +101,17 @@ class CanonicalFingerprintTest {
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(responseNode = MetadataNode.Cycle("response")))))
     }
 
+    @Test
+    fun longEnumValuesKeepLengthAndDigestSoSamePrefixesCannotCollide() {
+        val prefix = "p".repeat(32)
+        val left = EnumValue.Truncated(prefix, 33, "a".repeat(64))
+        val right = EnumValue.Truncated(prefix, 33, "b".repeat(64))
+        val leftContract = contract(metadata(responseNode = MetadataNode.Scalar(ScalarKind.STRING, enumValues = listOf(left))))
+        val rightContract = contract(metadata(responseNode = MetadataNode.Scalar(ScalarKind.STRING, enumValues = listOf(right))))
+
+        assertNotEquals(CanonicalFingerprint.forContract(leftContract), CanonicalFingerprint.forContract(rightContract))
+    }
+
     private fun contract(metadata: CallableMetadata) = CallableContract(
         packageName = "com.example.provider",
         functionId = "create_todo",
