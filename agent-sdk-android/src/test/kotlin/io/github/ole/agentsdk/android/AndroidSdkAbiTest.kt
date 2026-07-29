@@ -6,34 +6,41 @@ import java.nio.file.Path
 import java.util.Comparator
 import java.util.zip.ZipFile
 import java.util.spi.ToolProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AndroidSdkAbiTest {
-    @Test fun releaseAarHidesGatewayInjectedMintingFromJava() {
+    @Test fun releaseAarHasNoClientMintingOrGatewayInjectionCapabilityBeyondFactory() {
         val classesJar = extractReleaseClassesJar()
         try {
+            val classes = classesJarClasses(classesJar)
             val factory = javap(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk")
             assertTrue(factory.contains("create(android.content.Context)"))
 
-            listOf(
-                "io.github.ole.agentsdk.android.internal.AndroidDiscoveryClient",
-                "io.github.ole.agentsdk.android.internal.AndroidPlatformGateway",
-            ).forEach { className ->
-                val abi = javap(classesJar, className, publicOnly = true)
-                assertFalse("$className must be package-private to external Java callers", abi.lineSequence().first { it.contains(className) }.startsWith("public "))
+            classes.forEach { className ->
+                val abi = javap(classesJar, className)
+                assertFalse("Released implementation must not retain an internal client/gateway class: $className", className.contains(".internal.AndroidDiscoveryClient") || className.contains(".internal.AndroidPlatformGateway") || className.contains(".internal.PlatformGateway"))
+                assertFalse("Gateway injection must not survive in the release ABI: $className", abi.contains("PlatformGateway"))
+                assertFalse("Synthetic bytecode must not mint or expose the production client: $className", abi.contains("ACC_SYNTHETIC") && abi.contains("AppFunctionClient"))
+                if (className != "io.github.ole.agentsdk.android.AppFunctionSdk") {
+                    assertFalse("Only AppFunctionSdk.create(Context) may return AppFunctionClient: $className", abi.contains("io.github.ole.agentsdk.api.AppFunctionClient"))
+                }
             }
-
-            val gateway = javap(classesJar, "io.github.ole.agentsdk.android.internal.PlatformGateway")
-            assertFalse("The release ABI must not publish a factory that mints AppFunctionClient", gateway.contains("AppFunctionClient"))
-            assertTrue(javap(classesJar, "io.github.ole.agentsdk.android.internal.AndroidDiscoveryClientKt").contains("ACC_SYNTHETIC"))
-            assertTrue(javap(classesJar, "io.github.ole.agentsdk.android.internal.PlatformGatewayKt").contains("ACC_SYNTHETIC"))
+            assertEquals(1, classes.count { javap(classesJar, it).contains("io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context)") })
         } finally {
             Files.walk(classesJar.parent).use { paths ->
                 paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
             }
         }
+    }
+
+    private fun classesJarClasses(classesJar: Path): List<String> = ZipFile(classesJar.toFile()).use { archive ->
+        archive.entries().asSequence()
+            .filter { !it.isDirectory && it.name.endsWith(".class") && '$' !in it.name }
+            .map { it.name.removeSuffix(".class").replace('/', '.') }
+            .toList()
     }
 
     private fun extractReleaseClassesJar(): Path {
@@ -47,13 +54,12 @@ class AndroidSdkAbiTest {
         return classesJar
     }
 
-    private fun javap(classesJar: Path, className: String, publicOnly: Boolean = false): String {
+    private fun javap(classesJar: Path, className: String): String {
         val output = ByteArrayOutputStream()
-        val options = if (publicOnly) listOf("-public") else listOf("-v", "-p")
         val exitCode = ToolProvider.findFirst("javap").orElseThrow().run(
             java.io.PrintWriter(output, true),
             java.io.PrintWriter(output, true),
-            *(options + listOf("-classpath", classesJar.toString(), className)).toTypedArray(),
+            *listOf("-v", "-p", "-classpath", classesJar.toString(), className).toTypedArray(),
         )
         check(exitCode == 0) { "javap failed for $className" }
         return output.toString(Charsets.UTF_8)
