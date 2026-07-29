@@ -27,6 +27,10 @@ sealed interface SelectionResult {
     @Serializable
     data object NotInSnapshot : SelectionResult
 
+    /** Discovery evidence was absent, fabricated, altered, expired, or not issued by this client. */
+    @Serializable
+    data object ProvenanceUnavailable : SelectionResult
+
     @Serializable
     data class UnsupportedScope(val scope: FunctionScope) : SelectionResult
 
@@ -47,7 +51,7 @@ sealed interface RevalidationResult {
  * Issues a selection only for the exact descriptor published by the supplied discovery snapshot.
  * A host may deserialize or construct descriptors, but those values cannot manufacture a target.
  */
-fun select(snapshot: PackageSnapshot, descriptor: FunctionDescriptor): SelectionResult {
+internal fun selectSnapshotMember(snapshot: PackageSnapshot, descriptor: FunctionDescriptor): SelectionResult {
     val discovered = snapshot.functions.firstOrNull { it == descriptor }
         ?: return SelectionResult.NotInSnapshot
     return selectDescriptor(discovered)

@@ -4,6 +4,7 @@ import io.github.ole.agentsdk.api.AppFunctionClient
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.DiscoveryResult
+import io.github.ole.agentsdk.api.DiscoveryWitness
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.PackageSnapshot
@@ -11,9 +12,30 @@ import io.github.ole.agentsdk.api.RejectedFunction
 import io.github.ole.agentsdk.api.RejectionCategory
 import io.github.ole.agentsdk.api.isValidPackageName
 import kotlinx.coroutines.CancellationException
+import java.security.MessageDigest
+import java.security.SecureRandom
 
 internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : AppFunctionClient {
     private val normalizer = AndroidMetadataNormalizer()
+    private val witnesses = LinkedHashMap<String, PackageSnapshot>()
+
+    override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): io.github.ole.agentsdk.api.SelectionResult {
+        val witness = snapshot.snapshot.discoveryWitness ?: return io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
+        val registered = witnesses[witness.token] ?: return io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
+        // D-17: serialized public data is untrusted until it equals this client's completed record.
+        if (snapshot.snapshot.copy(discoveryWitness = null) != registered || descriptor !in registered.functions) {
+            return io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
+        }
+        return when {
+            !descriptor.enabledAtDiscovery -> io.github.ole.agentsdk.api.SelectionResult.Disabled
+            descriptor.scope != FunctionScope.GLOBAL -> io.github.ole.agentsdk.api.SelectionResult.UnsupportedScope(descriptor.scope)
+            else -> io.github.ole.agentsdk.api.SelectionResult.Selected(
+                io.github.ole.agentsdk.api.SelectedFunction(
+                    descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint,
+                ),
+            )
+        }
+    }
     override suspend fun discover(packageName: String): DiscoveryResult {
         if (!isValidPackageName(packageName)) return DiscoveryResult.InvalidPackage("Package name is invalid")
         if (!gateway.discoverySupport()) return DiscoveryResult.UnsupportedPlatform("App Functions discovery is unsupported")
@@ -60,11 +82,21 @@ internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : Ap
                     CallableContract(function.packageName, function.functionId, scope, function.enabled, CallableMetadata()),
                 )
             }
-            DiscoveryResult.Success(PackageSnapshot.create(packageName, descriptors, rejected))
+            val canonicalSnapshot = PackageSnapshot.create(packageName, descriptors, rejected)
+            val token = MessageDigest.getInstance("SHA-256")
+                .digest(SecureRandom().generateSeed(32))
+                .joinToString("") { "%02x".format(it) }
+            val witnessedSnapshot = canonicalSnapshot.copy(discoveryWitness = DiscoveryWitness.issue(token))
+            // Deterministic FIFO eviction; old discovery data is never replaced or substituted.
+            if (witnesses.size >= maxWitnesses) witnesses.remove(witnesses.entries.first().key)
+            witnesses[token] = canonicalSnapshot
+            DiscoveryResult.Success(witnessedSnapshot)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
             DiscoveryFailureMapper.map(error)
         }
     }
+
+    private companion object { const val maxWitnesses = 64 }
 }

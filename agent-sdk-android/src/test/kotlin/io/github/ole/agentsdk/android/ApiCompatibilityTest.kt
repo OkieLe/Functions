@@ -36,6 +36,17 @@ class ApiCompatibilityTest {
         assertTrue(client.select(result, descriptor) is SelectionResult.Selected)
     }
 
+    @Test fun selectionRequiresThisClientsExactDiscoveryWitnessAndContract() = runTest {
+        val client = AndroidDiscoveryClient(FakeGateway())
+        val result = client.discover("com.example.target") as DiscoveryResult.Success
+        val descriptor = result.snapshot.functions.single()
+
+        assertTrue(client.select(result, descriptor) is SelectionResult.Selected)
+        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(packageName = "com.example.other")), descriptor) is SelectionResult.ProvenanceUnavailable)
+        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(functions = listOf(descriptor.copy(enabledAtDiscovery = false)))), descriptor) is SelectionResult.ProvenanceUnavailable)
+        assertTrue(AndroidDiscoveryClient(FakeGateway()).select(result, descriptor) is SelectionResult.ProvenanceUnavailable)
+    }
+
     @Test fun duplicateIdentityBecomesRejectionWhileValidFunctionRemains() = runTest {
         val result = AndroidDiscoveryClient(FakeGateway(36, raw = listOf(
             RawFunction("com.example.target", "same"), RawFunction("com.example.target", "same"),

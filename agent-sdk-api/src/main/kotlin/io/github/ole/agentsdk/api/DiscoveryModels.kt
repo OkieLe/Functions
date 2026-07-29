@@ -171,6 +171,11 @@ data class PackageSnapshot private constructor(
     val application: PackageApplication,
     val functions: List<FunctionDescriptor>,
     val rejectedFunctions: List<RejectedFunction>,
+    /**
+     * Opaque D-17 transport evidence. It is never sufficient authority by itself: a production
+     * client must recognize it in its own discovery registry before it can issue a selection.
+     */
+    val discoveryWitness: DiscoveryWitness? = null,
 ) {
     companion object {
         fun create(
@@ -197,5 +202,16 @@ data class PackageSnapshot private constructor(
                 ),
             )
         }
+    }
+}
+
+/** Serializable opaque value attached only by an SDK discovery implementation. */
+@Serializable
+data class DiscoveryWitness private constructor(val token: String) {
+    init { require(token.matches(Regex("[0-9a-f]{64}"))) { "Witness must be a SHA-256 token" } }
+
+    companion object {
+        /** SDK adapter hook; registry validation, not possession, supplies production authority. */
+        fun issue(token: String): DiscoveryWitness = DiscoveryWitness(token)
     }
 }

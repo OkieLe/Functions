@@ -1,14 +1,13 @@
 package io.github.ole.agentsdk.api
 
 /**
- * Portable, fakeable Phase 12 discovery contract. Discovery is deliberately the only suspending
- * operation: selection and revalidation are local comparisons over caller-provided values.
+ * Portable, fakeable Phase 12 contract. D-04 deliberately makes this client, rather than a
+ * public structural helper, the authority that decides whether a discovery can select.
  */
 interface AppFunctionClient {
     suspend fun discover(packageName: String): DiscoveryResult
 
-    fun select(snapshot: PackageSnapshot, descriptor: FunctionDescriptor): SelectionResult =
-        io.github.ole.agentsdk.api.select(snapshot, descriptor)
+    fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult
 
     fun revalidate(
         selection: SelectedFunction,
