@@ -25,31 +25,33 @@ internal class AndroidDiscoveryClient(private val gateway: PlatformGateway) : Ap
         }
         return try {
             val raw = gateway.searchPackage(packageName).filter { it.packageName == packageName }
-            val scopes = if (gateway.apiLevel >= 37) gateway.platformScopes(packageName) else emptyList()
+            val scopes = if (gateway.apiLevel >= 37) gateway.platformScopes(packageName).filter { it.packageName == packageName } else emptyList()
             val scopeGroups = scopes.groupBy { it.packageName to it.functionId }
             val rawGroups = raw.groupBy { it.packageName to it.functionId }
             val rejected = mutableListOf<RejectedFunction>()
-            val descriptors = rawGroups.toSortedMap(compareBy<Pair<String, String>> { it.first }.thenBy { it.second }).mapNotNull { (identity, functions) ->
+            val identities = if (gateway.apiLevel >= 37) rawGroups.keys.union(scopeGroups.keys) else rawGroups.keys
+            val descriptors = identities.sortedWith(compareBy<Pair<String, String>> { it.first }.thenBy { it.second }).mapNotNull { identity ->
+                val functions = rawGroups[identity].orEmpty()
+                val scopeCandidates = scopeGroups[identity].orEmpty()
                 if (functions.size != 1) {
                     rejected += RejectedFunction(
                         identity = io.github.ole.agentsdk.api.FunctionIdentity(identity.first, identity.second),
-                        category = RejectionCategory.DUPLICATE_IDENTITY,
-                        reason = "Duplicate function identity",
+                        category = if (functions.isEmpty()) RejectionCategory.PLATFORM_MISMATCH else RejectionCategory.DUPLICATE_IDENTITY,
+                        reason = if (functions.isEmpty()) "Platform scope has no metadata counterpart" else "Duplicate function identity",
                     )
                     return@mapNotNull null
                 }
                 val function = functions.single()
                 val scope = if (gateway.apiLevel >= 37) {
-                    val candidates = scopeGroups[identity].orEmpty()
-                    if (candidates.size != 1) {
+                    if (scopeCandidates.size != 1) {
                         rejected += RejectedFunction(
                             identity = io.github.ole.agentsdk.api.FunctionIdentity(identity.first, identity.second),
                             category = RejectionCategory.PLATFORM_MISMATCH,
-                            reason = "Platform scope reconciliation is ambiguous",
+                            reason = if (scopeCandidates.isEmpty()) "Platform scope counterpart is missing" else "Platform scope reconciliation is ambiguous",
                         )
                         return@mapNotNull null
                     }
-                    candidates.single().scope
+                    scopeCandidates.single().scope
                 } else {
                     // API 36 service declarations are standard global functions (D-21).
                     FunctionScope.GLOBAL
