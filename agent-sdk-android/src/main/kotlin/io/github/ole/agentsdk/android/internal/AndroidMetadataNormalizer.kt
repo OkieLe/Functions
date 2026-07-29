@@ -176,7 +176,7 @@ internal class AndroidMetadataNormalizer(
         if (omitted > 0 && budget.reserve()) CollectionTruncation(path, kind, omitted) else null
     private fun text(value: String?): ProviderText = when {
         value.isNullOrBlank() -> ProviderText.NotAdvertised
-        !budget.reserve() -> ProviderText.NotAdvertised
+        !budget.reserve() -> ProviderText.Exhausted(value.length, sha256(value))
         value.length <= maxText -> ProviderText.Value(value)
         else -> ProviderText.Truncated(value.length, value.take(maxText))
     }

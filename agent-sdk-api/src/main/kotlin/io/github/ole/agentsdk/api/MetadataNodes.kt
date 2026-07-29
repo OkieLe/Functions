@@ -20,6 +20,15 @@ sealed interface ProviderText {
             require(retainedText.length <= 4_096)
         }
     }
+
+    /** Bounded evidence that nonblank provider text was encountered after output capacity was exhausted. */
+    @Serializable
+    data class Exhausted(val originalLength: Int, val sha256: String) : ProviderText {
+        init {
+            require(originalLength > 0) { "Exhausted provider text must retain its original length" }
+            require(sha256.matches(Regex("[0-9a-f]{64}"))) { "Exhausted provider text digest must be lowercase SHA-256" }
+        }
+    }
 }
 
 @Serializable

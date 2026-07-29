@@ -36,6 +36,7 @@ private class CanonicalWriter {
         ProviderText.NotAdvertised -> record("text.none") {}
         is ProviderText.Value -> record("text.value") { string(value.text) }
         is ProviderText.Truncated -> record("text.truncated") { number(value.originalLength); string(value.retainedText) }
+        is ProviderText.Exhausted -> record("text.exhausted") { number(value.originalLength); string(value.sha256) }
     }
 
     private fun node(value: MetadataNode): Unit = when (value) {
