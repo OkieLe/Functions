@@ -19,7 +19,7 @@ class ApiCompatibilityTest {
         val result = AndroidDiscoveryClient(FakeGateway(37, listOf(
             PlatformScope("com.example.target", "activity", FunctionScope.ACTIVITY),
             PlatformScope("com.example.target", "global", FunctionScope.GLOBAL),
-        ))).discover("com.example.target") as DiscoveryResult.Success
+        ), listOf(RawFunction("com.example.target", "activity"), RawFunction("com.example.target", "global")))).discover("com.example.target") as DiscoveryResult.Success
         assertEquals(FunctionScope.ACTIVITY, result.snapshot.functions.first { it.functionId == "activity" }.scope)
         assertTrue(result.snapshot.functions.first { it.functionId == "activity" }.let { AndroidDiscoveryClient(FakeGateway()).select(it) } is SelectionResult.UnsupportedScope)
     }
