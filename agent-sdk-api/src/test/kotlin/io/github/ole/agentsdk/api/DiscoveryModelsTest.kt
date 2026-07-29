@@ -60,29 +60,44 @@ class DiscoveryModelsTest {
     }
 
     @Test
-    fun onlyEnabledGlobalDescriptorsCanBeSelectedAndTokensAreMinimal() {
+    fun onlySnapshotMembersCanBeSelectedAndTokensAreMinimal() {
         val global = descriptor(functionId = "global")
         val activity = descriptor(functionId = "activity", scope = FunctionScope.ACTIVITY)
         val unknown = descriptor(functionId = "unknown", scope = FunctionScope.UNKNOWN)
         val disabled = descriptor(functionId = "disabled", enabled = false)
+        val snapshot = PackageSnapshot.create("com.example.provider", listOf(global, activity, unknown, disabled))
 
-        val selected = select(global)
+        val selected = select(snapshot, global)
         assertTrue(selected is SelectionResult.Selected)
         val token = (selected as SelectionResult.Selected).selection
         assertEquals("com.example.provider", token.packageName)
         assertEquals("global", token.functionId)
         assertEquals(FunctionScope.GLOBAL, token.scope)
         assertEquals(fingerprintFor("global"), token.fingerprint)
-        assertTrue(select(activity) is SelectionResult.UnsupportedScope)
-        assertTrue(select(unknown) is SelectionResult.UnsupportedScope)
-        assertTrue(select(disabled) is SelectionResult.Disabled)
+        assertTrue(select(snapshot, activity) is SelectionResult.UnsupportedScope)
+        assertTrue(select(snapshot, unknown) is SelectionResult.UnsupportedScope)
+        assertTrue(select(snapshot, disabled) is SelectionResult.Disabled)
+    }
+
+    @Test
+    fun forgedForeignAndAlteredDescriptorsCannotCreateSelections() {
+        val discovered = descriptor(functionId = "global")
+        val snapshot = PackageSnapshot.create("com.example.provider", listOf(discovered))
+        val foreign = PackageSnapshot.create("com.example.other", listOf(
+            FunctionDescriptor("com.example.other", "global", FunctionScope.GLOBAL, true, fingerprintFor("global")),
+        )).functions.single()
+        val altered = discovered.copy(fingerprint = fingerprintFor("changed"))
+
+        assertTrue(select(snapshot, descriptor(functionId = "fabricated")) is SelectionResult.NotInSnapshot)
+        assertTrue(select(snapshot, foreign) is SelectionResult.NotInSnapshot)
+        assertTrue(select(snapshot, altered) is SelectionResult.NotInSnapshot)
     }
 
     @Test
     fun revalidationUsesOnlyCallerSuppliedSnapshotAndReturnsValidOrStale() {
         val descriptor = descriptor(functionId = "global")
-        val selection = (select(descriptor) as SelectionResult.Selected).selection
         val matching = PackageSnapshot.create("com.example.provider", listOf(descriptor))
+        val selection = (select(matching, descriptor) as SelectionResult.Selected).selection
         val changed = PackageSnapshot.create(
             "com.example.provider",
             listOf(descriptor(functionId = "global", fingerprint = fingerprintFor("changed"))),
