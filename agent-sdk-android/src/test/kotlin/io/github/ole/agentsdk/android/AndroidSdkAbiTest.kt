@@ -21,11 +21,11 @@ class AndroidSdkAbiTest {
             val capability = javap(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk${'$'}ConstructionCapability")
             val factory = javap(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk")
 
-            assertPrivateClass(client, "AndroidDiscoveryClient")
+            assertNonPublicClass(client, "AndroidDiscoveryClient")
             assertPrivateConstructor(client, "AndroidDiscoveryClient")
-            assertPrivateClass(capability, "ConstructionCapability")
+            assertNonPublicClass(capability, "ConstructionCapability")
             assertPrivateConstructor(capability, "ConstructionCapability")
-            assertTrue("The factory must be the only public client route\n$factory", factory.contains("public final io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context);"))
+            assertTrue("The factory must be the only public client route\n$factory", factory.contains("public static io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context);"))
             assertFalse("The factory must not publish a gateway or raw transport seam\n$factory", factory.contains("PlatformGateway") || factory.contains("RawFunction") || factory.contains("AndroidPlatformGateway"))
             assertTrue("Factory bytecode must create the opaque capability and client\n$factory", factory.contains("ConstructionCapability") && factory.contains("AndroidDiscoveryClient"))
 
@@ -44,13 +44,17 @@ class AndroidSdkAbiTest {
         }
     }
 
-    private fun assertPrivateClass(evidence: String, name: String) {
-        assertTrue("$name must have ACC_PRIVATE class access, not only Kotlin private metadata\n$evidence", evidence.lineSequence().first { it.trimStart().startsWith("flags:") }.contains("ACC_PRIVATE"))
+    private fun assertNonPublicClass(evidence: String, name: String) {
+        val flags = evidence.lineSequence().first { it.trimStart().startsWith("flags:") }
+        assertFalse("$name must not have public/protected class access\n$evidence", flags.contains("ACC_PUBLIC") || flags.contains("ACC_PROTECTED"))
     }
 
     private fun assertPrivateConstructor(evidence: String, name: String) {
         val lines = evidence.lineSequence().toList()
-        val constructor = lines.indexOfFirst { it.trimStart().startsWith("private $name(") || it.trimStart().startsWith("$name(") }
+        val constructor = lines.indexOfFirst { line ->
+            val trimmed = line.trimStart()
+            trimmed.startsWith("private ") && trimmed.contains("$name(")
+        }
         assertTrue("$name must retain an explicit JVM-private constructor\n$evidence", constructor >= 0)
         assertTrue("$name constructor must be ACC_PRIVATE\n$evidence", lines.drop(constructor).take(12).any { it.trimStart().startsWith("flags:") && it.contains("ACC_PRIVATE") })
     }

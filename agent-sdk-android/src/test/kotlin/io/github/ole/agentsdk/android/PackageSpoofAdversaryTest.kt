@@ -18,6 +18,7 @@ class PackageSpoofAdversaryTest {
             listOf(
                 "client constructor" to "new AppFunctionSdk.AndroidDiscoveryClient(null, null);",
                 "capability constructor" to "new AppFunctionSdk.ConstructionCapability();",
+                "client type handle" to "Class<?> type = AppFunctionSdk.AndroidDiscoveryClient.class;",
                 "legacy gateway injection" to "AppFunctionSdk.PlatformGateway gateway = null;",
                 "legacy raw DTO" to "new AppFunctionSdk.RawFunction(\"p\", \"f\", true, null);",
             ).forEach { (route, body) ->
@@ -32,7 +33,7 @@ class PackageSpoofAdversaryTest {
     @Test fun documentedFactoryControlStillCompilesAgainstReleaseAar() {
         val classesJar = extractReleaseClassesJar()
         try {
-            val result = compile(classesJar, "AllowedHost", "io.github.ole.agentsdk.api.AppFunctionClient client = AppFunctionSdk.INSTANCE.create((android.content.Context) null);")
+            val result = compile(classesJar, "AllowedHost", "io.github.ole.agentsdk.api.AppFunctionClient client = AppFunctionSdk.create((android.content.Context) null);")
             assertTrue("Factory control must remain usable:\n${result.diagnostics}", result.succeeded)
         } finally {
             Files.walk(classesJar.parent).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists) }
