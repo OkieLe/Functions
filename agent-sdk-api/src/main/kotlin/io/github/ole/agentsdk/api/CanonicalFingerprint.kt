@@ -39,7 +39,7 @@ private class CanonicalWriter {
     }
 
     private fun node(value: MetadataNode): Unit = when (value) {
-        is MetadataNode.Scalar -> record("scalar") { string(value.kind.name); bool(value.nullable); list(value.enumValues.sorted()) { string(it) }; nullable(value.enumValuesTruncation) { collectionTruncation(it) }; nullable(value.minimum) { string(it) }; nullable(value.maximum) { string(it) }; nullable(value.minLength) { number(it) }; nullable(value.maxLength) { number(it) }; nullable(value.pattern) { string(it) }; text(value.description) }
+        is MetadataNode.Scalar -> record("scalar") { string(value.kind.name); bool(value.nullable); list(value.enumValues.sortedBy(::enumKey)) { enumValue(it) }; nullable(value.enumValuesTruncation) { collectionTruncation(it) }; nullable(value.minimum) { string(it) }; nullable(value.maximum) { string(it) }; nullable(value.minLength) { number(it) }; nullable(value.maxLength) { number(it) }; nullable(value.pattern) { string(it) }; text(value.description) }
         is MetadataNode.Array -> record("array") { node(value.element); bool(value.nullable); nullable(value.minItems) { number(it) }; nullable(value.maxItems) { number(it) }; text(value.description) }
         is MetadataNode.Object -> record("object") { map(value.properties) { key, child -> string(key); node(child) }; nullable(value.propertiesTruncation) { collectionTruncation(it) }; list(value.requiredNames.sorted()) { string(it) }; bool(value.nullable); text(value.description) }
         is MetadataNode.Reference -> record("reference") { string(value.name); nullable(value.resolved) { node(it) }; bool(value.nullable) }
@@ -50,6 +50,15 @@ private class CanonicalWriter {
         is MetadataNode.Cycle -> record("cycle") { string(value.path) }
         is MetadataNode.Truncated -> record("truncated") { string(value.path); string(value.kind.name); number(value.omittedCount) }
         is MetadataNode.Unsupported -> record("unsupported") { string(value.path); string(value.category) }
+    }
+
+    private fun enumKey(value: EnumValue): String = when (value) {
+        is EnumValue.Complete -> "0:${value.value}"
+        is EnumValue.Truncated -> "1:${value.retainedPrefix}:${value.originalLength}:${value.sha256}"
+    }
+    private fun enumValue(value: EnumValue): Unit = when (value) {
+        is EnumValue.Complete -> record("enum.complete") { string(value.value) }
+        is EnumValue.Truncated -> record("enum.truncated") { string(value.retainedPrefix); number(value.originalLength); string(value.sha256) }
     }
 
     private inline fun record(tag: String, block: () -> Unit) { string(tag); block() }

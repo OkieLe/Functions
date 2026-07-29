@@ -22,7 +22,7 @@ class CanonicalFingerprintTest {
                                 element = MetadataNode.Scalar(
                                     kind = ScalarKind.STRING,
                                     nullable = false,
-                                    enumValues = listOf("home", "work"),
+                                    enumValues = listOf(EnumValue.Complete("home"), EnumValue.Complete("work")),
                                     minLength = 1,
                                     maxLength = 20,
                                 ),

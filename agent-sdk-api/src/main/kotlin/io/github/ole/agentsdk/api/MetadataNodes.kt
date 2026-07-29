@@ -31,6 +31,25 @@ enum class TruncationKind { DEPTH_BUDGET, NODE_BUDGET, TEXT_BUDGET }
 @Serializable
 enum class CollectionBudgetKind { PARAMETERS, OBJECT_PROPERTIES, COMPONENTS, ENUM_VALUES, ALL_OF_CHILDREN, ONE_OF_CHILDREN }
 
+/** A scalar enum member, preserving cryptographic identity when provider text is oversized. */
+@Serializable
+sealed interface EnumValue {
+    @Serializable
+    data class Complete(val value: String) : EnumValue
+
+    @Serializable
+    data class Truncated(
+        val retainedPrefix: String,
+        val originalLength: Int,
+        val sha256: String,
+    ) : EnumValue {
+        init {
+            require(originalLength > retainedPrefix.length)
+            require(sha256.matches(Regex("[0-9a-f]{64}"))) { "Enum digest must be a lowercase SHA-256 digest" }
+        }
+    }
+}
+
 /** Evidence that a canonicalized provider collection was bounded before publication. */
 @Serializable
 data class CollectionTruncation(
@@ -51,7 +70,7 @@ sealed interface MetadataNode {
     data class Scalar(
         val kind: ScalarKind,
         val nullable: Boolean = false,
-        val enumValues: List<String> = emptyList(),
+        val enumValues: List<EnumValue> = emptyList(),
         val minimum: String? = null,
         val maximum: String? = null,
         val minLength: Int? = null,

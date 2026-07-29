@@ -20,6 +20,7 @@ import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.CollectionBudgetKind
 import io.github.ole.agentsdk.api.CollectionTruncation
+import io.github.ole.agentsdk.api.EnumValue
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.MetadataNode
@@ -28,6 +29,8 @@ import io.github.ole.agentsdk.api.ProviderText
 import io.github.ole.agentsdk.api.ResponseNode
 import io.github.ole.agentsdk.api.ScalarKind
 import io.github.ole.agentsdk.api.TruncationKind
+import java.security.MessageDigest
+import java.util.PriorityQueue
 
 /** Sole conversion boundary from alpha10 metadata to the serializable SDK graph. */
 internal class AndroidMetadataNormalizer(
@@ -45,21 +48,19 @@ internal class AndroidMetadataNormalizer(
     fun normalize(source: AppFunctionMetadata, scope: FunctionScope = FunctionScope.GLOBAL): FunctionDescriptor {
         nodes = 0
         val components = source.components.dataTypes
-        val parameterEntries = source.parameters.sortedBy { it.name }
-        val retainedParameters = parameterEntries.take(maxParameters)
-        val componentEntries = components.toSortedMap().entries.toList()
-        val retainedComponents = componentEntries.take(maxComponents)
+        val parameterEntries = retainSorted(source.parameters, maxParameters, compareBy { it.name })
+        val componentEntries = retainSorted(components.entries, maxComponents, compareBy { it.key })
         val metadata = CallableMetadata(
             description = text(source.description),
             schema = source.schema?.let { text("${it.category}/${it.name}@${it.version}") } ?: ProviderText.NotAdvertised,
             deprecated = source.deprecation != null,
-            parameters = retainedParameters.map { parameter ->
+            parameters = parameterEntries.values.map { parameter ->
                 ParameterNode(parameter.name, parameter.isRequired, normalizeType(parameter.name, parameter.dataType, components), text(parameter.description))
             },
-            parametersTruncation = collectionMarker("parameters", CollectionBudgetKind.PARAMETERS, parameterEntries.size - retainedParameters.size),
+            parametersTruncation = collectionMarker("parameters", CollectionBudgetKind.PARAMETERS, parameterEntries.omitted),
             response = ResponseNode(normalizeType("response", source.response.valueType, components), text(source.response.description)),
-            components = retainedComponents.associate { (name, type) -> name to normalizeType("components.$name", type, components, active = setOf(name)) },
-            componentsTruncation = collectionMarker("components", CollectionBudgetKind.COMPONENTS, componentEntries.size - retainedComponents.size),
+            components = componentEntries.values.associate { (name, type) -> name to normalizeType("components.$name", type, components, active = setOf(name)) },
+            componentsTruncation = collectionMarker("components", CollectionBudgetKind.COMPONENTS, componentEntries.omitted),
         )
         return FunctionDescriptor.fromContract(CallableContract(source.packageName, source.id, scope, source.isEnabled, metadata))
     }
@@ -81,8 +82,8 @@ internal class AndroidMetadataNormalizer(
             is AppFunctionArrayTypeMetadata -> MetadataNode.Array(normalizeType("$path[]", source.itemType, components, active, depth + 1), source.isNullable, description = text(source.description))
             is AppFunctionObjectTypeMetadata -> objectNode(path, source, components, active, depth)
             is AppFunctionReferenceTypeMetadata -> reference(path, source, components, active, depth)
-            is AppFunctionAllOfTypeMetadata -> MetadataNode.AllOf(source.qualifiedName, normalizeChildren("$path.allOf", source.matchAll, components, active, depth), collectionMarker("$path.allOf", CollectionBudgetKind.ALL_OF_CHILDREN, source.matchAll.size - maxCompositionChildren))
-            is AppFunctionOneOfTypeMetadata -> MetadataNode.OneOf(source.qualifiedName, normalizeChildren("$path.oneOf", source.matchOneOf, components, active, depth), collectionMarker("$path.oneOf", CollectionBudgetKind.ONE_OF_CHILDREN, source.matchOneOf.size - maxCompositionChildren))
+            is AppFunctionAllOfTypeMetadata -> allOfNode(path, source, components, active, depth)
+            is AppFunctionOneOfTypeMetadata -> oneOfNode(path, source, components, active, depth)
             is AppFunctionParcelableTypeMetadata -> MetadataNode.Parcelable(source.qualifiedName)
             is AppFunctionUnitTypeMetadata -> MetadataNode.Unit
             else -> MetadataNode.Unsupported(path, source::class.java.name.take(160))
@@ -90,24 +91,34 @@ internal class AndroidMetadataNormalizer(
     }
 
     private fun objectNode(path: String, source: AppFunctionObjectTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode.Object {
-        val entries = source.properties.toSortedMap().entries.toList()
-        val retained = entries.take(maxProperties)
+        val entries = retainSorted(source.properties.entries, maxProperties, compareBy { it.key })
         return MetadataNode.Object(
-            properties = retained.associate { (name, child) -> name to normalizeType("$path.$name", child, components, active, depth + 1) },
-            requiredNames = source.required.filter { it in retained.map { entry -> entry.key } }.toSortedSet(),
+            properties = entries.values.associate { (name, child) -> name to normalizeType("$path.$name", child, components, active, depth + 1) },
+            requiredNames = source.required.filter { it in entries.values.asSequence().map { entry -> entry.key }.toSet() }.toSortedSet(),
             nullable = source.isNullable,
             description = text(source.description),
-            propertiesTruncation = collectionMarker(path, CollectionBudgetKind.OBJECT_PROPERTIES, entries.size - retained.size),
+            propertiesTruncation = collectionMarker(path, CollectionBudgetKind.OBJECT_PROPERTIES, entries.omitted),
         )
     }
 
-    private fun normalizeChildren(path: String, children: List<AppFunctionDataTypeMetadata>, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): List<MetadataNode> =
-        children.take(maxCompositionChildren).mapIndexed { index, child -> normalizeType("$path[$index]", child, components, active, depth + 1) }
+    private fun normalizeChildren(path: String, children: List<AppFunctionDataTypeMetadata>, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): Retained<MetadataNode> {
+        val retained = retainFirst(children, maxCompositionChildren)
+        return Retained(retained.values.mapIndexed { index, child -> normalizeType("$path[$index]", child, components, active, depth + 1) }, retained.omitted)
+    }
+
+    private fun allOfNode(path: String, source: AppFunctionAllOfTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode.AllOf {
+        val children = normalizeChildren("$path.allOf", source.matchAll, components, active, depth)
+        return MetadataNode.AllOf(source.qualifiedName, children.values, collectionMarker("$path.allOf", CollectionBudgetKind.ALL_OF_CHILDREN, children.omitted))
+    }
+
+    private fun oneOfNode(path: String, source: AppFunctionOneOfTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode.OneOf {
+        val children = normalizeChildren("$path.oneOf", source.matchOneOf, components, active, depth)
+        return MetadataNode.OneOf(source.qualifiedName, children.values, collectionMarker("$path.oneOf", CollectionBudgetKind.ONE_OF_CHILDREN, children.omitted))
+    }
 
     private fun scalarWithEnum(kind: ScalarKind, nullable: Boolean, values: Collection<String>, path: String, description: String): MetadataNode.Scalar {
-        val ordered = values.sorted()
-        val retained = ordered.take(maxEnumValues).map { it.take(maxText) }
-        return MetadataNode.Scalar(kind, nullable, retained, description = text(description), enumValuesTruncation = collectionMarker("$path.enum", CollectionBudgetKind.ENUM_VALUES, ordered.size - retained.size))
+        val retained = retainSorted(values, maxEnumValues, naturalOrder<String>())
+        return MetadataNode.Scalar(kind, nullable, retained.values.map(::enumValue), description = text(description), enumValuesTruncation = collectionMarker("$path.enum", CollectionBudgetKind.ENUM_VALUES, retained.omitted))
     }
 
     private fun reference(path: String, source: AppFunctionReferenceTypeMetadata, components: Map<String, AppFunctionDataTypeMetadata>, active: Set<String>, depth: Int): MetadataNode {
@@ -129,5 +140,35 @@ internal class AndroidMetadataNormalizer(
         value.isNullOrBlank() -> ProviderText.NotAdvertised
         value.length <= maxText -> ProviderText.Value(value)
         else -> ProviderText.Truncated(value.length, value.take(maxText))
+    }
+
+    private fun enumValue(value: String): EnumValue = if (value.length <= maxText) {
+        EnumValue.Complete(value)
+    } else {
+        EnumValue.Truncated(value.take(maxText), value.length, sha256(value))
+    }
+
+    private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
+    private data class Retained<T>(val values: List<T>, val omitted: Int)
+
+    private fun <T> retainFirst(values: Iterable<T>, cap: Int): Retained<T> {
+        val retained = ArrayList<T>(cap)
+        var omitted = 0
+        values.forEach { value -> if (retained.size < cap) retained += value else omitted++ }
+        return Retained(retained, omitted)
+    }
+
+    /** Scans provider data once while retaining at most [cap] candidates before canonical sorting. */
+    private fun <T> retainSorted(values: Iterable<T>, cap: Int, comparator: Comparator<in T>): Retained<T> {
+        val retained = PriorityQueue<T>(cap + 1, comparator.reversed())
+        var count = 0
+        values.forEach { value ->
+            count++
+            if (retained.size < cap) retained += value
+            else if (comparator.compare(value, retained.peek()) < 0) { retained.poll(); retained += value }
+        }
+        return Retained(retained.sortedWith(comparator), (count - retained.size).coerceAtLeast(0))
     }
 }
