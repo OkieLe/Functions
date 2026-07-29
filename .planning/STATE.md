@@ -1,20 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: App Functions Explorer
-current_phase: 0
-status: Awaiting next milestone
-stopped_at: Completed 07-11-PLAN.md
-last_updated: "2026-07-28T03:12:54.529Z"
-last_activity: 2026-07-28
-last_activity_desc: Milestone v2.0 completed and archived
+milestone: v2.1
+milestone_name: App Functions Agent SDK
+status: planning
+last_updated: "2026-07-29T02:24:53.781Z"
+last_activity: 2026-07-29
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 43
-  completed_plans: 43
-  percent: 100
-current_phase_name: Independent Todo Verification
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -28,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-07-28)
 
 ## Current Position
 
-Phase: Milestone v2.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-28 — Milestone v2.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-07-29 — Milestone v2.1 started
 
 ## Performance Metrics
 

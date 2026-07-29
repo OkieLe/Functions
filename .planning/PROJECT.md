@@ -22,20 +22,18 @@ An authorized independent application can reliably discover and invoke installed
 - The independent privileged Explorer now provides readiness, provider-neutral Functions catalog, bounded forms, confirmed invocation, sanitized durable History, and installed Todo correlation.
 - All 30 v2.0 requirements, six phase verifications, and 43 plans passed; the remaining audit note is that history IDs are not rendered in the UI and were captured through read-only database inspection.
 
-## Current Milestone: v2.0 App Functions Explorer — Complete
+## Current Milestone: v2.1 App Functions Agent SDK
 
-**Goal:** Deliver an independent privileged Android application and generic AOSP 16 integration package that lets platform developers discover, inspect, and safely invoke installed App Functions.
+**Goal:** Deliver an independent Kotlin/Android SDK for privileged AI-agent apps to discover, explicitly select, invoke, and diagnose Android App Functions.
 
 **Target features:**
 
-- Device-wide App Function discovery, browsing, metadata inspection, and enabled-state visibility.
-- Metadata-driven input forms for strings, numbers, booleans, enums, and simple objects, with explicit handling for unsupported schemas.
-- Mandatory pre-execution confirmation followed by structured results or typed errors.
-- Persistent sanitized invocation history across process restarts.
-- Generic AOSP 16 build, product inclusion, and privileged-permission integration assets.
-- End-to-end validation against Functions Todo without coupling the Explorer to that provider.
-
-**Next:** Define a fresh milestone before starting additional feature work. Candidate follow-ups are richer history evidence, expanded schema coverage, external-Agent proof, and extended accessibility/build evidence.
+- Package-scoped discovery APIs returning serializable function metadata.
+- Serializable request-to-platform conversion and platform-result-to-serializable conversion.
+- Explicit invocation APIs with structured success and failure results.
+- Local diagnostic history with viewport-oriented query APIs.
+- Opt-in full serialized request/result capture, disabled by default, with enable/disable controls.
+- A future integration seam for migrating Explorer without making it an SDK dependency.
 
 ## Requirements
 
@@ -60,19 +58,26 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ Foreground App Function feedback is privacy-safe, one-shot, non-replaying, and visibly recoverable after an invalid call — Phase 05.1.
 - ✓ Light/dark, portrait/landscape, large-font, keyboard, direct-retry, History, and six-function Contract surfaces passed the SHA-bound Android 16 human matrix — Phase 05.1.
 - ✓ Installed end-to-end verification proves provider-independent discovery, successful Todo mutation/query correlation, typed failure handling, sanitized history behavior, reopen persistence, and no automatic replay — Phase 11, with history-ID and artifact-identity caveats.
+- ✓ A platform developer can browse installed App Functions by owning application and inspect their metadata and enabled state — v2.0.
+- ✓ A platform developer can enter supported common argument types through metadata-derived forms and is clearly warned when a schema is unsupported — v2.0.
+- ✓ Every invocation requires explicit confirmation of the target application, function, and arguments — v2.0.
+- ✓ The Explorer displays structured successes and typed failures and retains a sanitized invocation history across restarts — v2.0.
+- ✓ A generic AOSP 16 build can include and authorize the Explorer using repository-supplied integration assets and instructions — v2.0.
 
 ### Active
 
-- [ ] A platform developer can browse installed App Functions by owning application and inspect their metadata and enabled state.
-- [ ] A platform developer can enter supported common argument types through metadata-derived forms and is clearly warned when a schema is unsupported.
-- [ ] Every invocation requires explicit confirmation of the target application, function, and arguments.
-- [ ] The Explorer displays structured successes and typed failures and retains a sanitized invocation history across restarts.
-- [ ] A generic AOSP 16 build can include and authorize the Explorer using repository-supplied integration assets and instructions.
+- [ ] A privileged AI-agent app can list App Functions for a specific package through an independent SDK.
+- [ ] A privileged AI-agent app can explicitly invoke a selected App Function with serializable requests and results.
+- [ ] The SDK can persist and query diagnostic invocation history through bounded viewports.
+- [ ] The SDK keeps full serialized request/result capture disabled by default and lets callers enable or disable it explicitly.
+- [ ] Explorer can later adopt the SDK without making the SDK depend on Explorer or Functions Todo.
 
 ### Out of Scope
 
 - Natural-language AI planning or autonomous function selection — v2.0 is a human-operated developer Explorer.
 - Complete rendering of every recursive App Functions schema — v2.0 supports common scalar, enum, and simple-object inputs and reports unsupported complex schemas.
+- Autonomous function selection or natural-language intent matching — callers explicitly select the function after discovery.
+- Migrating Explorer to the SDK — deferred to a subsequent milestone after the SDK contract is established.
 - Accounts, authentication, and cloud synchronization — local end-to-end App Functions verification is the v1 goal.
 - Reminders and notifications — not required to verify the Todo function contract.
 - Recurring Todos — adds scheduling semantics unrelated to the core verification goal.
@@ -146,4 +151,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-28 after archiving milestone v2.0*
+*Last updated: 2026-07-29 after starting milestone v2.1*
