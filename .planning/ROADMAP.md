@@ -12,7 +12,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 ## Phases
 
-- [ ] **Phase 12: SDK Contract & Scoped Discovery** - A privileged host can determine scoped discovery availability and create an immutable selection from a deterministic portable descriptor.
+- [x] **Phase 12: SDK Contract & Scoped Discovery** - A privileged host can determine scoped discovery availability and create an immutable selection from a deterministic portable descriptor. (completed 2026-07-29)
 - [ ] **Phase 13: Portable Value Conversion** - A host can supply bounded portable arguments and receive bounded, loss-aware portable results without Android transport types.
 - [ ] **Phase 14: Exact Explicit Invocation** - A host can dispatch one explicitly selected function and receive a closed serializable outcome without autonomous behavior.
 
@@ -30,10 +30,10 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   3. A host can create an immutable selection only from a returned descriptor, retaining the exact package, function identity, scope, and metadata fingerprint.
   4. A host can use the SDK public API without importing Functions Todo, Explorer, Room, Bundle, Parcelable, or AndroidX App Functions types.
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans complete
 
 - [x] 12-01-PLAN.md
-- [ ] 12-02-PLAN.md
+- [x] 12-02-PLAN.md
 
 ### Phase 13: Portable Value Conversion
 
@@ -69,6 +69,6 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 12. SDK Contract & Scoped Discovery | v2.1 | 1/2 | In Progress|  |
+| 12. SDK Contract & Scoped Discovery | v2.1 | 2/2 | Complete   | 2026-07-29 |
 | 13. Portable Value Conversion | v2.1 | 0/TBD | Not started | - |
 | 14. Exact Explicit Invocation | v2.1 | 0/TBD | Not started | - |

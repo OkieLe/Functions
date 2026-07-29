@@ -4,17 +4,17 @@ milestone: v2.1
 milestone_name: App Functions Agent SDK
 current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
-status: executing
-stopped_at: Phase 12 plan created
-last_updated: "2026-07-29T05:32:48.075Z"
+status: verifying
+stopped_at: Completed 12-02-PLAN.md
+last_updated: "2026-07-29T05:50:46.253Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
-  percent: 0
+  completed_plans: 2
+  percent: 33
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 
 Phase: 12 (SDK Contract & Scoped Discovery) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-29 — Phase 12 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: No current-milestone data
 
 | Phase 12 P01 | 29min | 3 tasks | 13 files |
+| Phase 12 P02 | 14min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [v2.1]: Keep all public contracts serializable and free of AndroidX App Functions, Room, Explorer, Todo, Bundle, and Parcelable types.
 - [v2.1]: Defer diagnostic history, full payload capture, AOSP host hardening, and Explorer migration until after the core SDK contract is established.
 - [Phase 12]: API 36 standard service App Functions are Global; API 37 scope authority. — Preserves D-21 while keeping API 36 service-declared functions selectable only as enabled globals.
+- [Phase 12]: API 36 standard service App Functions are Global; API 37 platform scope metadata is authoritative.
 
 ### Pending Todos
 
@@ -90,6 +92,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-29T05:32:48.072Z
-Stopped at: Phase 12 context gathered
-Resume file: .planning/phases/12-sdk-contract-scoped-discovery/12-CONTEXT.md
+Last session: 2026-07-29T05:50:46.249Z
+Stopped at: Completed 12-02-PLAN.md
+Resume file: None
