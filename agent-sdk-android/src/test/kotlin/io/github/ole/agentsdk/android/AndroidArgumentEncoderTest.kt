@@ -44,12 +44,12 @@ class AndroidArgumentEncoderTest {
         val data = (encoded as AndroidArgumentEncoder.Result.Encoded).data
         assertEquals(1, data.getInt("int"))
         assertEquals(2L, data.getLong("long"))
-        assertEquals(3.5f, data.getFloat("float"))
-        assertEquals(4.5, data.getDouble("double"))
+        assertEquals(3.5f, data.getFloat("float"), 0f)
+        assertEquals(4.5, data.getDouble("double"), 0.0)
         assertEquals("text", data.getString("string"))
         assertTrue(data.getBoolean("boolean"))
         assertArrayEquals(byteArrayOf(1, 2), data.getByteArray("bytes"))
-        assertEquals("child", data.getAppFunctionData("nested").getString("label"))
+        assertEquals("child", requireNotNull(data.getAppFunctionData("nested")).getString("label"))
         assertArrayEquals(intArrayOf(7, 8), data.getIntArray("ints"))
         assertEquals(listOf("a", "b"), data.getStringList("strings"))
     }
@@ -63,7 +63,7 @@ class AndroidArgumentEncoderTest {
         assertTrue(nullResult is AndroidArgumentEncoder.Result.Rejected)
         val diagnostic = (nullResult as AndroidArgumentEncoder.Result.Rejected).diagnostic
         assertEquals(ConversionReason.PLATFORM_NULL_UNREPRESENTABLE, diagnostic.reason)
-        assertEquals("/string", diagnostic.path.value)
+        assertEquals("/string", diagnostic.pointer.value)
     }
 
     private fun metadata(): AppFunctionMetadata = AppFunctionMetadata(

@@ -4,14 +4,21 @@ import android.content.Context;
 
 import java.util.ArrayDeque;
 import java.util.IdentityHashMap;
+import java.util.Map;
 
+import androidx.appfunctions.metadata.AppFunctionMetadata;
 import io.github.ole.agentsdk.api.AppFunctionClient;
+import io.github.ole.agentsdk.api.ArgumentPreflightResult;
+import io.github.ole.agentsdk.api.ConversionDiagnostic;
 import io.github.ole.agentsdk.api.DiscoveryResult;
 import io.github.ole.agentsdk.api.FunctionDescriptor;
 import io.github.ole.agentsdk.api.FunctionScope;
 import io.github.ole.agentsdk.api.PackageSnapshot;
 import io.github.ole.agentsdk.api.SelectedFunction;
 import io.github.ole.agentsdk.api.SelectionResult;
+import io.github.ole.agentsdk.api.PortableValue;
+import io.github.ole.agentsdk.api.ValueSchemaValidator;
+import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder;
 import kotlin.ResultKt;
 import kotlin.coroutines.Continuation;
 import kotlin.coroutines.CoroutineContext;
@@ -33,7 +40,8 @@ public final class AppFunctionSdk {
         private static final int MAX_WITNESSES = 64;
         private final Context context;
         @SuppressWarnings("unused") private final ConstructionCapability capability;
-        private final IdentityHashMap<PackageSnapshot, IdentityHashMap<FunctionDescriptor, Boolean>> discoveries = new IdentityHashMap<>();
+        private final IdentityHashMap<PackageSnapshot, SnapshotWitness> discoveries = new IdentityHashMap<>();
+        private final IdentityHashMap<SelectedFunction, FunctionDescriptor> selectedDescriptors = new IdentityHashMap<>();
         private final ArrayDeque<PackageSnapshot> discoveryOrder = new ArrayDeque<>();
 
         private AndroidDiscoveryClient(Context context, ConstructionCapability capability) {
@@ -42,11 +50,30 @@ public final class AppFunctionSdk {
         }
 
         @Override public SelectionResult select(DiscoveryResult.Success snapshot, FunctionDescriptor descriptor) {
-            IdentityHashMap<FunctionDescriptor, Boolean> descriptors = discoveries.get(snapshot.getSnapshot());
-            if (descriptors == null || !descriptors.containsKey(descriptor)) return SelectionResult.ProvenanceUnavailable.INSTANCE;
+            SnapshotWitness witness = discoveries.get(snapshot.getSnapshot());
+            if (witness == null || !witness.metadata.containsKey(descriptor)) return SelectionResult.ProvenanceUnavailable.INSTANCE;
             if (!descriptor.getEnabledAtDiscovery()) return SelectionResult.Disabled.INSTANCE;
             if (descriptor.getScope() != FunctionScope.GLOBAL) return new SelectionResult.UnsupportedScope(descriptor.getScope());
-            return new SelectionResult.Selected(new SelectedFunction(descriptor.getPackageName(), descriptor.getFunctionId(), descriptor.getScope(), descriptor.getFingerprint()));
+            SelectedFunction selection = new SelectedFunction(descriptor.getPackageName(), descriptor.getFunctionId(), descriptor.getScope(), descriptor.getFingerprint());
+            witness.selections.add(selection);
+            selectedDescriptors.put(selection, descriptor);
+            return new SelectionResult.Selected(selection);
+        }
+
+        @Override public ArgumentPreflightResult validateArguments(SelectedFunction selection, PortableValue.Object arguments) {
+            FunctionDescriptor descriptor = selectedDescriptors.get(selection);
+            if (descriptor == null) return ArgumentPreflightResult.Unavailable.INSTANCE;
+            SnapshotWitness witness = null;
+            for (SnapshotWitness candidate : discoveries.values()) {
+                if (candidate.metadata.containsKey(descriptor)) { witness = candidate; break; }
+            }
+            if (witness == null) return ArgumentPreflightResult.Unavailable.INSTANCE;
+            ArgumentPreflightResult portable = ValueSchemaValidator.INSTANCE.validate(descriptor.getMetadata(), arguments, io.github.ole.agentsdk.api.ConversionLimits.Companion.getV1());
+            if (!(portable instanceof ArgumentPreflightResult.Accepted)) return portable;
+            AppFunctionMetadata raw = witness.metadata.get(descriptor);
+            if (raw == null) return ArgumentPreflightResult.Unavailable.INSTANCE;
+            ConversionDiagnostic diagnostic = AndroidArgumentEncoder.preflight(raw, arguments);
+            return diagnostic == null ? ArgumentPreflightResult.Accepted.INSTANCE : new ArgumentPreflightResult.Rejected(diagnostic);
         }
 
         @Override public Object discover(String packageName, Continuation<? super DiscoveryResult> completion) {
@@ -70,11 +97,24 @@ public final class AppFunctionSdk {
         private void record(DiscoveryResult result) {
             if (!(result instanceof DiscoveryResult.Success)) return;
             PackageSnapshot snapshot = ((DiscoveryResult.Success) result).getSnapshot();
-            if (discoveryOrder.size() >= MAX_WITNESSES) discoveries.remove(discoveryOrder.removeFirst());
-            IdentityHashMap<FunctionDescriptor, Boolean> descriptors = new IdentityHashMap<>();
-            for (FunctionDescriptor descriptor : snapshot.getFunctions()) descriptors.put(descriptor, Boolean.TRUE);
-            discoveries.put(snapshot, descriptors);
+            if (discoveryOrder.size() >= MAX_WITNESSES) {
+                SnapshotWitness evicted = discoveries.remove(discoveryOrder.removeFirst());
+                if (evicted != null) for (SelectedFunction selection : evicted.selections) selectedDescriptors.remove(selection);
+            }
+            Map<FunctionDescriptor, AppFunctionMetadata> rawMetadata = AndroidDiscoverySupport.INSTANCE.takeRawMetadata(snapshot);
+            IdentityHashMap<FunctionDescriptor, AppFunctionMetadata> descriptors = new IdentityHashMap<>();
+            for (FunctionDescriptor descriptor : snapshot.getFunctions()) {
+                AppFunctionMetadata raw = rawMetadata.get(descriptor);
+                if (raw != null) descriptors.put(descriptor, raw);
+            }
+            discoveries.put(snapshot, new SnapshotWitness(descriptors));
             discoveryOrder.addLast(snapshot);
+        }
+
+        private static final class SnapshotWitness {
+            private final IdentityHashMap<FunctionDescriptor, AppFunctionMetadata> metadata;
+            private final ArrayDeque<SelectedFunction> selections = new ArrayDeque<>();
+            private SnapshotWitness(IdentityHashMap<FunctionDescriptor, AppFunctionMetadata> metadata) { this.metadata = metadata; }
         }
     }
 }

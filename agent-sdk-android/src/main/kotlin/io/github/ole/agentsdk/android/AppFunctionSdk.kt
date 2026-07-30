@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.OutcomeReceiver
 import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionManager
+import androidx.appfunctions.metadata.AppFunctionMetadata
 import androidx.appfunctions.AppFunctionSearchSpec
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
@@ -23,6 +24,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
+import java.util.IdentityHashMap
 
 /**
  * Kotlin implementation detail used only by AppFunctionSdk's Java-private client. It performs
@@ -30,6 +32,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  */
 internal object AndroidDiscoverySupport {
     private enum class PackageEvidence { ConfirmedPresent, ConfirmedAbsent, ConfirmedVisibilityRestricted, AmbiguousUnavailable }
+    private val rawMetadataBySnapshot = IdentityHashMap<PackageSnapshot, Map<FunctionDescriptor, AppFunctionMetadata>>()
+
+    /** Consumed only by the factory's bounded witness record after a successful discovery. */
+    @Synchronized
+    fun takeRawMetadata(snapshot: PackageSnapshot): Map<FunctionDescriptor, AppFunctionMetadata> =
+        rawMetadataBySnapshot.remove(snapshot).orEmpty()
 
     suspend fun discover(context: Context, packageName: String): DiscoveryResult {
             val normalizer = AndroidMetadataNormalizer()
@@ -47,6 +55,7 @@ internal object AndroidDiscoverySupport {
                 val rawGroups = raw.groupBy { it.packageName to it.id }
                 val rejected = mutableListOf<RejectedFunction>()
                 val identities = if (Build.VERSION.SDK_INT >= 37) rawGroups.keys.union(scopeGroups.keys) else rawGroups.keys
+                val rawMetadata = IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>()
                 val descriptors = identities.sortedWith(compareBy<Pair<String, String>> { it.first }.thenBy { it.second }).mapNotNull { identity ->
                     val functions = rawGroups[identity].orEmpty()
                     val scopes = scopeGroups[identity].orEmpty()
@@ -62,9 +71,12 @@ internal object AndroidDiscoverySupport {
                         scopes.single()
                     } else FunctionScope.GLOBAL
                     val function = functions.single()
-                    normalizer.normalize(function, scope) ?: FunctionDescriptor.fromContract(CallableContract(function.packageName, function.id, scope, function.isEnabled, CallableMetadata()))
+                    (normalizer.normalize(function, scope) ?: FunctionDescriptor.fromContract(function.let { CallableContract(it.packageName, it.id, scope, it.isEnabled, CallableMetadata()) })).also {
+                        rawMetadata[it] = function
+                    }
                 }
                 val snapshot = PackageSnapshot.create(packageName, descriptors, rejected)
+                synchronized(this@AndroidDiscoverySupport) { rawMetadataBySnapshot[snapshot] = rawMetadata }
                 DiscoveryResult.Success(snapshot)
             } catch (cancelled: CancellationException) {
                 throw cancelled
