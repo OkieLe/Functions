@@ -1,0 +1,86 @@
+package io.github.ole.agentsdk.android
+
+import androidx.appfunctions.metadata.AppFunctionArrayTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionBooleanTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionBytesTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionComponentsMetadata
+import androidx.appfunctions.metadata.AppFunctionDoubleTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionFloatTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionIntTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionLongTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionMetadata
+import androidx.appfunctions.metadata.AppFunctionObjectTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionParameterMetadata
+import androidx.appfunctions.metadata.AppFunctionResponseMetadata
+import androidx.appfunctions.metadata.AppFunctionStringTypeMetadata
+import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
+import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
+import io.github.ole.agentsdk.api.ConversionReason
+import io.github.ole.agentsdk.api.PortableValue
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class AndroidArgumentEncoderTest {
+    @Test fun encodesExactScalarKindsBytesNestedDataAndSupportedContainers() {
+        val encoded = AndroidArgumentEncoder.encode(metadata(), PortableValue.Object(mapOf(
+            "int" to PortableValue.IntValue(1), "long" to PortableValue.LongValue(2L),
+            "float" to PortableValue.FloatValue(3.5f), "double" to PortableValue.DoubleValue(4.5),
+            "string" to PortableValue.StringValue("text"), "boolean" to PortableValue.BooleanValue(true),
+            "bytes" to PortableValue.BytesValue(byteArrayOf(1, 2)),
+            "nested" to PortableValue.Object(mapOf("label" to PortableValue.StringValue("child"))),
+            "ints" to PortableValue.ListValue(listOf(PortableValue.IntValue(7), PortableValue.IntValue(8))),
+            "strings" to PortableValue.ListValue(listOf(PortableValue.StringValue("a"), PortableValue.StringValue("b"))),
+        )))
+
+        assertTrue(encoded is AndroidArgumentEncoder.Result.Encoded)
+        val data = (encoded as AndroidArgumentEncoder.Result.Encoded).data
+        assertEquals(1, data.getInt("int"))
+        assertEquals(2L, data.getLong("long"))
+        assertEquals(3.5f, data.getFloat("float"))
+        assertEquals(4.5, data.getDouble("double"))
+        assertEquals("text", data.getString("string"))
+        assertTrue(data.getBoolean("boolean"))
+        assertArrayEquals(byteArrayOf(1, 2), data.getByteArray("bytes"))
+        assertEquals("child", data.getAppFunctionData("nested").getString("label"))
+        assertArrayEquals(intArrayOf(7, 8), data.getIntArray("ints"))
+        assertEquals(listOf("a", "b"), data.getStringList("strings"))
+    }
+
+    @Test fun omissionDoesNotWriteAFieldAndExplicitNullIsRejectedBeforeEncoding() {
+        val omitted = AndroidArgumentEncoder.encode(metadata(), PortableValue.Object(mapOf("int" to PortableValue.IntValue(1))))
+        assertTrue(omitted is AndroidArgumentEncoder.Result.Encoded)
+        assertFalse((omitted as AndroidArgumentEncoder.Result.Encoded).data.containsKey("string"))
+
+        val nullResult = AndroidArgumentEncoder.encode(metadata(), PortableValue.Object(mapOf("string" to PortableValue.Null)))
+        assertTrue(nullResult is AndroidArgumentEncoder.Result.Rejected)
+        val diagnostic = (nullResult as AndroidArgumentEncoder.Result.Rejected).diagnostic
+        assertEquals(ConversionReason.PLATFORM_NULL_UNREPRESENTABLE, diagnostic.reason)
+        assertEquals("/string", diagnostic.path.value)
+    }
+
+    private fun metadata(): AppFunctionMetadata = AppFunctionMetadata(
+        id = "function", packageName = "target", isEnabled = true, schema = null,
+        parameters = listOf(
+            AppFunctionParameterMetadata("int", false, AppFunctionIntTypeMetadata(false)),
+            AppFunctionParameterMetadata("long", false, AppFunctionLongTypeMetadata(false)),
+            AppFunctionParameterMetadata("float", false, AppFunctionFloatTypeMetadata(false)),
+            AppFunctionParameterMetadata("double", false, AppFunctionDoubleTypeMetadata(false)),
+            AppFunctionParameterMetadata("string", false, AppFunctionStringTypeMetadata(false)),
+            AppFunctionParameterMetadata("boolean", false, AppFunctionBooleanTypeMetadata(false)),
+            AppFunctionParameterMetadata("bytes", false, AppFunctionBytesTypeMetadata(false)),
+            AppFunctionParameterMetadata("nested", false, AppFunctionObjectTypeMetadata(mapOf("label" to AppFunctionStringTypeMetadata(false)), emptyList(), null, false)),
+            AppFunctionParameterMetadata("ints", false, AppFunctionArrayTypeMetadata(AppFunctionIntTypeMetadata(false), false)),
+            AppFunctionParameterMetadata("strings", false, AppFunctionArrayTypeMetadata(AppFunctionStringTypeMetadata(false), false)),
+        ),
+        response = AppFunctionResponseMetadata(AppFunctionUnitTypeMetadata()),
+        components = AppFunctionComponentsMetadata(),
+    )
+}
