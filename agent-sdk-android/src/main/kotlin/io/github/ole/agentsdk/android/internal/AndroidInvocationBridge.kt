@@ -51,6 +51,8 @@ internal object AndroidInvocationBridge {
         arguments: PortableValue.Object,
         executor: Executor,
         scheduler: TerminalScheduler,
+        clock: ElapsedClock = SystemElapsedClock,
+        resultDecoder: (ExecuteAppFunctionResponse, FunctionDescriptor) -> InvocationOutcome.Success = ::decodeSuccess,
     ): InvocationOutcome {
         val encoded = when (val result = AndroidArgumentEncoder.encode(rawMetadata, arguments)) {
             is AndroidArgumentEncoder.Result.Encoded -> result.data
@@ -69,7 +71,7 @@ internal object AndroidInvocationBridge {
             val callbackReturned = AtomicBoolean(false)
             // This signal intentionally has no host-wait cancellation listener.
             val signal = CancellationSignal()
-            val startedAtMillis = android.os.SystemClock.elapsedRealtime()
+            val startedAtMillis = clock.elapsedRealtime()
             var watchdog: Runnable? = null
             fun finish(outcome: () -> InvocationOutcome) {
                 if (!completed.compareAndSet(false, true)) return
@@ -85,7 +87,7 @@ internal object AndroidInvocationBridge {
                     code = terminal.code,
                     packageName = selection.packageName,
                     functionId = selection.functionId,
-                    elapsedMillis = android.os.SystemClock.elapsedRealtime() - startedAtMillis,
+                    elapsedMillis = clock.elapsedRealtime() - startedAtMillis,
                 )
             }
             try {
@@ -95,7 +97,7 @@ internal object AndroidInvocationBridge {
                     object : OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException> {
                         override fun onResult(result: ExecuteAppFunctionResponse) = finish {
                             try {
-                                decodeSuccess(result, descriptor)
+                                resultDecoder(result, descriptor)
                             } catch (_: Throwable) {
                                 responseDecodeFailure()
                             }
@@ -107,8 +109,12 @@ internal object AndroidInvocationBridge {
                     },
                 )
                 callbackReturned.set(true)
-                watchdog = Runnable { finish(::terminalTimeout) }
-                scheduler.schedule(TERMINAL_TIMEOUT_MILLIS, watchdog!!)
+                // A synchronous callback may already have won the terminal gate.  In that
+                // case there is no live invocation to watch (or stale task to retain).
+                if (!completed.get()) {
+                    watchdog = Runnable { finish(::terminalTimeout) }
+                    scheduler.schedule(TERMINAL_TIMEOUT_MILLIS, watchdog!!)
+                }
             } catch (_: Throwable) {
                 if (!callbackReturned.get()) finish { InvocationOutcome.SystemFailure() }
             }
@@ -126,6 +132,14 @@ internal object AndroidInvocationBridge {
     internal interface TerminalScheduler {
         fun schedule(delayMillis: Long, runnable: Runnable)
         fun cancel(runnable: Runnable)
+    }
+
+    internal interface ElapsedClock {
+        fun elapsedRealtime(): Long
+    }
+
+    private object SystemElapsedClock : ElapsedClock {
+        override fun elapsedRealtime(): Long = android.os.SystemClock.elapsedRealtime()
     }
 
     /** The only production location that directly calls AppFunctionManager.executeAppFunction. */

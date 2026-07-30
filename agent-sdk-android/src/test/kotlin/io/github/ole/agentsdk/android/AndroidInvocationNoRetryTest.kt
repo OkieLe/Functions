@@ -1,23 +1,133 @@
 package io.github.ole.agentsdk.android
 
+import android.app.appfunctions.AppFunctionException
+import android.app.appfunctions.ExecuteAppFunctionResponse
+import android.app.appsearch.GenericDocument
+import io.github.ole.agentsdk.api.CallableContract
+import io.github.ole.agentsdk.api.CallableMetadata
+import io.github.ole.agentsdk.api.DiscoveryResult
+import io.github.ole.agentsdk.api.FunctionDescriptor
+import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
+import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 
-/** Regression guard for the closed post-dispatch terminal vocabulary. */
+/** Callback-driven proof that a completed dispatch is never retried or replayed by the SDK. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class AndroidInvocationNoRetryTest {
+    @Test fun cancelledWaitKeepsPlatformSignalActiveAndLogsOneRedactedTerminalEvent() = runTest {
+        ShadowLog.clear()
+        val platform = TestInvocationPlatform()
+        val client = clientFor(platform)
+        val selection = selected(client)
+        val invocation = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
+        yield()
+
+        assertEquals(1, platform.calls)
+        invocation.cancel()
+        assertFalse(checkNotNull(platform.signal).isCanceled)
+        platform.succeed(successResponse())
+        yield()
+
+        assertTrue(invocation.isCancelled)
+        assertEquals(1, platform.calls)
+        assertFalse(checkNotNull(platform.signal).isCanceled)
+        val logs = ShadowLog.getLogs().filter { it.tag == "AgentSdkInvocation" && it.msg.startsWith("cancelled_wait ") }
+        assertEquals(1, logs.size)
+        assertTrue(logs.single().msg.matches(Regex("cancelled_wait category=[A-Za-z]+ code=[A-Z_]+ package=com\\.example\\.target function=create elapsed_ms=\\d+")))
+        assertFalse(logs.single().msg.contains("result"))
+        assertFalse(logs.single().msg.contains("failure"))
+    }
+
+    @Test fun competingCallbacksKeepFirstTerminalOutcomeAndOneRequest() = runTest {
+        val platform = TestInvocationPlatform()
+        val client = clientFor(platform)
+        val invocation = async { client.invoke(selected(client), PortableValue.Object(emptyMap())) }
+        yield()
+
+        platform.succeed(successResponse())
+        platform.fail(AppFunctionException.ERROR_SYSTEM_ERROR)
+
+        assertTrue(invocation.await() is InvocationOutcome.Success)
+        assertEquals(1, platform.calls)
+        assertEquals(0, platform.scheduler.scheduledCount)
+    }
+
+    @Test fun callbackDecodeFailureAfterDispatchIsUncertainAndDoesNotReplay() = runTest {
+        val platform = TestInvocationPlatform().apply { forceDecodeFailure = true }
+        val client = clientFor(platform)
+        val invocation = async { client.invoke(selected(client), PortableValue.Object(emptyMap())) }
+        yield()
+
+        platform.succeed(successResponse())
+
+        val outcome = invocation.await() as InvocationOutcome.UncertainAfterDispatch
+        assertEquals(InvocationCode.RESPONSE_DECODE_FAILURE, outcome.code)
+        assertEquals(1, platform.calls)
+        assertEquals(0, platform.scheduler.scheduledCount)
+    }
+
+    @Test fun watchdogWaitsExactlyThirtySecondsThenSuppressesLateCallback() = runTest {
+        ShadowLog.clear()
+        val platform = TestInvocationPlatform()
+        val client = clientFor(platform)
+        val invocation = async { client.invoke(selected(client), PortableValue.Object(emptyMap())) }
+        yield()
+
+        platform.advanceBy(29_999)
+        yield()
+        assertFalse(invocation.isCompleted)
+        assertEquals(1, platform.scheduler.scheduledCount)
+        assertTrue(ShadowLog.getLogs().none { it.tag == "AgentSdkInvocation" })
+
+        platform.advanceBy(1)
+        val outcome = invocation.await() as InvocationOutcome.UncertainAfterDispatch
+        assertEquals(InvocationCode.TERMINAL_TIMEOUT, outcome.code)
+        assertEquals(0, platform.scheduler.scheduledCount)
+        platform.succeed(successResponse())
+        assertEquals(1, platform.calls)
+        assertTrue(ShadowLog.getLogs().none { it.tag == "AgentSdkInvocation" })
+    }
+
     @Test fun unknownProviderErrorIsClosedAndDoesNotReuseProviderMessage() {
         val outcome = AndroidInvocationBridge.providerFailureForCode(-999)
-
         assertEquals(InvocationCode.PROVIDER_UNKNOWN, outcome.code)
         assertEquals("The provider returned an unrecognized terminal error", outcome.message)
         assertFalse(outcome.message.contains("sentinel-provider-message"))
+        assertEquals(InvocationCode.POST_DISPATCH_EXCEPTION, AndroidInvocationBridge.postDispatchException().code)
     }
 
-    @Test fun postBoundaryCodesCannotBeMistakenForAReplayInstruction() {
-        assertEquals(InvocationCode.POST_DISPATCH_EXCEPTION, AndroidInvocationBridge.postDispatchException().code)
-        assertEquals(InvocationCode.RESPONSE_DECODE_FAILURE, AndroidInvocationBridge.responseDecodeFailure().code)
+    private suspend fun selected(client: io.github.ole.agentsdk.api.AppFunctionClient) =
+        (client.select(
+            client.discover("com.example.target") as DiscoveryResult.Success,
+            descriptor,
+        ) as SelectionResult.Selected).selection
+
+    private fun clientFor(platform: TestInvocationPlatform) = AppFunctionSdk.create(
+        androidx.test.core.app.ApplicationProvider.getApplicationContext(), platform,
+    ) { AndroidInvocationTestDiscovery(DiscoveryResult.Success(io.github.ole.agentsdk.api.PackageSnapshot.create("com.example.target", listOf(descriptor), emptyList())), mapOf(descriptor to TestInvocationPlatform.metadata())) }
+
+    private fun successResponse() = ExecuteAppFunctionResponse(
+        GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema").build(),
+    )
+
+    private companion object {
+        val descriptor = FunctionDescriptor.fromContract(
+            CallableContract("com.example.target", "create", FunctionScope.GLOBAL, true, CallableMetadata()),
+        )
     }
 }

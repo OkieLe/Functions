@@ -20,7 +20,9 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
     var signal: CancellationSignal? = null
     var callback: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>? = null
     var throwBeforeReturn = false
+    var forceDecodeFailure = false
     val scheduler = TestTerminalScheduler()
+    val clock = TestElapsedClock()
 
     override suspend fun recheckExact(context: android.content.Context, selection: SelectedFunction): ExactRecheck = fresh
 
@@ -50,10 +52,24 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
             }
         },
         scheduler = scheduler,
+        clock = clock,
+        resultDecoder = { response, descriptor ->
+            if (forceDecodeFailure) throw IllegalStateException("test decode failure")
+            AndroidInvocationBridge.decodeSuccess(response, descriptor)
+        },
     )
 
     fun succeed(response: ExecuteAppFunctionResponse) {
         checkNotNull(callback).onResult(response)
+    }
+
+    fun fail(errorCode: Int) {
+        checkNotNull(callback).onError(android.app.appfunctions.AppFunctionException(errorCode, "test provider failure"))
+    }
+
+    fun advanceBy(millis: Long) {
+        clock.advanceBy(millis)
+        scheduler.advanceBy(millis)
     }
 
     companion object {
@@ -69,7 +85,32 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
 }
 
 internal class TestTerminalScheduler : AndroidInvocationBridge.TerminalScheduler {
-    var scheduled: Runnable? = null
-    override fun schedule(delayMillis: Long, runnable: Runnable) { scheduled = runnable }
-    override fun cancel(runnable: Runnable) { if (scheduled === runnable) scheduled = null }
+    private data class Entry(val dueAtMillis: Long, val runnable: Runnable)
+    private val entries = mutableListOf<Entry>()
+    var nowMillis: Long = 0
+        private set
+    val scheduled: Runnable? get() = entries.singleOrNull()?.runnable
+    val scheduledCount: Int get() = entries.size
+
+    override fun schedule(delayMillis: Long, runnable: Runnable) {
+        entries += Entry(nowMillis + delayMillis, runnable)
+    }
+
+    override fun cancel(runnable: Runnable) { entries.removeAll { it.runnable === runnable } }
+
+    fun advanceBy(millis: Long) {
+        require(millis >= 0)
+        nowMillis += millis
+        while (true) {
+            val next = entries.filter { it.dueAtMillis <= nowMillis }.minByOrNull { it.dueAtMillis } ?: return
+            entries.remove(next)
+            next.runnable.run()
+        }
+    }
+}
+
+internal class TestElapsedClock : AndroidInvocationBridge.ElapsedClock {
+    private var nowMillis: Long = 0
+    override fun elapsedRealtime(): Long = nowMillis
+    fun advanceBy(millis: Long) { nowMillis += millis }
 }
