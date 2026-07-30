@@ -126,7 +126,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 14-08-PLAN.md — Prove cancellation/race/watchdog no-retry behavior and reconcile Phase 14 verification records.
+- [x] 14-08-PLAN.md — Prove cancellation/race/watchdog no-retry behavior and reconcile Phase 14 verification records.
 
 ## Progress
 
@@ -136,4 +136,4 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 |-------|-----------|----------------|--------|-----------|
 | 12. SDK Contract & Scoped Discovery | v2.1 | 9/9 | Complete   | 2026-07-29 |
 | 13. Portable Value Conversion | v2.1 | 4/4 | Complete    | 2026-07-30 |
-| 14. Exact Explicit Invocation | v2.1 | 7/8 | In Progress|  |
+| 14. Exact Explicit Invocation | v2.1 | 8/8 | Complete | 2026-07-30 |

@@ -103,6 +103,34 @@ class AndroidInvocationNoRetryTest {
         assertTrue(ShadowLog.getLogs().none { it.tag == "AgentSdkInvocation" })
     }
 
+    @Test fun onlyLaterExplicitInvocationProducesSecondRequestAfterProviderFailureUncertaintyOrCancelledWait() = runTest {
+        enumValues<FirstTerminal>().forEach { terminal ->
+            val platform = TestInvocationPlatform()
+            val client = clientFor(platform)
+            val selection = selected(client)
+            val first = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
+            yield()
+            when (terminal) {
+                FirstTerminal.PROVIDER_FAILURE -> platform.fail(AppFunctionException.ERROR_SYSTEM_ERROR)
+                FirstTerminal.UNCERTAIN_TIMEOUT -> platform.advanceBy(30_000)
+                FirstTerminal.CANCELLED_WAITER -> {
+                    first.cancel()
+                    platform.succeed(successResponse())
+                    yield()
+                    assertTrue(first.isCancelled)
+                }
+            }
+            if (terminal != FirstTerminal.CANCELLED_WAITER) first.await()
+            assertEquals(1, platform.calls)
+
+            val second = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
+            yield()
+            assertEquals(2, platform.calls)
+            platform.succeed(successResponse())
+            assertTrue(second.await() is InvocationOutcome.Success)
+        }
+    }
+
     @Test fun unknownProviderErrorIsClosedAndDoesNotReuseProviderMessage() {
         val outcome = AndroidInvocationBridge.providerFailureForCode(-999)
         assertEquals(InvocationCode.PROVIDER_UNKNOWN, outcome.code)
@@ -130,4 +158,6 @@ class AndroidInvocationNoRetryTest {
             CallableContract("com.example.target", "create", FunctionScope.GLOBAL, true, CallableMetadata()),
         )
     }
+
+    private enum class FirstTerminal { PROVIDER_FAILURE, UNCERTAIN_TIMEOUT, CANCELLED_WAITER }
 }
