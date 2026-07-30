@@ -5,15 +5,15 @@ milestone_name: App Functions Agent SDK
 current_phase: 14
 current_phase_name: Exact Explicit Invocation
 status: verifying
-stopped_at: Completed 14-06-PLAN.md
-last_updated: "2026-07-30T07:30:01.723Z"
+stopped_at: Completed 14-07-PLAN.md
+last_updated: "2026-07-30T08:44:52.949Z"
 last_activity: 2026-07-30
 last_activity_desc: Completed Phase 14 Plan 01 invocation tracer
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 19
-  completed_plans: 18
+  total_plans: 21
+  completed_plans: 20
 ---
 
 # Project State
@@ -76,6 +76,7 @@ Progress: [██████████] 95%
 | Phase 14-exact-explicit-invocation P01 | 30min | 2 tasks | 7 files |
 | Phase 14-exact-explicit-invocation P02 | 18min | 2 tasks | 6 files |
 | Phase 14 P06 | 31min | 3 tasks | 9 files |
+| Phase 14-exact-explicit-invocation P07 | 18min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: One atomic bridge terminal gate owns static provider mapping, timeout, and redacted cancelled-wait logging.
 - [Phase ?]: Kotlin AppFunctionSdk owns the bounded identity-map selection and raw-metadata witness registry behind the supported @JvmStatic factory.
 - [Phase ?]: D-11 retains portable contract and normal read-only AAR evidence while superseding closed-ABI and package-spoof acceptance gates.
+- [Phase ?]: Keep production recheck and dispatch behind one internal dependency while public create(Context) always uses the real Android support and manager adapter.
+- [Phase ?]: Use factory-issued synthetic discovery witnesses only in the internal Android test factory, preserving identity-bound selection and raw metadata authority.
 
 ### Pending Todos
 
@@ -136,6 +139,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-30T07:30:01.717Z
-Stopped at: Completed 14-06-PLAN.md
+Last session: 2026-07-30T08:44:52.943Z
+Stopped at: Completed 14-07-PLAN.md
 Resume file: None
