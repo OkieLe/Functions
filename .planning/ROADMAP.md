@@ -14,7 +14,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 - [x] **Phase 12: SDK Contract & Scoped Discovery** - A privileged host can determine scoped discovery availability and create an immutable selection from a deterministic portable descriptor. (completed 2026-07-29)
 - [x] **Phase 13: Portable Value Conversion** - A host can supply bounded portable arguments and receive bounded, loss-aware portable results without Android transport types. (completed 2026-07-30)
-- [ ] **Phase 14: Exact Explicit Invocation** - A host can dispatch one explicitly selected function and receive a closed serializable outcome without autonomous behavior.
+- [x] **Phase 14: Exact Explicit Invocation** - A host can dispatch one explicitly selected function and receive a closed serializable outcome without autonomous behavior. (completed 2026-07-30)
 
 ## Phase Details
 
@@ -90,7 +90,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   3. The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation.
   4. A host receives a closed serializable outcome that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch results.
 
-**Plans**: 2/3 executable plans complete (14-03 through 14-05 are superseded; 14-06 is the D-11 closure)
+**Plans**: 3/3 executable plans complete (14-03 through 14-05 are superseded; 14-06 is the sole D-11 closure)
 
 **Wave 1**
 
@@ -114,7 +114,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 14-06-PLAN.md — Replace the Java factory with Kotlin and retain behavior-first portable/read-only-AAR evidence under D-11.
+- [x] 14-06-PLAN.md — Replace the Java factory with Kotlin and retain behavior-first portable/read-only-AAR evidence under D-11.
 
 ## Progress
 
@@ -124,4 +124,4 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 |-------|-----------|----------------|--------|-----------|
 | 12. SDK Contract & Scoped Discovery | v2.1 | 9/9 | Complete   | 2026-07-29 |
 | 13. Portable Value Conversion | v2.1 | 4/4 | Complete    | 2026-07-30 |
-| 14. Exact Explicit Invocation | v2.1 | 2/3 executable plans | In Progress|  |
+| 14. Exact Explicit Invocation | v2.1 | 3/3 executable plans | Complete | 2026-07-30 |
