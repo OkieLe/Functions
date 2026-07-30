@@ -1,19 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.1
-milestone_name: App Functions Agent SDK
-status: Awaiting next milestone
-stopped_at: Completed 14-08-PLAN.md
-last_updated: "2026-07-30T09:25:31.263Z"
+milestone: v2.2
+milestone_name: SDK Diagnostics & Explorer Adoption Seams
+status: planning
+last_updated: "2026-07-30T09:38:42.894Z"
 last_activity: 2026-07-30
-last_activity_desc: Milestone v2.1 completed and archived
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 21
-  completed_plans: 21
-current_phase: 14
-current_phase_name: Exact Explicit Invocation
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -23,14 +20,14 @@ current_phase_name: Exact Explicit Invocation
 See: .planning/PROJECT.md (updated 2026-07-30)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Awaiting definition of the next milestone
+**Current focus:** Defining v2.2 diagnostic-history and Explorer-adoption requirements
 
 ## Current Position
 
-Phase: Milestone v2.1 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-30 — Milestone v2.1 completed and archived
+Status: Defining requirements
+Last activity: 2026-07-30 — Milestone v2.2 started
 
 ## Performance Metrics
 

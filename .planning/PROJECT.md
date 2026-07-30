@@ -2,7 +2,7 @@
 
 ## What This Is
 
-Functions Todo is an Android 16+ App Functions verification workspace. It contains the shipped Todo provider and will add an independent privileged App Functions Explorer that can be integrated into a generic AOSP 16 build to discover, inspect, and invoke functions installed on the device.
+Functions Todo is an Android 16+ App Functions verification workspace. It contains the shipped Todo provider, an independent privileged App Functions Explorer, and a UI-neutral Kotlin/Android App Functions Agent SDK for privileged hosts.
 
 The shipped v1.0 provider exposes a complete six-function contract with stable identifiers, strict calendar dates, deterministic ordering, shared Room persistence, typed failures, persistent invocation history, and in-app diagnostics and contract reference surfaces. Milestone v2.0 closes the independent-caller boundary with a human-operated, metadata-driven Explorer plus the AOSP build and permission integration needed to run it as an authorized system application.
 
@@ -24,16 +24,16 @@ An authorized independent application can reliably discover and invoke installed
 - The independent SDK provides package-scoped serializable discovery, immutable explicit selections, bounded serializable conversion, and exact at-most-once invocation outcomes without Todo or Explorer dependencies.
 - All 11 v2.1 requirements, three phase verifications, and 21 plans passed. Installed privileged-host proof is deferred because this repository does not yet contain a privileged Android 16+ SDK host application.
 
-## Next Milestone Direction
+## Current Milestone: v2.2 SDK Diagnostics & Explorer Adoption Seams
 
-**Goal:** Define the next milestone around SDK diagnostics, privileged-host/device validation, and a later Explorer adoption path.
+**Goal:** Give privileged SDK hosts durable, privacy-controlled diagnostic history and a stable, documented seam for a future Explorer adoption.
 
 **Target features:**
 
 - Local diagnostic history with viewport-oriented query APIs.
-- Opt-in full serialized request/result capture, disabled by default, with enable/disable controls.
-- Privileged Android 16+/AOSP host integration and installed-device proof.
-- Explorer migration to the SDK while keeping the SDK independent of Explorer and Functions Todo.
+- Construction and runtime-update configuration for payload capture and automatic history retention.
+- Opt-in full serialized request/result capture, disabled by default.
+- An explicit Explorer integration guide and stable adapter/seam, without migrating Explorer.
 
 ## Requirements
 
@@ -66,6 +66,14 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ A privileged AI-agent app can list App Functions for a specific package through an independent SDK — v2.1.
 - ✓ A privileged AI-agent app can explicitly invoke a selected App Function with serializable requests and results — v2.1.
 
+### Active
+
+- [ ] A privileged SDK host can inspect persisted invocation history through bounded newest-first viewports filtered by package, function, outcome, and time.
+- [ ] A host can configure and update SDK diagnostics at runtime, including payload-capture behavior and automatic count/age retention limits.
+- [ ] The SDK captures full serialized request/result values only when payload capture is explicitly enabled; it retains a safe diagnostic envelope by default.
+- [ ] Expired diagnostic records are removed automatically according to caller-configured count and age limits, without a host-controlled clear operation.
+- [ ] A future Explorer adopter has a documented, stable SDK adapter/seam while the SDK remains independent of Explorer and Functions Todo.
+
 ### Out of Scope
 
 - Natural-language AI planning or autonomous function selection — v2.0 is a human-operated developer Explorer.
@@ -74,7 +82,7 @@ An authorized independent application can reliably discover and invoke installed
 - Migrating Explorer to the SDK — deferred to a subsequent milestone after the SDK contract is established.
 - Accounts, authentication, and cloud synchronization — local end-to-end App Functions verification is the v1 goal.
 - Reminders and notifications — not required to verify the Todo function contract.
-- Recurring Todos — adds scheduling semantics unrelated to the core verification goal.
+- Recurring Todos — adds scheduling semantics unrelated to the core verification scenario.
 - Shared lists and collaboration — multi-user behavior is outside the local verification scenario.
 
 ## Context
@@ -92,6 +100,7 @@ An authorized independent application can reliably discover and invoke installed
 - Search and list results include stable Todo IDs so the Agent can address later mutation calls unambiguously.
 - Duplicate descriptions are allowed because stable IDs, rather than descriptions, identify Todos.
 - v2.1 shipped an Android-free public SDK contract; its Android adapter is verified by 80 local tests, while privileged installed-host validation remains future work.
+- v2.2 focuses on diagnostic history and future Explorer adoption preparation; it does not include an Explorer migration or privileged installed-host proof.
 
 ## Constraints
 
@@ -146,4 +155,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-30 after completing milestone v2.1*
+*Last updated: 2026-07-30 after starting milestone v2.2*
