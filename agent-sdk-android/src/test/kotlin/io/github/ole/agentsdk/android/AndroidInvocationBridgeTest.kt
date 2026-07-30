@@ -30,6 +30,23 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidInvocationBridgeTest {
+
+    @Test fun terminalProviderErrorsUseClosedCatalogInsteadOfPlatformText() {
+        val outcome = AndroidInvocationBridge.providerFailureForCode(
+            android.app.appfunctions.AppFunctionException.ERROR_PERMISSION_REQUIRED,
+        )
+
+        assertEquals(InvocationCode.PROVIDER_PERMISSION_REQUIRED, outcome.code)
+        assertEquals("The provider requires permission to complete the invocation", outcome.message)
+        assertTrue(!outcome.message.contains("provider-secret"))
+    }
+
+    @Test fun terminalTimeoutUsesDedicatedUncertainCode() {
+        assertEquals(
+            InvocationCode.TERMINAL_TIMEOUT,
+            AndroidInvocationBridge.terminalTimeout().code,
+        )
+    }
     @Test fun successfulCallbackKeepsPhase13LossInsidePortableSuccess() {
         val result = ExecuteAppFunctionResponse(
             GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema")
