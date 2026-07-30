@@ -1,0 +1,66 @@
+---
+phase: 14
+slug: exact-explicit-invocation
+status: draft
+nyquist_compliant: true
+wave_0_complete: false
+created: 2026-07-30
+---
+
+# Phase 14 — Validation Strategy
+
+> Per-phase validation contract for feedback sampling during execution. Each row below maps one actual planned task to its plan, wave, requirements, threat controls, and runnable automated check.
+
+## Test Infrastructure
+
+| Property | Value |
+|---|---|
+| Framework | JUnit 4, Robolectric, and `kotlinx-coroutines-test` in the existing API and Android SDK module suites. |
+| Config files | `agent-sdk-api/build.gradle.kts` and `agent-sdk-android/build.gradle.kts`. |
+| Fast phase command | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests '*Invocation*'` |
+| Full phase gate | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest` |
+| Expected feedback target | Focused task commands should finish within 60 seconds after Gradle warm-up; run the full phase gate once per completed wave. |
+
+No framework or dependency installation is required. New tests are created by the tasks they verify, so all rows begin pending rather than claiming pre-existing coverage.
+
+## Sampling Rate
+
+- After each task commit, run that task's exact automated command.
+- After Wave 1, run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest`.
+- After Wave 2, run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest`.
+- After Wave 3 and before `$gsd-verify-work`, run the full phase gate including `:agent-sdk-android:bundleReleaseAar`.
+- Do not advance a task whose command is red; retain the failing output in its summary and correct the implementation before the next task.
+
+## Per-Task Verification Map
+
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure behavior proven | Test type | Automated command | File status | Status |
+|---|---|---:|---|---|---|---|---|---|---|
+| 14-01-01 | 14-01 Task 1 | 1 | SDKI-01, SDKI-04 | T-14-01, T-14-02, T-14-03 | Factory-issued identity resolves to exactly one original-target request; direct success decodes to portable `Success(ResultEnvelope)` without leaking transport. | Robolectric end-to-end bridge | `./gradlew :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest'` | Create `AndroidInvocationBridgeTest.kt` | pending |
+| 14-01-02 | 14-01 Task 2 | 1 | SDKI-04 | T-14-03 | Invocation algebra serializes as closed Android-free data; bounded catalog text excludes throwable and payload details. | JVM unit/API boundary | `./gradlew :agent-sdk-api:test --tests '*InvocationModelsTest' --tests '*ApiBoundaryTest'` | Create `InvocationModelsTest.kt`; extend `ApiBoundaryTest.kt` | pending |
+| 14-02-01 | 14-02 Task 1 | 2 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-04, T-14-05, T-14-06, T-14-07, T-14-08 | Exact recheck rejects stale/foreign/disabled evidence before dispatch; observed pre-boundary errors are `SystemFailure`; callback/error/lost completion after boundary is `UncertainAfterDispatch`; virtual time proves the fixed 30-second `TERMINAL_TIMEOUT`; cancellation and races never replay. | Deterministic Robolectric/coroutine regression | `./gradlew :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | Extend `AndroidInvocationBridgeTest.kt`; create `AndroidInvocationNoRetryTest.kt` | pending |
+| 14-02-02 | 14-02 Task 2 | 2 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-04, T-14-05, T-14-06, T-14-07, T-14-08 | Production recheck preserves original identity, one dispatch, signal independence, atomic terminal ownership, and fixed internal timeout classification. | API + Android regression suite | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest' --tests '*AndroidDiscoveryClientTest' --tests '*AndroidArgumentEncoderTest' --tests '*AndroidResultDecoderTest'` | Extend factory/bridge and the two invocation suites | pending |
+| 14-03-01 | 14-03 Task 1 | 3 | SDKI-01, SDKI-03, SDKI-04 | T-14-09, T-14-10, T-14-11, T-14-12 | Read-only release-AAR inspection and same-package hostile compilation reject every alternate bridge, callback, signal, raw transport, witness, and test-control authority path. | Release ABI + JavaCompiler adversary | `./gradlew :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*AndroidSdkAbiTest' --tests '*PackageSpoofAdversaryTest'` | Extend `AndroidSdkAbiTest.kt` and `PackageSpoofAdversaryTest.kt` | pending |
+| 14-03-02 | 14-03 Task 2 | 3 | SDKI-01, SDKI-03, SDKI-04 | T-14-09, T-14-10, T-14-11, T-14-12 | Public invoke/outcome types remain portable and serializable, while compiled AAR inspection remains read-only and preserves the sole factory authority. | JVM API boundary + release ABI/adversary | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*ApiBoundaryTest' --tests '*AndroidSdkAbiTest' --tests '*PackageSpoofAdversaryTest'` | Extend `ApiBoundaryTest.kt`, `AndroidSdkAbiTest.kt`, and `PackageSpoofAdversaryTest.kt` | pending |
+
+## Wave 0 Requirements
+
+- [ ] `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/InvocationModelsTest.kt` — serialization, stable-code, bounded-message, and redaction evidence for the closed outcome algebra.
+- [ ] `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationBridgeTest.kt` — exact success, one terminal gate, cancellation, post-boundary classification, and virtual-time watchdog coverage.
+- [ ] `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationNoRetryTest.kt` — original-target-only recheck, zero-dispatch rejection, no substitution/replay, and callback-race coverage.
+- [ ] Extend `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt` and the existing Android ABI/adversary tests for the portable invoke and read-only release-artifact boundary.
+
+## Manual-Only Verification
+
+No manual-only check is required to establish the Phase 14 contract. The fixed watchdog, outcome classification, and bytecode authority boundary are all deterministic local test responsibilities. Device/OEM behavior is deliberately normalized by the post-boundary `UncertainAfterDispatch` contract rather than accepted as an untested alternate outcome.
+
+## Validation Sign-Off
+
+- [x] Every actual planned task has an automated command, requirement slice, and threat reference.
+- [x] The validation map has no invented Wave 0 task IDs; it references only 14-01 through 14-03 tasks.
+- [x] The 30-second watchdog is covered by deterministic virtual-time evidence at 29,999 and exactly 30,000 milliseconds after the dispatch boundary.
+- [x] Sampling continuity has a focused command after every task and a full command after every wave.
+- [x] Commands use no watch-mode flags and require no new package installation.
+- [ ] All Wave 1–3 tests exist and pass.
+- [ ] Full release-AAR gate is green.
+
+**Approval:** pending

@@ -294,20 +294,14 @@ val request = ExecuteAppFunctionRequest(
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | A bounded watchdog timeout is the appropriate mechanism for a callback that never arrives after dispatch, and should map to `UncertainAfterDispatch`. | Common Pitfalls / mapping table | Timeout policy and exact stable code require planner-level choice and focused tests. |
+| A1 | A fixed 30-second internal watchdog begins only after the exact dispatch boundary and maps missing completion to `UncertainAfterDispatch(TERMINAL_TIMEOUT)`. | Common Pitfalls / mapping table | Resolved for Phase 14; focused virtual-time tests must prove the boundary and code. |
 | A2 | `AtomicBoolean` is sufficient for defensive single-terminal handling of malformed/double callback delivery. | Standard Stack / cancellation pattern | Need confirm testable behavior against actual platform callback threading. |
 | A3 | A synchronous exception before `executeAppFunction` returns can be treated as pre-boundary `SystemFailure`, while anything after return is uncertain. | Common Pitfalls | Boundary implementation must make this ordering explicit and race-tested. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What bounded terminal-wait policy should V1 publish?**
-   - What we know: No retry is allowed and an absent/lost completion after the request is issued must become `UncertainAfterDispatch`. [VERIFIED: codebase grep]
-   - What's unclear: The locked context does not choose a timeout duration or whether the watchdog is an implementation-only safety limit.
-   - Recommendation: Make it a fixed internal conservative timeout, test it with a fake bridge, and expose only the closed `TERMINAL_TIMEOUT` code—not a configurable host retry policy. [ASSUMED]
-2. **Which platform pre-dispatch errors are observable synchronously vs callback-delivered on API 36 and 37?**
-   - What we know: Platform execution reports an `OutcomeReceiver` error and AndroidX normalizes its known error types into `ExecuteAppFunctionResponse.Error`. [CITED: https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager]
-   - What's unclear: OEM/device behavior for Binder failures and malformed requests needs device-level confirmation.
-   - Recommendation: Keep the mapping conservative: only expected availability/policy cases receive that category before the boundary; otherwise return/record `SystemFailure` or `UncertainAfterDispatch` per the explicit boundary. [ASSUMED]
+1. **Terminal-wait policy:** The bridge owns a fixed internal 30-second watchdog. It starts only after the direct platform execute call has returned normally and never becomes a public option, host retry policy, or a second dispatch. If it wins the one-terminal gate, it returns `UncertainAfterDispatch` with the closed stable code `TERMINAL_TIMEOUT`.
+2. **Boundary classification:** Expected availability/policy conditions remain pre-dispatch classifications. Any observed unexpected error before the direct execute call returns is `SystemFailure`. Once that call returns normally, callback errors, callback exceptions, decoder failures, duplicate/lost completion, and watchdog expiry are `UncertainAfterDispatch`; they cannot initiate a retry or replacement call. Device/OEM differences therefore cannot alter the closed post-boundary outcome contract.
 
 ## Environment Availability
 
@@ -341,7 +335,7 @@ val request = ExecuteAppFunctionRequest(
 | SDKI-01 | Only a factory-issued selection with canonical arguments reaches one request containing its exact package/function. | Unit/integration fake platform bridge | `:agent-sdk-android:testDebugUnitTest --tests '*Invocation*'` | ❌ Wave 0 |
 | SDKI-02 | Foreign/stale/malformed/disabled/unsupported/permission/package cases yield correct pre-dispatch outcome and zero dispatches. | Unit | `:agent-sdk-android:testDebugUnitTest --tests '*Invocation*'` | ❌ Wave 0 |
 | SDKI-03 | Each confirmed call makes exactly one platform call; no retry/replay/batch/substitute path exists. | Unit/adversarial | `:agent-sdk-android:testDebugUnitTest --tests '*InvocationNoRetry*'` | ❌ Wave 0 |
-| SDKI-04 | Success/loss, provider/system, cancelled waiter logging, and uncertain-after-dispatch map to closed serializable outcomes. | Unit + serialization/ABI | `:agent-sdk-api:test --tests '*Invocation*' :agent-sdk-android:testDebugUnitTest --tests '*InvocationOutcome*'` | ❌ Wave 0 |
+| SDKI-04 | Success/loss, observed pre-boundary system failure, cancelled waiter logging, and 30-second `TERMINAL_TIMEOUT` uncertain-after-dispatch map to closed serializable outcomes. | Unit + serialization/ABI | `:agent-sdk-api:test --tests '*Invocation*' :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | ❌ Wave 0 |
 
 ### Sampling Rate
 
@@ -352,7 +346,7 @@ val request = ExecuteAppFunctionRequest(
 ### Wave 0 Gaps
 
 - [ ] `agent-sdk-api/src/test/kotlin/.../InvocationModelsTest.kt` — sealed serializable outcome and redaction invariants for SDKI-04.
-- [ ] `agent-sdk-android/src/test/kotlin/.../AndroidInvocationBridgeTest.kt` — one-call, error, callback race, terminal timeout, and cancellation/logging behavior for SDKI-01–04.
+- [ ] `agent-sdk-android/src/test/kotlin/.../AndroidInvocationBridgeTest.kt` — one-call, pre/post-boundary error classification, callback race, virtual-time 29,999/30,000 millisecond terminal timeout, and cancellation/logging behavior for SDKI-01–04.
 - [ ] Test-only injectable platform bridge behind the private factory authority; it must not appear in the shipped AAR API. [VERIFIED: codebase grep]
 - [ ] Extend `AndroidSdkAbiTest` and `PackageSpoofAdversaryTest` to prove invoke does not expose raw transport/gateway construction and no AAR rewrite task is added. [VERIFIED: codebase grep]
 
