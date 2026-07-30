@@ -4,16 +4,16 @@ milestone: v2.1
 milestone_name: App Functions Agent SDK
 current_phase: 14
 current_phase_name: Exact Explicit Invocation
-status: executing
-stopped_at: Completed 14-02-PLAN.md
-last_updated: "2026-07-30T05:50:26.664Z"
+status: verifying
+stopped_at: Completed 14-06-PLAN.md
+last_updated: "2026-07-30T07:30:01.723Z"
 last_activity: 2026-07-30
 last_activity_desc: Completed Phase 14 Plan 01 invocation tracer
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 16
-  completed_plans: 15
+  total_plans: 19
+  completed_plans: 18
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 
 Phase: 14 — Exact Explicit Invocation
 Plan: 3 of 03
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-30 — Completed Phase 14 Plan 01 invocation tracer
 
-Progress: [█████████░] 94%
+Progress: [██████████] 95%
 
 ## Performance Metrics
 
@@ -75,6 +75,7 @@ Progress: [█████████░] 94%
 |------|----------|-------|-------|
 | Phase 14-exact-explicit-invocation P01 | 30min | 2 tasks | 7 files |
 | Phase 14-exact-explicit-invocation P02 | 18min | 2 tasks | 6 files |
+| Phase 14 P06 | 31min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -113,6 +114,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: The SDK-owned platform CancellationSignal remains independent of host-wait cancellation after dispatch.
 - [Phase ?]: Fresh invocation rechecks only the immutable original package/function and never substitutes a target.
 - [Phase ?]: One atomic bridge terminal gate owns static provider mapping, timeout, and redacted cancelled-wait logging.
+- [Phase ?]: Kotlin AppFunctionSdk owns the bounded identity-map selection and raw-metadata witness registry behind the supported @JvmStatic factory.
+- [Phase ?]: D-11 retains portable contract and normal read-only AAR evidence while superseding closed-ABI and package-spoof acceptance gates.
 
 ### Pending Todos
 
@@ -133,6 +136,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-30T05:50:26.658Z
-Stopped at: Completed 14-02-PLAN.md
+Last session: 2026-07-30T07:30:01.717Z
+Stopped at: Completed 14-06-PLAN.md
 Resume file: None
