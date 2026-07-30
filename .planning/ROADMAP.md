@@ -13,7 +13,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 ## Phases
 
 - [x] **Phase 12: SDK Contract & Scoped Discovery** - A privileged host can determine scoped discovery availability and create an immutable selection from a deterministic portable descriptor. (completed 2026-07-29)
-- [ ] **Phase 13: Portable Value Conversion** - A host can supply bounded portable arguments and receive bounded, loss-aware portable results without Android transport types.
+- [x] **Phase 13: Portable Value Conversion** - A host can supply bounded portable arguments and receive bounded, loss-aware portable results without Android transport types. (completed 2026-07-30)
 - [ ] **Phase 14: Exact Explicit Invocation** - A host can dispatch one explicitly selected function and receive a closed serializable outcome without autonomous behavior.
 
 ## Phase Details
@@ -61,7 +61,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   3. Unsupported, malformed, or over-budget request values are rejected before dispatch with a serializable diagnostic that identifies the relevant field path.
   4. A host receives a bounded serializable result tree whose nodes explicitly identify conversion loss or unsupported platform values.
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans complete
 **Wave 1**
 
 - [x] 13-01-PLAN.md — Define the portable canonical value, diagnostic, limit, and loss contract.
@@ -76,7 +76,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 13-04-PLAN.md — Decode platform results into bounded, sibling-preserving loss-aware portable values.
+- [x] 13-04-PLAN.md — Decode platform results into bounded, sibling-preserving loss-aware portable values.
 
 ### Phase 14: Exact Explicit Invocation
 
@@ -99,5 +99,5 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 12. SDK Contract & Scoped Discovery | v2.1 | 9/9 | Complete   | 2026-07-29 |
-| 13. Portable Value Conversion | v2.1 | 3/4 | In Progress|  |
+| 13. Portable Value Conversion | v2.1 | 4/4 | Complete   | 2026-07-30 |
 | 14. Exact Explicit Invocation | v2.1 | 0/TBD | Not started | - |

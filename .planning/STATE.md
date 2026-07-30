@@ -4,17 +4,17 @@ milestone: v2.1
 milestone_name: App Functions Agent SDK
 current_phase: 13
 current_phase_name: Portable Value Conversion
-status: executing
+status: verifying
 stopped_at: Completed 13-01-PLAN.md
-last_updated: "2026-07-30T02:41:42.797Z"
+last_updated: "2026-07-30T02:52:44.790Z"
 last_activity: 2026-07-30
 last_activity_desc: Phase 13 execution started
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 13
-  completed_plans: 12
-  percent: 33
+  completed_plans: 13
+  percent: 67
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 
 Phase: 13 (Portable Value Conversion) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-30 — Phase 13 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -69,6 +69,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13 P01 | 15min | 2 tasks | 8 files |
 | Phase 13 P02 | 15min | 2 tasks | 4 files |
 | Phase 13 P03 | 24min | 2 tasks | 4 files |
+| Phase 13 P04 | 5min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -101,6 +102,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 13]: Keep existing custom client fakes source-compatible through a closed Unavailable default preflight outcome. — Fakes need no Android transport or descriptor authority.
 - [Phase 13]: Preflight resolves only the issuing client's identity-bound selection witness and evicts selections with the 64-snapshot witness lifecycle. — Keeps exact raw metadata authority bounded and non-serializable.
 - [Phase 13]: Android conversion checks all explicit null nodes before constructing a builder, preserving omission while rejecting null transport values. — The alpha10 builder has no semantics-preserving nullable setter.
+- [Phase 13]: Decode AppSearch physical long/double storage only through the normalized response descriptor to preserve logical numeric kinds.
+- [Phase 13]: Keep conversion failures as one redacted ResultValue.Loss at the affected pointer; use rootLoss only for non-object roots.
 
 ### Pending Todos
 
@@ -121,6 +124,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-30T02:40:59.356Z
+Last session: 2026-07-30T02:51:16.664Z
 Stopped at: Completed 13-01-PLAN.md
 Resume file: None
