@@ -10,26 +10,113 @@ import androidx.appfunctions.metadata.AppFunctionMetadata
 import androidx.appfunctions.AppFunctionSearchSpec
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
+import io.github.ole.agentsdk.api.AppFunctionClient
+import io.github.ole.agentsdk.api.ArgumentPreflightResult
+import io.github.ole.agentsdk.api.ConversionDiagnostic
+import io.github.ole.agentsdk.api.ConversionLimits
 import io.github.ole.agentsdk.api.DiscoveryResult
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionIdentity
 import io.github.ole.agentsdk.api.FunctionScope
+import io.github.ole.agentsdk.api.InvocationCode
+import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PackageSnapshot
+import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.RejectedFunction
 import io.github.ole.agentsdk.api.RejectionCategory
+import io.github.ole.agentsdk.api.SelectedFunction
+import io.github.ole.agentsdk.api.SelectionResult
+import io.github.ole.agentsdk.api.ValueSchemaValidator
 import io.github.ole.agentsdk.api.isValidPackageName
+import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
+import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
 import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
-import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.IdentityHashMap
+import java.util.ArrayDeque
+
+/** Supported Android factory for the portable host-facing client. */
+object AppFunctionSdk {
+    @JvmStatic
+    fun create(context: Context): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext)
+
+    /**
+     * The issuing client retains identity-only discovery and selection witnesses. Public
+     * descriptors stay portable, while raw Android metadata never leaves this registry.
+     */
+    private class AndroidDiscoveryClient(
+        private val context: Context,
+    ) : AppFunctionClient {
+        private val discoveries = IdentityHashMap<PackageSnapshot, SnapshotWitness>()
+        private val selectedDescriptors = IdentityHashMap<SelectedFunction, FunctionDescriptor>()
+        private val discoveryOrder = ArrayDeque<PackageSnapshot>()
+
+        override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult {
+            val witness = discoveries[snapshot.snapshot] ?: return SelectionResult.ProvenanceUnavailable
+            if (!witness.metadata.containsKey(descriptor)) return SelectionResult.ProvenanceUnavailable
+            if (!descriptor.enabledAtDiscovery) return SelectionResult.Disabled
+            if (descriptor.scope != FunctionScope.GLOBAL) return SelectionResult.UnsupportedScope(descriptor.scope)
+            val selection = SelectedFunction(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint)
+            witness.selections += selection
+            selectedDescriptors[selection] = descriptor
+            return SelectionResult.Selected(selection)
+        }
+
+        override fun validateArguments(selection: SelectedFunction, arguments: PortableValue.Object): ArgumentPreflightResult {
+            val descriptor = selectedDescriptors[selection] ?: return ArgumentPreflightResult.Unavailable
+            val raw = rawMetadataFor(descriptor) ?: return ArgumentPreflightResult.Unavailable
+            val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)
+            if (portable !is ArgumentPreflightResult.Accepted) return portable
+            val diagnostic: ConversionDiagnostic? = AndroidArgumentEncoder.preflight(raw, arguments)
+            return diagnostic?.let(ArgumentPreflightResult::Rejected) ?: ArgumentPreflightResult.Accepted
+        }
+
+        override suspend fun invoke(selection: SelectedFunction, arguments: PortableValue.Object): InvocationOutcome {
+            val descriptor = selectedDescriptors[selection]
+                ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
+            if (rawMetadataFor(descriptor) == null) {
+                return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
+            }
+            return when (val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)) {
+                is ArgumentPreflightResult.Rejected -> InvocationOutcome.LocalRejection(InvocationCode.ARGUMENT_REJECTED, portable.diagnostic)
+                ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.invoke(context, selection, descriptor, arguments)
+                else -> InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable")
+            }
+        }
+
+        override suspend fun discover(packageName: String): DiscoveryResult = AndroidDiscoverySupport.discover(context, packageName).also(::record)
+
+        private fun rawMetadataFor(descriptor: FunctionDescriptor): AppFunctionMetadata? =
+            discoveries.values.firstNotNullOfOrNull { it.metadata[descriptor] }
+
+        private fun record(result: DiscoveryResult) {
+            val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return
+            if (discoveryOrder.size >= MAX_WITNESSES) {
+                discoveries.remove(discoveryOrder.removeFirst())?.selections?.forEach(selectedDescriptors::remove)
+            }
+            val rawMetadata = AndroidDiscoverySupport.takeRawMetadata(snapshot)
+            val descriptors = IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>()
+            snapshot.functions.forEach { descriptor -> rawMetadata[descriptor]?.let { descriptors[descriptor] = it } }
+            discoveries[snapshot] = SnapshotWitness(descriptors)
+            discoveryOrder.addLast(snapshot)
+        }
+
+        private class SnapshotWitness(
+            val metadata: IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>,
+            val selections: ArrayDeque<SelectedFunction> = ArrayDeque(),
+        )
+
+        private companion object { const val MAX_WITNESSES = 64 }
+    }
+}
 
 /**
- * Kotlin implementation detail used only by AppFunctionSdk's Java-private client. It performs
- * discovery but deliberately cannot issue a SelectionResult.Selected value.
+ * Android transport discovery support. The supported factory retains the raw metadata witnesses
+ * that this object transfers after a successful discovery.
  */
 internal object AndroidDiscoverySupport {
     private enum class PackageEvidence { ConfirmedPresent, ConfirmedAbsent, ConfirmedVisibilityRestricted, AmbiguousUnavailable }
