@@ -1,169 +1,108 @@
-# Feature Landscape: App Functions Agent SDK
+# Feature Landscape: v2.2 SDK Diagnostics & Explorer Adoption Seams
 
-**Domain:** Independent Kotlin/Android SDK for privileged Android 16+ AI-agent callers
-**Researched:** 2026-07-29
-**Confidence:** MEDIUM — recommendations are grounded in current official Android/AndroidX alpha10 references; the public App Functions caller surface remains pre-stable and must be installed-tested on the target AOSP image.
+**Domain:** Durable, privacy-controlled diagnostics for a UI-neutral Kotlin/Android App Functions caller SDK
+**Researched:** 2026-07-30
+**Confidence:** MEDIUM — Android privacy guidance is authoritative; the exact public diagnostic contract and Explorer seam are product decisions to validate with the existing SDK's ABI and persistence tests.
 
 ## Product Standard
 
-The SDK is a deterministic caller boundary, not an agent planner or an Explorer replacement. It lets a privileged agent app discover only the functions it is allowed to see in one explicitly supplied package, choose a returned function identity itself, construct a serializable request, and receive a serializable terminal result. The SDK must never infer a target, select a function, retry a call, or hide a platform failure behind `null`/an empty collection.
+v2.2 turns every explicit SDK invocation attempt into locally durable operational evidence that a privileged host can inspect after process death. The record is an allowlisted diagnostic envelope, not an unbounded transcript: it identifies the target package and function, attempt/completion time, terminal outcome category/code, and whether payloads were captured. It must be sufficient to explain what happened without retaining request or result values by default.
 
-AndroidX `AppFunctionMetadata` provides the material needed for a caller contract: package, function ID, enabled state, descriptions, parameters, response, schema/components, scope, and deprecation information. `ExecuteAppFunctionRequest` is explicitly addressed by target package and function identifier. Therefore the SDK should normalize those framework objects into its own immutable, serialization-safe models at the edge and retain no Android framework object in its public data model.
+The host owns diagnostic policy at construction and can replace it at runtime. A new policy affects future capture immediately and automatic cleanup thereafter; it does not retroactively manufacture payloads for older safe records. Count and age retention are enforcement limits, not a convenience UI feature: expired rows disappear automatically, and no public host operation clears history on demand.
 
-The useful v2.1 promise is deliberately narrow: package-scoped discovery, explicit invocation, portable diagnostic evidence, and a clean migration seam. It is not a general schema renderer, a natural-language tool planner, a scheduler, or a cross-app data store.
+The Explorer seam is a future adoption boundary, not a migration. The SDK remains independent of Explorer, Functions Todo, Compose, and provider-specific types. Documentation plus a stable adapter-facing contract should let Explorer later translate its UI models and history needs into the SDK without changing the SDK to accommodate Explorer internals.
 
 ## Table Stakes
 
-Features consumers reasonably require before they can trust a privileged agent-caller SDK.
-
 | Feature | Why Expected | Complexity | Observable acceptance behavior |
 |---|---|---:|---|
-| Package-scoped discovery | Agent policy must choose which provider package is in scope before inspecting functions. | Med | `discover(packageName)` returns only that package's visible functions in deterministic ID order; an invalid/hidden/unqueryable package does not masquerade as an empty successful catalog. |
-| Serializable metadata snapshot | Metadata must cross agent process/state boundaries without leaking AndroidX classes. | High | Every returned function has stable `packageName` + `functionId`, enabled/scope/deprecation state, human descriptions, and serializable parameter/response/schema summaries; it round-trips through the chosen serializer. |
-| Explicit immutable invocation request | Android's request already requires target package, identifier, and parameters; the SDK must preserve that explicitness. | High | `invoke(request)` dispatches exactly the request's package/function/values; no discovered "current selection" or inferred target is used. |
-| SDK-value ↔ platform-data conversion | `AppFunctionData` validates against metadata and is unsuitable as the SDK's portable public payload. | High | A supported serialized request converts to platform data using the selected metadata; unsupported/invalid shape produces a local structured conversion error before dispatch. A platform success/error converts back to a serializable result without exposing framework instances. |
-| Closed, structured outcome algebra | Callers need to branch safely on success, caller error, provider error, platform/system error, and uncertain cancellation. | Med | Invocation returns one terminal `Success` or `Failure` result; it does not throw platform exceptions for normal remote outcomes and never returns a `null`/ambiguous success. |
-| Cancellation semantics | Platform execution accepts cancellation, but cancellation does not imply provider rollback. | Med | Cancelling exposes `Cancelled`/`UnknownCompletion` according to what is known; no automatic replay occurs and history records the known terminal/uncertain state. |
-| Opt-in diagnostic history | Agents need reproducible evidence, but cross-app payloads may be sensitive. | High | History identity/outcome rows persist locally and can be queried newest-first in bounded pages. Full payload capture is off after fresh install and stays off until the caller explicitly enables it. |
-| Viewport query API | Diagnostics screens and agent tools need bounded, stable reads rather than unbounded list loads. | Low | `history(viewport)` accepts an opaque cursor or bounded offset/limit plus filters, returns `items`, `nextCursor`, and has no duplicate rows while rows are appended. |
-| Clear capability/authorization failures | Cross-package discovery/execution depend on platform support, permissions, visibility, enablement, and policy. | Med | Unsupported device/profile, missing execution/discovery permission, package visibility, disabled function, not found, and enterprise denial produce distinguishable machine-readable codes. |
-
-## Recommended Public API Ergonomics
-
-Use one compact, coroutine-first façade with `Result`-as-data for remote/platform operations. Keep normal programmer mistakes (blank package, invalid page size, duplicate map keys) as local validation failures in the same result model only at public trust boundaries; do not use exceptions as routine control flow.
-
-```kotlin
-interface AppFunctionsAgentClient {
-    suspend fun discover(packageName: String): DiscoveryResult
-    suspend fun invoke(request: AgentInvocationRequest): AgentInvocationResult
-    suspend fun history(query: InvocationHistoryQuery): InvocationHistoryPage
-    suspend fun setFullPayloadCapture(enabled: Boolean): PayloadCaptureState
-}
-
-@Serializable
-data class AgentFunctionMetadata(
-    val packageName: String,
-    val functionId: String,
-    val enabled: Boolean,
-    val scope: AgentFunctionScope,
-    val description: String?,
-    val parameters: List<AgentParameterMetadata>,
-    val response: AgentTypeMetadata?,
-    val deprecation: AgentDeprecation? = null,
-)
-
-@Serializable
-data class AgentInvocationRequest(
-    val packageName: String,
-    val functionId: String,
-    val arguments: AgentValue.Object,
-    val activityId: String? = null,
-)
-```
-
-`AgentValue` should be a sealed serializable value tree (absent is represented by an omitted object key, not a fake null): null, boolean, integer, decimal, string, byte string, list, and object. It must preserve the distinction between omitted and explicit null. The boundary converter is the sole owner of mapping that tree to/from `AppFunctionData` and checking it against the selected metadata. This avoids making client code compile against `AppFunctionData`, `Bundle`, `Parcelable`, or the moving platform request/response classes.
-
-Metadata should be snapshots, never live mutable references. Include a schema/metadata fingerprint in the discovery result and optionally in `AgentInvocationRequest`; on invocation, reject a supplied stale fingerprint as `METADATA_CHANGED` before dispatch rather than silently applying a changed contract. This is a differentiator, not a mandatory first cut if the platform cannot provide a stable complete fingerprint; it can be computed over the SDK-normalized snapshot.
-
-## Error Semantics
-
-The SDK should expose a stable, closed error code while retaining the raw platform error code only as an optional diagnostic integer. Do not promise provider error-message stability: it may contain user data or implementation detail. Full provider messages/extras belong only in opt-in full capture, subject to explicit caller policy.
-
-| SDK category/code | Maps from / condition | Caller behavior |
-|---|---|---|
-| `UNSUPPORTED_PLATFORM` | No supported App Functions manager/device/profile | Do not retry; surface a capability prerequisite. |
-| `DISCOVERY_DENIED` / `PACKAGE_NOT_VISIBLE` | Permission or package-query boundary prevents discovery | Repair authorization/visibility; do not treat as no functions. |
-| `FUNCTION_NOT_FOUND` | Platform function-not-found, or target absent from fresh scoped discovery | Rediscover and explicitly select again; never substitute a similar function. |
-| `FUNCTION_DISABLED` | Platform disabled state | Report disabled; do not retry automatically. |
-| `INVALID_REQUEST` | Local conversion failure or platform invalid argument | Correct the explicit request; return field/path diagnostics when safe. |
-| `PROVIDER_FAILURE` | App/provider-category AppFunctionException | Preserve category and optional safe message; no automatic retry. |
-| `PERMISSION_DENIED` / `POLICY_DISALLOWED` | Execute permission/enterprise policy denied | Repair caller authority or policy; never downgrade to discovery-only success. |
-| `RATE_LIMITED` | Platform limit-exceeded | Let the agent policy choose a delayed *new* explicit call; SDK does not retry. |
-| `CANCELLED` | Cancellation conclusively reported | Treat provider side effects as unknown unless result proves otherwise. |
-| `SYSTEM_FAILURE` / `UNKNOWN_FAILURE` | System or unmapped platform failure | Diagnose and allow caller-directed retry only as a new request. |
-| `METADATA_CHANGED` / `UNSUPPORTED_VALUE` | SDK pre-dispatch contract mismatch | Rediscover/rebuild request; no dispatch occurred. |
+| Persistent safe diagnostic envelope | An SDK host needs restart-safe evidence for every attempted call, including pre-dispatch rejection and uncertain completion. | High | An attempt is queryable after client/process recreation with stable ID, target package/function, timestamps, outcome code/category, dispatch state, and payload-capture state; request/result values are absent by default. |
+| Newest-first bounded viewport | A diagnostics UI/tool must not load the entire database and must have deterministic ordering. | Med | Query accepts a bounded page/viewport and returns records ordered `(completedAt DESC, recordId DESC)` (or equivalent documented tie-breaker); the first viewport is newest-first and never exceeds its declared bound. |
+| Package, function, outcome, and time filters | Operational investigation starts from “which provider/function failed and when?” | Med | A viewport can combine any filters; every returned row satisfies all supplied filters and its order/cursor semantics remain stable. |
+| Construction-time diagnostics configuration | Hosts need a secure, explicit default before the first invocation. | Low | `AppFunctionSdk.create(...)` accepts configuration; omitted configuration produces no serialized request/result payload capture and finite retention defaults. |
+| Runtime configuration update | A host may enable a short forensic window or tighten retention without rebuilding its client. | Med | A public update operation atomically publishes the new policy for later calls; a subsequent invocation reflects it and existing data is trimmed by the new limits. |
+| Opt-in full serialized payload capture | Payloads can make provider failures explainable, but cross-app values can contain sensitive data. | High | Fresh/default configuration captures no serialized request/result body. Enabling capture affects only future records; each full record says it was captured under the enabled policy. |
+| Automatic age and count expiry | Diagnostic data must not grow forever or survive longer than the host policy permits. | High | Retention enforcement removes rows older than the age threshold and removes oldest excess rows beyond the count limit during normal write/query/config-update paths; no manual-clear SDK API exists. |
+| Explorer adoption guide and adapter seam | Future migration should reuse the SDK rather than duplicate platform-caller behavior. | Med | Documentation shows a one-way Explorer adapter over public SDK contracts; the SDK compiles without Explorer/Todo/Compose dependencies and does not instantiate Explorer UI/history classes. |
 
 ## Differentiators
 
 | Feature | Value Proposition | Complexity | Notes |
 |---|---|---:|---|
-| Explicit-selection-only API | Prevents accidental agent autonomy: discovery returns candidates, but invocation requires caller-provided package/function IDs. | Low | Do not add `invokeBestMatch`, description matching, or a "default function." |
-| Loss-aware serializable value/result tree | Agent runtimes can persist/transport results while knowing whether a node was null, absent, unsupported, truncated, or conversion-failed. | High | Mark loss explicitly; never silently stringify an Android-only value. |
-| Boundary-local conversion diagnostics | Errors identify `arguments.foo[2]` and expected type before a privileged call is sent. | High | Valuable for LLM repair loops and deterministic tests. |
-| Opt-in full capture with durable setting | Enables forensic runs without making sensitive raw data a default database/log liability. | High | Default is disabled; toggling only affects subsequent entries; disabling must stop new full capture, not rewrite old evidence silently. |
-| Dual-level history | Always retain minimal operational evidence; retain serialized request/result/error body only for entries captured while opt-in is enabled. | High | Clearly expose `payloadCapture = NONE/FULL` per record. |
-| Viewport-first history | Works for UI and tool calls without unbounded database reads or race-prone mutable offsets. | Med | Prefer opaque seek cursor ordered by `(completedAt DESC, invocationId DESC)`. |
-| Explorer migration seam | Explorer can swap its platform gateway for the SDK later while the SDK remains UI/provider-neutral. | Med | Put the client and serialized contracts in an independent module; Explorer adapters live outside it. |
+| Safe envelope always, full bodies only by opt-in | Gives hosts useful evidence while following Android guidance to avoid sensitive logs. | High | Define an allowlist; do not serialize `toString()` outputs, throwables, platform extras, or arbitrary provider messages into default rows. |
+| Per-record capture provenance | A host can tell whether absent payloads were deliberately not captured rather than lost. | Low | Expose `payloadCapture = NONE/FULL` and policy version/effective-at information if the API has a configuration generation. |
+| Closed outcome taxonomy in history | Existing `InvocationCode` values make filtering stable across UI, tests, and future consumers. | Low | Preserve exact existing SDK outcome code/category; do not make consumers parse message text. |
+| Snapshot/viewport rather than unbounded `Flow<List<...>>` public API | Fits both headless hosts and a later Explorer page while putting memory and latency bounds in the contract. | Med | Prefer a stable seek cursor/token over public raw Room offset; document invalid/stale cursor behavior. |
+| One-way adapter boundary | Lets Explorer adopt incrementally and keeps its UI lifecycle/history presentation outside the SDK. | Med | The adapter translates SDK `HistoryViewport`/records into Explorer view models; no bidirectional callback or SDK dependency on Explorer types. |
 
 ## Anti-Features
 
 | Anti-Feature | Why Avoid | What to Do Instead |
 |---|---|---|
-| Natural-language discovery, function ranking, autonomous selection, or planning | Conflates a deterministic transport SDK with an agent policy/evaluation system and violates explicit selection. | Return package-scoped metadata and let the host agent choose. |
-| Explorer dependency, Compose UI, Todo DTOs, or provider-specific adapters | Prevents independent reuse and turns the future migration into a circular dependency. | Keep an Android SDK module with pure serializable models; add Explorer integration later as an adapter. |
-| General recursive schema renderer / arbitrary raw `AppFunctionData` escape hatch | Makes unsupported values appear supported and hides conversion semantics from the agent. | Provide an explicit `AgentValue` support matrix and return `UNSUPPORTED_VALUE` with a path. |
-| Automatic retry, batching, background scheduling, or hidden fallback targets | A repeated invocation can have side effects; a general SDK cannot know idempotency. | Return a single terminal/uncertain result; host policy creates a new explicit call if appropriate. |
-| Default full request/result persistence, production payload logging, cloud export/sync | Cross-app arguments, results, messages, and extras can be personal or credential material. | Store minimal metadata by default; enable full local capture deliberately and make retention/clear policy explicit. |
-| Platform objects in serialized public models | `AppFunctionData`, `Parcelable`, and AndroidX alpha classes do not form a durable agent wire contract. | Normalize at the Android adapter boundary. |
-| Mutating another app's enablement or provider administration | This is an invocation SDK, not a provider-control surface. | Read enabled state and return a structured disabled failure. |
-| Implicit activity-scoped execution | Activity scope requires a valid activity ID; guessing it causes function-not-found and unsafe behavior. | Require caller-supplied activity ID and return a clear unsupported/not-found result when unavailable. |
+| Payload capture enabled by default | Request/result bodies can contain user, provider, credential, or proprietary data. | Store an allowlisted envelope by default; require explicit host configuration for full serialized values. |
+| A public `clearHistory()` or destructive “clear all” control | It defeats durable diagnostic evidence and the stated automatic-retention contract. | Enforce finite count/age retention automatically; hosts shorten policy if they need future data to expire faster. |
+| Retroactive capture/redaction rewrite as a configuration side effect | It creates misleading historical provenance and cannot recover uncaptured data. | Make policy prospective; expire old rows through normal retention enforcement. |
+| Unbounded history/export/sync/cloud telemetry | It creates privacy, storage, and authorization scope beyond local diagnostics. | Keep data local, bounded, and queryable through viewports only. |
+| Explorer migration, Compose surfaces, or Explorer database replacement | v2.2 must establish the seam before committing a UI migration. | Ship an integration guide and a small adapter contract/sample; defer Explorer implementation. |
+| Explorer/Todo types in SDK public models | Couples a reusable caller SDK to current applications and risks circular dependencies. | Use SDK-owned serializable records, filters, and adapter interfaces. |
+| Automatic retry/replay prompted by history | A record does not establish operation idempotency; replay can duplicate side effects. | Preserve existing at-most-once behavior; a host may initiate a new explicit call. |
+| Filtering on serialized payload content | It encourages broad sensitive-data indexing and makes the privacy default ineffective. | Filter only allowlisted envelope metadata: package, function, outcome, and time. |
 
 ## Feature Dependencies
 
 ```text
-Platform capability + privileged permission + package visibility
-    └──> package-scoped discovery
-            └──> normalized serializable metadata snapshot
-                    └──> caller explicitly selects package + function
-                            └──> value-tree → AppFunctionData conversion
-                                    └──> one explicit platform invocation
-                                            ├──> serializable success/failure
-                                            └──> minimal history record
+Existing explicit selection + one-attempt InvocationOutcome
+    └──> SDK-owned diagnostic envelope and stable outcome mapping
+            └──> local persistence + deterministic newest-first key
+                    ├──> bounded filtered history viewport
+                    └──> automatic count/age retention
 
-Explicit full-capture enablement
-    └──> additional request/result/error bodies on future history records
+Construction configuration ──> initial capture/retention policy
+Runtime policy update ───────> prospective capture behavior + cleanup
+Explicit full-capture opt-in ─> serialized request/result fields on new rows only
 
-Minimal durable history + stable seek order
-    └──> viewport/cursor queries
+Public SDK history/config contracts ─> documented one-way Explorer adapter
 ```
 
 ## MVP Recommendation
 
 Prioritize:
 
-1. **Independent transport contracts and Android adapter** — serializable function metadata/value tree/request/result plus package-scoped discovery and explicit global-function invocation.
-2. **Structured error mapping and conversion tests** — every expected platform exception category maps to a stable SDK code; invalid values fail pre-dispatch with a path.
-3. **Minimal durable history with cursor viewport** — persisted identity, target, timing, outcome category/code, and capture mode; query newest-first using a bounded opaque cursor.
-4. **Opt-in full-capture controls** — disabled by default, explicit enable/disable, record-level capture indicator, and a clear/retention contract.
+1. **SDK-owned envelope, storage, and deterministic viewport contract** — record every terminal/local attempt with a stable outcome code and minimal metadata; prove persistence and combined filters.
+2. **Configuration and retention enforcement** — default-safe construction, runtime update, finite count/age cleanup, and no manual-clear surface.
+3. **Full-capture gate and privacy regression suite** — prove values are absent by default, appear only in post-enable entries, and stop appearing after disable.
+4. **Explorer seam documentation** — publish the adapter boundary and adoption steps without modifying Explorer production code.
 
-Defer: metadata observation/streaming, activity-scoped helper APIs, recursive/reference/Parcelable conversion, schema-driven UI/forms, request presets, batch execution, payload export, and Explorer migration. They are not needed to prove an agent can discover, explicitly choose, invoke, and diagnose a global function.
+Defer: Explorer migration, history UI redesign, cloud export, payload search, manual purge, payload encryption/key-management product work, telemetry upload, agent policy/retries, and installed privileged-host proof. They either broaden the milestone or require a separate host/application acceptance boundary.
 
 ## Acceptance Behaviors
 
 | Scenario | Required observable result |
 |---|---|
-| Scoped discovery of a visible provider | Returned serializable records all carry the requested package and distinct function IDs; deterministic ordering makes repeated calls comparable. |
-| Package cannot be queried / caller lacks authority | `DiscoveryResult.Failure` identifies visibility/permission/capability, not `Success(emptyList())`. |
-| Agent selects a discovered global function and sends valid serialized arguments | One platform call is dispatched and returns a serializable `Success` that matches the provider's observable mutation/query result. |
-| Request uses a function ID not in the supplied package | Returns `FUNCTION_NOT_FOUND`; SDK does not search other packages or choose a replacement. |
-| Request contains mismatched/unsupported value | Returns `INVALID_REQUEST` or `UNSUPPORTED_VALUE` with a stable argument path, and an invocation history entry makes clear no platform dispatch occurred (if local attempts are recorded). |
-| Provider returns typed invalid argument / denied / disabled / app error | SDK produces the matching stable category/code, preserves safe diagnostic context according to capture policy, and makes no retry. |
-| Caller cancels while invocation is in flight | SDK reports cancellation/unknown completion; it never asserts provider rollback and never replays later. |
-| Fresh SDK install | Full request/result/error capture is disabled; durable history contains only allowlisted minimal fields and production logs contain no payload body. |
-| Caller enables then disables full capture | Only invocations occurring while enabled store full serialized bodies; subsequent entries revert to minimal capture, while existing full entries remain discoverable/clearable according to retention policy. |
-| History viewport | A query with a valid cursor returns a bounded newest-first page and a cursor for the next page; filtering/order do not duplicate or skip rows under normal append-only use. |
-| Restart | Minimal history and capture setting persist locally; no invocation is replayed on startup. |
-| Future Explorer integration | Explorer can use the SDK through its public client/contracts without the SDK importing Explorer, Todo, or Compose classes. |
+| Fresh SDK construction without a diagnostics argument | Invocation history persists safe envelope rows but not serialized request/result values; any public default configuration reports payload capture disabled. |
+| Client constructed with full capture disabled then a successful invocation occurs | Row contains package, function, terminal outcome, timestamps/ordering identity, and capture mode `NONE`; request and result body fields are absent, not merely hidden by UI. |
+| Host enables capture at runtime | A later valid invocation produces a `FULL` record with serialized request/result values subject to defined serialization bounds; a prior `NONE` record remains without bodies. |
+| Host disables capture after a forensic window | Subsequent records revert to `NONE`; disabling never triggers an invocation or replay. |
+| Local rejection, provider failure, system failure, and uncertain-after-dispatch outcome | Each produces one diagnosable record with the matching stable existing `InvocationCode`; no normal outcome is converted to an unstructured exception or silently omitted. |
+| Query first viewport | It returns no more than the requested bounded size, newest first, using a documented deterministic tie-breaker for equal timestamps. |
+| Query filters | Package, function, outcome, start/end time filters can be composed; all rows match every supplied condition and unrelated rows are excluded. |
+| Query continuation | The follow-on viewport/cursor advances through the same filtered ordering without duplicate rows; invalid request bounds/cursors fail predictably and without mutating history. |
+| Count limit is reduced below stored rows | Automatic enforcement removes the oldest rows until the configured maximum is satisfied; no host calls a clear API. |
+| Age limit passes or is reduced | Automatically expired rows are no longer returned after the next defined enforcement point; clock boundary behavior is documented and testable. |
+| Restart/recreate | Retained envelopes and effective configuration remain available locally; expired rows remain absent and no historic call is reissued. |
+| Explorer adoption proof | Integration documentation identifies the public SDK types/methods an Explorer adapter uses, mapping selection, invocation result, and history viewport; a dependency check proves SDK code has no Explorer, Todo, or Compose imports. |
+| Existing SDK invocation semantics | Diagnostics does not alter explicit target selection, package scope, outcome algebra, or at-most-once/no-retry behavior. |
 
 ## Sources
 
-Official sources checked 2026-07-29 (MEDIUM confidence from the verified research seam; AndroidX App Functions is still alpha):
+Official Android guidance checked 2026-07-30 (MEDIUM confidence through the research seam):
 
-- [AndroidX `AppFunctionManager`](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager) — discovery, observation, enabled checks, execution, support floor, and permissions.
-- [AndroidX `AppFunctionMetadata`](https://developer.android.com/reference/androidx/appfunctions/metadata/AppFunctionMetadata) — package/function identity, enabled state, scope, parameters, response, schema/components, and deprecation metadata.
-- [AndroidX `ExecuteAppFunctionRequest`](https://developer.android.com/reference/androidx/appfunctions/ExecuteAppFunctionRequest) — explicit package/function/parameters request and platform conversion.
-- [AndroidX `AppFunctionData`](https://developer.android.com/reference/androidx/appfunctions/AppFunctionData) — metadata-validated typed data access and serialization boundary.
-- [AndroidX `AppFunctionException`](https://developer.android.com/reference/androidx/appfunctions/AppFunctionException) — request/app/system/unknown exception hierarchy and concrete typed failures.
-- [Platform `AppFunctionManager`](https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager) — API 36 cross-package permission, package visibility, metadata freshness, cancellation, and activity-scope behavior.
-- [Platform `AppFunctionException`](https://developer.android.com/reference/android/app/appfunctions/AppFunctionException) — stable platform error categories/codes including denied, disabled, invalid argument, function-not-found, cancellation, and enterprise policy.
-- [Android App Functions overview](https://developer.android.com/ai/appfunctions) — Android 16 availability and authorized agent/caller role.
+- [Log Info Disclosure — Android Developers](https://developer.android.com/privacy-and-security/risks/log-info-disclosure) — Android advises against logging sensitive data, recommends predictable/sanitized fields, and recommends app-managed internal storage for necessary detailed logs.
+- [Android privacy checklist](https://developer.android.com/privacy-and-security/about) — directs apps not to include sensitive data in Logcat messages or log files.
+- [Android security checklist](https://developer.android.com/privacy-and-security/security-tips) — recommends minimising access to sensitive/personal information and warns about on-device logs.
+- [AndroidX Room](https://developer.android.com/training/data-storage/room) — local persistence basis; v2.2 must define its own public ordering, filtering, and bounded viewport semantics rather than expose database implementation details.
+
+Repository evidence checked 2026-07-30:
+
+- `agent-sdk-api` already exposes a serializable closed `InvocationOutcome`/`InvocationCode` model and a UI-neutral `AppFunctionClient`.
+- `agent-sdk-android` already protects explicit selection witnesses and retains its no-retry invocation behavior; diagnostics should decorate this boundary rather than replace it.

@@ -1,265 +1,183 @@
-# Domain Pitfalls
+# Domain Pitfalls: v2.2 SDK Diagnostics & Explorer Adoption Seams
 
-**Domain:** Independent Kotlin/Android SDK for privileged Android 16+ App Functions agent callers
-**Researched:** 2026-07-29
-**Confidence:** MEDIUM
-
-The evidence is current official Android documentation, but the AndroidX App Functions dependency is still `1.0.0-alpha10`; its provider entry-point changed in this release. SDK architecture and all public transport types must therefore isolate the AndroidX/platform bridge and be revalidated on every alpha upgrade. Findings based on the official platform APIs are high-confidence; preview-specific behavior and product privilege provisioning remain medium-confidence until tested in the target AOSP image.
+**Domain:** Privacy-controlled local invocation diagnostics for a UI-neutral Kotlin/Android App Functions SDK
+**Researched:** 2026-07-30
+**Confidence:** MEDIUM — Android's logging and Room migration guidance is official; cursor and concurrent-retention behavior must be fixed by this SDK's public contract and proven in its tests.
 
 ## Critical Pitfalls
 
-### Pitfall 1: Full-content diagnostics become a cross-app sensitive-data archive
+### Pitfall 1: “Diagnostics” silently become a sensitive cross-app payload archive
 
-**What goes wrong:** An agent opts into capture once, and the SDK retains arbitrary function inputs, returned objects, identifiers, provider error messages, URIs, or credentials indefinitely. Even private-app storage may subsequently be exposed through backups, screenshots, bug reports, developer exports, or accidental log statements.
+**What goes wrong:** Default rows contain serialized requests/results, provider messages, `Throwable.toString()`, platform extras, or `PortableValue` text. A privileged host accumulates data from arbitrary providers even though it never explicitly enabled forensic capture.
 
-**Why it happens:** App Function payloads are controlled by unrelated provider schemas, so a privileged caller cannot safely assume their fields are non-sensitive. “The database is private” is not a retention policy, and using a raw serialized request/result as the display model makes later redaction impossible.
+**Why it happens:** A single history entity or UI model is reused for the safe summary and full detail; developers assume internal app storage makes arbitrary logging safe.
 
-**Consequences:** Confidentiality breach, noncompliant data retention, and a difficult cleanup migration once raw rows exist. Privileged deployment increases the blast radius; Android specifically advises against logging potentially sensitive data and recommends minimization.
+**Consequences:** Sensitive data leaks through database inspection, backups, screenshots, support exports, or logcat; a later privacy fix requires data migration/removal.
 
-**Prevention:**
+**Prevention:** Define the default envelope as a strict allowlist (record ID, package, function ID, timestamps/duration, dispatch state, outcome code/category, and capture mode). Default code paths must never serialize values or arbitrary messages. Gate bounded canonical request/result serialization behind explicit configuration, mark each record `NONE` or `FULL`, never use `toString()` as fallback, and keep diagnostic values out of logcat. Treat provider-supplied strings as untrusted plain text if full capture is shown later.
 
-- Make capture an explicit SDK configuration with a secure default of `OFF`; do not infer consent from an agent call or a debug build.
-- Separate the always-safe attempt envelope (timestamp, package, stable function ID, outcome category, duration, metadata fingerprint, byte counts) from the optional encrypted/full-content payload. Persist neither payload nor serialization failure text while capture is off.
-- Capture only canonical bounded serializations: per-field, per-collection, and total-byte caps; no `Parcelable`, file descriptor, arbitrary `Bundle` extras, stack trace, or `toString()` fallback. Record truncation/redaction flags rather than silently claiming completeness.
-- Treat provider strings and serialized content as untrusted display data: plain text only, length-limited, never executable/linkified, never sent to logcat. Disable backup/data transfer for diagnostic payloads unless a product owner deliberately approves it; provide a transactional clear-history/clear-captured-content action and a documented TTL/max-row retention policy.
-- Model enabling capture as prospective. Do not resurrect old payloads when re-enabled; disabling must immediately block new full capture and make existing-content deletion possible.
+**Detection:** A fresh-client test inserts a secret in request/result/provider text and finds it in a default database row, query projection, exception, or `Log` output.
 
-**Detection:** Database inspection finds unbounded raw TEXT/BLOB columns; `Log.*` includes request/result or throwable data; capture is enabled after process restoration without a caller action; backup rules omit the database; test fixtures can place secrets in a provider result and see them in history.
+**Phase placement:** Diagnostic model and persistence foundation; make this an exit-gate privacy test before adding full capture.
 
-**Phase to address:** **Phase 4 — Opt-in diagnostic persistence and privacy controls**, with redaction/retention adversarial tests as its exit gate.
+### Pitfall 2: Retention is declared but not enforced everywhere
 
-### Pitfall 2: Privilege and package visibility are conflated with discovery correctness
+**What goes wrong:** Count/age limits run only on insertion, only on query, or only after restart. Old rows remain indefinitely in a quiet app; runtime policy reductions do not trim existing data; envelope and optional payload rows are pruned separately.
 
-**What goes wrong:** The SDK returns an empty list for a target package and callers conclude the provider has no functions. Or an ordinary host tries to use a privileged SDK and receives denied execution, while the API surface makes this look like a provider error.
+**Why it happens:** Retention is treated as presentation filtering rather than lifecycle enforcement, and deletion logic is not transactional with writes/configuration updates.
 
-**Why it happens:** Cross-package search/execution requires `EXECUTE_APP_FUNCTIONS`; search is additionally limited to packages the caller may query through `PackageManager.canPackageQuery`. Android 11+ filters package information by default, and visibility is separate from App Functions permission. In AOSP, a privileged app still needs correctly placed, allowlisted restricted permissions.
+**Consequences:** The stated privacy/storage contract is false, database growth is unbounded, and summaries can point to missing or orphaned payload detail.
 
-**Consequences:** False “not found” diagnoses, product-specific hacks such as hardcoding providers, and accidental claims that the SDK works in an unprivileged APK.
+**Prevention:** Specify enforcement points—at minimum successful record persistence, configuration update, and history query—and make pruning transactional against a single record ID. Apply age and count together, using the exact documented total order for “oldest.” Delete dependent payload rows with the envelope (foreign key/cascade or explicit transaction). Test zero/small limits, boundary timestamps, reduced policy, idle/restart, and capture-mode mixtures. Do not expose `clearHistory()` or a public destructive purge as an escape hatch.
 
-**Prevention:**
+**Detection:** Seed over-limit/expired rows, execute each enforcement point, then assert no stale record or dependent payload remains and that a new process sees the same result.
 
-- Define the SDK preflight result as a first-class sealed type: `UnsupportedPlatform`, `PermissionMissing`, `PackageNotQueryable`, `ProviderNotFound`, `FunctionNotFound`, `Disabled`, and `Ready`; never collapse these into `emptyList`.
-- Require explicit target package input for discovery; perform and expose package-queryability diagnostics before search. The host/AOSP integration, not the SDK, owns the minimal `<queries>`/visibility and privileged-permission allowlist policy.
-- Keep test-only/sideload paths visibly unsupported for cross-package acceptance. Verify `checkSelfPermission`, `canPackageQuery`, target-package search, and explicit invocation on an installed API-36 product image.
-- Do not request `QUERY_ALL_PACKAGES` from the SDK by default. If a host genuinely needs device-wide inventory, make that host-level policy an explicit, justified integration choice.
+**Phase placement:** Retention/configuration phase, before public history query documentation is frozen.
 
-**Detection:** A known provider appears in shell tooling but not SDK results; all failures map to “empty”; fixture-specific manifest queries appear in SDK code; a build checks only manifest declarations rather than installed grants.
+### Pitfall 3: Cursor continuation duplicates, skips, or changes meaning under writes and filters
 
-**Phase to address:** **Phase 1 — SDK capability/preflight and package-scoped discovery contract**, then repeat the installed privilege check in **Phase 5 — integration verification**.
+**What goes wrong:** Rows sharing a timestamp reorder, a new invocation shifts an offset page, or page two uses filters different from page one. Results duplicate, skip entries, or leak rows outside the original package/function/outcome/time window.
 
-### Pitfall 3: Search metadata and function identity are treated as immutable
+**Why it happens:** Timestamp-only ordering and `LIMIT/OFFSET` are exposed as the canonical API; a cursor contains only a timestamp; filters are reapplied from mutable caller state instead of cursor/query state.
 
-**What goes wrong:** An agent selects a function from catalog data, the provider updates, disables it, or changes its schema, and the SDK executes stale parameters. The function can fail with invalid argument/not found, or invoke a same-ID function whose meaning changed.
+**Consequences:** Diagnostics cannot be trusted in UI or host tooling, and an investigator may make decisions from incomplete history.
 
-**Why it happens:** The platform documents that search state is not guaranteed current between search and execution. `AppFunctionMetadata` is static catalog information, while enabled/activity state changes independently; package updates are a classic time-of-check/time-of-use boundary.
+**Prevention:** Define a fully unique descending order such as `(completedAt, recordId) DESC`; use a bounded seek cursor containing the entire ordering key plus a normalized query/filter version or bind the cursor to the exact query. Reject mismatched/invalid cursors predictably. Put the same predicate and total ordering in every continuation query, index the common predicate/order, and document snapshot behavior when new rows arrive. The required product guarantee should be no duplicate/skip among retained rows for one immutable query traversal—not a false global snapshot promise across expiry or concurrent inserts.
 
-**Consequences:** Wrong target or wrong semantics, misleading retry behavior, and incorrect history attribution.
+**Detection:** Tests create equal-clock records, insert newer rows between pages, combine every filter, change a filter mid-continuation, and force retention during traversal.
 
-**Prevention:**
+**Phase placement:** Viewport-query phase; require DAO/integration tests rather than only unit-testing cursor encoding.
 
-- Use an explicit selection token containing exactly `(targetPackageName, functionIdentifier, scope/activity identity when supported, canonical metadata fingerprint, discoveredAt)`. Do not let SDK APIs accept only a loose display name or an agent-produced function ID.
-- Immediately before platform conversion/execution, re-fetch targeted metadata and enabled state; compare an execution-relevant fingerprint (package, ID, scope, argument/response schema, required/nullability, enum constraints, deprecation). On mismatch return `SelectionStale`, retain no armed request, and require caller re-selection.
-- Subscribe to App Function observations to invalidate cached catalog entries promptly, but still make the final check because observers are not a lock. Treat package replacement/removal as invalidation.
-- Bind history to both selected and revalidated fingerprints, never silently overwrite the selection record.
+### Pitfall 4: Runtime policy update races with invocation completion
 
-**Detection:** Tests update/reinstall/disable a fixture between discovery and execution and the SDK still dispatches; selection is modeled as label + method name; metadata cache has no TTL/invalidation; a changed schema produces an automatic retry.
+**What goes wrong:** `updateConfiguration()` returns but an immediately later invocation uses the old capture policy; an in-flight call half-captures a request under old policy and result under new; cleanup observes a partially written row.
 
-**Phase to address:** **Phase 1 — selection identity and catalog cache semantics**, enforced in **Phase 3 — explicit invocation**.
+**Why it happens:** Capture configuration lives in mutable fields without synchronization/snapshot semantics, and persistence is split across pre-dispatch and completion callbacks.
 
-### Pitfall 4: A “serializable” SDK leaks or corrupts platform transport semantics
+**Consequences:** Per-record provenance is false; privacy mode becomes nondeterministic and concurrency defects are intermittent.
 
-**What goes wrong:** SDK DTOs expose Android `Bundle`/`Parcelable`, accept arbitrary JSON, coerce numeric values, conflate absent/null/empty, or serialize recursive metadata without bounds. At runtime conversion throws, silently changes a request, or exceeds Binder limits.
+**Prevention:** Make configuration immutable and atomically replace a whole snapshot. At a documented point per attempt (normally before recording/dispatch), bind one configuration generation to that record; both request and result follow it. Persist the record and any optional body in one database transaction, then prune using the effective policy. Define whether policy changes affect in-flight attempts and test that rule with barriers/concurrent coroutines. Persist the effective configuration only if v2.2 promises restart continuity; otherwise clearly scope update lifetime.
 
-**Why it happens:** App Functions accepts constrained metadata-described values and AndroidX conversion validates types. Kotlin/JSON defaults are not equivalent to platform schema semantics. Binder's transaction buffer is currently 1 MB shared by concurrent transactions, and `TransactionTooLargeException` cannot determine whether the request reached the provider or the response failed.
+**Detection:** Deterministic race tests pause an invocation on either side of policy update and prove each row is wholly `NONE` or `FULL`, never mixed or missing.
 
-**Consequences:** Lossy calls, unpredictable provider behavior, memory/CPU denial of service from hostile metadata/content, and an outcome that must not be retried blindly.
+**Phase placement:** Configuration/capture phase, jointly tested with persistence and retention.
 
-**Prevention:**
+### Pitfall 5: Diagnostics accidentally change at-most-once invocation behavior
 
-- Publish SDK-owned, versioned serializable algebraic types for metadata, values, request, success, and failure. Keep `AppFunctionData`, `Bundle`, and all platform classes internal to one adapter module.
-- Validate against the revalidated schema before conversion: exact numeric range and finite floating values, enum membership, required vs omitted vs explicit null, object property names, depth/node/collection/string/byte limits, and cycle detection for metadata references.
-- Define a conservative v2 conversion matrix and return `UnsupportedSchema(path, reason)` rather than guessing. Preserve canonical value ordering and format so diagnostic hashing is stable.
-- Enforce a deliberately low serialized-size budget well below Binder capacity for both request and decoded response. Reject oversize locally before dispatch; classify a Binder-too-large failure as `OutcomeUnknown` unless a provider-independent proof says no call ran.
-- Never use `toString()` as a transport, persistence, or UI decoder. Conversion exceptions become structured SDK conversion failures with sanitized type/path diagnostics.
+**What goes wrong:** A failed record write triggers a retry, process restoration dispatches a “pending” call, or wrapping invocation in a transaction delays/catches cancellation and changes an existing terminal result.
 
-**Detection:** Platform objects cross a public SDK boundary; JSON round-trip changes `Long`/null/missing values; no recursion or payload budgets; a response is rendered via `toString`; large-payload test reports a safe retry.
+**Why it happens:** Persistence is wrongly coupled to dispatch success and history rows are treated as a work queue rather than evidence.
 
-**Phase to address:** **Phase 2 — serializable model and platform adapter**, with fuzz/property tests for limits, nullability, numeric boundaries, schema cycles, and size accounting.
+**Consequences:** Side effects can duplicate; the SDK violates its established explicit-selection/no-retry contract.
 
-### Pitfall 5: The SDK permits autonomous or ambiguous target selection
+**Prevention:** Record one attempt/result without creating any replay path. Keep dispatch ownership in the existing invocation bridge; diagnostics observe its closed outcome and must never substitute a target, revalidate differently, or retry. If local persistence fails, return the existing invocation outcome unchanged and expose storage failure through a bounded diagnostic-health signal only if needed—never replay. Test cancellation, timeout, provider failure, and process recreation for exactly one dispatch.
 
-**What goes wrong:** A convenience method takes an intent/keyword, searches all packages, chooses the “first” or “best” function, and invokes it. Alternatively, a caller passes a package/function string assembled by an LLM without a selection record.
+**Detection:** Count bridge dispatches while forcing database failures, cancellation, and recreation; count stays one per explicit host invocation.
 
-**Why it happens:** Discovery and execution are technically adjacent, so a generic agent SDK can accidentally reintroduce planner behavior through an overloaded `invoke` helper or cache fallback.
+**Phase placement:** Persistence integration phase; retain existing no-retry tests as non-regression coverage.
 
-**Consequences:** A privileged agent can perform consequential cross-app actions without a deterministic, attributable explicit selection. This violates the milestone boundary even if each platform invocation is authorized.
+### Pitfall 6: Room schema evolution loses evidence or retains data the policy says expired
 
-**Prevention:**
+**What goes wrong:** Introducing envelopes, payload tables, indices, or persisted configuration relies on destructive migration; upgrades crash or erase diagnostic history. A later privacy remediation cannot remove full bodies cleanly.
 
-- Make discovery, selection, request construction, and invocation distinct types/stages. `invoke` accepts only an unexpired `SelectedFunction` created from a package-scoped discovery result plus a caller-provided request; it never accepts natural language, a query spec, or a bare function ID.
-- Keep automatic refresh/reselection out of invocation. A stale selection returns a failure; it must not pick a replacement or retry a mutation.
-- Include exact package name and stable function ID in every SDK result/history row. Document that host apps own their own human/agent authorization policy; the SDK provides no ranking, intent matching, or confirmation bypass.
-- Test that empty, multiple, stale, disabled, and unsupported discoveries cannot reach dispatch.
+**Why it happens:** The database is viewed as an internal implementation detail and schemas/migrations are not tested from a released predecessor.
 
-**Detection:** APIs named `invokeBestMatch`, `execute(query)`, or `invoke(package, id, values)` with no selection token; package omitted from history; first-result selection; automatic retry after a stale/missing function error.
+**Consequences:** Upgrade data loss, install failures, old payload exposure, and unreliable Explorer adoption later.
 
-**Phase to address:** **Phase 1 — public API and safety contract**, with negative API tests maintained through **Phase 3**.
+**Prevention:** Export schemas and add `MigrationTestHelper` coverage for every predecessor-to-current path. Migrate safe envelope data deliberately; separate optional payload storage from envelope storage so it can be deleted without corrupting history. Do not use destructive fallback in production. Test an old database containing `NONE` and `FULL` records plus configuration, then validate migration, retention, viewport queries, and cascade deletion.
 
-### Pitfall 6: Cancellation, timeout, and retry are misreported as non-execution
+**Detection:** CI migration test opens the prior schema, inserts representative rows, migrates, validates schema/data, and runs retention/query assertions.
 
-**What goes wrong:** A coroutine is cancelled or Binder fails, and the SDK automatically retries a mutation or records “cancelled/no action.” The provider may already have completed a side effect; duplicate calls result.
+**Phase placement:** First persistence phase, before shipping an SDK database version.
 
-**Why it happens:** The platform passes cancellation into execution and the AndroidX provider coroutine is cancellable, but cancellation is cooperative and cannot roll back provider work. Binder transport likewise has partial-failure ambiguity. A remote side effect cannot be made atomic with the caller's local coroutine/history transaction.
+### Pitfall 7: Public diagnostics API leaks Android, Room, or mutable implementation details
 
-**Consequences:** Duplicate payment/message/create-like operations, false audit records, and misleading agent decisions.
+**What goes wrong:** Hosts receive Room entities, `Flow<List<...>>`, SQLite offsets, Android `Context`, or platform exceptions. A future storage change or Explorer adapter then depends on SDK internals.
 
-**Prevention:**
+**Why it happens:** Exposing the repository is faster than defining serializable, immutable diagnostics contracts.
 
-- Use an attempt state machine: `Created → Dispatching → TerminalSuccess | TerminalFailure | CancelRequested | OutcomeUnknown`. Persist/emit a unique local attempt ID before dispatch; no terminal callback may be processed twice.
-- Propagate caller cancellation to the platform signal and stop local work, but classify cancellation after dispatch as at least `OutcomeUnknown` unless a documented platform response proves it was rejected before execution.
-- Never auto-retry after timeout, cancellation, process death, `TransactionTooLargeException`, system error, or callback loss. Retry is a new explicit attempt requiring a new selected-function check and caller policy; the SDK should offer idempotency guidance, not invent tokens the provider does not support.
-- Make callback completion exactly-once; dispose observers/cancellation handles with lifecycle-safe structured concurrency. Do not replay dispatch from `SavedStateHandle`, database rows, or process restoration.
+**Consequences:** ABI instability, UI/threading coupling, inability to enforce bounded reads, and circular dependencies in the future Explorer adoption.
 
-**Detection:** A cancelled attempt becomes `Failed`/`NotExecuted`; retries occur from catch blocks; app relaunch replays a pending row; duplicate callbacks create two terminal records; tests only cancel before dispatch.
+**Prevention:** Publish SDK-owned immutable models (`DiagnosticRecord`, `HistoryQuery`, `HistoryViewport`, `DiagnosticsConfiguration`) and hide Room/Android behind internal modules. Validate public bounds and filters at the API boundary. Keep constructor/runtime-update APIs explicit and make a compatibility/ABI test cover their Java/Kotlin surface.
 
-**Phase to address:** **Phase 3 — invocation state machine and failure taxonomy**, with device tests that cancel before, during, and after a mutating fixture call.
+**Detection:** Public API/ABI scan finds `androidx.room`, `android.*`, Explorer, Todo, Compose, DAO, or database entity types in diagnostics signatures.
 
-### Pitfall 7: Error categories are flattened into one “SDK error”
+**Phase placement:** Public-contract phase, before Android storage wiring.
 
-**What goes wrong:** Consumers cannot distinguish missing privilege, visibility, function not found, disabled function, bad argument, provider rejection, enterprise policy, cancellation, and system failure. They either prompt the user incorrectly or retry unsafe cases.
+### Pitfall 8: The Explorer seam becomes an undocumented fork or reversed dependency
 
-**Why it happens:** The platform has explicit `AppFunctionException` codes/categories, and AndroidX has typed subclasses, but a simplistic `Result<T>` maps every throwable to a message.
+**What goes wrong:** Explorer copies SDK history code, SDK imports Explorer models/resources, or “adapter” means callbacks into Explorer UI and lifecycle state. Later migration requires a rewrite or creates a module cycle.
 
-**Consequences:** Security failures look like provider defects; invalid input is retried; cancelled/ambiguous calls are declared safe; diagnostics disclose arbitrary provider error text.
+**Why it happens:** The current Explorer has its own history database/UI, so an implementation-first migration appears easier than defining responsibility boundaries.
 
-**Prevention:**
+**Consequences:** v2.2 exceeds scope, reuse is lost, and the SDK is no longer an independent privileged-host library.
 
-- Provide a closed, serializable SDK failure taxonomy that preserves stable semantic categories and original platform code/class only as bounded diagnostics. Include at minimum `Unsupported`, `PermissionDenied`, `PackageNotQueryable`, `FunctionNotFound`, `Disabled`, `InvalidRequest`, `ProviderFailure`, `EnterpriseDisallowed`, `CancelledOrUnknownOutcome`, `SystemFailure`, `ConversionFailure`, and `UnsupportedSchema`.
-- Separate preflight/search failures from platform execution failures; classify unknown new alpha codes conservatively as non-retryable system/unknown outcome until reviewed.
-- Keep provider message/extras untrusted and redacted by default. State retry guidance per category: local conversion/invalid request can be corrected; selection/freshness requires rediscovery; permission/policy requires host/admin action; post-dispatch transport/cancellation requires explicit reconciliation, not retry.
+**Prevention:** Publish an adoption guide that names ownership: SDK owns discovery/invocation/diagnostics contract and local persistence; Explorer owns confirmation, screen state, formatting, navigation, and its eventual migration decision. Define a one-way adapter from public SDK result/history records to Explorer view models, located outside the SDK. Add a module-dependency test and a compile-only/example adapter if needed; do not change production Explorer behavior in this milestone.
 
-**Detection:** `catch (Throwable)` becomes `Unknown`; only `message` persists; denied versus disabled have identical UI/API output; unknown alpha exception gets automatically retried.
+**Detection:** `agent-sdk-*` imports Explorer/Todo/Compose packages, Explorer production source changes to use SDK in v2.2, or documentation lacks a concrete mapping for history queries/results/configuration.
 
-**Phase to address:** **Phase 3 — failure/result adapter**, validated jointly with cancellation and stale-selection tests.
-
-### Pitfall 8: History paging is nondeterministic, unbounded, or leaks payload through list queries
-
-**What goes wrong:** A viewport query repeats/skips rows as new calls arrive, latest history reads all rows into memory, two same-millisecond entries reorder, or the list endpoint accidentally returns full captured content.
-
-**Why it happens:** Ordering by timestamp alone is not a total order; offset paging shifts under concurrent inserts; a single entity/view is reused for both summary and detail; history is mistaken for a cache rather than durable diagnostic evidence.
-
-**Consequences:** Agents cannot reliably inspect recent activity, memory scales with retained data, and privacy defaults are bypassed through a convenient query API.
-
-**Prevention:**
-
-- Store a monotonic local attempt ID and use a total order such as `createdAt DESC, attemptId DESC`. Expose viewport/keyset APIs (`before`/`after` opaque cursor containing the full ordering tuple plus filter version), bounded page size, and explicit snapshot/next-cursor semantics; do not make offset paging the canonical SDK contract.
-- Return a summary projection only from viewport queries. Full payload, if capture is enabled at all, is a separately gated detail read by immutable attempt ID and must honor current privacy policy/retention.
-- Add indexes for the query predicate/order, max page-size validation, cancellation-aware DAO calls, and transactionally prune by the same total ordering. Verify queries during concurrent inserts, clock ties/skew, clear-history, and migration.
-
-**Detection:** `ORDER BY timestamp` alone; `LIMIT/OFFSET` is the only public API; no maximum size; summaries expose serialized request/result; history loading uses `SELECT *` into a list.
-
-**Phase to address:** **Phase 4 — Room history and viewport query API**.
-
-### Pitfall 9: Schema evolution, retention, and clear-history are handled destructively
-
-**What goes wrong:** First updates either crash on a missing migration or use `fallbackToDestructiveMigration`, deleting diagnostic evidence. A later privacy fix cannot remove raw content safely, and retention pruning leaves rows/detail payloads inconsistent.
-
-**Why it happens:** Room schema history and migrations are deferred until after initial persistence. The history table stores several data classes in one row, so a privacy policy change is assumed to be only a UI change.
-
-**Consequences:** Lost audit history, upgrade crashes, legacy sensitive data remains, and an Explorer migration later cannot trust SDK data.
-
-**Prevention:**
-
-- Export Room schemas into version control from the first SDK database version; supply migration-test fixtures for every released version. Installed/production configuration must not use destructive fallback.
-- Keep full-capture payload in a separable table keyed by attempt ID so a privacy-remediation migration can delete/drop it without corrupting the safe envelope. Make deletion/pruning transactional and test foreign-key/WAL behavior from the SDK's observable APIs.
-- State retention semantics precisely: disabling capture stops future content; clear-history removes envelope and payload; TTL/max-row pruning is deterministic and audited only by aggregate counts, never content.
-- Preserve migrations as SDK compatibility obligations. Bump a schema/policy version in cursors and reject incompatible cursors instead of silently returning shifted data.
-
-**Detection:** No exported schemas or migration tests; destructive fallback present; one giant raw history entity; upgrading an old DB leaves full capture readable when capture is off; cursor decoded across an ordering migration.
-
-**Phase to address:** **Phase 4 — database contract and retention**, with migration/privacy-remediation tests before public SDK release.
-
-### Pitfall 10: Alpha API changes leak across the SDK public surface
-
-**What goes wrong:** An AndroidX alpha upgrade forces every SDK client to recompile, changes serializable behavior, or causes an API-37 call to reach an Android-16/API-36 device. Existing alpha10 code examples are copied despite `AppFunctionServiceEntryPoint` and API surface changes.
-
-**Why it happens:** Preview library types and extension functions are exported in SDK method signatures, compile SDK is mistaken for runtime support, and upgrades occur as routine dependency bumps.
-
-**Consequences:** Binary/source incompatibility, device-specific crashes, and an SDK that cannot become the stable seam for Explorer migration.
-
-**Prevention:**
-
-- Put all AndroidX/platform interaction behind an `internal` bridge module; public SDK interfaces use only SDK-owned Kotlin serializable types and capability results. Pin exact alpha versions.
-- Maintain API-36 runtime guards and preflight manager availability. No API-37-only attribution/discovery behavior belongs in the required path without an optional guarded capability.
-- Treat each App Functions alpha bump as a breaking-change review: release notes/API diff, compile against pinned artifacts, conversion and installed API-36 smoke tests, then an intentional SDK version decision.
-- Keep a deterministic fake bridge for unit tests, but do not use it as installed-platform proof.
-
-**Detection:** `androidx.appfunctions.*` appears in public ABI; dynamic/latest versions; no release-note check; only API-37 emulator tests; `NoSuchMethodError`/null manager on API 36.
-
-**Phase to address:** **Phase 1 — module boundary/toolchain baseline**, with an upgrade gate in **Phase 5 — release verification**.
+**Phase placement:** Final seam/documentation phase after public contracts are stable.
 
 ## Moderate Pitfalls
 
-### Pitfall 1: Main-thread or unbounded decoding work blocks a privileged agent
+### Pitfall 1: Time semantics are underspecified
 
-**What goes wrong:** Large metadata/result decoding or Room history work runs on a main/callback executor and freezes the host; cancellation arrives too late.
+**What goes wrong:** “Age” uses local wall-clock inconsistently, clock shifts expire records early/late, or time filters use inclusive endpoints in one path and exclusive in another.
 
-**Prevention:** Use explicit dispatchers/executors, bounded parse work, cooperative cancellation checks, and never perform database or deep conversion work on the main thread. The AppFunction docs explicitly warn that annotated functions run on the main thread by default; the SDK should apply the same discipline at its receiving boundary.
+**Prevention:** Inject a clock, store a documented instant, define age comparator and start/end inclusivity, and use a record ID tie-breaker rather than time as a unique sequence. Test exact cutoffs, ties, and clock movement. Do not claim a globally causal ordering from timestamps.
 
-**Phase to address:** **Phase 2**, verified under **Phase 3** load/cancellation tests.
+**Phase placement:** Query/retention phase.
 
-### Pitfall 2: Provider-controlled metadata or messages are trusted as SDK instructions
+### Pitfall 2: Payload serialization failures expose content or block safe history
 
-**What goes wrong:** KDoc descriptions, labels, or errors are shown as actionable markup, injected into prompts, used to classify mutating risk, or logged verbatim.
+**What goes wrong:** An unsupported or oversize full payload throws after a call completes; the complete safe record disappears or the exception embeds raw values.
 
-**Prevention:** Handle all provider data as untrusted content. Plain-text render, cap lengths, preserve source provenance, and do not let metadata trigger automatic execution, navigation, network actions, or policy changes.
+**Prevention:** Preserve the safe envelope regardless; record an allowlisted `payloadCaptureFailure`/truncation reason without data, enforce byte/depth limits, and do not turn a diagnostic serialization failure into a new invocation outcome.
 
-**Phase to address:** **Phase 1** safety API and **Phase 2** conversion/UI-neutral renderer.
+**Phase placement:** Capture implementation phase.
 
-### Pitfall 3: Future Explorer migration reverses the dependency direction
+### Pitfall 3: Retention cleanup makes continuation cursors invalid without a contract
 
-**What goes wrong:** The SDK imports Explorer UI, Room entities, resource IDs, or Functions Todo fixtures so migration becomes a fork rather than adoption.
+**What goes wrong:** A next-page cursor points behind a deleted row and returns surprising results or duplicates.
 
-**Prevention:** Ship a pure SDK API/bridge/persistence boundary with no app module dependencies; make storage, clock, dispatchers, and diagnostic capture configuration injectable. Explorer later adapts its UI to the SDK rather than being a transitive dependency.
+**Prevention:** Version cursors and specify the response to deleted cursor anchors (seek strictly after tuple, return remaining rows, or reject as stale). Test expiry/count pruning between pages and document that finite retention prevents an indefinitely stable snapshot.
 
-**Phase to address:** **Phase 1 — module/API architecture**, enforced by dependency and ABI checks in **Phase 5**.
+**Phase placement:** Viewport/retention integration phase.
+
+### Pitfall 4: Missing observability for diagnostics subsystem failures
+
+**What goes wrong:** Hosts assume every attempt has a record even when storage is unavailable, corrupted, or migration fails.
+
+**Prevention:** Decide and document fail-open behavior (invocation semantics win), provide bounded non-payload health/status reporting, and test storage faults. Do not log raw invocation data as a fallback.
+
+**Phase placement:** Persistence reliability phase.
 
 ## Minor Pitfalls
 
-### Pitfall 1: Diagnostic timestamps imply a global execution order
+### Pitfall 1: Test defaults mask release defaults
 
-**What goes wrong:** Wall-clock time moves backward or ties, and consumers interpret it as causal provider ordering.
+**What goes wrong:** Test fixtures enable full capture or in-memory storage globally and a release regression re-enables them.
 
-**Prevention:** Use attempt ID for total local ordering, record wall-clock time for display only, and describe cross-package timing as observational.
+**Prevention:** Assert default configuration in production-style construction and in restart tests; make any full-capture test configuration local and explicit.
 
-**Phase to address:** **Phase 4**.
+### Pitfall 2: Filter vocabulary drifts from outcome taxonomy
 
-### Pitfall 2: Debug defaults become release defaults
+**What goes wrong:** UI/adapter filters use display labels while SDK uses different or newly added outcome codes.
 
-**What goes wrong:** Test fixtures enable full capture, verbose logs, or permissive visibility and the configuration survives publication.
-
-**Prevention:** Test opt-in defaults in release variants, make test configuration explicit, and add a release-build assertion that full capture and verbose payload logging are off.
-
-**Phase to address:** **Phase 4** and final **Phase 5** verification.
+**Prevention:** Filter on the existing closed SDK code/category; make display text an adapter concern and exhaustively test mapping.
 
 ## Phase-Specific Warnings
 
-| Roadmap phase | Likely pitfall | Mitigation |
+| Suggested phase topic | Likely pitfall | Mitigation |
 |---|---|---|
-| 1. SDK boundary, capability, package discovery | Permission/visibility conflated; bare or autonomous IDs; stale catalog identity; alpha types leak public API | Sealed preflight + `SelectedFunction` contract, package-scoped APIs, queryability diagnostics, internal platform bridge, API-36 installed proof |
-| 2. Serializable models and conversions | Lossy null/numeric/schema conversion; recursion or Binder-size attack; untrusted metadata | SDK-owned algebraic DTOs, closed support matrix, schema/value budgets, exact validation, conversion fuzz tests |
-| 3. Explicit invocation | TOCTOU execution, duplicate mutations after cancellation/retry, flattened failures | Revalidate fingerprint/state, single-flight attempt state machine, exact-once callback handling, typed non-retryable failure taxonomy |
-| 4. History and opt-in full capture | Sensitive data retained by default; offset paging races; destructive schema/privacy changes | Default-off capture, bounded canonical payloads, safe envelope/detail separation, keyset viewport cursors, retention/clear controls, tested Room migrations |
-| 5. AOSP/Explorer adoption seam and release verification | Privileged host works only in one product; alpha regression; fake tests presented as device proof | Generic host integration contract, dependency-direction/ABI test, release-note review, API-36 clean-image discovery/invocation/cancellation/persistence matrix |
+| Public diagnostics contracts and persistence foundation | Default payload leakage; public Room/Android leakage; migrations omitted; diagnostics alter invocation semantics | Allowlisted immutable SDK models; internal storage bridge; exported schemas/migration tests; exactly-one-dispatch regression tests |
+| Runtime configuration, capture, retention, and viewport | Policy races; partial full records; incorrect expiry; duplicate/skip/mismatched-filter pages; time ambiguity | Atomic immutable policy snapshots; transactional envelope/body/prune; unique seek cursor; exact time/filter rules; concurrency and clock-boundary tests |
+| Explorer adoption seam and release validation | SDK/Explorer dependency inversion; undocumented mapping; test configuration escapes | One-way documented adapter outside SDK; dependency/ABI scans; no production Explorer migration; release-default and persistence/migration test matrix |
 
 ## Sources
 
-- [AppFunctionManager API reference — queryability, metadata staleness, observation and execution](https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager) — MEDIUM (official API; preview/platform boundary)
-- [Overview of App Functions — caller permission and API 36 support](https://developer.android.com/ai/appfunctions) — MEDIUM (official preview documentation)
-- [AndroidX App Functions alpha10 release notes](https://developer.android.com/jetpack/androidx/releases/appfunctions) — MEDIUM (official current alpha release notes)
-- [AppFunction cancellation and typed error guidance](https://developer.android.com/reference/androidx/appfunctions/AppFunction) — MEDIUM (official current alpha API)
-- [Platform AppFunctionException error categories/codes](https://developer.android.com/reference/android/app/appfunctions/AppFunctionException) — HIGH (official API 36 platform contract)
-- [Android package visibility guidance](https://developer.android.com/training/package-visibility/declaring) — HIGH (official platform policy/guidance)
-- [TransactionTooLargeException — shared Binder buffer and partial-failure ambiguity](https://developer.android.com/reference/android/os/TransactionTooLargeException) — HIGH (official platform API)
-- [Room migration and migration testing guidance](https://developer.android.com/training/data-storage/room/migrating-db-versions) — HIGH (official Android guidance)
-- [Android log information disclosure guidance](https://developer.android.com/privacy-and-security/risks/log-info-disclosure) — HIGH (official Android security guidance)
+- [Android log information disclosure guidance](https://developer.android.com/privacy-and-security/risks/log-info-disclosure) — official guidance to avoid sensitive data in logs and use sanitized/predictable data; supports default-safe envelopes.
+- [Android privacy checklist](https://developer.android.com/privacy-and-security/about) — official guidance not to include sensitive data in log files.
+- [Migrate your Room database](https://developer.android.com/training/data-storage/room/migrating-db-versions) — official Room schema export and migration-test guidance, including `MigrationTestHelper`.
+- [MigrationTestHelper API](https://developer.android.com/reference/androidx/room/testing/MigrationTestHelper) — validates schema changes and data preservation across database versions.
+- Repository evidence: existing `agent-sdk-api` owns serializable `InvocationOutcome`/`InvocationCode`, while `agent-sdk-android` owns explicit selection witnesses and no-retry dispatch. v2.2 diagnostics must decorate, not replace, this boundary.
