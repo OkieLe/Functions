@@ -1,8 +1,8 @@
 ---
 phase: 14
 slug: exact-explicit-invocation
-status: complete
-nyquist_compliant: true
+status: gap_closure_planned
+nyquist_compliant: false
 wave_0_complete: true
 created: 2026-07-30
 ---
@@ -29,6 +29,7 @@ No framework or dependency installation is required. New tests are created by th
 - After Wave 1, run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest`.
 - After Wave 2, run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest`.
 - After the D-11 closure plan and before `$gsd-verify-work`, run the full phase gate including `:agent-sdk-android:bundleReleaseAar`.
+- After Plan 14-07, run its focused bridge/discovery suite; after Plan 14-08, run the full phase gate and re-run Phase 14 verification.
 - Do not advance a task whose command is red; retain the failing output in its summary and correct the implementation before the next task.
 
 ## Per-Task Verification Map
@@ -45,6 +46,10 @@ No framework or dependency installation is required. New tests are created by th
 | 14-06-01 | 14-06 Task 1 | 3 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-24, T-14-25, T-14-26 | Kotlin `AppFunctionSdk.create(Context)` retains the issuing-client identity witness, original-target recheck, one direct dispatch, cancelled-wait delivery suppression, closed/redacted outcomes, and loss-aware success behavior after Java factory deletion. | API + Robolectric behavior regression | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests '*AndroidDiscoveryClientTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | Kotlin factory and invocation behavior suites | passed |
 | 14-06-02 | 14-06 Task 2 | 3 | SDKI-01, SDKI-03, SDKI-04 | T-14-24, T-14-26, T-14-27 | Public client/outcome types stay portable and the normally built AAR is inspected read-only; strict private-nestmate and exact-package adversary requirements are retired under D-11. | JVM API + release-AAR regression | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*ApiBoundaryTest' --tests '*AndroidSdkAbiTest' --tests '*AndroidDiscoveryClientTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | Adapted API/AAR suites; retired `PackageSpoofAdversaryTest.kt` | passed |
 | 14-06-03 | 14-06 Task 3 | 3 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-24 through T-14-27 | Phase validation and roadmap state reflect D-11 without claiming strict ABI or package-spoof resistance as an acceptance criterion. | full phase verification + docs consistency | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest && git diff --check` | Validation and roadmap reconciliation | passed |
+| 14-07-01 | 14-07 Task 1 | 4 | SDKI-01, SDKI-04 | T-14-28 through T-14-30 | Internal callback fixture proves exact one-target bridge execution and portable terminal delivery. | Robolectric integration | `./gradlew :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest'` | TestInvocationPlatform.kt; AndroidInvocationBridgeTest.kt | pending |
+| 14-07-02 | 14-07 Task 2 | 4 | SDKI-02 | T-14-28, T-14-29 | Unsafe evidence and arguments produce their closed result with zero executions. | Robolectric integration | `./gradlew :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest' --tests '*AndroidDiscoveryClientTest'` | AndroidInvocationBridgeTest.kt | pending |
+| 14-08-01 | 14-08 Task 1 | 5 | SDKI-01, SDKI-03, SDKI-04 | T-14-31 through T-14-34 | Cancellation, races, logging, and watchdog have one terminal effect. | Robolectric/coroutine integration | `./gradlew :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationNoRetryTest'` | AndroidInvocationNoRetryTest.kt | pending |
+| 14-08-02 | 14-08 Task 2 | 5 | SDKI-01, SDKI-03, SDKI-04 | T-14-31 through T-14-34 | Only an explicit later call produces the second request; records are reconciled. | Full regression + docs | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest' --tests '*AndroidDiscoveryClientTest' && git diff --check` | no-retry suite; validation; roadmap | pending |
 
 ## Wave 0 Requirements
 
@@ -64,9 +69,10 @@ No manual-only check is required to establish the Phase 14 contract. The fixed w
 - [x] The 30-second watchdog is covered by deterministic virtual-time evidence at 29,999 and exactly 30,000 milliseconds after the dispatch boundary.
 - [x] Sampling continuity has a focused command after every task and a full command after every wave.
 - [x] Commands use no watch-mode flags and require no new package installation.
-- [x] All behavior tests and the D-11-aligned portable/read-only-AAR tests exist and pass.
-- [x] Full release-AAR gate is green.
+- [ ] Plans 14-07 and 14-08 must add callback-driven exact-dispatch, zero-dispatch, cancellation, race, and watchdog evidence.
+- [ ] All behavior tests and the D-11-aligned portable/read-only-AAR tests pass after gap closure.
+- [ ] Full release-AAR gate is green after gap closure.
 - [x] Prior Wave 3 and Wave 5 strict private-ABI/package-spoof rows are superseded by D-11 and cannot be used as current acceptance criteria.
 - [x] Task 14-06 proves Kotlin factory continuity, preserved client-witness behavior, portable API independence, and no AAR rewrite/post-processing.
 
-**Approval:** approved 2026-07-30
+**Approval:** conditional — behavior gap closure planned 2026-07-30; re-run Phase 14 verification after Plans 14-07 and 14-08.
