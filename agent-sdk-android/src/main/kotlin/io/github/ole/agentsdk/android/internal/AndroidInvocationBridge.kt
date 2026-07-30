@@ -1,3 +1,155 @@
 package io.github.ole.agentsdk.android.internal
 
-// No Kotlin invocation bridge or coordinator ships in the release AAR.
+import android.app.appfunctions.AppFunctionManager
+import android.app.appfunctions.ExecuteAppFunctionResponse
+import android.content.Context
+import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
+import android.os.OutcomeReceiver
+import android.util.Log
+import androidx.appfunctions.ExecuteAppFunctionRequest
+import androidx.appfunctions.metadata.AppFunctionMetadata
+import io.github.ole.agentsdk.api.FunctionDescriptor
+import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.InvocationCode
+import io.github.ole.agentsdk.api.MetadataNode
+import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.ResultEnvelope
+import io.github.ole.agentsdk.api.SelectedFunction
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
+
+/** The sole production direct platform execution route. */
+internal object AndroidInvocationBridge {
+    private const val TERMINAL_TIMEOUT_MILLIS = 30_000L
+    private const val TAG = "AgentSdkInvocation"
+    suspend fun invoke(
+        context: Context,
+        selection: SelectedFunction,
+        rawMetadata: AppFunctionMetadata,
+        descriptor: FunctionDescriptor,
+        arguments: PortableValue.Object,
+    ): InvocationOutcome {
+        val encoded = when (val result = AndroidArgumentEncoder.encode(rawMetadata, arguments)) {
+            is AndroidArgumentEncoder.Result.Encoded -> result.data
+            is AndroidArgumentEncoder.Result.Rejected -> return InvocationOutcome.LocalRejection(
+                code = io.github.ole.agentsdk.api.InvocationCode.ARGUMENT_REJECTED,
+                diagnostic = result.diagnostic,
+            )
+        }
+        val request = ExecuteAppFunctionRequest(
+            selection.packageName,
+            selection.functionId,
+            encoded,
+        ).toPlatformExecuteAppFunctionRequest()
+        val manager = context.getSystemService(AppFunctionManager::class.java)
+            ?: return InvocationOutcome.AvailabilityOrPolicy(InvocationCode.UNSUPPORTED_PLATFORM)
+
+        return suspendCancellableCoroutine { continuation ->
+            val completed = AtomicBoolean(false)
+            val callbackReturned = AtomicBoolean(false)
+            // This signal intentionally has no host-wait cancellation listener.
+            val signal = CancellationSignal()
+            val startedAtMillis = android.os.SystemClock.elapsedRealtime()
+            val handler = Handler(Looper.getMainLooper())
+            var watchdog: Runnable? = null
+            fun finish(outcome: () -> InvocationOutcome) {
+                if (!completed.compareAndSet(false, true)) return
+                val terminal = try {
+                    outcome()
+                } catch (_: Throwable) {
+                    postDispatchException()
+                }
+                watchdog?.let(handler::removeCallbacks)
+                if (continuation.isActive) continuation.resume(terminal)
+                else logCancelledWait(
+                    category = terminal::class.simpleName ?: "terminal",
+                    code = terminal.code,
+                    packageName = selection.packageName,
+                    functionId = selection.functionId,
+                    elapsedMillis = android.os.SystemClock.elapsedRealtime() - startedAtMillis,
+                )
+            }
+            try {
+                manager.executeAppFunction(
+                    request,
+                    Runnable::run,
+                    signal,
+                    object : OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException> {
+                        override fun onResult(result: ExecuteAppFunctionResponse) = finish {
+                            try {
+                                decodeSuccess(result, descriptor)
+                            } catch (_: Throwable) {
+                                responseDecodeFailure()
+                            }
+                        }
+
+                        override fun onError(error: android.app.appfunctions.AppFunctionException) = finish {
+                            providerFailureForCode(error.errorCode)
+                        }
+                    },
+                )
+                callbackReturned.set(true)
+                watchdog = Runnable { finish(::terminalTimeout) }
+                handler.postDelayed(watchdog!!, TERMINAL_TIMEOUT_MILLIS)
+            } catch (_: Throwable) {
+                if (!callbackReturned.get()) finish { InvocationOutcome.SystemFailure() }
+            }
+        }
+    }
+
+    /** Closed platform-error catalog: it deliberately never accepts a provider message or extras. */
+    internal fun providerFailureForCode(platformCode: Int): InvocationOutcome.ProviderFailure = when (platformCode) {
+        android.app.appfunctions.AppFunctionException.ERROR_DENIED -> InvocationOutcome.ProviderFailure(
+            InvocationCode.PROVIDER_PERMISSION_REQUIRED,
+            "The provider requires permission to complete the invocation",
+        )
+        android.app.appfunctions.AppFunctionException.ERROR_DISABLED,
+        android.app.appfunctions.AppFunctionException.ERROR_FUNCTION_NOT_FOUND -> InvocationOutcome.ProviderFailure(
+            InvocationCode.PROVIDER_NOT_SUPPORTED,
+            "The provider does not support the selected invocation",
+        )
+        android.app.appfunctions.AppFunctionException.ERROR_SYSTEM_ERROR,
+        android.app.appfunctions.AppFunctionException.ERROR_APP_UNKNOWN_ERROR -> InvocationOutcome.ProviderFailure(
+            InvocationCode.PROVIDER_ERROR_UNKNOWN,
+            "The provider could not complete the invocation",
+        )
+        else -> InvocationOutcome.ProviderFailure(
+            InvocationCode.PROVIDER_UNKNOWN,
+            "The provider returned an unrecognized terminal error",
+        )
+    }
+
+    internal fun terminalTimeout(): InvocationOutcome.UncertainAfterDispatch =
+        InvocationOutcome.UncertainAfterDispatch(InvocationCode.TERMINAL_TIMEOUT)
+
+    internal fun postDispatchException(): InvocationOutcome.UncertainAfterDispatch =
+        InvocationOutcome.UncertainAfterDispatch(InvocationCode.POST_DISPATCH_EXCEPTION)
+
+    internal fun responseDecodeFailure(): InvocationOutcome.UncertainAfterDispatch =
+        InvocationOutcome.UncertainAfterDispatch(InvocationCode.RESPONSE_DECODE_FAILURE)
+
+    /** This accepts closed metadata only; never pass an outcome, request, response, or throwable. */
+    private fun logCancelledWait(
+        category: String,
+        code: InvocationCode,
+        packageName: String,
+        functionId: String,
+        elapsedMillis: Long,
+    ) {
+        Log.d(TAG, "cancelled_wait category=$category code=$code package=$packageName function=$functionId elapsed_ms=$elapsedMillis")
+    }
+
+    /** Kept internal so tests prove Phase 13 loss preservation without exporting transport. */
+    internal fun decodeSuccess(
+        result: ExecuteAppFunctionResponse,
+        descriptor: FunctionDescriptor,
+    ): InvocationOutcome.Success {
+        val response = descriptor.metadata.response?.node ?: MetadataNode.Unsupported("response", "not-advertised")
+        val value = result.resultDocument.getProperty(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE)
+        val document = value as? android.app.appsearch.GenericDocument ?: result.resultDocument
+        return InvocationOutcome.Success(AndroidResultDecoder.decode(document, response))
+    }
+}

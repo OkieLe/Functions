@@ -1,13 +1,96 @@
 package io.github.ole.agentsdk.android
 
-import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.InvocationCode
+import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.CallableContract
+import io.github.ole.agentsdk.api.CallableMetadata
+import io.github.ole.agentsdk.api.FunctionDescriptor
+import io.github.ole.agentsdk.api.FunctionScope
+import io.github.ole.agentsdk.api.MetadataNode
+import io.github.ole.agentsdk.api.ResponseNode
+import io.github.ole.agentsdk.api.ResultValue
+import io.github.ole.agentsdk.api.ScalarKind
+import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
+import android.app.appfunctions.ExecuteAppFunctionResponse
+import android.app.appsearch.GenericDocument
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-/** The direct callback bridge is private; only closed portable outcomes are test-visible. */
+/**
+ * Tracer contract: the production client exposes one portable invocation operation and returns
+ * a portable success envelope. Platform callback wiring is exercised by the implementation's
+ * focused regression suite as the bridge becomes available.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class AndroidInvocationBridgeTest {
-    @Test fun providerFailureHasClosedPortableCode() {
-        assertEquals(InvocationCode.PROVIDER_UNKNOWN, InvocationOutcome.ProviderFailure(InvocationCode.PROVIDER_UNKNOWN, "The provider could not complete the invocation").code)
+
+    @Test fun terminalProviderErrorsUseClosedCatalogInsteadOfPlatformText() {
+        val outcome = AndroidInvocationBridge.providerFailureForCode(
+            android.app.appfunctions.AppFunctionException.ERROR_DENIED,
+        )
+
+        assertEquals(InvocationCode.PROVIDER_PERMISSION_REQUIRED, outcome.code)
+        assertEquals("The provider requires permission to complete the invocation", outcome.message)
+        assertTrue(!outcome.message.contains("provider-secret"))
     }
+
+    @Test fun terminalTimeoutUsesDedicatedUncertainCode() {
+        assertEquals(
+            InvocationCode.TERMINAL_TIMEOUT,
+            AndroidInvocationBridge.terminalTimeout().code,
+        )
+    }
+    @Test fun successfulCallbackKeepsPhase13LossInsidePortableSuccess() {
+        val result = ExecuteAppFunctionResponse(
+            GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema")
+                .setPropertyString(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE, "not-an-object")
+                .build(),
+        )
+
+        val outcome = AndroidInvocationBridge.decodeSuccess(result, descriptor())
+
+        assertEquals(
+            ResultValue.Loss::class,
+            outcome.result.payload.fields.getValue(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE)::class,
+        )
+    }
+
+    @Test
+    fun portableFakeReceivesClosedDefaultInvocationOutcome() = runTest {
+        val client = object : io.github.ole.agentsdk.api.AppFunctionClient {
+            override suspend fun discover(packageName: String) = io.github.ole.agentsdk.api.DiscoveryResult.PackageUnavailable("Unavailable")
+            override fun select(snapshot: io.github.ole.agentsdk.api.DiscoveryResult.Success, descriptor: io.github.ole.agentsdk.api.FunctionDescriptor) = io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
+        }
+        val outcome = client.invoke(
+            selection = selection(),
+            arguments = PortableValue.Object(emptyMap()),
+        )
+
+        assertTrue(outcome is InvocationOutcome.SystemFailure)
+        assertEquals(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, (outcome as InvocationOutcome.SystemFailure).code)
+    }
+
+    private fun selection() = io.github.ole.agentsdk.api.SelectedFunction(
+        packageName = "com.example.target",
+        functionId = "create",
+        scope = io.github.ole.agentsdk.api.FunctionScope.GLOBAL,
+        fingerprint = "a".repeat(64),
+    )
+
+    private fun descriptor(): FunctionDescriptor = FunctionDescriptor.fromContract(
+        CallableContract(
+            packageName = "com.example.target",
+            functionId = "create",
+            scope = FunctionScope.GLOBAL,
+            enabledAtDiscovery = true,
+            metadata = CallableMetadata(response = ResponseNode(MetadataNode.Object(mapOf("name" to MetadataNode.Scalar(ScalarKind.STRING)), emptySet()))),
+        ),
+    )
 }
