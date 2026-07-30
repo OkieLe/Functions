@@ -5,15 +5,15 @@ milestone_name: App Functions Agent SDK
 current_phase: 14
 current_phase_name: Exact Explicit Invocation
 status: planning
-stopped_at: Phase 14 context gathered
-last_updated: "2026-07-30T03:52:14.716Z"
+stopped_at: Completed 14-01-PLAN.md
+last_updated: "2026-07-30T05:36:07.436Z"
 last_activity: 2026-07-30
 last_activity_desc: Phase 13 complete, transitioned to Phase 14
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 13
-  completed_plans: 13
+  total_plans: 16
+  completed_plans: 14
 ---
 
 # Project State
@@ -32,7 +32,7 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-07-30 — Phase 13 complete, transitioned to Phase 14
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█████████░] 88%
 
 ## Performance Metrics
 
@@ -69,6 +69,11 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13 P02 | 15min | 2 tasks | 4 files |
 | Phase 13 P03 | 24min | 2 tasks | 4 files |
 | Phase 13 P04 | 5min | 2 tasks | 4 files |
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 14-exact-explicit-invocation P01 | 30min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -103,6 +108,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 13]: Android conversion checks all explicit null nodes before constructing a builder, preserving omission while rejecting null transport values. — The alpha10 builder has no semantics-preserving nullable setter.
 - [Phase 13]: Decode AppSearch physical long/double storage only through the normalized response descriptor to preserve logical numeric kinds.
 - [Phase 13]: Keep conversion failures as one redacted ResultValue.Loss at the affected pointer; use rootLoss only for non-object roots.
+- [Phase ?]: Factory invocation requires an identity-map selection witness and retained raw metadata before one direct callback dispatch.
+- [Phase ?]: The SDK-owned platform CancellationSignal remains independent of host-wait cancellation after dispatch.
 
 ### Pending Todos
 
@@ -123,6 +130,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-30T03:52:14.710Z
-Stopped at: Phase 14 context gathered
-Resume file: .planning/phases/14-exact-explicit-invocation/14-CONTEXT.md
+Last session: 2026-07-30T05:36:07.431Z
+Stopped at: Completed 14-01-PLAN.md
+Resume file: None
