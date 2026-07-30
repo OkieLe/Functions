@@ -61,14 +61,14 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   3. Unsupported, malformed, or over-budget request values are rejected before dispatch with a serializable diagnostic that identifies the relevant field path.
   4. A host receives a bounded serializable result tree whose nodes explicitly identify conversion loss or unsupported platform values.
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 **Wave 1**
 
 - [x] 13-01-PLAN.md — Define the portable canonical value, diagnostic, limit, and loss contract.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 13-02-PLAN.md — Validate all arguments against normalized selected-function schema before conversion.
+- [x] 13-02-PLAN.md — Validate all arguments against normalized selected-function schema before conversion.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -99,5 +99,5 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 12. SDK Contract & Scoped Discovery | v2.1 | 9/9 | Complete   | 2026-07-29 |
-| 13. Portable Value Conversion | v2.1 | 1/4 | In Progress|  |
+| 13. Portable Value Conversion | v2.1 | 2/4 | In Progress|  |
 | 14. Exact Explicit Invocation | v2.1 | 0/TBD | Not started | - |
