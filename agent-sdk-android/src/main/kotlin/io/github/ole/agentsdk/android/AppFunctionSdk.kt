@@ -42,7 +42,14 @@ import kotlin.coroutines.resumeWithException
 /** Supported Android factory for the portable host-facing client. */
 object AppFunctionSdk {
     @JvmStatic
-    fun create(context: Context): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext)
+    fun create(context: Context): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext, ProductionAndroidInvocationDependencies)
+
+    /** Internal test factory: it is not part of the host-facing Android SDK contract. */
+    internal fun create(
+        context: Context,
+        dependencies: AndroidInvocationDependencies,
+        testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
+    ): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery)
 
     /**
      * The issuing client retains identity-only discovery and selection witnesses. Public
@@ -50,6 +57,8 @@ object AppFunctionSdk {
      */
     private class AndroidDiscoveryClient(
         private val context: Context,
+        private val invocationDependencies: AndroidInvocationDependencies,
+        private val testDiscovery: (suspend (String) -> AndroidInvocationTestDiscovery)? = null,
     ) : AppFunctionClient {
         private val discoveries = IdentityHashMap<PackageSnapshot, SnapshotWitness>()
         private val selectedDescriptors = IdentityHashMap<SelectedFunction, FunctionDescriptor>()
@@ -83,22 +92,26 @@ object AppFunctionSdk {
             }
             return when (val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)) {
                 is ArgumentPreflightResult.Rejected -> InvocationOutcome.LocalRejection(InvocationCode.ARGUMENT_REJECTED, portable.diagnostic)
-                ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.invoke(context, selection, descriptor, arguments)
+                ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.invoke(context, selection, descriptor, arguments, invocationDependencies)
                 else -> InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable")
             }
         }
 
-        override suspend fun discover(packageName: String): DiscoveryResult = AndroidDiscoverySupport.discover(context, packageName).also(::record)
+        override suspend fun discover(packageName: String): DiscoveryResult {
+            val test = testDiscovery?.invoke(packageName)
+            if (test != null) return test.result.also { record(it, test.rawMetadata) }
+            return AndroidDiscoverySupport.discover(context, packageName).also(::record)
+        }
 
         private fun rawMetadataFor(descriptor: FunctionDescriptor): AppFunctionMetadata? =
             discoveries.values.firstNotNullOfOrNull { it.metadata[descriptor] }
 
-        private fun record(result: DiscoveryResult) {
+        private fun record(result: DiscoveryResult, suppliedMetadata: Map<FunctionDescriptor, AppFunctionMetadata>? = null) {
             val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return
             if (discoveryOrder.size >= MAX_WITNESSES) {
                 discoveries.remove(discoveryOrder.removeFirst())?.selections?.forEach(selectedDescriptors::remove)
             }
-            val rawMetadata = AndroidDiscoverySupport.takeRawMetadata(snapshot)
+            val rawMetadata = suppliedMetadata ?: AndroidDiscoverySupport.takeRawMetadata(snapshot)
             val descriptors = IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>()
             snapshot.functions.forEach { descriptor -> rawMetadata[descriptor]?.let { descriptors[descriptor] = it } }
             discoveries[snapshot] = SnapshotWitness(descriptors)
@@ -113,6 +126,26 @@ object AppFunctionSdk {
         private companion object { const val MAX_WITNESSES = 64 }
     }
 }
+
+/** Internal invocation boundary; only the production singleton reaches Android system services. */
+internal interface AndroidInvocationDependencies {
+    suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck
+    suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object): InvocationOutcome
+}
+
+private object ProductionAndroidInvocationDependencies : AndroidInvocationDependencies {
+    override suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck =
+        AndroidDiscoverySupport.recheckExact(context, selection)
+
+    override suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object): InvocationOutcome =
+        AndroidInvocationBridge.invoke(context, selection, rawMetadata, descriptor, arguments)
+}
+
+/** Test-only discovery witness used by the internal factory overload; raw metadata remains internal. */
+internal data class AndroidInvocationTestDiscovery(
+    val result: DiscoveryResult,
+    val rawMetadata: Map<FunctionDescriptor, AppFunctionMetadata>,
+)
 
 /**
  * Android transport discovery support. The supported factory retains the raw metadata witnesses
@@ -253,9 +286,10 @@ internal object AndroidInvocationCoordinator {
         selection: SelectedFunction,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
-    ): InvocationOutcome = when (val fresh = AndroidDiscoverySupport.recheckExact(context, selection)) {
+        dependencies: AndroidInvocationDependencies = ProductionAndroidInvocationDependencies,
+    ): InvocationOutcome = when (val fresh = dependencies.recheckExact(context, selection)) {
         ExactRecheck.LocalRejection -> InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
         is ExactRecheck.Availability -> InvocationOutcome.AvailabilityOrPolicy(fresh.code)
-        is ExactRecheck.Confirmed -> AndroidInvocationBridge.invoke(context, selection, fresh.metadata, descriptor, arguments)
+        is ExactRecheck.Confirmed -> dependencies.dispatch(context, selection, fresh.metadata, descriptor, arguments)
     }
 }

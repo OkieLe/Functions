@@ -31,6 +31,27 @@ internal object AndroidInvocationBridge {
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
     ): InvocationOutcome {
+        val manager = context.getSystemService(AppFunctionManager::class.java)
+            ?: return InvocationOutcome.AvailabilityOrPolicy(InvocationCode.UNSUPPORTED_PLATFORM)
+        return invoke(
+            selection = selection,
+            rawMetadata = rawMetadata,
+            descriptor = descriptor,
+            arguments = arguments,
+            executor = ContextExecutor(manager),
+            scheduler = HandlerTerminalScheduler,
+        )
+    }
+
+    /** Internal test seam; production reaches it only through [ContextExecutor]. */
+    internal suspend fun invoke(
+        selection: SelectedFunction,
+        rawMetadata: AppFunctionMetadata,
+        descriptor: FunctionDescriptor,
+        arguments: PortableValue.Object,
+        executor: Executor,
+        scheduler: TerminalScheduler,
+    ): InvocationOutcome {
         val encoded = when (val result = AndroidArgumentEncoder.encode(rawMetadata, arguments)) {
             is AndroidArgumentEncoder.Result.Encoded -> result.data
             is AndroidArgumentEncoder.Result.Rejected -> return InvocationOutcome.LocalRejection(
@@ -43,16 +64,12 @@ internal object AndroidInvocationBridge {
             selection.functionId,
             encoded,
         ).toPlatformExecuteAppFunctionRequest()
-        val manager = context.getSystemService(AppFunctionManager::class.java)
-            ?: return InvocationOutcome.AvailabilityOrPolicy(InvocationCode.UNSUPPORTED_PLATFORM)
-
         return suspendCancellableCoroutine { continuation ->
             val completed = AtomicBoolean(false)
             val callbackReturned = AtomicBoolean(false)
             // This signal intentionally has no host-wait cancellation listener.
             val signal = CancellationSignal()
             val startedAtMillis = android.os.SystemClock.elapsedRealtime()
-            val handler = Handler(Looper.getMainLooper())
             var watchdog: Runnable? = null
             fun finish(outcome: () -> InvocationOutcome) {
                 if (!completed.compareAndSet(false, true)) return
@@ -61,7 +78,7 @@ internal object AndroidInvocationBridge {
                 } catch (_: Throwable) {
                     postDispatchException()
                 }
-                watchdog?.let(handler::removeCallbacks)
+                watchdog?.let(scheduler::cancel)
                 if (continuation.isActive) continuation.resume(terminal)
                 else logCancelledWait(
                     category = terminal::class.simpleName ?: "terminal",
@@ -72,9 +89,8 @@ internal object AndroidInvocationBridge {
                 )
             }
             try {
-                manager.executeAppFunction(
+                executor.execute(
                     request,
-                    Runnable::run,
                     signal,
                     object : OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException> {
                         override fun onResult(result: ExecuteAppFunctionResponse) = finish {
@@ -92,11 +108,41 @@ internal object AndroidInvocationBridge {
                 )
                 callbackReturned.set(true)
                 watchdog = Runnable { finish(::terminalTimeout) }
-                handler.postDelayed(watchdog!!, TERMINAL_TIMEOUT_MILLIS)
+                scheduler.schedule(TERMINAL_TIMEOUT_MILLIS, watchdog!!)
             } catch (_: Throwable) {
                 if (!callbackReturned.get()) finish { InvocationOutcome.SystemFailure() }
             }
         }
+    }
+
+    internal interface Executor {
+        fun execute(
+            request: android.app.appfunctions.ExecuteAppFunctionRequest,
+            cancellationSignal: CancellationSignal,
+            receiver: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>,
+        )
+    }
+
+    internal interface TerminalScheduler {
+        fun schedule(delayMillis: Long, runnable: Runnable)
+        fun cancel(runnable: Runnable)
+    }
+
+    /** The only production location that directly calls AppFunctionManager.executeAppFunction. */
+    private class ContextExecutor(private val manager: AppFunctionManager) : Executor {
+        override fun execute(
+            request: android.app.appfunctions.ExecuteAppFunctionRequest,
+            cancellationSignal: CancellationSignal,
+            receiver: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>,
+        ) {
+            manager.executeAppFunction(request, Runnable::run, cancellationSignal, receiver)
+        }
+    }
+
+    private object HandlerTerminalScheduler : TerminalScheduler {
+        private val handler = Handler(Looper.getMainLooper())
+        override fun schedule(delayMillis: Long, runnable: Runnable) { handler.postDelayed(runnable, delayMillis) }
+        override fun cancel(runnable: Runnable) { handler.removeCallbacks(runnable) }
     }
 
     /** Closed platform-error catalog: it deliberately never accepts a provider message or extras. */

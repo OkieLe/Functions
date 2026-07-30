@@ -2,9 +2,10 @@ package io.github.ole.agentsdk.android
 
 import android.os.CancellationSignal
 import android.os.OutcomeReceiver
-import android.app.appfunctions.ExecuteAppFunctionRequest
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import androidx.appfunctions.metadata.AppFunctionMetadata
+import androidx.appfunctions.metadata.AppFunctionResponseMetadata
+import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.SelectedFunction
@@ -36,7 +37,7 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
         arguments = arguments,
         executor = object : AndroidInvocationBridge.Executor {
             override fun execute(
-                request: ExecuteAppFunctionRequest,
+                request: android.app.appfunctions.ExecuteAppFunctionRequest,
                 cancellationSignal: CancellationSignal,
                 receiver: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>,
             ) {
@@ -62,7 +63,7 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
             isEnabled = enabled,
             schema = null,
             parameters = emptyList(),
-            response = null,
+            response = AppFunctionResponseMetadata(AppFunctionUnitTypeMetadata()),
         )
     }
 }
