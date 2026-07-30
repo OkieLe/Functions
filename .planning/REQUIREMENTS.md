@@ -52,22 +52,22 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SDKH-01 | TBD | Pending |
-| SDKH-02 | TBD | Pending |
-| SDKH-03 | TBD | Pending |
-| SDKP-01 | TBD | Pending |
-| SDKP-02 | TBD | Pending |
-| SDKP-03 | TBD | Pending |
-| SDKP-04 | TBD | Pending |
-| SDKE-01 | TBD | Pending |
-| SDKE-02 | TBD | Pending |
+| SDKH-01 | Phase 15 | Pending |
+| SDKH-02 | Phase 16 | Pending |
+| SDKH-03 | Phase 15 | Pending |
+| SDKP-01 | Phase 15 | Pending |
+| SDKP-02 | Phase 16 | Pending |
+| SDKP-03 | Phase 16 | Pending |
+| SDKP-04 | Phase 16 | Pending |
+| SDKE-01 | Phase 17 | Pending |
+| SDKE-02 | Phase 17 | Pending |
 
 **Coverage:**
 
 - v2.2 requirements: 9 total
-- Mapped to phases: 0
-- Unmapped: 9 (roadmap pending)
+- Mapped to phases: 9
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-07-30*
-*Last updated: 2026-07-30 after v2.2 requirement definition*
+*Last updated: 2026-07-30 after v2.2 roadmap creation*

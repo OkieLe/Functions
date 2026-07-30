@@ -3,6 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: SDK Diagnostics & Explorer Adoption Seams
 status: planning
+current_phase: 15
+current_phase_name: Diagnostic Contract & Safe History Foundation
 last_updated: "2026-07-30T09:38:42.894Z"
 last_activity: 2026-07-30
 progress:
@@ -20,7 +22,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-30)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Defining v2.2 diagnostic-history and Explorer-adoption requirements
+**Current focus:** Phase 15 — Diagnostic Contract & Safe History Foundation
 
 ## Current Position
 
