@@ -11,15 +11,14 @@ import android.util.Log
 import androidx.appfunctions.ExecuteAppFunctionRequest
 import androidx.appfunctions.metadata.AppFunctionMetadata
 import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.InvocationCode
+import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.ResultEnvelope
 import io.github.ole.agentsdk.api.SelectedFunction
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** The sole production direct platform execution route. */
 internal object AndroidInvocationBridge {

@@ -6,12 +6,16 @@ import android.os.Build
 import android.os.OutcomeReceiver
 import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionManager
-import androidx.appfunctions.metadata.AppFunctionMetadata
 import androidx.appfunctions.AppFunctionSearchSpec
-import io.github.ole.agentsdk.api.CallableContract
-import io.github.ole.agentsdk.api.CallableMetadata
+import androidx.appfunctions.metadata.AppFunctionMetadata
+import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
+import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
+import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
+import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
 import io.github.ole.agentsdk.api.AppFunctionClient
 import io.github.ole.agentsdk.api.ArgumentPreflightResult
+import io.github.ole.agentsdk.api.CallableContract
+import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.ConversionDiagnostic
 import io.github.ole.agentsdk.api.ConversionLimits
 import io.github.ole.agentsdk.api.DiscoveryResult
@@ -28,16 +32,12 @@ import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.api.ValueSchemaValidator
 import io.github.ole.agentsdk.api.isValidPackageName
-import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
-import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
-import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
-import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
-import java.util.IdentityHashMap
 import java.util.ArrayDeque
+import java.util.IdentityHashMap
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /** Supported Android factory for the portable host-facing client. */
 object AppFunctionSdk {
@@ -174,11 +174,12 @@ internal object AndroidDiscoverySupport {
         }
 
     /** Fresh evidence for the original selection only; this never discovers a replacement. */
-    internal suspend fun recheckExact(context: Context, selection: io.github.ole.agentsdk.api.SelectedFunction): ExactRecheck {
-        val manager = AppFunctionManager.getInstance(context) ?: return ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.UNSUPPORTED_PLATFORM)
+    internal suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck {
+        val manager = AppFunctionManager.getInstance(context) ?: return ExactRecheck.Availability(
+            InvocationCode.UNSUPPORTED_PLATFORM)
         when (packageEvidence(context, selection.packageName)) {
             PackageEvidence.ConfirmedAbsent, PackageEvidence.ConfirmedVisibilityRestricted, PackageEvidence.AmbiguousUnavailable ->
-                return ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.PACKAGE_UNAVAILABLE)
+                return ExactRecheck.Availability(InvocationCode.PACKAGE_UNAVAILABLE)
             PackageEvidence.ConfirmedPresent -> Unit
         }
         return try {
@@ -192,15 +193,15 @@ internal object AndroidDiscoverySupport {
                 scopes.single()
             } else FunctionScope.GLOBAL
             val raw = matches.single()
-            if (!raw.isEnabled) return ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.TARGET_DISABLED)
+            if (!raw.isEnabled) return ExactRecheck.Availability(InvocationCode.TARGET_DISABLED)
             val fresh = AndroidMetadataNormalizer().normalize(raw, scope) ?: return ExactRecheck.LocalRejection
             if (fresh.fingerprint != selection.fingerprint) ExactRecheck.LocalRejection else ExactRecheck.Confirmed(raw)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: SecurityException) {
-            ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.EXECUTION_NOT_PERMITTED)
+            ExactRecheck.Availability(InvocationCode.EXECUTION_NOT_PERMITTED)
         } catch (_: Throwable) {
-            ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.PACKAGE_UNAVAILABLE)
+            ExactRecheck.Availability(InvocationCode.PACKAGE_UNAVAILABLE)
         }
     }
 
@@ -241,7 +242,7 @@ internal object AndroidDiscoverySupport {
 
 internal sealed interface ExactRecheck {
     data class Confirmed(val metadata: AppFunctionMetadata) : ExactRecheck
-    data class Availability(val code: io.github.ole.agentsdk.api.InvocationCode) : ExactRecheck
+    data class Availability(val code: InvocationCode) : ExactRecheck
     data object LocalRejection : ExactRecheck
 }
 
@@ -249,12 +250,12 @@ internal sealed interface ExactRecheck {
 internal object AndroidInvocationCoordinator {
     suspend fun invoke(
         context: Context,
-        selection: io.github.ole.agentsdk.api.SelectedFunction,
+        selection: SelectedFunction,
         descriptor: FunctionDescriptor,
-        arguments: io.github.ole.agentsdk.api.PortableValue.Object,
-    ): io.github.ole.agentsdk.api.InvocationOutcome = when (val fresh = AndroidDiscoverySupport.recheckExact(context, selection)) {
-        ExactRecheck.LocalRejection -> io.github.ole.agentsdk.api.InvocationOutcome.LocalRejection(io.github.ole.agentsdk.api.InvocationCode.SELECTION_UNAVAILABLE)
-        is ExactRecheck.Availability -> io.github.ole.agentsdk.api.InvocationOutcome.AvailabilityOrPolicy(fresh.code)
+        arguments: PortableValue.Object,
+    ): InvocationOutcome = when (val fresh = AndroidDiscoverySupport.recheckExact(context, selection)) {
+        ExactRecheck.LocalRejection -> InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
+        is ExactRecheck.Availability -> InvocationOutcome.AvailabilityOrPolicy(fresh.code)
         is ExactRecheck.Confirmed -> AndroidInvocationBridge.invoke(context, selection, fresh.metadata, descriptor, arguments)
     }
 }
