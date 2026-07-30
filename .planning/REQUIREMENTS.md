@@ -22,7 +22,7 @@
 
 - [x] **SDKI-01**: A host can invoke only an immutable, explicitly selected discovered function with canonical serializable arguments.
 - [x] **SDKI-02**: Before dispatch, the SDK rejects stale, disabled, unsupported, malformed, or foreign selections without executing a function.
-- [x] **SDKI-03**: A confirmed invocation dispatches at most once and never selects an alternative target, retries, replays, or batches calls.
+- [x] **SDKI-03**: A confirmed invocation dispatches at most once and never selects an alternative target, retries, replays, or batches calls. This is a behavioral contract; it does not require a factory-only or otherwise strictly closed implementation ABI.
 - [x] **SDKI-04**: A host receives a closed serializable outcome taxonomy that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch outcomes.
 - [x] **SDKI-05**: The SDK remains independent of Functions Todo and Explorer, while exposing an API seam suitable for a later Explorer integration.
 
@@ -45,6 +45,7 @@
 |---------|--------|
 | Autonomous function selection or natural-language intent matching | The caller explicitly chooses a discovered function. |
 | Retry, replay, batching, scheduling, or fallback targets | Cross-app calls may be consequential and must remain host-controlled. |
+| Strictly closed implementation ABI or package-spoof resistance for Android transport internals | The SDK's supported host contract remains portable, but internal implementation symbols in the Android AAR are not a security boundary or v2.1 acceptance criterion. |
 | Persistent diagnostics, payload capture, and history viewports | Deferred from v2.1 by milestone scope. |
 | Privileged-host/AOSP hardening and Explorer migration | Deferred until the core SDK contract is established. |
 | Explorer, Todo, UI, provider, network, account, or telemetry dependencies | The SDK must stay independent and UI-neutral. |

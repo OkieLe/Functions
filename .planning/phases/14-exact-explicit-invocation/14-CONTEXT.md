@@ -29,6 +29,9 @@ Add the host-facing operation that invokes one still-valid, explicitly selected 
 - **D-09:** Provider and system failures expose only a stable closed code and bounded non-sensitive message, never raw exception text or provider payload.
 - **D-10:** A successful provider dispatch with result-conversion loss remains `Success(ResultEnvelope)`; the envelope’s explicit loss nodes retain that conversion evidence.
 
+### ABI scope
+- **D-11:** The Android SDK does not require a strictly closed, factory-only, or package-spoof-resistant implementation ABI. `AppFunctionSdk.create(Context)` and the portable client types remain the supported host contract, but Kotlin/Android transport internals need not be hidden from the released AAR. This change does not relax D-01 through D-10 or permit retries, replay, batching, target substitution, payload leakage, or AAR rewriting.
+
 ### the agent's Discretion
 - Exact public type names, stable-code vocabulary, pre-dispatch recheck mechanics, Android API exception mapping, debug-log tag/format, and the one-time dispatch boundary implementation are for fresh research and planning, provided they honor every locked semantic above.
 
@@ -69,7 +72,7 @@ Add the host-facing operation that invokes one still-valid, explicitly selected 
 ### Established Patterns
 - Public API models are sealed, serializable, and Android-free; AndroidX alpha transport stays inside `agent-sdk-android` internals.
 - Expected caller-visible conditions are structured outcomes, not leaked platform exceptions.
-- Release AAR construction is factory-only and verification is read-only; no artifact rewriting is permitted.
+- Release AAR verification remains read-only and no artifact rewriting is permitted. The portable public host API is supported; implementation-level Kotlin/Android transport symbols need not form a closed ABI.
 
 ### Integration Points
 - Extend the public client with an explicit invocation method and outcome algebra.

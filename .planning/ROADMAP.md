@@ -102,15 +102,15 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 14-03-PLAN.md — Enforce portable API and release-AAR invocation transport boundaries.
+- [~] 14-03-PLAN.md — Superseded as an acceptance gate by D-11: retain portable public API checks, but do not require closed release-AAR invocation transport boundaries.
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [~] 14-04-PLAN.md — Superseded by 14-05 after its partial Kotlin-owner removal regressed discovery/encode/decode behavior.
+- [~] 14-04-PLAN.md — Superseded by D-11; strict Kotlin-owner removal is no longer required.
 
 **Wave 4** *(blocked on Wave 3 completion; 14-04 is superseded)*
 
-- [ ] 14-05-PLAN.md — Stage Java-private raw replacements beside the live Kotlin path, then atomically cut over with golden behavior and factory-only release-ABI proof.
+- [~] 14-05-PLAN.md — Superseded by D-11; retain its behavior-first evidence but do not perform the strict-ABI migration or factory-only release proof.
 
 ## Progress
 
