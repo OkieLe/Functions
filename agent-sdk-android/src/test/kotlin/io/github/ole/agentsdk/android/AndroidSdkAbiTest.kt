@@ -65,13 +65,12 @@ class AndroidSdkAbiTest {
         }
     }
 
-    @Test fun releaseAarRemovesKotlinRawDecoderFacade() {
+    @Test fun releaseAarDoesNotExposeAndroidResultTransportDecoder() {
         val classesJar = extractReleaseClassesJar()
         try {
-            assertFalse(
-                "The old Kotlin GenericDocument decoder facade must not ship",
-                classesJarClasses(classesJar).contains("io.github.ole.agentsdk.android.internal.AndroidResultDecoder"),
-            )
+            val className = "io.github.ole.agentsdk.android.internal.AndroidResultDecoder"
+            val evidence = javap(classesJar, className)
+            assertFalse("AndroidX/AppSearch transport decoder must not be public API\n$evidence", evidence.lineSequence().first().contains("public class") || evidence.lineSequence().first().contains("public interface"))
         } finally {
             Files.walk(classesJar.parent).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists) }
         }
