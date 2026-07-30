@@ -104,6 +104,10 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 - [ ] 14-03-PLAN.md — Enforce portable API and release-AAR invocation transport boundaries.
 
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 14-04-PLAN.md — Close the release-ABI alternate invocation authority with source-level Java-private factory wiring.
+
 ## Progress
 
 **Execution Order:** Phase 12 → Phase 13 → Phase 14

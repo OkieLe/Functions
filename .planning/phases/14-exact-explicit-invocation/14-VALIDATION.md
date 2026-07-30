@@ -41,6 +41,8 @@ No framework or dependency installation is required. New tests are created by th
 | 14-02-02 | 14-02 Task 2 | 2 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-04, T-14-05, T-14-06, T-14-07, T-14-08 | Production recheck preserves original identity, one dispatch, signal independence, atomic terminal ownership, determinate closed provider-error mapping, and fixed internal timeout classification. | API + Android regression suite | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest' --tests '*AndroidDiscoveryClientTest' --tests '*AndroidArgumentEncoderTest' --tests '*AndroidResultDecoderTest'` | Extend factory/bridge and the two invocation suites | pending |
 | 14-03-01 | 14-03 Task 1 | 3 | SDKI-01, SDKI-03, SDKI-04 | T-14-09, T-14-10, T-14-11, T-14-12 | Read-only release-AAR inspection and same-package hostile compilation reject every alternate bridge, callback, signal, raw transport, witness, and test-control authority path. | Release ABI + JavaCompiler adversary | `./gradlew :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*AndroidSdkAbiTest' --tests '*PackageSpoofAdversaryTest'` | Extend `AndroidSdkAbiTest.kt` and `PackageSpoofAdversaryTest.kt` | pending |
 | 14-03-02 | 14-03 Task 2 | 3 | SDKI-01, SDKI-03, SDKI-04 | T-14-09, T-14-10, T-14-11, T-14-12 | Public invoke/outcome types remain portable and serializable, while compiled AAR inspection remains read-only and preserves the sole factory authority. | JVM API boundary + release ABI/adversary | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*ApiBoundaryTest' --tests '*AndroidSdkAbiTest' --tests '*PackageSpoofAdversaryTest'` | Extend `ApiBoundaryTest.kt`, `AndroidSdkAbiTest.kt`, and `PackageSpoofAdversaryTest.kt` | pending |
+| 14-04-01 | 14-04 Task 1 | 4 | SDKI-01, SDKI-03, SDKI-04 | T-14-13, T-14-14, T-14-15, T-14-17 | Release classfile inventory and exact-package JavaCompiler sources expose the current Kotlin singleton alternate-dispatch routes while preserving the allowed factory host fixture. | RED release ABI + adversary | `./gradlew :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*AndroidSdkAbiTest' --tests '*PackageSpoofAdversaryTest'` | Extend `AndroidSdkAbiTest.kt` and `PackageSpoofAdversaryTest.kt` | pending |
+| 14-04-02 | 14-04 Task 2 | 4 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-13, T-14-14, T-14-15, T-14-16, T-14-17 | Java-private factory nestmates retain exact recheck, direct non-cancelling callback dispatch, terminal outcomes, and redacted cancelled-wait behavior; release AAR exposes no source-level alternate authority. | API + Android behavior + release ABI/adversary | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*InvocationModelsTest' --tests '*ApiBoundaryTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest' --tests '*AndroidSdkAbiTest' --tests '*PackageSpoofAdversaryTest'` | Relocate production wiring in `AppFunctionSdk.java`; delete bridge/coordinator entry points; extend focused behavior and ABI/adversary tests | pending |
 
 ## Wave 0 Requirements
 
@@ -56,11 +58,12 @@ No manual-only check is required to establish the Phase 14 contract. The fixed w
 ## Validation Sign-Off
 
 - [x] Every actual planned task has an automated command, requirement slice, and threat reference.
-- [x] The validation map has no invented Wave 0 task IDs; it references only 14-01 through 14-03 tasks.
+- [x] The validation map has no invented Wave 0 task IDs; it references only actual Phase 14 tasks through 14-04.
 - [x] The 30-second watchdog is covered by deterministic virtual-time evidence at 29,999 and exactly 30,000 milliseconds after the dispatch boundary.
 - [x] Sampling continuity has a focused command after every task and a full command after every wave.
 - [x] Commands use no watch-mode flags and require no new package installation.
 - [ ] All Wave 1–3 tests exist and pass.
 - [ ] Full release-AAR gate is green.
+- [ ] Wave 4 release-ABI closure proves no Kotlin singleton or generated member supplies invocation authority outside the Java-private factory nestmates.
 
 **Approval:** pending
