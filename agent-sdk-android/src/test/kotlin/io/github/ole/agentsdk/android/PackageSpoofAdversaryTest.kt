@@ -21,6 +21,13 @@ class PackageSpoofAdversaryTest {
                 "client type handle" to "Class<?> type = AppFunctionSdk.AndroidDiscoveryClient.class;",
                 "legacy gateway injection" to "AppFunctionSdk.PlatformGateway gateway = null;",
                 "legacy raw DTO" to "new AppFunctionSdk.RawFunction(\"p\", \"f\", true, null);",
+                "raw discovery handoff" to "AndroidDiscoverySupport.INSTANCE.takeRawMetadata(null);",
+                "raw recheck carrier" to "AndroidDiscoverySupport.INSTANCE.recheckExact(null, null, null);",
+                "metadata normalizer" to "new io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer().normalize(null, null);",
+                "encoder request route" to "io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder.INSTANCE.encode(null, null);",
+                "result decoder route" to "io.github.ole.agentsdk.android.internal.AndroidResultDecoder.INSTANCE.decodeRaw(null, null);",
+                "invocation bridge" to "io.github.ole.agentsdk.android.internal.AndroidInvocationBridge.INSTANCE.invoke(null, null, null, null, null, null);",
+                "invocation coordinator" to "AndroidInvocationCoordinator.INSTANCE.invoke(null, null, null, null, null);",
             ).forEach { (route, body) ->
                 val result = compile(classesJar, "Adversary${route.filter(Char::isLetter).replaceFirstChar(Char::uppercase)}", body)
                 assertFalse("$route must be rejected by AAR access checks:\n${result.diagnostics}", result.succeeded)

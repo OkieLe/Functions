@@ -14,6 +14,27 @@ import org.junit.Test
 
 /** Verifies JVM flags from the shipped AAR, not Kotlin source visibility metadata. */
 class AndroidSdkAbiTest {
+    @Test fun releaseAarKeepsAllRawInvocationTransportInsideFactoryNestmates() {
+        val classesJar = extractReleaseClassesJar()
+        try {
+            val rawTransportOwners = classesJarClasses(classesJar).filter { className ->
+                val evidence = javap(classesJar, className)
+                listOf(
+                    "AppFunctionMetadata", "AppFunctionData", "AppFunctionDataTypeMetadata",
+                    "ExecuteAppFunctionRequest", "ExecuteAppFunctionResponse", "GenericDocument",
+                    "CancellationSignal", "OutcomeReceiver", "Executor", "ExactRecheck",
+                ).any(evidence::contains)
+            }
+            assertTrue("Expected current release AAR to contain invocation transport evidence", rawTransportOwners.isNotEmpty())
+            assertTrue(
+                "Raw transport must be absent or live only in Java-private AppFunctionSdk nestmates: $rawTransportOwners",
+                rawTransportOwners.all { it.startsWith("io.github.ole.agentsdk.android.AppFunctionSdk${'$'}") },
+            )
+        } finally {
+            Files.walk(classesJar.parent).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists) }
+        }
+    }
+
     @Test fun releaseAarMakesFactoryTheOnlyProductionConstructionRoute() {
         val classesJar = extractReleaseClassesJar()
         try {
