@@ -3,6 +3,7 @@ package io.github.ole.agentsdk.android
 import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.FunctionDescriptor
@@ -30,6 +31,15 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidInvocationBridgeTest {
+
+    @Test fun factoryClientRejectsAnUnissuedSelectionBeforeDispatch() = runTest {
+        val client = AppFunctionSdk.create(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+
+        val outcome = client.invoke(selection(), PortableValue.Object(emptyMap()))
+
+        assertEquals(InvocationOutcome.LocalRejection::class, outcome::class)
+        assertEquals(InvocationCode.SELECTION_UNAVAILABLE, (outcome as InvocationOutcome.LocalRejection).code)
+    }
 
     @Test fun terminalProviderErrorsUseClosedCatalogInsteadOfPlatformText() {
         val outcome = AndroidInvocationBridge.providerFailureForCode(

@@ -14,6 +14,7 @@ import io.github.ole.agentsdk.api.RejectionCategory
 import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.api.isValidPackageName
 import java.util.IdentityHashMap
+import kotlin.Metadata
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -85,6 +86,12 @@ class AndroidDiscoveryClientTest {
     @Test fun factoryReturnsPortableClient() {
         val client = AppFunctionSdk.create(ApplicationProvider.getApplicationContext())
         assertEquals(AppFunctionClient::class.java, client::class.java.interfaces.single())
+    }
+
+    @Test fun factoryKeepsJvmStaticCreateContract() {
+        assertEquals(Metadata::class.java, AppFunctionSdk::class.java.getAnnotation(Metadata::class.java)?.annotationClass?.java)
+        val create = AppFunctionSdk::class.java.getDeclaredMethod("create", android.content.Context::class.java)
+        assertEquals(AppFunctionClient::class.java, create.returnType)
     }
 
     @Test fun invalidPackageNeverCallsGateway() = runTest {
