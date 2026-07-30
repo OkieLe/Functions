@@ -17,9 +17,18 @@ enum class InvocationCode {
     SELECTION_UNAVAILABLE,
     ARGUMENT_REJECTED,
     TARGET_UNAVAILABLE,
-    PROVIDER_FAILURE,
-    UNAVAILABLE,
-    UNCERTAIN_AFTER_DISPATCH,
+    UNSUPPORTED_PLATFORM,
+    EXECUTION_NOT_PERMITTED,
+    PACKAGE_UNAVAILABLE,
+    TARGET_DISABLED,
+    PROVIDER_UNKNOWN,
+    PROVIDER_PERMISSION_REQUIRED,
+    PROVIDER_NOT_SUPPORTED,
+    PROVIDER_ERROR_UNKNOWN,
+    PRE_DISPATCH_SYSTEM_ERROR,
+    POST_DISPATCH_EXCEPTION,
+    TERMINAL_TIMEOUT,
+    RESPONSE_DECODE_FAILURE,
 }
 
 /**
@@ -47,35 +56,54 @@ sealed interface InvocationOutcome {
 
     @Serializable
     data class AvailabilityOrPolicy(override val code: InvocationCode) : InvocationOutcome {
-        init { require(code == InvocationCode.TARGET_UNAVAILABLE) }
+        init {
+            require(code in setOf(
+                InvocationCode.TARGET_UNAVAILABLE,
+                InvocationCode.UNSUPPORTED_PLATFORM,
+                InvocationCode.EXECUTION_NOT_PERMITTED,
+                InvocationCode.PACKAGE_UNAVAILABLE,
+                InvocationCode.TARGET_DISABLED,
+            ))
+        }
     }
 
     @Serializable
     data class ProviderFailure(
-        override val code: InvocationCode = InvocationCode.PROVIDER_FAILURE,
+        override val code: InvocationCode = InvocationCode.PROVIDER_UNKNOWN,
         val message: String = "The provider rejected the invocation",
     ) : InvocationOutcome {
         init {
-            require(code == InvocationCode.PROVIDER_FAILURE)
+            require(code in setOf(
+                InvocationCode.PROVIDER_UNKNOWN,
+                InvocationCode.PROVIDER_PERMISSION_REQUIRED,
+                InvocationCode.PROVIDER_NOT_SUPPORTED,
+                InvocationCode.PROVIDER_ERROR_UNKNOWN,
+            ))
             requireCatalogMessage(message)
         }
     }
 
     @Serializable
     data class SystemFailure(
-        override val code: InvocationCode = InvocationCode.UNAVAILABLE,
+        override val code: InvocationCode = InvocationCode.PRE_DISPATCH_SYSTEM_ERROR,
         val message: String = "Invocation is unavailable",
     ) : InvocationOutcome {
         init {
-            require(code == InvocationCode.UNAVAILABLE)
+            require(code == InvocationCode.PRE_DISPATCH_SYSTEM_ERROR)
             requireCatalogMessage(message)
         }
     }
 
     @Serializable
     data class UncertainAfterDispatch(
-        override val code: InvocationCode = InvocationCode.UNCERTAIN_AFTER_DISPATCH,
+        override val code: InvocationCode = InvocationCode.POST_DISPATCH_EXCEPTION,
     ) : InvocationOutcome {
-        init { require(code == InvocationCode.UNCERTAIN_AFTER_DISPATCH) }
+        init {
+            require(code in setOf(
+                InvocationCode.POST_DISPATCH_EXCEPTION,
+                InvocationCode.TERMINAL_TIMEOUT,
+                InvocationCode.RESPONSE_DECODE_FAILURE,
+            ))
+        }
     }
 }

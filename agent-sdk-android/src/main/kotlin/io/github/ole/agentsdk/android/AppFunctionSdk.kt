@@ -20,6 +20,7 @@ import io.github.ole.agentsdk.api.RejectionCategory
 import io.github.ole.agentsdk.api.isValidPackageName
 import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
 import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
+import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
@@ -85,6 +86,37 @@ internal object AndroidDiscoverySupport {
             }
         }
 
+    /** Fresh evidence for the original selection only; this never discovers a replacement. */
+    internal suspend fun recheckExact(context: Context, selection: io.github.ole.agentsdk.api.SelectedFunction): ExactRecheck {
+        val manager = AppFunctionManager.getInstance(context) ?: return ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.UNSUPPORTED_PLATFORM)
+        when (packageEvidence(context, selection.packageName)) {
+            PackageEvidence.ConfirmedAbsent, PackageEvidence.ConfirmedVisibilityRestricted, PackageEvidence.AmbiguousUnavailable ->
+                return ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.PACKAGE_UNAVAILABLE)
+            PackageEvidence.ConfirmedPresent -> Unit
+        }
+        return try {
+            val matches = manager.searchAppFunctions(
+                AppFunctionSearchSpec(packageNames = setOf(selection.packageName)),
+            ).filter { it.packageName == selection.packageName && it.id == selection.functionId }
+            if (matches.size != 1) return ExactRecheck.LocalRejection
+            val scope = if (Build.VERSION.SDK_INT >= 37) {
+                val scopes = platformScopes(context, selection.packageName)[selection.packageName to selection.functionId].orEmpty().distinct()
+                if (scopes.size != 1 || scopes.single() != FunctionScope.GLOBAL) return ExactRecheck.LocalRejection
+                scopes.single()
+            } else FunctionScope.GLOBAL
+            val raw = matches.single()
+            if (!raw.isEnabled) return ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.TARGET_DISABLED)
+            val fresh = AndroidMetadataNormalizer().normalize(raw, scope) ?: return ExactRecheck.LocalRejection
+            if (fresh.fingerprint != selection.fingerprint) ExactRecheck.LocalRejection else ExactRecheck.Confirmed(raw)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: SecurityException) {
+            ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.EXECUTION_NOT_PERMITTED)
+        } catch (_: Throwable) {
+            ExactRecheck.Availability(io.github.ole.agentsdk.api.InvocationCode.PACKAGE_UNAVAILABLE)
+        }
+    }
+
     private fun packageEvidence(context: Context, packageName: String): PackageEvidence = try {
             if (Build.VERSION.SDK_INT >= 36 && !context.packageManager.canPackageQuery(context.packageName, packageName)) PackageEvidence.ConfirmedVisibilityRestricted
             else { context.packageManager.getApplicationInfo(packageName, 0); PackageEvidence.ConfirmedPresent }
@@ -118,4 +150,24 @@ internal object AndroidDiscoverySupport {
         }
     }
 
+}
+
+internal sealed interface ExactRecheck {
+    data class Confirmed(val metadata: AppFunctionMetadata) : ExactRecheck
+    data class Availability(val code: io.github.ole.agentsdk.api.InvocationCode) : ExactRecheck
+    data object LocalRejection : ExactRecheck
+}
+
+/** Keeps the Java-private factory client asynchronous without publishing a transport seam. */
+internal object AndroidInvocationCoordinator {
+    suspend fun invoke(
+        context: Context,
+        selection: io.github.ole.agentsdk.api.SelectedFunction,
+        descriptor: FunctionDescriptor,
+        arguments: io.github.ole.agentsdk.api.PortableValue.Object,
+    ): io.github.ole.agentsdk.api.InvocationOutcome = when (val fresh = AndroidDiscoverySupport.recheckExact(context, selection)) {
+        ExactRecheck.LocalRejection -> io.github.ole.agentsdk.api.InvocationOutcome.LocalRejection(io.github.ole.agentsdk.api.InvocationCode.SELECTION_UNAVAILABLE)
+        is ExactRecheck.Availability -> io.github.ole.agentsdk.api.InvocationOutcome.AvailabilityOrPolicy(fresh.code)
+        is ExactRecheck.Confirmed -> AndroidInvocationBridge.invoke(context, selection, fresh.metadata, descriptor, arguments)
+    }
 }

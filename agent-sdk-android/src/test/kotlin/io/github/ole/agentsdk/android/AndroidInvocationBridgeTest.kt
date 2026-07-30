@@ -33,7 +33,7 @@ class AndroidInvocationBridgeTest {
 
     @Test fun terminalProviderErrorsUseClosedCatalogInsteadOfPlatformText() {
         val outcome = AndroidInvocationBridge.providerFailureForCode(
-            android.app.appfunctions.AppFunctionException.ERROR_PERMISSION_REQUIRED,
+            android.app.appfunctions.AppFunctionException.ERROR_DENIED,
         )
 
         assertEquals(InvocationCode.PROVIDER_PERMISSION_REQUIRED, outcome.code)
@@ -74,7 +74,7 @@ class AndroidInvocationBridgeTest {
         )
 
         assertTrue(outcome is InvocationOutcome.SystemFailure)
-        assertEquals(InvocationCode.UNAVAILABLE, (outcome as InvocationOutcome.SystemFailure).code)
+        assertEquals(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, (outcome as InvocationOutcome.SystemFailure).code)
     }
 
     private fun selection() = io.github.ole.agentsdk.api.SelectedFunction(

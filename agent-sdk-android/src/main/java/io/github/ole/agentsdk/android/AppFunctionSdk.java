@@ -96,9 +96,9 @@ public final class AppFunctionSdk {
                     ((ArgumentPreflightResult.Rejected) portable).getDiagnostic());
             }
             if (!(portable instanceof ArgumentPreflightResult.Accepted)) {
-                return new InvocationOutcome.SystemFailure(InvocationCode.UNAVAILABLE, "Invocation is unavailable");
+                return new InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable");
             }
-            return AndroidInvocationBridge.INSTANCE.invoke(context, selection, raw, descriptor, arguments, completion);
+            return AndroidInvocationCoordinator.INSTANCE.invoke(context, selection, descriptor, arguments, completion);
         }
 
         private AppFunctionMetadata rawMetadataFor(FunctionDescriptor descriptor) {
