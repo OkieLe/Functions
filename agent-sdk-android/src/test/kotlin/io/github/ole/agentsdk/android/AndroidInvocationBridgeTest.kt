@@ -16,6 +16,8 @@ import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.async
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,6 +33,30 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidInvocationBridgeTest {
+
+    @Test fun factoryIssuedSelectionDispatchesOnlyItsOriginalTargetAndReturnsCallbackSuccess() = runTest {
+        val platform = TestInvocationPlatform()
+        val client = AppFunctionSdk.create(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+            platform,
+            testDiscovery(platform),
+        )
+        val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
+        val descriptor = discovery.snapshot.functions.single()
+        val selection = (client.select(discovery, descriptor) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+
+        val invocation = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
+        yield()
+
+        assertEquals(1, platform.calls)
+        assertEquals(selection.packageName, platform.packageName)
+        assertEquals(selection.functionId, platform.functionId)
+        assertTrue(platform.signal != null)
+        assertTrue(platform.callback != null)
+        assertTrue(platform.scheduler.scheduled != null)
+        platform.succeed(successResponse())
+        assertTrue(invocation.await() is InvocationOutcome.Success)
+    }
 
     @Test fun factoryClientRejectsAnUnissuedSelectionBeforeDispatch() = runTest {
         val client = AppFunctionSdk.create(androidx.test.core.app.ApplicationProvider.getApplicationContext())
@@ -102,5 +128,27 @@ class AndroidInvocationBridgeTest {
             enabledAtDiscovery = true,
             metadata = CallableMetadata(response = ResponseNode(MetadataNode.Object(mapOf("name" to MetadataNode.Scalar(ScalarKind.STRING)), emptySet()))),
         ),
+    )
+
+    private fun testDiscovery(platform: TestInvocationPlatform): suspend (String) -> AndroidInvocationTestDiscovery = { packageName ->
+        val descriptor = FunctionDescriptor.fromContract(
+            CallableContract(
+                packageName = packageName,
+                functionId = "create",
+                scope = FunctionScope.GLOBAL,
+                enabledAtDiscovery = true,
+                metadata = CallableMetadata(),
+            ),
+        )
+        AndroidInvocationTestDiscovery(
+            io.github.ole.agentsdk.api.DiscoveryResult.Success(
+                io.github.ole.agentsdk.api.PackageSnapshot.create(packageName, listOf(descriptor), emptyList()),
+            ),
+            mapOf(descriptor to TestInvocationPlatform.metadata()),
+        )
+    }
+
+    private fun successResponse() = ExecuteAppFunctionResponse(
+        GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema").build(),
     )
 }
