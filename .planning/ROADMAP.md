@@ -90,7 +90,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   3. The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation.
   4. A host receives a closed serializable outcome that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch results.
 
-**Plans**: 2/4 plans executed (14-04 superseded after a behavior-regression rollback)
+**Plans**: 2/3 executable plans complete (14-03 through 14-05 are superseded; 14-06 is the D-11 closure)
 
 **Wave 1**
 
@@ -112,6 +112,10 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 - [~] 14-05-PLAN.md — Superseded by D-11; retain its behavior-first evidence but do not perform the strict-ABI migration or factory-only release proof.
 
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 14-06-PLAN.md — Replace the Java factory with Kotlin and retain behavior-first portable/read-only-AAR evidence under D-11.
+
 ## Progress
 
 **Execution Order:** Phase 12 → Phase 13 → Phase 14
@@ -120,4 +124,4 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 |-------|-----------|----------------|--------|-----------|
 | 12. SDK Contract & Scoped Discovery | v2.1 | 9/9 | Complete   | 2026-07-29 |
 | 13. Portable Value Conversion | v2.1 | 4/4 | Complete    | 2026-07-30 |
-| 14. Exact Explicit Invocation | v2.1 | 2/3 | In Progress|  |
+| 14. Exact Explicit Invocation | v2.1 | 2/3 executable plans | In Progress|  |

@@ -28,7 +28,7 @@ No framework or dependency installation is required. New tests are created by th
 - After each task commit, run that task's exact automated command.
 - After Wave 1, run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest`.
 - After Wave 2, run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest`.
-- After Wave 3 and before `$gsd-verify-work`, run the full phase gate including `:agent-sdk-android:bundleReleaseAar`.
+- After the D-11 closure plan and before `$gsd-verify-work`, run the full phase gate including `:agent-sdk-android:bundleReleaseAar`.
 - Do not advance a task whose command is red; retain the failing output in its summary and correct the implementation before the next task.
 
 ## Per-Task Verification Map
@@ -45,13 +45,16 @@ No framework or dependency installation is required. New tests are created by th
 | 14-05-01 | 14-05 Task 1 | 5 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-19, T-14-21, T-14-22 | Golden discovery/normalizer/encoder/decoder/invocation regressions remain green; the unweakened ABI/adversary inventory is a known red staging signal while legacy Kotlin raw owners coexist. | behavior regression + expected-red ABI | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests '*AndroidDiscoveryClientTest' --tests '*AndroidMetadataNormalizerTest' --tests '*AndroidArgumentEncoderTest' --tests '*AndroidResultDecoderTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | Existing RED evidence in `10af022`; behavior suite verified green and ABI/adversary verified intentionally red on 2026-07-30 | passed (staging) |
 | 14-05-02 | 14-05 Task 2 | 5 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-19, T-14-20, T-14-21, T-14-22 | Complete private Java replacements compile alongside the live Kotlin path and all golden behavior remains green; ABI/adversary remains expected red until the one final cutover. | behavior regression + compilation | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests '*AndroidDiscoveryClientTest' --tests '*AndroidMetadataNormalizerTest' --tests '*AndroidArgumentEncoderTest' --tests '*AndroidResultDecoderTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | Extend `AppFunctionSdk.java` private nestmates and retain golden tests | pending |
 | 14-05-03 | 14-05 Task 3 | 5 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-19, T-14-20, T-14-21, T-14-22, T-14-23 | Atomic factory cutover preserves all golden behavior and makes release raw ownership factory-nestmate-only; every exact-package hostile route fails while the factory-only host control compiles. | full behavior + release ABI/adversary | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*AndroidDiscoveryClientTest' --tests '*AndroidMetadataNormalizerTest' --tests '*AndroidArgumentEncoderTest' --tests '*AndroidResultDecoderTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest' --tests '*AndroidSdkAbiTest' --tests '*PackageSpoofAdversaryTest'` | Remove all Kotlin raw owners and adapt tests to factory/private behavior | pending |
+| 14-06-01 | 14-06 Task 1 | 3 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-24, T-14-25, T-14-26 | Kotlin `AppFunctionSdk.create(Context)` retains the issuing-client identity witness, original-target recheck, one direct dispatch, cancelled-wait delivery suppression, closed/redacted outcomes, and loss-aware success behavior after Java factory deletion. | API + Robolectric behavior regression | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests '*AndroidDiscoveryClientTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | Replace `AppFunctionSdk.java`; extend existing factory/invocation behavior tests | pending |
+| 14-06-02 | 14-06 Task 2 | 3 | SDKI-01, SDKI-03, SDKI-04 | T-14-24, T-14-26, T-14-27 | Public client/outcome types stay portable and the normally built AAR is inspected read-only; strict private-nestmate and exact-package adversary requirements are retired under D-11. | JVM API + release-AAR regression | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*ApiBoundaryTest' --tests '*AndroidSdkAbiTest' --tests '*AndroidDiscoveryClientTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | Adapt API/AAR tests; retire `PackageSpoofAdversaryTest.kt` if it has no D-11-valid check | pending |
+| 14-06-03 | 14-06 Task 3 | 3 | SDKI-01, SDKI-02, SDKI-03, SDKI-04 | T-14-24 through T-14-27 | Phase validation and roadmap state reflect D-11 without claiming strict ABI or package-spoof resistance as an acceptance criterion. | full phase verification + docs consistency | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest && git diff --check` | Update Phase 14 validation and roadmap only | pending |
 
 ## Wave 0 Requirements
 
 - [ ] `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/InvocationModelsTest.kt` — serialization, stable-code, bounded-message, and redaction evidence for the closed outcome algebra.
 - [ ] `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationBridgeTest.kt` — exact success, one terminal gate, cancellation, post-boundary classification, and virtual-time watchdog coverage.
 - [ ] `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationNoRetryTest.kt` — original-target-only recheck, zero-dispatch rejection, no substitution/replay, and callback-race coverage.
-- [ ] Extend `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt` and the existing Android ABI/adversary tests for the portable invoke and read-only release-artifact boundary.
+- [ ] Retain `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt` and adapt `AndroidSdkAbiTest.kt` for the portable invoke and read-only release-artifact boundary; no adversary test is required by D-11.
 
 ## Manual-Only Verification
 
@@ -64,9 +67,9 @@ No manual-only check is required to establish the Phase 14 contract. The fixed w
 - [x] The 30-second watchdog is covered by deterministic virtual-time evidence at 29,999 and exactly 30,000 milliseconds after the dispatch boundary.
 - [x] Sampling continuity has a focused command after every task and a full command after every wave.
 - [x] Commands use no watch-mode flags and require no new package installation.
-- [ ] All Wave 1–3 tests exist and pass.
+- [ ] All behavior tests and the D-11-aligned portable/read-only-AAR tests exist and pass.
 - [ ] Full release-AAR gate is green.
-- [ ] Wave 5 stages the complete Java-private replacement graph while behavior tests remain green; the known pre-cutover ABI red state is evidence, not a pass condition.
-- [ ] Wave 5 atomic cutover proves no Kotlin singleton or generated member supplies raw discovery metadata, a recheck carrier, encoder-to-request handoff, decoder, or invocation authority outside Java-private factory nestmates.
+- [ ] Prior Wave 3 and Wave 5 strict private-ABI/package-spoof rows are superseded by D-11 and cannot be used as current acceptance criteria.
+- [ ] Task 14-06 proves Kotlin factory continuity, preserved client-witness behavior, portable API independence, and no AAR rewrite/post-processing.
 
 **Approval:** pending
