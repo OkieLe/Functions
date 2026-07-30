@@ -13,4 +13,13 @@ interface AppFunctionClient {
         selection: SelectedFunction,
         freshSnapshot: PackageSnapshot,
     ): RevalidationResult = revalidateSnapshot(selection, freshSnapshot)
+
+    /**
+     * Portable preflight seam. Production clients override this after resolving their private
+     * selection witness; custom discovery fakes remain source-compatible until they opt in.
+     */
+    fun validateArguments(
+        selection: SelectedFunction,
+        arguments: PortableValue.Object,
+    ): ArgumentPreflightResult = ArgumentPreflightResult.Unavailable
 }
