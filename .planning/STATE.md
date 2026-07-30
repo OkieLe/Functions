@@ -4,16 +4,16 @@ milestone: v2.1
 milestone_name: App Functions Agent SDK
 current_phase: 14
 current_phase_name: Exact Explicit Invocation
-status: planning
-stopped_at: Completed 14-01-PLAN.md
-last_updated: "2026-07-30T05:36:07.436Z"
+status: executing
+stopped_at: Completed 14-02-PLAN.md
+last_updated: "2026-07-30T05:50:26.664Z"
 last_activity: 2026-07-30
-last_activity_desc: Phase 13 complete, transitioned to Phase 14
+last_activity_desc: Completed Phase 14 Plan 01 invocation tracer
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 ## Current Position
 
 Phase: 14 — Exact Explicit Invocation
-Plan: 02 of 03
-Status: In progress
+Plan: 3 of 03
+Status: Ready to execute
 Last activity: 2026-07-30 — Completed Phase 14 Plan 01 invocation tracer
 
-Progress: [█████████░] 88%
+Progress: [█████████░] 94%
 
 ## Performance Metrics
 
@@ -74,6 +74,7 @@ Progress: [█████████░] 88%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 14-exact-explicit-invocation P01 | 30min | 2 tasks | 7 files |
+| Phase 14-exact-explicit-invocation P02 | 18min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 13]: Keep conversion failures as one redacted ResultValue.Loss at the affected pointer; use rootLoss only for non-object roots.
 - [Phase ?]: Factory invocation requires an identity-map selection witness and retained raw metadata before one direct callback dispatch.
 - [Phase ?]: The SDK-owned platform CancellationSignal remains independent of host-wait cancellation after dispatch.
+- [Phase ?]: Fresh invocation rechecks only the immutable original package/function and never substitutes a target.
+- [Phase ?]: One atomic bridge terminal gate owns static provider mapping, timeout, and redacted cancelled-wait logging.
 
 ### Pending Todos
 
@@ -130,6 +133,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-30T05:36:07.431Z
-Stopped at: Completed 14-01-PLAN.md
+Last session: 2026-07-30T05:50:26.658Z
+Stopped at: Completed 14-02-PLAN.md
 Resume file: None

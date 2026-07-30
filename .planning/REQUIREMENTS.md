@@ -21,8 +21,8 @@
 ### Invocation
 
 - [x] **SDKI-01**: A host can invoke only an immutable, explicitly selected discovered function with canonical serializable arguments.
-- [ ] **SDKI-02**: Before dispatch, the SDK rejects stale, disabled, unsupported, malformed, or foreign selections without executing a function.
-- [ ] **SDKI-03**: A confirmed invocation dispatches at most once and never selects an alternative target, retries, replays, or batches calls.
+- [x] **SDKI-02**: Before dispatch, the SDK rejects stale, disabled, unsupported, malformed, or foreign selections without executing a function.
+- [x] **SDKI-03**: A confirmed invocation dispatches at most once and never selects an alternative target, retries, replays, or batches calls.
 - [x] **SDKI-04**: A host receives a closed serializable outcome taxonomy that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch outcomes.
 - [x] **SDKI-05**: The SDK remains independent of Functions Todo and Explorer, while exposing an API seam suitable for a later Explorer integration.
 
@@ -60,8 +60,8 @@
 | SDKC-02 | Phase 13 | Complete |
 | SDKC-03 | Phase 13 | Complete |
 | SDKI-01 | Phase 14 | Complete |
-| SDKI-02 | Phase 14 | Pending |
-| SDKI-03 | Phase 14 | Pending |
+| SDKI-02 | Phase 14 | Complete |
+| SDKI-03 | Phase 14 | Complete |
 | SDKI-04 | Phase 14 | Complete |
 | SDKI-05 | Phase 12 | Complete |
 
