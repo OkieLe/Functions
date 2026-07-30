@@ -58,6 +58,63 @@ class AndroidInvocationBridgeTest {
         assertTrue(invocation.await() is InvocationOutcome.Success)
     }
 
+    @Test fun rejectedFreshEvidenceNeverDispatchesOrSubstitutesTarget() = runTest {
+        val cases = listOf(
+            ExactRecheck.LocalRejection to InvocationOutcome.LocalRejection::class,
+            ExactRecheck.Availability(InvocationCode.TARGET_DISABLED) to InvocationOutcome.AvailabilityOrPolicy::class,
+            ExactRecheck.Availability(InvocationCode.UNSUPPORTED_PLATFORM) to InvocationOutcome.AvailabilityOrPolicy::class,
+            ExactRecheck.Availability(InvocationCode.EXECUTION_NOT_PERMITTED) to InvocationOutcome.AvailabilityOrPolicy::class,
+            ExactRecheck.Availability(InvocationCode.PACKAGE_UNAVAILABLE) to InvocationOutcome.AvailabilityOrPolicy::class,
+        )
+        cases.forEach { (fresh, outcomeType) ->
+            val platform = TestInvocationPlatform().apply { this.fresh = fresh }
+            val client = clientFor(platform)
+            val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
+            val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+
+            val outcome = client.invoke(selected, PortableValue.Object(emptyMap()))
+
+            assertEquals(outcomeType, outcome::class)
+            assertEquals(0, platform.calls)
+            assertEquals(null, platform.packageName)
+            assertEquals(null, platform.functionId)
+        }
+    }
+
+    @Test fun malformedForeignAndInvalidInputsHaveZeroDispatches() = runTest {
+        val platform = TestInvocationPlatform()
+        val client = clientFor(platform)
+        val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
+        val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+
+        platform.fresh = ExactRecheck.LocalRejection // stale fingerprint, duplicate, and malformed fresh evidence
+        assertEquals(InvocationOutcome.LocalRejection::class, client.invoke(selected, PortableValue.Object(emptyMap()))::class)
+        assertEquals(0, platform.calls)
+
+        val foreign = selected.copy(packageName = "com.example.replacement", functionId = "createReplacement")
+        assertEquals(InvocationOutcome.LocalRejection::class, client.invoke(foreign, PortableValue.Object(emptyMap()))::class)
+        assertEquals(0, platform.calls)
+
+        platform.fresh = ExactRecheck.Confirmed(TestInvocationPlatform.metadata())
+        val invalid = client.invoke(selected, PortableValue.Object(mapOf("replacement" to PortableValue.StringValue("no"))))
+        assertEquals(InvocationOutcome.LocalRejection::class, invalid::class)
+        assertEquals(0, platform.calls)
+        assertEquals(null, platform.packageName)
+    }
+
+    @Test fun executorThrowBeforeReturnIsOneAttemptedPreDispatchSystemFailure() = runTest {
+        val platform = TestInvocationPlatform().apply { throwBeforeReturn = true }
+        val client = clientFor(platform)
+        val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
+        val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+
+        val outcome = client.invoke(selected, PortableValue.Object(emptyMap()))
+
+        assertEquals(1, platform.calls)
+        assertEquals(InvocationOutcome.SystemFailure::class, outcome::class)
+        assertEquals(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, (outcome as InvocationOutcome.SystemFailure).code)
+    }
+
     @Test fun factoryClientRejectsAnUnissuedSelectionBeforeDispatch() = runTest {
         val client = AppFunctionSdk.create(androidx.test.core.app.ApplicationProvider.getApplicationContext())
 
@@ -147,6 +204,10 @@ class AndroidInvocationBridgeTest {
             mapOf(descriptor to TestInvocationPlatform.metadata()),
         )
     }
+
+    private fun clientFor(platform: TestInvocationPlatform) = AppFunctionSdk.create(
+        androidx.test.core.app.ApplicationProvider.getApplicationContext(), platform, testDiscovery(platform),
+    )
 
     private fun successResponse() = ExecuteAppFunctionResponse(
         GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema").build(),
