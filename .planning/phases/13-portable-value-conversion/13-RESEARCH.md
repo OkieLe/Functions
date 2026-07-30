@@ -327,22 +327,19 @@ Source: `GenericDocument` transport types plus verified alpha10 storage implemen
 | A3 | Use deterministic first failure by lexicographic object-key traversal and list index order. | Pattern 2 | Tests and caller diagnostics could be nondeterministic if traversal order differs. |
 | A4 | A top-level non-object platform return should be represented by a root loss/rejected result envelope because D-06 requires top-level objects. | Pattern 4 | Public result type shape requires a final naming/representation choice. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Fixed contract limits**
    - What we know: Limits must be fixed, versioned, exposed, UTF-8-aware, and count byte-array payloads. [VERIFIED: locked D-05, D-11, D-12]
-   - What's unclear: The product has not locked specific numbers.
-   - Recommendation: Adopt A1's conservative candidate values in the first plan, define them in one public `ConversionLimits.V1`, and write boundary tests for each category. [ASSUMED]
+   - **Decision:** `ConversionLimits.V1` is the public fixed contract: depth 16, total nodes 512, object/list entries 128, key UTF-8 bytes 256, string UTF-8 bytes 16 KiB, byte-array bytes 64 KiB, and total UTF-8/byte payload 128 KiB. Boundary tests cover every category. [RESOLVED: plan revision]
 
 2. **Public preparation outcome name and Phase 14 handoff**
    - What we know: Android `AppFunctionData` cannot be public, while Phase 14 must eventually dispatch exactly the validated arguments. [VERIFIED: Phase 13 CONTEXT.md; VERIFIED: agent-sdk-api ApiBoundaryTest]
-   - What's unclear: Whether `AppFunctionClient` exposes an `ArgumentsValidationResult` now or retains this entirely as an internal Phase 14 helper.
-   - Recommendation: Add a public serializable `validateArguments(selection, arguments)` outcome for host preflight and keep the cached Android transport object private to the client's bounded witness state; Phase 14 revalidates and encodes again immediately before its one dispatch. [ASSUMED]
+   - **Decision:** `AppFunctionClient.validateArguments(selection, arguments)` returns the public serializable `ArgumentPreflightResult`. It exposes no Android transport and retains no prepared AppFunctionData. Phase 14 calls this preflight and re-encodes immediately before its single exact dispatch using the issuer-bound private witness. [RESOLVED: plan revision]
 
 3. **Alpha10 explicit-null compatibility**
    - What we know: The current public builder surface has no null setter, while `containsKey` distinguishes presence from absence. [CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionData; CITED: https://developer.android.com/reference/androidx/appfunctions/AppFunctionData.Builder]
-   - What's unclear: Whether a future alpha adds an explicit-null transport operation.
-   - Recommendation: Lock a dedicated rejection code now and re-check the alpha API at every version upgrade; do not use reflection or private `Bundle` internals to manufacture nulls. [ASSUMED]
+   - **Decision:** A schema-valid explicit `PortableValue.Null` is rejected at Android conversion with `PLATFORM_NULL_UNREPRESENTABLE` at its original JSON Pointer before any builder mutation. It is never silently omitted, and the SDK uses neither reflection nor private Bundle internals. Re-check the alpha API at every version upgrade. [RESOLVED: plan revision]
 
 ## Environment Availability
 
