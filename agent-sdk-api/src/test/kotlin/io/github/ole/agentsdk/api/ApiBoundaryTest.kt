@@ -55,6 +55,12 @@ class ApiBoundaryTest {
         writeSourceFile(fixtureRoot, "import androidx.room.Room")
         assertThrows(AssertionError::class.java) { assertApiSourcesIndependent(fixtureRoot) }
 
+        writeSourceFile(fixtureRoot, "import androidx.appfunctions.AppFunctionData")
+        assertThrows(AssertionError::class.java) { assertApiSourcesIndependent(fixtureRoot) }
+
+        writeSourceFile(fixtureRoot, "import androidx.appsearch.app.GenericDocument")
+        assertThrows(AssertionError::class.java) { assertApiSourcesIndependent(fixtureRoot) }
+
         writeSourceFile(fixtureRoot, "import io.github.ole.todo.domain.Todo")
         assertThrows(AssertionError::class.java) { assertApiSourcesIndependent(fixtureRoot) }
 
