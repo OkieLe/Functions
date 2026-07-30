@@ -114,7 +114,7 @@ flowchart TD
     B --> P[Platform AppFunctionManager.executeAppFunction]
     P -->|success callback| D[Existing AndroidResultDecoder]
     D --> S[Success(ResultEnvelope)]
-    P -->|provider error callback| PF[ProviderFailure]
+    P -->|recognized terminal Error response| PF[ProviderFailure: closed code + static message]
     P -->|failure before boundary| SF[SystemFailure]
     P -->|throw/lost terminal after boundary| U[UncertainAfterDispatch]
     H -. host coroutine cancelled .-> C[Suppress host delivery]
@@ -194,7 +194,7 @@ suspendCancellableCoroutine { continuation ->
 
 **What:** Model `InvocationOutcome` as `@Serializable sealed interface`: `Success(ResultEnvelope)`, `LocalRejection(code, diagnostic?)`, `AvailabilityOrPolicy(code)`, `ProviderFailure(code, message)`, `SystemFailure(code, message)`, and `UncertainAfterDispatch(code)`. Stable codes are closed enums; provider/system messages are bounded, sanitized category text rather than exception messages. [CITED: https://developer.android.com/reference/androidx/appfunctions/ExecuteAppFunctionResponse] [VERIFIED: codebase grep]
 
-**When to use:** Map all expected terminal conditions at the Android boundary before crossing into public API; preserve Phase 13 loss nodes inside success rather than recategorizing the provider execution. [VERIFIED: codebase grep]
+**When to use:** Map all expected terminal conditions at the Android boundary before crossing into public API. A recognized terminal `ExecuteAppFunctionResponse.Error` is a determinate provider result and maps to `ProviderFailure` through a closed code/static-message catalog; it is not an uncertain completion. Reserve `UncertainAfterDispatch` for post-boundary callback exceptions, successful-response decode failure, duplicate/lost completion, and the fixed 30-second `TERMINAL_TIMEOUT`. Preserve Phase 13 loss nodes inside success rather than recategorizing the provider execution. [VERIFIED: codebase grep]
 
 ### Anti-Patterns to Avoid
 
@@ -274,9 +274,9 @@ val request = ExecuteAppFunctionRequest(
 |----------------------|----------------|----------------------------|
 | Issuing witness absent, malformed selection, portable/transport preflight rejection, fingerprint mismatch | `LocalRejection` | `FOREIGN_SELECTION`, `MALFORMED_SELECTION`, `ARGUMENT_REJECTED`, `STALE_SELECTION` [VERIFIED: codebase grep] |
 | Manager unsupported, security/privilege failure, package unavailable, fresh metadata disabled | `AvailabilityOrPolicy` | `UNSUPPORTED_PLATFORM`, `EXECUTION_NOT_PERMITTED`, `PACKAGE_UNAVAILABLE`, `TARGET_DISABLED` [CITED: https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager] |
-| Platform error category app | `ProviderFailure` | `PROVIDER_UNKNOWN`, `PROVIDER_PERMISSION_REQUIRED`, `PROVIDER_NOT_SUPPORTED`, `PROVIDER_ERROR_UNKNOWN` [CITED: https://developer.android.com/reference/androidx/appfunctions/ExecuteAppFunctionResponse.Error] |
+| Recognized terminal `ExecuteAppFunctionResponse.Error` category | `ProviderFailure` | `PROVIDER_UNKNOWN`, `PROVIDER_PERMISSION_REQUIRED`, `PROVIDER_NOT_SUPPORTED`, `PROVIDER_ERROR_UNKNOWN`; each maps to a bounded static non-sensitive catalog message and never provider-supplied text/payload [CITED: https://developer.android.com/reference/androidx/appfunctions/ExecuteAppFunctionResponse.Error] |
 | Pre-dispatch unexpected error | `SystemFailure` | `PRE_DISPATCH_SYSTEM_ERROR` [ASSUMED] |
-| Completion cannot be trusted after sole request issued | `UncertainAfterDispatch` | `POST_DISPATCH_EXCEPTION`, `TERMINAL_TIMEOUT`, `RESPONSE_DECODE_FAILURE` [ASSUMED] |
+| Post-boundary callback exception, successful-response decode failure, duplicate/lost completion, or watchdog expiry | `UncertainAfterDispatch` | `POST_DISPATCH_EXCEPTION`, `TERMINAL_TIMEOUT`, `RESPONSE_DECODE_FAILURE` [ASSUMED] |
 | Valid platform success, including conversion loss nodes | `Success(ResultEnvelope)` | No failure code; retain envelope loss nodes. [VERIFIED: codebase grep] |
 
 ## State of the Art
@@ -301,7 +301,7 @@ val request = ExecuteAppFunctionRequest(
 ## Open Questions (RESOLVED)
 
 1. **Terminal-wait policy:** The bridge owns a fixed internal 30-second watchdog. It starts only after the direct platform execute call has returned normally and never becomes a public option, host retry policy, or a second dispatch. If it wins the one-terminal gate, it returns `UncertainAfterDispatch` with the closed stable code `TERMINAL_TIMEOUT`.
-2. **Boundary classification:** Expected availability/policy conditions remain pre-dispatch classifications. Any observed unexpected error before the direct execute call returns is `SystemFailure`. Once that call returns normally, callback errors, callback exceptions, decoder failures, duplicate/lost completion, and watchdog expiry are `UncertainAfterDispatch`; they cannot initiate a retry or replacement call. Device/OEM differences therefore cannot alter the closed post-boundary outcome contract.
+2. **Boundary classification:** Expected availability/policy conditions remain pre-dispatch classifications. Any observed unexpected error before the direct execute call returns is `SystemFailure`. Once that call returns normally, a recognized terminal provider error response is `ProviderFailure` through the closed static catalog; callback exceptions, decoder failures, duplicate/lost completion, and watchdog expiry are `UncertainAfterDispatch`. None can initiate a retry or replacement call. Device/OEM differences therefore cannot alter the closed post-boundary outcome contract.
 
 ## Environment Availability
 
