@@ -90,7 +90,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   3. The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation.
   4. A host receives a closed serializable outcome that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch results.
 
-**Plans**: 2/3 plans executed
+**Plans**: 2/4 plans executed (14-04 superseded after a behavior-regression rollback)
 
 **Wave 1**
 
@@ -106,7 +106,11 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 14-04-PLAN.md — Close the release-ABI alternate invocation authority with source-level Java-private factory wiring.
+- [~] 14-04-PLAN.md — Superseded by 14-05 after its partial Kotlin-owner removal regressed discovery/encode/decode behavior.
+
+**Wave 5** *(blocked on Wave 3 completion)*
+
+- [ ] 14-05-PLAN.md — Stage Java-private raw replacements beside the live Kotlin path, then atomically cut over with golden behavior and factory-only release-ABI proof.
 
 ## Progress
 
