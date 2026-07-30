@@ -13,12 +13,15 @@ import io.github.ole.agentsdk.api.ConversionDiagnostic;
 import io.github.ole.agentsdk.api.DiscoveryResult;
 import io.github.ole.agentsdk.api.FunctionDescriptor;
 import io.github.ole.agentsdk.api.FunctionScope;
+import io.github.ole.agentsdk.api.InvocationCode;
+import io.github.ole.agentsdk.api.InvocationOutcome;
 import io.github.ole.agentsdk.api.PackageSnapshot;
 import io.github.ole.agentsdk.api.SelectedFunction;
 import io.github.ole.agentsdk.api.SelectionResult;
 import io.github.ole.agentsdk.api.PortableValue;
 import io.github.ole.agentsdk.api.ValueSchemaValidator;
 import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder;
+import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge;
 import kotlin.ResultKt;
 import kotlin.coroutines.Continuation;
 import kotlin.coroutines.CoroutineContext;
@@ -74,6 +77,36 @@ public final class AppFunctionSdk {
             if (raw == null) return ArgumentPreflightResult.Unavailable.INSTANCE;
             ConversionDiagnostic diagnostic = AndroidArgumentEncoder.preflight(raw, arguments);
             return diagnostic == null ? ArgumentPreflightResult.Accepted.INSTANCE : new ArgumentPreflightResult.Rejected(diagnostic);
+        }
+
+        @Override public Object invoke(SelectedFunction selection, PortableValue.Object arguments, Continuation<? super InvocationOutcome> completion) {
+            FunctionDescriptor descriptor = selectedDescriptors.get(selection);
+            if (descriptor == null) {
+                return new InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE, null);
+            }
+            AppFunctionMetadata raw = rawMetadataFor(descriptor);
+            if (raw == null) {
+                return new InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE, null);
+            }
+            ArgumentPreflightResult portable = ValueSchemaValidator.INSTANCE.validate(
+                descriptor.getMetadata(), arguments, io.github.ole.agentsdk.api.ConversionLimits.Companion.getV1());
+            if (portable instanceof ArgumentPreflightResult.Rejected) {
+                return new InvocationOutcome.LocalRejection(
+                    InvocationCode.ARGUMENT_REJECTED,
+                    ((ArgumentPreflightResult.Rejected) portable).getDiagnostic());
+            }
+            if (!(portable instanceof ArgumentPreflightResult.Accepted)) {
+                return new InvocationOutcome.SystemFailure(InvocationCode.UNAVAILABLE, "Invocation is unavailable");
+            }
+            return AndroidInvocationBridge.INSTANCE.invoke(context, selection, raw, descriptor, arguments, completion);
+        }
+
+        private AppFunctionMetadata rawMetadataFor(FunctionDescriptor descriptor) {
+            for (SnapshotWitness candidate : discoveries.values()) {
+                AppFunctionMetadata raw = candidate.metadata.get(descriptor);
+                if (raw != null) return raw;
+            }
+            return null;
         }
 
         @Override public Object discover(String packageName, Continuation<? super DiscoveryResult> completion) {

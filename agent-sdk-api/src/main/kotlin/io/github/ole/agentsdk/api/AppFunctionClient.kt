@@ -22,4 +22,13 @@ interface AppFunctionClient {
         selection: SelectedFunction,
         arguments: PortableValue.Object,
     ): ArgumentPreflightResult = ArgumentPreflightResult.Unavailable
+
+    /**
+     * Explicit, portable invocation seam. Custom discovery fakes retain source compatibility and
+     * cannot acquire Android dispatch authority through this default.
+     */
+    suspend fun invoke(
+        selection: SelectedFunction,
+        arguments: PortableValue.Object,
+    ): InvocationOutcome = InvocationOutcome.SystemFailure()
 }
