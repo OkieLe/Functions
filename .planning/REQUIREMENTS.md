@@ -14,9 +14,9 @@
 
 ### Conversion
 
-- [ ] **SDKC-01**: A host can submit a bounded serializable value tree for a selected function without public AndroidX, Bundle, Parcelable, Room, Explorer, or Todo types.
+- [x] **SDKC-01**: A host can submit a bounded serializable value tree for a selected function without public AndroidX, Bundle, Parcelable, Room, Explorer, or Todo types.
 - [ ] **SDKC-02**: The SDK converts supported request values to platform data while preserving omitted versus explicit-null semantics and rejecting unsupported or out-of-budget values with field-path diagnostics.
-- [ ] **SDKC-03**: The SDK converts platform results into bounded serializable result values with explicit loss or unsupported markers where exact conversion is unavailable.
+- [x] **SDKC-03**: The SDK converts platform results into bounded serializable result values with explicit loss or unsupported markers where exact conversion is unavailable.
 
 ### Invocation
 
@@ -56,9 +56,9 @@
 | SDKD-01 | Phase 12 | Complete |
 | SDKD-02 | Phase 12 | Complete |
 | SDKD-03 | Phase 12 | Complete |
-| SDKC-01 | Phase 13 | Pending |
+| SDKC-01 | Phase 13 | Complete |
 | SDKC-02 | Phase 13 | Pending |
-| SDKC-03 | Phase 13 | Pending |
+| SDKC-03 | Phase 13 | Complete |
 | SDKI-01 | Phase 14 | Pending |
 | SDKI-02 | Phase 14 | Pending |
 | SDKI-03 | Phase 14 | Pending |

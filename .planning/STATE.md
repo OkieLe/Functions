@@ -5,15 +5,15 @@ milestone_name: App Functions Agent SDK
 current_phase: 13
 current_phase_name: Portable Value Conversion
 status: executing
-stopped_at: Phase 13 context gathered
-last_updated: "2026-07-30T02:09:06.614Z"
+stopped_at: Completed 13-01-PLAN.md
+last_updated: "2026-07-30T02:17:39.782Z"
 last_activity: 2026-07-30
 last_activity_desc: Phase 13 execution started
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 13
-  completed_plans: 9
+  completed_plans: 10
   percent: 33
 ---
 
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 ## Current Position
 
 Phase: 13 (Portable Value Conversion) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 13
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-07-30 — Phase 13 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -66,6 +66,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P07 | 9min | 2 tasks | 10 files |
 | Phase 12 P08 | 29min | 1 tasks | 1 files |
 | Phase 12 P09 | 47min | 2 tasks | 4 files |
+| Phase 13 P01 | 15min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,9 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase 12]: AppFunctionSdk privately owns production Android client/gateway construction; test gateway fixtures do not ship in the AAR. — Removes Java/JVM-reachable gateway injection and alternate minting paths while retaining portable fakeability.
 - [Phase 12]: Release AAR construction authority is guarded by complete javap bytecode root-to-capability analysis. — Retains release-artifact evidence rather than Kotlin source visibility assumptions.
 - [Phase 12]: Use Java private nestmates for source-level JVM factory authority. — Kotlin enclosing objects cannot call nested private constructors.
+- [Phase 13]: Use map membership plus a concrete Null node to distinguish omitted and explicit-null values. — Preserves the locked D-01 presence contract without nullable-map ambiguity.
+- [Phase 13]: Keep root conversion loss separate from an always-object result payload. — Preserves the locked D-06 structured response shape.
+- [Phase 13]: Expose fixed V1 UTF-8-aware limits and only redacted structural diagnostic details. — Satisfies D-09, D-11, and D-12 while preventing host-visible value disclosure.
 
 ### Pending Todos
 
@@ -111,6 +115,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-30T01:43:45.917Z
-Stopped at: Phase 13 context gathered
-Resume file: .planning/phases/13-portable-value-conversion/13-CONTEXT.md
+Last session: 2026-07-30T02:17:39.778Z
+Stopped at: Completed 13-01-PLAN.md
+Resume file: None
