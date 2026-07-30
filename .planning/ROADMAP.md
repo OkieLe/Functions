@@ -108,7 +108,7 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
 
 - [~] 14-04-PLAN.md — Superseded by 14-05 after its partial Kotlin-owner removal regressed discovery/encode/decode behavior.
 
-**Wave 5** *(blocked on Wave 3 completion)*
+**Wave 4** *(blocked on Wave 3 completion; 14-04 is superseded)*
 
 - [ ] 14-05-PLAN.md — Stage Java-private raw replacements beside the live Kotlin path, then atomically cut over with golden behavior and factory-only release-ABI proof.
 
