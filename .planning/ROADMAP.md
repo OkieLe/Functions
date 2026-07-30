@@ -62,10 +62,20 @@ Milestone v2.1 delivers a UI-neutral Kotlin/Android SDK for privileged Android 1
   4. A host receives a bounded serializable result tree whose nodes explicitly identify conversion loss or unsupported platform values.
 
 **Plans**: 4 plans
+**Wave 1**
 
 - [ ] 13-01-PLAN.md — Define the portable canonical value, diagnostic, limit, and loss contract.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 13-02-PLAN.md — Validate all arguments against normalized selected-function schema before conversion.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 13-03-PLAN.md — Encode issuer-witnessed valid arguments through private typed Android transport.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 13-04-PLAN.md — Decode platform results into bounded, sibling-preserving loss-aware portable values.
 
 ### Phase 14: Exact Explicit Invocation

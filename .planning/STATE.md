@@ -4,9 +4,9 @@ milestone: v2.1
 milestone_name: App Functions Agent SDK
 current_phase: 12
 current_phase_name: SDK Contract & Scoped Discovery
-status: verifying
+status: executing
 stopped_at: Phase 13 context gathered
-last_updated: "2026-07-30T01:43:45.920Z"
+last_updated: "2026-07-30T02:07:43.103Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 12 execution started
 progress:
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-07-29)
 
 Phase: 12 (SDK Contract & Scoped Discovery) — EXECUTING
 Plan: 2 of 2
-Status: Phase complete — ready for verification
+Status: Ready to execute
 Last activity: 2026-07-29 — Phase 12 execution started
 
 Progress: [░░░░░░░░░░] 0%
