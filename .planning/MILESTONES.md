@@ -1,5 +1,32 @@
 # Project Milestones: Functions Todo
 
+## v2.1 App Functions Agent SDK (Shipped: 2026-07-30)
+
+**Phases completed:** 3 phases, 21 plans, 14 tasks
+
+**Key accomplishments:**
+
+- Android-free Kotlin SDK contract with serializable scoped discovery, immutable global selections, explicit stale revalidation, and deterministic loss-aware metadata fingerprints.
+- Android App Functions adapter with package-scoped discovery, conservative availability evidence, guarded platform scope authority, and bounded portable metadata snapshots.
+- Snapshot-provenance selection, bounded loss-aware metadata normalization, and auditable API-37 scope reconciliation.
+- SDK-issued discovery provenance for production selection, plus bounded canonical metadata candidates with collision-safe enum loss evidence.
+- Android-client identity-bound selection authority and a strict terminal budget for normalized metadata evidence.
+- Terminal loss-aware metadata normalization and a release-AAR Java boundary that permits production client construction only through `AppFunctionSdk.create(Context)`.
+- Bounded provider-text exhaustion evidence and a release-AAR construction boundary that leaves `AppFunctionSdk.create(Context)` as the production entry point.
+- 1. [Rule 1 - Bug] Corrected false-positive same-owner bytecode edges
+- Java-private factory nestmates make `AppFunctionSdk.create(Context)` the only normal JVM route to the Android discovery client, with release-AAR access checks and exact-package adversary coverage.
+- Android-free canonical request/result value models with deterministic object identity, fixed conversion budgets, and redacted RFC-6901 loss diagnostics.
+- Portable, schema-directed argument preflight with exact scalar matching, fixed all-or-nothing limits, and redacted deterministic rejection diagnostics.
+- Issuer-bound alpha10 preflight preserves exact portable types, omitted fields, and explicit-null rejection without retaining prepared transport data.
+- Android AppSearch responses now decode into bounded, Android-free result objects with exact numeric semantics and locally retained redacted conversion loss.
+- Factory-authorized portable invocation now reaches one direct callback bridge and returns a closed, serializable Android-free outcome.
+- Invocation now rechecks only the originally selected target, issues at most one platform call, and makes every post-dispatch uncertainty explicit.
+- Kotlin’s supported `AppFunctionSdk.create(Context)` now owns the bounded discovery witness path while preserving exact one-dispatch invocation behavior and read-only release-AAR validation.
+- The Android SDK now proves factory-issued exact callback dispatch, closed zero-dispatch rejections, and pre-boundary system failure mapping through a controllable internal platform.
+- Factory-issued Android invocations now have deterministic proof of post-dispatch cancellation, callback-race, decode-failure, exact-watchdog, and later-call-only behavior.
+
+---
+
 ## v2.0 App Functions Explorer (Shipped: 2026-07-28)
 
 **Phases completed:** 6 phases, 43 plans, 41 tasks

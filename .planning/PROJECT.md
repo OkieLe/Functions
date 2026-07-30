@@ -12,7 +12,7 @@ An authorized independent application can reliably discover and invoke installed
 
 ## Current State
 
-**Shipped:** v2.0 App Functions Explorer on 2026-07-28; v1.0 MVP shipped on 2026-07-23
+**Shipped:** v2.1 App Functions Agent SDK on 2026-07-30; v2.0 App Functions Explorer on 2026-07-28; v1.0 MVP shipped on 2026-07-23
 
 - Six service-backed App Functions cover create, complete, delete, due-date change, deadline listing, and partial-description search.
 - Room persists Todo state and complete success/typed-failure invocation audits across process restarts.
@@ -21,19 +21,19 @@ An authorized independent application can reliably discover and invoke installed
 - The codebase contains approximately 8,108 lines of Kotlin and targets Android 16+.
 - The independent privileged Explorer now provides readiness, provider-neutral Functions catalog, bounded forms, confirmed invocation, sanitized durable History, and installed Todo correlation.
 - All 30 v2.0 requirements, six phase verifications, and 43 plans passed; the remaining audit note is that history IDs are not rendered in the UI and were captured through read-only database inspection.
+- The independent SDK provides package-scoped serializable discovery, immutable explicit selections, bounded serializable conversion, and exact at-most-once invocation outcomes without Todo or Explorer dependencies.
+- All 11 v2.1 requirements, three phase verifications, and 21 plans passed. Installed privileged-host proof is deferred because this repository does not yet contain a privileged Android 16+ SDK host application.
 
-## Current Milestone: v2.1 App Functions Agent SDK
+## Next Milestone Direction
 
-**Goal:** Deliver an independent Kotlin/Android SDK for privileged AI-agent apps to discover, explicitly select, invoke, and diagnose Android App Functions.
+**Goal:** Define the next milestone around SDK diagnostics, privileged-host/device validation, and a later Explorer adoption path.
 
 **Target features:**
 
-- Package-scoped discovery APIs returning serializable function metadata.
-- Serializable request-to-platform conversion and platform-result-to-serializable conversion.
-- Explicit invocation APIs with structured success and failure results.
 - Local diagnostic history with viewport-oriented query APIs.
 - Opt-in full serialized request/result capture, disabled by default, with enable/disable controls.
-- A future integration seam for migrating Explorer without making it an SDK dependency.
+- Privileged Android 16+/AOSP host integration and installed-device proof.
+- Explorer migration to the SDK while keeping the SDK independent of Explorer and Functions Todo.
 
 ## Requirements
 
@@ -63,14 +63,8 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ Every invocation requires explicit confirmation of the target application, function, and arguments — v2.0.
 - ✓ The Explorer displays structured successes and typed failures and retains a sanitized invocation history across restarts — v2.0.
 - ✓ A generic AOSP 16 build can include and authorize the Explorer using repository-supplied integration assets and instructions — v2.0.
-
-### Active
-
-- [ ] A privileged AI-agent app can list App Functions for a specific package through an independent SDK.
-- [ ] A privileged AI-agent app can explicitly invoke a selected App Function with serializable requests and results.
-- [ ] The SDK can persist and query diagnostic invocation history through bounded viewports.
-- [ ] The SDK keeps full serialized request/result capture disabled by default and lets callers enable or disable it explicitly.
-- [ ] Explorer can later adopt the SDK without making the SDK depend on Explorer or Functions Todo.
+- ✓ A privileged AI-agent app can list App Functions for a specific package through an independent SDK — v2.1.
+- ✓ A privileged AI-agent app can explicitly invoke a selected App Function with serializable requests and results — v2.1.
 
 ### Out of Scope
 
@@ -97,6 +91,7 @@ An authorized independent application can reliably discover and invoke installed
 - `searchTodos(query)` searches descriptions using case-insensitive partial matching and includes both pending and completed items.
 - Search and list results include stable Todo IDs so the Agent can address later mutation calls unambiguously.
 - Duplicate descriptions are allowed because stable IDs, rather than descriptions, identify Todos.
+- v2.1 shipped an Android-free public SDK contract; its Android adapter is verified by 80 local tests, while privileged installed-host validation remains future work.
 
 ## Constraints
 
@@ -151,4 +146,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-29 after starting milestone v2.1*
+*Last updated: 2026-07-30 after completing milestone v2.1*
