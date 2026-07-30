@@ -112,6 +112,14 @@ class DiscoveryModelsTest {
         assertFalse(RevalidationResult.Valid is RevalidationResult.Stale)
     }
 
+    @Test
+    fun existingPortableFakesRetainAClosedDefaultPreflightOutcome() {
+        val client = FakeClient(DiscoveryResult.Success(PackageSnapshot.create("com.example.provider", emptyList())))
+        val selection = SelectedFunction("com.example.provider", "global", FunctionScope.GLOBAL, fingerprintFor("global"))
+
+        assertTrue(client.validateArguments(selection, PortableValue.Object(emptyMap())) is ArgumentPreflightResult.Unavailable)
+    }
+
     private fun descriptor(
         functionId: String,
         scope: FunctionScope = FunctionScope.GLOBAL,
