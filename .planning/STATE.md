@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-29)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 13 — Portable Value Conversion
+**Current focus:** Phase 14 — Exact Explicit Invocation
 
 ## Current Position
 
 Phase: 14 — Exact Explicit Invocation
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-07-30 — Phase 13 complete, transitioned to Phase 14
+Plan: 02 of 03
+Status: In progress
+Last activity: 2026-07-30 — Completed Phase 14 Plan 01 invocation tracer
 
 Progress: [█████████░] 88%
 
