@@ -1,41 +1,27 @@
 ---
 phase: 14-exact-explicit-invocation
-verified: 2026-07-30T07:43:28Z
-status: human_needed
-score: 1/4 must-haves verified
-behavior_unverified: 3
+verified: 2026-07-30T09:00:51Z
+status: passed
+score: 4/4 must-haves verified
+behavior_unverified: 0
 overrides_applied: 0
-behavior_unverified_items:
-  - truth: "A host can invoke an immutable discovered selection with canonical portable arguments, and the SDK dispatches that exact package and function at most once."
-    test: "From a privileged Android 16+ host, discover and select a controllable provider function, invoke it once, and inspect the provider-side call counter and received package/function."
-    expected: "The original selected package/function receives exactly one call and the host receives the matching portable Success or documented terminal outcome."
-    why_human: "The production route is wired, but no test drives AndroidInvocationBridge.invoke with a controllable platform manager/callback; the focused tests only test helper mappings and an unissued-selection rejection."
-  - truth: "A stale, disabled, unsupported, malformed, or foreign selection is rejected locally before execution and does not cause a substitute target to run."
-    test: "Mutate/disable/remove the selected provider function after selection and invoke it; repeat with an unissued structural selection and invalid arguments while recording all provider call counters."
-    expected: "Each call returns LocalRejection or AvailabilityOrPolicy as applicable; no provider function, including a similarly named replacement, runs."
-    why_human: "The exact recheck code is present, but there is no executable regression for stale/disabled/ambiguous evidence, zero execution, or no substitution."
-  - truth: "The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation."
-    test: "Invoke against a provider that emits a terminal error, delays completion, and races/cancels the host waiter; inspect provider calls and cancelled-wait log output, then issue one new host invocation."
-    expected: "The original request is sent once, the SDK-owned signal remains uncancelled, exactly one redacted terminal log is produced for a cancelled waiter, and only the later explicit host call causes another dispatch."
-    why_human: "One execute call site and an atomic terminal gate are visible in source, but no test exercises callback races, cancellation, watchdog timing, or request counts."
-human_verification:
-  - test: "Verify one exact selected dispatch using a privileged Android 16+ host and controllable provider."
-    expected: "Exactly one invocation reaches only the selected package/function and returns a portable terminal outcome."
-    why_human: "No automated test drives the real callback execution path."
-  - test: "Verify stale/disabled/foreign selection rejection with provider call counters."
-    expected: "Zero provider executions and no substitute target for every rejected selection."
-    why_human: "No regression covers fresh recheck outcomes or zero-dispatch behavior."
-  - test: "Verify cancellation, duplicate/lost callback, and 30-second watchdog behavior."
-    expected: "No retry/replay; one terminal delivery or one redacted cancellation log; post-dispatch uncertainty uses the closed code."
-    why_human: "The focused tests assert helper return values only, not these runtime transitions."
+re_verification:
+  previous_status: human_needed
+  previous_score: 1/4
+  gaps_closed:
+    - "A host can invoke an immutable discovered selection with canonical portable arguments, and the SDK dispatches that exact package and function at most once."
+    - "A stale, disabled, unsupported, malformed, or foreign selection is rejected locally before execution and does not cause a substitute target to run."
+    - "The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation."
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 14: Exact Explicit Invocation Verification Report
 
 **Phase Goal:** Hosts can invoke only a still-valid explicit selection once and reliably distinguish every terminal outcome without SDK-directed retries, replay, batching, or target substitution.
-**Verified:** 2026-07-30T07:43:28Z
-**Status:** human_needed
-**Re-verification:** No — initial verification
+**Verified:** 2026-07-30T09:00:51Z
+**Status:** passed
+**Re-verification:** Yes — after behavior-gap closure
 
 ## Goal Achievement
 
@@ -43,105 +29,94 @@ human_verification:
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | A host can invoke an immutable discovered selection with canonical portable arguments, and the SDK dispatches that exact package and function at most once. | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | `AppFunctionSdk.kt` preserves issuer identity witnesses and calls coordinator; `AndroidInvocationBridge.kt` has one `executeAppFunction` site. No test drives that call or observes request count/identity. |
-| 2 | A stale, disabled, unsupported, malformed, or foreign selection is rejected locally before execution and does not cause a substitute target to run. | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | `recheckExact` filters only original package/function and compares fingerprint/enabled state; unissued selections fail identity lookup. No test executes these branches or proves zero dispatch. |
-| 3 | The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation. | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | One production execute site, no retry loop, and `AtomicBoolean` terminal gate are present. Cancellation/race/watchdog and repeat-invocation behavior have no behavioral regression. |
-| 4 | A host receives a closed serializable outcome that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch results. | ✓ VERIFIED | `InvocationModelsTest` serializes all sealed variants; `InvocationModels.kt` enforces closed code subsets and 160-character catalog messages. Provider and timeout mapping tests pass. Host cancellation correctly remains coroutine cancellation (not an outcome), with terminal logging in the bridge. |
+| 1 | A host can invoke an immutable discovered selection with canonical portable arguments, and the SDK dispatches that exact package and function at most once. | ✓ VERIFIED | `AndroidInvocationBridgeTest.factoryIssuedSelectionDispatchesOnlyItsOriginalTargetAndReturnsCallbackSuccess` drives a factory-issued discovery/selection through the controllable bridge; it records exactly one call, the selected package/function, callback, signal, watchdog, and `Success`. The focused suite passed (9 tests, 0 failures). |
+| 2 | A stale, disabled, unsupported, malformed, or foreign selection is rejected locally before execution and does not cause a substitute target to run. | ✓ VERIFIED | `rejectedFreshEvidenceNeverDispatchesOrSubstitutesTarget` covers local, disabled, unsupported, privilege, and package outcomes with zero calls; `malformedForeignAndInvalidInputsHaveZeroDispatches` covers stale/foreign/invalid values, again with zero calls. The production recheck only queries the original package/function and compares its fingerprint. |
+| 3 | The SDK never autonomously selects a target, retries, replays, or batches a request; a later attempt requires a new explicit host invocation. | ✓ VERIFIED | `AndroidInvocationNoRetryTest` proves one request under cancellation, duplicate callbacks, decoder failure, watchdog expiry, and late callback; `onlyLaterExplicitInvocationProducesSecondRequestAfterProviderFailureUncertaintyOrCancelledWait` proves a second request occurs only after a second host `invoke`. Its 6 callback-driven tests passed with zero failures. |
+| 4 | A host receives a closed serializable outcome that distinguishes local validation, availability or policy, provider or system, cancellation, and uncertain-after-dispatch results. | ✓ VERIFIED | `InvocationModelsTest` round-trips every sealed portable variant and checks bounded catalog messages. Bridge tests exercise local rejection, availability/policy, pre-dispatch `SystemFailure`, provider failure, success/loss, decode uncertainty, and `TERMINAL_TIMEOUT`; cancelled host waits remain coroutine cancellation while the bridge logs a closed terminal event. |
 
-**Score:** 1/4 truths verified (3 present, behavior-unverified)
+**Score:** 4/4 truths verified (0 present, behavior-unverified)
 
 ### D-01 through D-11 Decision Audit
 
 | Decision | Status | Evidence |
 | --- | --- | --- |
-| D-01 non-cancelling dispatch | ⚠️ behavior unverified | Bridge creates its own `CancellationSignal` with no cancellation listener, but no cancellation execution test. |
-| D-02 cancelled waiter completes dispatch and logs terminal metadata | ⚠️ behavior unverified | `continuation.isActive` branch and `logCancelledWait` exist; no callback-after-cancellation test. |
-| D-03 redacted cancellation log | ✓ VERIFIED | Formatter accepts only category/code/package/function/elapsed fields and has no request/result/throwable parameter. |
-| D-04 independently revalidated, at-most-once host calls | ⚠️ behavior unverified | Each `invoke` reaches recheck then sole bridge call in source; repeat-call test absent. |
-| D-05 original-target-only fresh recheck | ⚠️ behavior unverified | Search is constrained to selected package and filtered by selected function ID; no stale/ambiguous test. |
-| D-06 closed local vs availability categories | ⚠️ behavior unverified | Source maps witnessed/argument conditions and recheck availability as specified; branch tests absent. |
-| D-07 pre/post-boundary classification | ⚠️ behavior unverified | Source has pre-return `SystemFailure` and post-return terminal gate mapping; no injected pre/post failure test. |
-| D-08 sealed serializable outcome taxonomy | ✓ VERIFIED | `InvocationOutcome` is a serializable sealed interface; round-trip test passed. |
-| D-09 bounded, redacted provider/system failures | ✓ VERIFIED | Closed mapper uses static messages; model test enforces nonblank ≤160 messages and provider catalog test passed. |
-| D-10 conversion loss remains success | ✓ VERIFIED | `decodeSuccess` returns `Success(AndroidResultDecoder.decode(...))`; focused loss-node assertion passed. |
-| D-11 portable/read-only AAR scope, no AAR rewriting | ✓ VERIFIED | Kotlin `@JvmStatic create(Context): AppFunctionClient` is retained; API boundary test rejects forbidden public imports and rewrite hooks, and release AAR checks passed. Strict factory-only/package-spoof ABI is correctly not assessed. |
+| D-01 — dispatch remains non-cancelable once begun | ✓ VERIFIED | `cancelledWaitKeepsPlatformSignalActiveAndLogsOneRedactedTerminalEvent` cancels the waiter after the recorded dispatch and asserts the SDK-owned `CancellationSignal` stays active. |
+| D-02 — cancelled wait completes the dispatch and only logs its terminal result | ✓ VERIFIED | The same callback-driven test delivers success after waiter cancellation, asserts the waiter remains cancelled, one request was made, and exactly one terminal log is recorded. |
+| D-03 — cancellation logs are redacted | ✓ VERIFIED | The test accepts only `category`, closed `code`, package, function, and elapsed time; it rejects result/failure content. `logCancelledWait` accepts those closed scalar fields only. |
+| D-04 — later calls are independent explicit attempts | ✓ VERIFIED | The count-based regression covers provider failure, timeout uncertainty, and cancelled waiter; each stays at one request until a second explicit `invoke` raises the count to two. |
+| D-05 — fresh recheck is original-target-only | ✓ VERIFIED | `AndroidDiscoverySupport.recheckExact` searches only `selection.packageName`, filters only `selection.functionId`, requires one GLOBAL match, and checks the original fingerprint. The controllable recheck rejection regression verifies no replacement request occurs. |
+| D-06 — local rejection is distinct from availability/policy | ✓ VERIFIED | Factory witness/argument failures map to `LocalRejection`; recheck availability maps to `AvailabilityOrPolicy`. The rejection matrix verifies both classes and zero execution. |
+| D-07 — pre-boundary system failure and post-boundary uncertainty are distinct | ✓ VERIFIED | `executorThrowBeforeReturnIsOneAttemptedPreDispatchSystemFailure` asserts `PRE_DISPATCH_SYSTEM_ERROR`; decoder failure and exact 30-second watchdog assert `RESPONSE_DECODE_FAILURE` and `TERMINAL_TIMEOUT` uncertainty. |
+| D-08 — outcome algebra is sealed and serializable | ✓ VERIFIED | `InvocationOutcome` is a `@Serializable sealed interface`; the API test round-trips all variants and stable codes. |
+| D-09 — provider/system details are bounded and non-sensitive | ✓ VERIFIED | Provider errors map through a closed static catalog; no provider message/payload parameter crosses the mapper. API tests enforce nonblank ≤160-character catalog messages. |
+| D-10 — result-conversion loss remains success | ✓ VERIFIED | `decodeSuccess` returns `Success(AndroidResultDecoder.decode(...))`; `successfulCallbackKeepsPhase13LossInsidePortableSuccess` proves a returned loss node stays inside a successful envelope. |
+| D-11 — supported portable API and read-only AAR boundary, without strict ABI/spoof closure | ✓ VERIFIED | `AppFunctionSdk.create(Context): AppFunctionClient` is retained and `ApiBoundaryTest` rejects Android/product imports from the API module. The normally assembled 100K release AAR exists and `AndroidSdkAbiTest` inspects it read-only. No `zipTree`, `rewriteAar`, or AAR post-processing is present. Strict factory-only, package-spoof, and implementation-ABI closure were intentionally not required. |
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 | --- | --- | --- | --- |
-| `agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api/InvocationModels.kt` | Serializable closed outcome contract | ✓ VERIFIED | Substantive sealed model with code validation and bounded messages; tested. |
-| `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt` | Factory-owned witness and exact invocation path | ✓ VERIFIED | Kotlin factory returns portable client; identity maps, validation, exact recheck and coordinator are connected. |
-| `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidInvocationBridge.kt` | One direct callback dispatch, terminal gate, watchdog and redacted logging | ✓ VERIFIED (structure) | Substantive, internally wired to encoder/decoder; runtime transitions remain unexercised. |
-| `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationBridgeTest.kt` | End-to-end exact-dispatch regression | ⚠️ HOLLOW | It tests an unissued selection, helper provider mapping, timeout helper, decoder loss, and fake default; it does not invoke the platform dispatch path. |
-| `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationNoRetryTest.kt` | No-retry/adversarial regression | ⚠️ HOLLOW | It tests two pure mapping helpers only; no request count, recheck, retry, replay, cancellation, race, or substitution behavior. |
+| `agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api/InvocationModels.kt` | Closed, serializable portable outcome contract | ✓ VERIFIED | Substantive sealed algebra, constrained codes, and bounded messages; API serialization tests pass. |
+| `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt` | Factory-owned witness, preflight, exact recheck, and invocation wiring | ✓ VERIFIED | A bounded identity witness resolves selected descriptors/raw metadata before `AndroidInvocationCoordinator`; test-only dependencies are internal. |
+| `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidInvocationBridge.kt` | Single platform dispatch, atomic terminal gate, watchdog, redacted logging | ✓ VERIFIED | One production `executeAppFunction` call, one `AtomicBoolean` gate, fixed watchdog, encoder/decoder flow, and callback-driven regressions. |
+| `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt` | Controllable internal execution seam | ✓ VERIFIED | Captures exact request identity, signal, callback, call count, virtual clock, and scheduled watchdog; it is test-source-only. |
+| `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationBridgeTest.kt` | Exact dispatch and zero-dispatch regression | ✓ VERIFIED | 9 passing tests exercise factory-issued dispatch, exact identity, rejection matrix, and pre-boundary exception mapping. |
+| `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationNoRetryTest.kt` | Cancellation/race/watchdog/no-retry regression | ✓ VERIFIED | 6 passing tests exercise state transitions, duplicate/late callbacks, deterministic timing, redaction, and later-call-only behavior. |
+| `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidSdkAbiTest.kt` | D-11 portable-factory/read-only-AAR evidence | ✓ VERIFIED | Inspects the normally built AAR and Java-visible supported factory; it does not claim retired strict ABI closure. |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 | --- | --- | --- | --- | --- |
-| `AppFunctionClient.invoke` | issuer-owned selection/raw-metadata witness | identity `selectedDescriptors` lookup and `rawMetadataFor` | WIRED | Unissued selections return `LocalRejection(SELECTION_UNAVAILABLE)`. |
-| factory client | exact original-target recheck | `AndroidInvocationCoordinator.invoke` → `AndroidDiscoverySupport.recheckExact` | WIRED | Searches selected package and filters selected function; rejects non-single/fingerprint-changed evidence. |
-| bridge | encoder/decoder | one `AndroidArgumentEncoder.encode`; `decodeSuccess` calls `AndroidResultDecoder.decode` | WIRED | Success preserves result envelope/loss semantics. |
-| bridge | platform callback | one `manager.executeAppFunction` call and shared atomic terminal gate | WIRED, behavior unverified | Source contains no second execution site; callback/cancellation behavior lacks an execution test. |
+| `AppFunctionClient.invoke` | Issuer-bound descriptor/raw-metadata witness | identity maps in `AndroidDiscoveryClient` | WIRED | Unissued/foreign selection returns `SELECTION_UNAVAILABLE` before coordinator dispatch. |
+| Factory client | Exact original-target recheck | `AndroidInvocationCoordinator.invoke` → `dependencies.recheckExact` | WIRED | Recheck result gates dispatch; all non-confirmed results produce terminal outcome with zero test-platform calls. |
+| Exact confirmation | Platform request | `dependencies.dispatch` → bridge encoder → `ContextExecutor.executeAppFunction` | WIRED | Exact-dispatch regression observes one request carrying the original selection package/function. |
+| Callback/watchdog | One terminal outcome or cancelled-wait log | shared `AtomicBoolean` terminal gate | WIRED | Duplicate callback, decode failure, timeout, late callback, and cancellation tests verify exactly one terminal effect and no replay. |
 
 ### Data-Flow Trace (Level 4)
 
 | Artifact | Data Variable | Source | Produces Real Data | Status |
 | --- | --- | --- | --- | --- |
-| `AppFunctionSdk.kt` | selected descriptor/raw metadata | bounded `DiscoveryResult.Success` snapshot witness | Yes | ✓ FLOWING |
-| `AndroidInvocationBridge.kt` | encoded request/result envelope | Phase 13 encoder and platform callback result through decoder | Yes in source | ⚠️ Runtime callback flow untested |
+| `AppFunctionSdk.kt` | selected descriptor and raw metadata | bounded discovery witness | Yes | ✓ FLOWING |
+| `AndroidInvocationBridge.kt` | encoded platform request and decoded `ResultEnvelope` | Phase 13 encoder and callback response decoder | Yes | ✓ FLOWING — exercised via `TestInvocationPlatform` callback responses |
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 | --- | --- | --- | --- |
-| Portable outcome / factory / focused invocation tests | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests '*AndroidDiscoveryClientTest' --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | BUILD SUCCESSFUL (57 tasks; API tests and focused Android tests) | ✓ PASS, limited evidence |
-| Exact one dispatch, no substitute/retry, cancellation/race/watchdog | Source/test inspection | No named test invokes `AndroidInvocationBridge.invoke` or records `executeAppFunction` calls | ? SKIP — human verification required |
+| Exact dispatch, zero-dispatch rejection, cancellation, races, watchdog, later-call-only behavior | `./gradlew :agent-sdk-android:testDebugUnitTest --tests '*AndroidInvocationBridgeTest' --tests '*AndroidInvocationNoRetryTest'` | 15 tests, 0 failures; `BUILD SUCCESSFUL` | ✓ PASS |
+| API portability/outcome contract, release AAR, complete Android suite | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest` | `BUILD SUCCESSFUL` (57 actionable tasks); release AAR assembled | ✓ PASS |
+
+### Probe Execution
+
+Step 7c: SKIPPED — no Phase 14 probe scripts are declared or present; this is an Android library phase with deterministic unit/integration regressions.
 
 ### Requirements Coverage
 
-| Requirement | Source Plan | Description | Status | Evidence |
+| Requirement | Source Plans | Description | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| SDKI-01 | 14-01, 14-02, 14-06 | Explicit selected portable invocation | NEEDS HUMAN | Wiring exists; exact dispatch has no behavioral test. |
-| SDKI-02 | 14-02, 14-06 | Reject unsafe selection before execution | NEEDS HUMAN | Recheck/witness code exists; zero-execution branches untested. |
-| SDKI-03 | 14-02, 14-06 | At most once; no alternative/retry/replay/batch | NEEDS HUMAN | One call site/gate exist; no request-count or race test. |
-| SDKI-04 | 14-01, 14-02, 14-06 | Closed serializable outcome taxonomy | SATISFIED | Model serialization and representative closed mappings passed. |
+| SDKI-01 | 14-01, 14-02, 14-06, 14-07, 14-08 | Explicit immutable selection with canonical portable arguments | SATISFIED | Factory-issued selection reaches exactly its original request once; argument validation/encoding precedes dispatch. |
+| SDKI-02 | 14-02, 14-06, 14-07 | Unsafe selection rejection before execution | SATISFIED | Recheck/foreign/invalid cases assert closed outcome and zero calls. |
+| SDKI-03 | 14-02, 14-06, 14-08 | At-most-once dispatch, no target substitution/retry/replay/batching | SATISFIED | Count-based cancellation/race/timeout/provider-failure regressions prove no automatic redispatch; later explicit call is required. |
+| SDKI-04 | 14-01, 14-02, 14-06, 14-07, 14-08 | Closed serializable terminal taxonomy | SATISFIED | Serialization and branch-specific closed-code regressions cover all required categories. |
+
+No Phase 14 requirement is orphaned. No later milestone phase exists, so no failed item was deferred.
 
 ### Anti-Patterns Found
 
-| File | Line | Pattern | Severity | Impact |
-| --- | --- | --- | --- |
-| `AndroidInvocationBridgeTest.kt` | 26–68 | Claimed bridge regression only calls helper methods/unissued-selection path | ⚠️ Warning | Leaves the required real callback behavior unproved. |
-| `AndroidInvocationNoRetryTest.kt` | 11–23 | Claimed no-retry regression only checks mapping helpers | ⚠️ Warning | Cannot detect retry, replay, batching, substitution, or duplicate dispatch. |
+No blocker or warning anti-patterns found in Phase 14 implementation and regression files. The scan found no `TBD`, `FIXME`, or `XXX` debt markers. Nullable values and empty maps are typed model/test fixtures, not user-visible stub paths. No retry/replay/batch/substitution call path or AAR rewrite hook was found.
 
-No `TBD`, `FIXME`, or `XXX` debt markers were found in the phase implementation/test files. No AAR rewriting/post-processing task or source hook was found.
+### Disconfirmation Pass
 
-### Human Verification Required
-
-#### 1. Exact dispatch and identity
-
-**Test:** Discover/select a controllable provider function from a privileged Android 16+ host; invoke it once with canonical portable arguments.
-**Expected:** Exactly one provider call for the original selected package/function and a portable terminal outcome.
-**Why human:** Current tests never drive the production callback manager or count executions.
-
-#### 2. Rejection and no substitution
-
-**Test:** Make the selection stale, disabled, malformed, or foreign and invoke while observing the original and candidate replacement providers.
-**Expected:** Correct local/availability outcome and zero provider calls.
-**Why human:** The source branch is present but unexercised.
-
-#### 3. Cancellation and terminal races
-
-**Test:** Cancel the host waiter after dispatch, race duplicate/error callbacks and timeout, then issue one later explicit invocation.
-**Expected:** The first call remains single-dispatch, produces one terminal log with only redacted fields if cancelled, and no retry/replay occurs; the later host call is the sole additional dispatch.
-**Why human:** No test injects a controllable callback or virtual clock despite the plan requiring it.
+- **Partial-requirement check:** D-11 intentionally does not prove private implementation ABI or package-spoof resistance. That is explicitly out of scope in `REQUIREMENTS.md`; the portable API and normal read-only AAR checks remain present.
+- **Misleading-test check:** The previous mapping-only tests did not exercise the bridge. The new tests call `client.invoke` through a factory-issued witness, controllable `execute` callback, request counter, cancellation signal, and scheduler; they close that evidentiary gap.
+- **Error-path check:** The bridge now has passing coverage for synchronous pre-return throw, provider error, decoder failure, duplicate callback, lost callback/watchdog, late callback, and cancelled waiter.
 
 ### Gaps Summary
 
-No missing implementation artifact or unwired link was established. However, three behavior-dependent roadmap truths remain present-but-unverified: the test suite does not exercise the only platform execute path, exact pre-dispatch rejection, or cancellation/race/timeout state transitions. Under the verification contract these cannot be reported as passed on source presence alone.
+None. The prior three behavior-unverified truths are now exercised by deterministic named regressions. All roadmap success criteria, SDKI-01 through SDKI-04, and D-01 through D-11 are supported by code and passing evidence; D-11 remains limited to its deliberately relaxed portable/read-only-AAR contract.
 
 ---
 
-_Verified: 2026-07-30T07:43:28Z_
+_Verified: 2026-07-30T09:00:51Z_
 _Verifier: the agent (gsd-verifier)_
