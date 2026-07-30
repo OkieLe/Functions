@@ -68,6 +68,15 @@ class ApiBoundaryTest {
         assertApiSourcesIndependent(fixtureRoot)
     }
 
+    @Test
+    fun androidResultDecoderStaysInternalAndBuildDoesNotRewriteReleasedArtifacts() {
+        val decoder = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidResultDecoder.kt")
+        val buildScript = root.resolve("agent-sdk-android/build.gradle.kts").readText()
+
+        assertTrue("Result transport decoder must remain internal", decoder.readText().contains("internal object AndroidResultDecoder"))
+        assertTrue("Release AAR must be verified as assembled, never rewritten", !buildScript.contains("zipTree(") && !buildScript.contains("rewriteAar"))
+    }
+
     private fun assertSdkModuleBoundary(apiRoot: Path, androidRoot: Path) {
         val apiBuild = apiRoot.resolve("build.gradle.kts").readText()
         val androidBuild = androidRoot.resolve("build.gradle.kts").readText()

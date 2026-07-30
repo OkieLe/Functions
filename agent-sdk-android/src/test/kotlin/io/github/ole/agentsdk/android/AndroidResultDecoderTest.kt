@@ -46,9 +46,9 @@ class AndroidResultDecoderTest {
     }
 
     @Test fun preservesAbsentFieldsAndExplicitObjectAndListNulls() {
-        val decoded = AndroidResultDecoder.decode(document(
-            documents = arrayOf("child" to arrayOf(document())),
-            longs = arrayOf("items" to longArrayOf(1, 2)),
+        val decoded = AndroidResultDecoder.decodeRaw(mapOf(
+            "child" to mapOf("label" to null),
+            "items" to listOf(1L, null),
         ), response(
             "missing" to scalar(ScalarKind.STRING),
             "child" to MetadataNode.Object(mapOf("label" to scalar(ScalarKind.STRING)), nullable = true),
@@ -57,7 +57,18 @@ class AndroidResultDecoderTest {
 
         assertFalse(decoded.payload.fields.containsKey("missing"))
         assertEquals(ResultValue.Object(mapOf("label" to ResultValue.Null)), decoded.payload.fields["child"])
-        assertEquals(ResultValue.ListValue(listOf(ResultValue.IntValue(1), ResultValue.IntValue(2))), decoded.payload.fields["items"])
+        assertEquals(ResultValue.ListValue(listOf(ResultValue.IntValue(1), ResultValue.Null)), decoded.payload.fields["items"])
+    }
+
+    @Test fun decodesNestedGenericDocumentsAndDocumentLists() {
+        val child = document(strings = arrayOf("name" to arrayOf("nested")))
+        val decoded = AndroidResultDecoder.decode(document(documents = arrayOf("child" to arrayOf(child), "children" to arrayOf(child))), response(
+            "child" to MetadataNode.Object(mapOf("name" to scalar(ScalarKind.STRING))),
+            "children" to MetadataNode.Array(MetadataNode.Object(mapOf("name" to scalar(ScalarKind.STRING)))),
+        ))
+
+        assertEquals(ResultValue.Object(mapOf("name" to ResultValue.StringValue("nested"))), decoded.payload.fields["child"])
+        assertEquals(ResultValue.ListValue(listOf(ResultValue.Object(mapOf("name" to ResultValue.StringValue("nested"))))), decoded.payload.fields["children"])
     }
 
     @Test fun retainsSiblingsAndMakesMalformedUnsupportedAndMismatchedBranchesLocalLosses() {
@@ -73,7 +84,7 @@ class AndroidResultDecoderTest {
         assertEquals(ResultValue.StringValue("safe"), decoded.payload.fields["good"])
         assertLoss(decoded.payload.fields.getValue("wrong"), "/wrong", ConversionReason.SCHEMA_MISMATCH)
         assertLoss(decoded.payload.fields.getValue("secret/value"), "/secret~1value", ConversionReason.UNSUPPORTED_VALUE)
-        assertFalse(decoded.payload.fields.containsKey("unsupported"))
+        assertLoss(decoded.payload.fields.getValue("unsupported"), "/unsupported", ConversionReason.SCHEMA_MISMATCH)
     }
 
     @Test fun rejectsInvalidNumericKindsAndNonFiniteValuesWithoutLeakingValues() {

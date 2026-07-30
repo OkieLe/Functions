@@ -44,6 +44,17 @@ class AndroidSdkAbiTest {
         }
     }
 
+    @Test fun releaseAarDoesNotExposeAndroidResultTransportDecoder() {
+        val classesJar = extractReleaseClassesJar()
+        try {
+            val className = "io.github.ole.agentsdk.android.internal.AndroidResultDecoder"
+            val evidence = javap(classesJar, className)
+            assertFalse("AndroidX/AppSearch transport decoder must not be public API\n$evidence", evidence.lineSequence().first().contains("public class") || evidence.lineSequence().first().contains("public interface"))
+        } finally {
+            Files.walk(classesJar.parent).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists) }
+        }
+    }
+
     private fun assertNonPublicClass(evidence: String, name: String) {
         val flags = evidence.lineSequence().first { it.trimStart().startsWith("flags:") }
         assertFalse("$name must not have public/protected class access\n$evidence", flags.contains("ACC_PUBLIC") || flags.contains("ACC_PROTECTED"))
