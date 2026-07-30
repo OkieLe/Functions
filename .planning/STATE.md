@@ -5,15 +5,15 @@ milestone_name: App Functions Agent SDK
 current_phase: 14
 current_phase_name: Exact Explicit Invocation
 status: verifying
-stopped_at: Completed 14-07-PLAN.md
-last_updated: "2026-07-30T08:44:52.949Z"
+stopped_at: Completed 14-08-PLAN.md
+last_updated: "2026-07-30T08:55:17.488Z"
 last_activity: 2026-07-30
 last_activity_desc: Completed Phase 14 Plan 01 invocation tracer
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 21
-  completed_plans: 20
+  completed_plans: 21
 ---
 
 # Project State
@@ -32,7 +32,7 @@ Plan: 3 of 03
 Status: Phase complete — ready for verification
 Last activity: 2026-07-30 — Completed Phase 14 Plan 01 invocation tracer
 
-Progress: [██████████] 95%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -77,6 +77,7 @@ Progress: [██████████] 95%
 | Phase 14-exact-explicit-invocation P02 | 18min | 2 tasks | 6 files |
 | Phase 14 P06 | 31min | 3 tasks | 9 files |
 | Phase 14-exact-explicit-invocation P07 | 18min | 2 tasks | 4 files |
+| Phase 14 P08 | 15min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -119,6 +120,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: D-11 retains portable contract and normal read-only AAR evidence while superseding closed-ABI and package-spoof acceptance gates.
 - [Phase ?]: Keep production recheck and dispatch behind one internal dependency while public create(Context) always uses the real Android support and manager adapter.
 - [Phase ?]: Use factory-issued synthetic discovery witnesses only in the internal Android test factory, preserving identity-bound selection and raw metadata authority.
+- [Phase ?]: Use a test-only virtual elapsed clock and scheduler to prove the exact 30-second watchdog boundary without real-time waits.
+- [Phase ?]: Keep the bridge-owned CancellationSignal independent of cancelled host waiters and log only redacted terminal metadata.
 
 ### Pending Todos
 
@@ -139,6 +142,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-30T08:44:52.943Z
-Stopped at: Completed 14-07-PLAN.md
+Last session: 2026-07-30T08:55:17.482Z
+Stopped at: Completed 14-08-PLAN.md
 Resume file: None
