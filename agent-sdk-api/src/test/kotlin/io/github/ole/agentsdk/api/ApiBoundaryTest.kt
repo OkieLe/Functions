@@ -69,6 +69,23 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun invocationContractAndPortableClientSignatureStayAndroidFree() {
+        val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
+        val models = apiRoot.resolve("InvocationModels.kt").readText()
+        val client = apiRoot.resolve("AppFunctionClient.kt").readText()
+
+        assertTrue(models.contains("@Serializable\nsealed interface InvocationOutcome"))
+        assertTrue(models.contains("data class Success(val result: ResultEnvelope)"))
+        assertTrue(models.contains("data class LocalRejection"))
+        assertTrue(models.contains("data class AvailabilityOrPolicy"))
+        assertTrue(models.contains("data class ProviderFailure"))
+        assertTrue(models.contains("data class SystemFailure"))
+        assertTrue(models.contains("data class UncertainAfterDispatch"))
+        assertTrue(client.contains("suspend fun invoke(") && client.contains("arguments: PortableValue.Object") && client.contains(": InvocationOutcome"))
+        assertApiSourcesIndependent(apiRoot)
+    }
+
+    @Test
     fun androidResultDecoderStaysInternalAndBuildDoesNotRewriteReleasedArtifacts() {
         val decoder = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidResultDecoder.kt")
         val buildScript = root.resolve("agent-sdk-android/build.gradle.kts").readText()
