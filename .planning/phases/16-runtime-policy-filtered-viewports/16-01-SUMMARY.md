@@ -81,6 +81,7 @@ The Room v2 migration and payload-capture implementation in Plans 16-02 and 16-0
 ## Self-Check: PASSED
 
 - Found `.planning/phases/16-runtime-policy-filtered-viewports/16-01-SUMMARY.md`.
+- Found the decision/metadata commit `8969a5f` in Git history.
 - No task code commit is required because this plan contains only the approved decision checkpoint.
 
 ---
