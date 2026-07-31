@@ -4,16 +4,16 @@ milestone: v2.2
 milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 16
 current_phase_name: Runtime Policy & Filtered Viewports
-status: executing
-stopped_at: Completed 16-03-PLAN.md
-last_updated: "2026-07-31T06:18:51.669Z"
+status: verifying
+stopped_at: Completed 16-04-PLAN.md
+last_updated: "2026-07-31T06:36:49.327Z"
 last_activity: 2026-07-31
 last_activity_desc: Phase 16 execution started
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-30)
 
 Phase: 16 (Runtime Policy & Filtered Viewports) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-31 — Phase 16 execution started
 
 ## Performance Metrics
@@ -83,6 +83,7 @@ Last activity: 2026-07-31 — Phase 16 execution started
 | Phase 16 P01 | 4min | 1 tasks | 1 files |
 | Phase 16 P02 | 8min | 2 tasks | 4 files |
 | Phase 16 P03 | 19min | 2 tasks | 10 files |
+| Phase 16 P04 | 14min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -141,6 +142,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: Keep legacy AppFunctionClient fakes compatible with no-op policy updates and empty normalized history.
 - [Phase ?]: Capture policy and request JSON are snapshotted at invocation start; later updates cannot alter an in-flight attempt.
 - [Phase ?]: Only a successful result paired with an in-bound request persists; every unsafe case stores neither payload.
+- [Phase ?]: Continuation cursors bind normalized filters, snapshot sequence, and seek tuple with a private persisted HMAC key.
+- [Phase ?]: History pages use a fixed maximum insertion sequence so records written after page one never enter that cursor sequence.
 
 ### Pending Todos
 
@@ -161,8 +164,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T06:18:51.665Z
-Stopped at: Completed 16-03-PLAN.md
+Last session: 2026-07-31T06:36:49.323Z
+Stopped at: Completed 16-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
