@@ -17,7 +17,7 @@ Define the Android-free diagnostics contract and persist one default-safe record
 
 - **D-01:** Persist a diagnostic record only after an explicit `invoke()` call reaches the Android platform dispatch boundary; discovery, selection, local argument rejection, and other pre-dispatch outcomes create no record. — **Reversibility:** costly — changing this later alters the established history meaning and public expectations.
 - **D-02:** Each dispatch creates exactly one record, including repeated identical dispatches. Record the eventual platform terminal outcome after a cancelled host wait; ignored duplicate or late callbacks create no additional record.
-- **D-03:** Retain only an opaque SDK-generated record ID, package name, function ID, terminal outcome category/stable code, and terminal-completion timestamp. Do not retain scope, fingerprint, dispatch-start time, request/result values, provider text, or exception text. — **Reversibility:** one-way — adding retained fields later changes the durable record schema and privacy contract.
+- **D-03:** Retain only an opaque SDK-generated record ID, package name, function ID, selected function scope, terminal outcome category/stable code, terminal-completion timestamp, capture provenance, and a boolean indicating whether provider/exception detail was available. Do not retain fingerprint, dispatch-start time, request/result values, or provider/exception text itself. — **Reversibility:** one-way — adding retained fields later changes the durable record schema and privacy contract.
 
 ### Diagnostics Access Surface
 

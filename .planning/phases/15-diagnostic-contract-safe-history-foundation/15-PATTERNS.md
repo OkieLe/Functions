@@ -56,7 +56,7 @@ sealed interface InvocationOutcome {
 }
 ```
 
-Copy the serialization style for immutable `DiagnosticsConfiguration`, a closed coarse `DiagnosticOutcomeCategory`, `CaptureProvenance`, `DiagnosticRecord`, and a bounded one-shot viewport. The persisted/public record must contain only opaque record ID, package/function IDs, category, `InvocationCode`, terminal epoch millis, and disabled/default-safe provenance. Do not reuse or serialize `InvocationOutcome`: it carries result/provider/diagnostic fields that Phase 15 must never retain.
+Copy the serialization style for immutable `DiagnosticsConfiguration`, a closed coarse `DiagnosticOutcomeCategory`, `CaptureProvenance`, `DiagnosticRecord`, and a bounded one-shot viewport. The persisted/public record must contain only opaque record ID, package/function IDs, selected `FunctionScope`, category, `InvocationCode`, terminal epoch millis, disabled/default-safe provenance, and `providerOrExceptionDetailAvailable: Boolean`. The Boolean reports availability only; do not retain raw detail or source/type, length, hash, or transformed surrogates. Do not reuse or serialize `InvocationOutcome`: it carries result/provider/diagnostic fields that Phase 15 must never retain.
 
 ### `agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api/AppFunctionClient.kt` (service contract, request-response)
 
@@ -143,7 +143,7 @@ return suspendCancellableCoroutine { continuation ->
     }
 ```
 
-Pass a private terminal observer/recorder into this bridge path and invoke it exactly once from the winning `finish` gate after `terminal` is formed, before resume/cancelled-wait branching. The observer receives only allowlisted identity, mapped category/code, timestamp, and snapshot provenance—not request, response, outcome object, message, or throwable. Wrap observer construction/enqueue/insert in `try/catch(Throwable)` locally; failure is silent, never changes `terminal`, never cancels dispatch, and never retries/replays.
+Pass a private terminal observer/recorder into this bridge path and invoke it exactly once from the winning `finish` gate after `terminal` is formed, before resume/cancelled-wait branching. The observer receives only allowlisted package/function identity, selected `FunctionScope`, mapped category/code, timestamp, snapshot provenance, and an availability-only Boolean calculated from transient provider/exception detail before discarding it—not request, response, outcome object, message, throwable, raw detail, or a detail surrogate. Wrap observer construction/enqueue/insert in `try/catch(Throwable)` locally; failure is silent, never changes `terminal`, never cancels dispatch, and never retries/replays.
 
 **No second dispatch/winning callback guard** (lines 93-120):
 

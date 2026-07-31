@@ -17,7 +17,7 @@
 | Dispatch-boundary only | Record only calls that reach platform dispatch | ✓ |
 
 **User's choice:** Record only calls that reach the Android platform dispatch boundary.
-**Notes:** Record the eventual platform terminal outcome after host-wait cancellation; one record per dispatch; repeated dispatches are not deduplicated; retain package/function, opaque record ID, closed outcome data, and terminal-completion timestamp only.
+**Notes:** Record the eventual platform terminal outcome after host-wait cancellation; one record per dispatch; repeated dispatches are not deduplicated; retain package/function, selected function scope, opaque record ID, closed outcome data, terminal-completion timestamp, and whether provider/exception detail was available. Never retain provider/exception text itself.
 
 ---
 
