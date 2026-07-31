@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 2
+open_count: 3
 waived_count: 0
 fixed_count: 0
-total_count: 2
-last_updated: 2026-07-31T03:16:39.645Z
+total_count: 3
+last_updated: 2026-07-31T06:18:09.534Z
 ---
 
 # Broken Windows Ledger
@@ -17,6 +17,7 @@ last_updated: 2026-07-31T03:16:39.645Z
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
 | 1 | 15 | unrun-verify | agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryPersistenceTest.kt |  | Connected Room reopen verification was unrun because the attached device is API 35 and the SDK requires API 36+ | open |  | 2026-07-31T03:05:46.691Z |  |
 | 2 | 15 | unrun-verify | agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryPersistenceTest.kt |  | connectedDebugAndroidTest could not run because the attached device is API 35 and minSdk is 36 | open |  | 2026-07-31T03:16:39.645Z |  |
+| 3 | 16 | unrun-verify | agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryPersistenceTest.kt |  | Connected API-36+ migration/reopen verification was not run because no qualifying emulator or device is attached. | open |  | 2026-07-31T06:18:09.534Z |  |
 
 ````json
 [
@@ -42,6 +43,18 @@ last_updated: 2026-07-31T03:16:39.645Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-07-31T03:16:39.645Z",
+    "resolved_at": null
+  },
+  {
+    "id": 3,
+    "kind": "unrun-verify",
+    "phase": "16",
+    "file": "agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryPersistenceTest.kt",
+    "line": null,
+    "description": "Connected API-36+ migration/reopen verification was not run because no qualifying emulator or device is attached.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-07-31T06:18:09.534Z",
     "resolved_at": null
   }
 ]
