@@ -20,6 +20,10 @@ class AndroidSdkAbiTest {
                 "The Kotlin factory must retain the supported Java-callable contract\\n$factory",
                 factory.contains("public static final io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context);"),
             )
+            assertTrue(
+                "The configured factory must be Java-callable without changing create(Context)\\n$factory",
+                factory.contains("public static final io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration);"),
+            )
         } finally {
             deleteTemporaryExtraction(classesJar)
         }

@@ -166,6 +166,23 @@ class AndroidInvocationBridgeTest {
         assertEquals(FunctionScope.GLOBAL, observed.single().scope)
         assertEquals(false, observed.single().providerOrExceptionDetailAvailable)
     }
+
+    @Test fun terminalObserverFailureDoesNotChangeTheSingleDispatchOrOutcome() = runTest {
+        val platform = TestInvocationPlatform()
+        val invocation = async {
+            AndroidInvocationBridge.invoke(
+                selection = selection(), rawMetadata = TestInvocationPlatform.metadata(), descriptor = descriptor(),
+                arguments = PortableValue.Object(emptyMap()), executor = platform.executor(), scheduler = platform.scheduler,
+                terminalObserver = AndroidInvocationBridge.TerminalObserver { throw IllegalStateException("storage unavailable") },
+            )
+        }
+        yield()
+
+        platform.succeed(successResponse())
+
+        assertTrue(invocation.await() is InvocationOutcome.Success)
+        assertEquals(1, platform.calls)
+    }
     @Test fun successfulCallbackKeepsPhase13LossInsidePortableSuccess() {
         val result = ExecuteAppFunctionResponse(
             GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema")

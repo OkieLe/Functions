@@ -11,25 +11,48 @@ import android.util.Log
 import androidx.appfunctions.ExecuteAppFunctionRequest
 import androidx.appfunctions.metadata.AppFunctionMetadata
 import io.github.ole.agentsdk.api.FunctionDescriptor
+import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.CaptureProvenance
+import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
 import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.SelectedFunction
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.UUID
 import kotlin.coroutines.resume
 
 /** The sole production direct platform execution route. */
 internal object AndroidInvocationBridge {
     private const val TERMINAL_TIMEOUT_MILLIS = 30_000L
     private const val TAG = "AgentSdkInvocation"
+
+    /** Safe terminal envelope only; it deliberately has no request, result, text, or throwable. */
+    internal data class TerminalObservation(
+        val recordId: String,
+        val packageName: String,
+        val functionId: String,
+        val scope: FunctionScope,
+        val outcomeCategory: DiagnosticOutcomeCategory,
+        val outcomeCode: InvocationCode,
+        val terminalCompletedAtEpochMillis: Long,
+        val captureProvenance: CaptureProvenance,
+        val providerOrExceptionDetailAvailable: Boolean,
+    )
+
+    internal fun interface TerminalObserver {
+        fun observe(observation: TerminalObservation)
+    }
     suspend fun invoke(
         context: Context,
         selection: SelectedFunction,
         rawMetadata: AppFunctionMetadata,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
+        terminalObserver: TerminalObserver? = null,
+        captureProvenance: CaptureProvenance = CaptureProvenance.Disabled,
     ): InvocationOutcome {
         val manager = context.getSystemService(AppFunctionManager::class.java)
             ?: return InvocationOutcome.AvailabilityOrPolicy(InvocationCode.UNSUPPORTED_PLATFORM)
@@ -40,6 +63,8 @@ internal object AndroidInvocationBridge {
             arguments = arguments,
             executor = ContextExecutor(manager),
             scheduler = HandlerTerminalScheduler,
+            terminalObserver = terminalObserver,
+            captureProvenance = captureProvenance,
         )
     }
 
@@ -53,6 +78,8 @@ internal object AndroidInvocationBridge {
         scheduler: TerminalScheduler,
         clock: ElapsedClock = SystemElapsedClock,
         resultDecoder: (ExecuteAppFunctionResponse, FunctionDescriptor) -> InvocationOutcome.Success = ::decodeSuccess,
+        terminalObserver: TerminalObserver? = null,
+        captureProvenance: CaptureProvenance = CaptureProvenance.Disabled,
     ): InvocationOutcome {
         val encoded = when (val result = AndroidArgumentEncoder.encode(rawMetadata, arguments)) {
             is AndroidArgumentEncoder.Result.Encoded -> result.data
@@ -79,6 +106,24 @@ internal object AndroidInvocationBridge {
                     outcome()
                 } catch (_: Throwable) {
                     postDispatchException()
+                }
+                try {
+                    terminalObserver?.observe(
+                        TerminalObservation(
+                            recordId = UUID.randomUUID().toString(),
+                            packageName = selection.packageName,
+                            functionId = selection.functionId,
+                            scope = selection.scope,
+                            outcomeCategory = diagnosticCategory(terminal),
+                            outcomeCode = terminal.code,
+                            terminalCompletedAtEpochMillis = System.currentTimeMillis(),
+                            captureProvenance = captureProvenance,
+                            providerOrExceptionDetailAvailable = terminal is InvocationOutcome.ProviderFailure ||
+                                terminal is InvocationOutcome.SystemFailure,
+                        ),
+                    )
+                } catch (_: Throwable) {
+                    // Observation is fail-open and cannot alter a dispatched terminal outcome.
                 }
                 watchdog?.let(scheduler::cancel)
                 if (continuation.isActive) continuation.resume(terminal)
@@ -189,6 +234,15 @@ internal object AndroidInvocationBridge {
 
     internal fun responseDecodeFailure(): InvocationOutcome.UncertainAfterDispatch =
         InvocationOutcome.UncertainAfterDispatch(InvocationCode.RESPONSE_DECODE_FAILURE)
+
+    private fun diagnosticCategory(outcome: InvocationOutcome): DiagnosticOutcomeCategory = when (outcome) {
+        is InvocationOutcome.Success -> DiagnosticOutcomeCategory.Success
+        is InvocationOutcome.LocalRejection -> DiagnosticOutcomeCategory.LocalRejection
+        is InvocationOutcome.AvailabilityOrPolicy -> DiagnosticOutcomeCategory.AvailabilityOrPolicy
+        is InvocationOutcome.ProviderFailure -> DiagnosticOutcomeCategory.ProviderFailure
+        is InvocationOutcome.SystemFailure -> DiagnosticOutcomeCategory.SystemFailure
+        is InvocationOutcome.UncertainAfterDispatch -> DiagnosticOutcomeCategory.UncertainAfterDispatch
+    }
 
     /** This accepts closed metadata only; never pass an outcome, request, response, or throwable. */
     private fun logCancelledWait(

@@ -36,6 +36,10 @@ import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.api.ValueSchemaValidator
 import io.github.ole.agentsdk.api.isValidPackageName
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
@@ -93,6 +97,7 @@ object AppFunctionSdk {
         private val historyStorage: DiagnosticHistoryStorage by lazy {
             diagnosticStorage?.invoke() ?: DiagnosticHistoryStorage.open(context)
         }
+        private val diagnosticScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) {
             synchronized(configurationLock) {
@@ -140,6 +145,7 @@ object AppFunctionSdk {
                     arguments,
                     invocationDependencies,
                     invocationConfiguration,
+                    terminalObserver(invocationConfiguration),
                 )
                 else -> InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable")
             }
@@ -153,6 +159,29 @@ object AppFunctionSdk {
 
         private fun rawMetadataFor(descriptor: FunctionDescriptor): AppFunctionMetadata? =
             discoveries.values.firstNotNullOfOrNull { it.metadata[descriptor] }
+
+        private fun terminalObserver(configuration: DiagnosticsConfiguration): AndroidInvocationBridge.TerminalObserver =
+            AndroidInvocationBridge.TerminalObserver { terminal ->
+                try {
+                    diagnosticScope.launch {
+                        historyStorage.enqueue(
+                            io.github.ole.agentsdk.api.DiagnosticRecord(
+                                recordId = terminal.recordId,
+                                packageName = terminal.packageName,
+                                functionId = terminal.functionId,
+                                scope = terminal.scope,
+                                outcomeCategory = terminal.outcomeCategory,
+                                outcomeCode = terminal.outcomeCode,
+                                terminalCompletedAtEpochMillis = terminal.terminalCompletedAtEpochMillis,
+                                captureProvenance = configuration.captureProvenance,
+                                providerOrExceptionDetailAvailable = terminal.providerOrExceptionDetailAvailable,
+                            ),
+                        )
+                    }
+                } catch (_: Throwable) {
+                    // Queueing diagnostics is strictly fail-open.
+                }
+            }
 
         private fun record(result: DiscoveryResult, suppliedMetadata: Map<FunctionDescriptor, AppFunctionMetadata>? = null) {
             val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return
@@ -178,15 +207,23 @@ object AppFunctionSdk {
 /** Internal invocation boundary; only the production singleton reaches Android system services. */
 internal interface AndroidInvocationDependencies {
     suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck
-    suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object): InvocationOutcome
+    suspend fun dispatch(
+        context: Context,
+        selection: SelectedFunction,
+        rawMetadata: AppFunctionMetadata,
+        descriptor: FunctionDescriptor,
+        arguments: PortableValue.Object,
+        terminalObserver: AndroidInvocationBridge.TerminalObserver?,
+        captureProvenance: io.github.ole.agentsdk.api.CaptureProvenance,
+    ): InvocationOutcome
 }
 
 private object ProductionAndroidInvocationDependencies : AndroidInvocationDependencies {
     override suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck =
         AndroidDiscoverySupport.recheckExact(context, selection)
 
-    override suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object): InvocationOutcome =
-        AndroidInvocationBridge.invoke(context, selection, rawMetadata, descriptor, arguments)
+    override suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object, terminalObserver: AndroidInvocationBridge.TerminalObserver?, captureProvenance: io.github.ole.agentsdk.api.CaptureProvenance): InvocationOutcome =
+        AndroidInvocationBridge.invoke(context, selection, rawMetadata, descriptor, arguments, terminalObserver, captureProvenance)
 }
 
 /** Test-only discovery witness used by the internal factory overload; raw metadata remains internal. */
@@ -336,9 +373,18 @@ internal object AndroidInvocationCoordinator {
         arguments: PortableValue.Object,
         dependencies: AndroidInvocationDependencies = ProductionAndroidInvocationDependencies,
         diagnosticsConfiguration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
+        terminalObserver: AndroidInvocationBridge.TerminalObserver? = null,
     ): InvocationOutcome = when (val fresh = dependencies.recheckExact(context, selection)) {
         ExactRecheck.LocalRejection -> InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
         is ExactRecheck.Availability -> InvocationOutcome.AvailabilityOrPolicy(fresh.code)
-        is ExactRecheck.Confirmed -> dependencies.dispatch(context, selection, fresh.metadata, descriptor, arguments)
+        is ExactRecheck.Confirmed -> dependencies.dispatch(
+            context,
+            selection,
+            fresh.metadata,
+            descriptor,
+            arguments,
+            terminalObserver,
+            diagnosticsConfiguration.captureProvenance,
+        )
     }
 }

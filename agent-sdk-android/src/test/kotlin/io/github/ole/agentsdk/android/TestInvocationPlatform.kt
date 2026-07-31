@@ -32,12 +32,25 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
         rawMetadata: AppFunctionMetadata,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
+        terminalObserver: AndroidInvocationBridge.TerminalObserver?,
+        captureProvenance: io.github.ole.agentsdk.api.CaptureProvenance,
     ) = AndroidInvocationBridge.invoke(
         selection = selection,
         rawMetadata = rawMetadata,
         descriptor = descriptor,
         arguments = arguments,
-        executor = object : AndroidInvocationBridge.Executor {
+        executor = executor(),
+        scheduler = scheduler,
+        clock = clock,
+        resultDecoder = { response, descriptor ->
+            if (forceDecodeFailure) throw IllegalStateException("test decode failure")
+            AndroidInvocationBridge.decodeSuccess(response, descriptor)
+        },
+        terminalObserver = terminalObserver,
+        captureProvenance = captureProvenance,
+    )
+
+    fun executor() = object : AndroidInvocationBridge.Executor {
             override fun execute(
                 request: android.app.appfunctions.ExecuteAppFunctionRequest,
                 cancellationSignal: CancellationSignal,
@@ -50,14 +63,7 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
                 callback = receiver
                 if (throwBeforeReturn) throw IllegalStateException("test pre-return failure")
             }
-        },
-        scheduler = scheduler,
-        clock = clock,
-        resultDecoder = { response, descriptor ->
-            if (forceDecodeFailure) throw IllegalStateException("test decode failure")
-            AndroidInvocationBridge.decodeSuccess(response, descriptor)
-        },
-    )
+    }
 
     fun succeed(response: ExecuteAppFunctionResponse) {
         checkNotNull(callback).onResult(response)
