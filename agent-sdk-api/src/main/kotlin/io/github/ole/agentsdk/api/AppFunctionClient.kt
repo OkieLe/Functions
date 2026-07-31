@@ -31,4 +31,18 @@ interface AppFunctionClient {
         selection: SelectedFunction,
         arguments: PortableValue.Object,
     ): InvocationOutcome = InvocationOutcome.SystemFailure()
+
+    /**
+     * Replaces prospective diagnostics configuration. Portable fakes deliberately retain this
+     * no-op default because they have no persistence authority.
+     */
+    fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit
+
+    /**
+     * Returns one bounded history viewport. Non-positive limits normalize to 20 and values above
+     * 100 normalize to 100; the default fake intentionally has no diagnostic history.
+     */
+    suspend fun diagnosticHistory(
+        limit: Int = DEFAULT_DIAGNOSTIC_HISTORY_LIMIT,
+    ): DiagnosticHistoryViewport = DiagnosticHistoryViewport.empty(limit)
 }

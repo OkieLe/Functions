@@ -68,6 +68,17 @@ class InvocationModelsTest {
             assertFalse(encoded.contains("payload"))
             assertFalse(encoded.contains("fingerprint"))
         }
+        assertEquals(
+            setOf(
+                "recordId", "packageName", "functionId", "scope", "outcomeCategory", "outcomeCode",
+                "terminalCompletedAtEpochMillis", "captureProvenance", "providerOrExceptionDetailAvailable",
+            ),
+            descriptorElementNames(DiagnosticRecord.serializer().descriptor).toSet(),
+        )
+        assertEquals(
+            listOf("captureProvenance"),
+            descriptorElementNames(DiagnosticsConfiguration.serializer().descriptor),
+        )
     }
 
     @Test fun everyInvocationOutcomeFamilyMapsToItsCoarseDiagnosticCategory() {
@@ -133,6 +144,9 @@ class InvocationModelsTest {
         captureProvenance = CaptureProvenance.Disabled,
         providerOrExceptionDetailAvailable = providerOrExceptionDetailAvailable,
     )
+
+    private fun descriptorElementNames(descriptor: kotlinx.serialization.descriptors.SerialDescriptor): List<String> =
+        (0 until descriptor.elementsCount).map(descriptor::getElementName)
 
     private fun selection() = SelectedFunction(
         packageName = "com.example.target",
