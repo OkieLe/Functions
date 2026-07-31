@@ -8,13 +8,13 @@
 
 ### Diagnostic History
 
-- [ ] **SDKH-01**: A privileged SDK host can retrieve restart-safe, newest-first, bounded viewports of diagnostic records for explicit App Function invocation attempts.
+- [x] **SDKH-01**: A privileged SDK host can retrieve restart-safe, newest-first, bounded viewports of diagnostic records for explicit App Function invocation attempts.
 - [ ] **SDKH-02**: A host can filter diagnostic history by exact package, exact function, outcome category, and documented time bounds; an opaque continuation cursor remains bound to the same normalized filters and ordering.
-- [ ] **SDKH-03**: Default diagnostic records retain only an allowlisted envelope—selection identity, outcome category/code, timing, and capture provenance—never request/result values, platform transport values, exception text, or provider text.
+- [x] **SDKH-03**: Default diagnostic records retain only an allowlisted envelope—selection identity, outcome category/code, timing, and capture provenance—never request/result values, platform transport values, exception text, or provider text.
 
 ### Diagnostics Policy and Retention
 
-- [ ] **SDKP-01**: `AppFunctionSdk` accepts an immutable diagnostics configuration at construction and exposes a runtime configuration-update API whose privacy-safe defaults disable full payload capture.
+- [x] **SDKP-01**: `AppFunctionSdk` accepts an immutable diagnostics configuration at construction and exposes a runtime configuration-update API whose privacy-safe defaults disable full payload capture.
 - [ ] **SDKP-02**: When a host explicitly enables full capture, the SDK stores bounded, canonical serialized request and result content only for later invocation attempts; each record truthfully reports whether payload capture occurred, was disabled, or was safely skipped.
 
 ### Explorer Adoption Seam
@@ -51,10 +51,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SDKH-01 | Phase 15 | Pending |
+| SDKH-01 | Phase 15 | Complete |
 | SDKH-02 | Phase 16 | Pending |
-| SDKH-03 | Phase 15 | Pending |
-| SDKP-01 | Phase 15 | Pending |
+| SDKH-03 | Phase 15 | Complete |
+| SDKP-01 | Phase 15 | Complete |
 | SDKP-02 | Phase 16 | Pending |
 | SDKE-01 | Phase 17 | Pending |
 | SDKE-02 | Phase 17 | Pending |

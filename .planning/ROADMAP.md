@@ -61,6 +61,6 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 
 | Phase | Milestone | Requirements | Status |
 |-------|-----------|--------------|--------|
-| 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | Pending |
+| 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | In Progress|
 | 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | Pending |
 | 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | Pending |
