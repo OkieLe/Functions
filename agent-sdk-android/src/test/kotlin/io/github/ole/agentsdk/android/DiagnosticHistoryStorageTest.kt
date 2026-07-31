@@ -4,6 +4,8 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
 import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
+import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticRecord
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
@@ -108,6 +110,33 @@ class DiagnosticHistoryStorageTest {
             assertEquals(CaptureProvenance.SafelySkipped, records.getValue("skipped").captureProvenance)
         } finally {
             reopened.close()
+        }
+    }
+
+    @Test
+    fun packageFilteredCursorSequenceIsNewestFirstAndExcludesLateWrites() = runBlocking {
+        val storage = DiagnosticHistoryStorage.open(
+            ApplicationProvider.getApplicationContext(),
+            databaseName,
+        )
+        try {
+            storage.enqueue(record("other", 500L, FunctionScope.GLOBAL, false).copy(packageName = "com.example.other"))
+            storage.enqueue(record("oldest", 1_000L, FunctionScope.GLOBAL, false))
+            storage.enqueue(record("middle", 2_000L, FunctionScope.GLOBAL, false))
+            storage.enqueue(record("newest", 3_000L, FunctionScope.GLOBAL, false))
+
+            val query = DiagnosticHistoryQuery(packageName = "com.example.provider", limit = 2)
+            val first = storage.history(query) as DiagnosticHistoryResult.Page
+            assertEquals(listOf("newest", "middle"), first.records.map(DiagnosticRecord::recordId))
+            assertTrue(first.nextCursor != null)
+
+            storage.enqueue(record("late-but-old", 1L, FunctionScope.GLOBAL, false))
+
+            val second = storage.history(query.copy(cursor = first.nextCursor)) as DiagnosticHistoryResult.Page
+            assertEquals(listOf("oldest"), second.records.map(DiagnosticRecord::recordId))
+            assertEquals(null, second.nextCursor)
+        } finally {
+            storage.close()
         }
     }
 
