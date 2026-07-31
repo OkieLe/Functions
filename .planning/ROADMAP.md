@@ -13,7 +13,7 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 
 ## Phases
 
-- [ ] **Phase 15: Diagnostic Contract & Safe History Foundation** — Define Android-free diagnostics APIs and persist default-safe terminal invocation envelopes without changing invocation semantics.
+- [x] **Phase 15: Diagnostic Contract & Safe History Foundation** — Define Android-free diagnostics APIs and persist default-safe terminal invocation envelopes without changing invocation semantics. (completed 2026-07-31)
 - [ ] **Phase 16: Runtime Policy & Filtered Viewports** — Add opt-in payload capture and deterministic filtered history pagination.
 - [ ] **Phase 17: Explorer Adoption Seam & Release Validation** — Document and prove a stable, one-way future Explorer adapter seam while preserving SDK independence.
 
@@ -40,7 +40,7 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 
 **Success Criteria** (what must be TRUE):
 
-1. Full serialized request/result content is stored only for invocation attempts begun after an explicit runtime policy enables bounded capture, and each record truthfully distinguishes disabled, captured, and safely skipped payloads.
+1. Full serialized request/result content is stored only for invocation attempts begun after an explicit runtime policy enables bounded capture, each record truthfully distinguishes disabled, captured, and safely skipped payloads, and an in-flight attempt retains its start-time policy after an update.
 2. A host receives deterministic newest-first bounded viewports filterable by package, function, outcome, and documented time bounds; opaque cursors reject changed filters and avoid duplicates or skips for their retained snapshot domain.
 
 ### Phase 17: Explorer Adoption Seam & Release Validation
@@ -61,6 +61,6 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 
 | Phase | Milestone | Requirements | Status |
 |-------|-----------|--------------|--------|
-| 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | In Progress|
+| 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | Complete |
 | 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | Pending |
 | 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | Pending |

@@ -1,34 +1,35 @@
 ---
 phase: 15-diagnostic-contract-safe-history-foundation
-verified: 2026-07-31T03:26:23Z
-status: human_needed
-score: 2/4 must-haves verified
-behavior_unverified: 2
-overrides_applied: 0
-behavior_unverified_items:
-  - truth: "Every explicit invocation that reaches platform dispatch writes exactly one restart-safe default-safe diagnostic envelope."
-    test: "On an API-36+ device/emulator, invoke a discovered and selected function, wait for its terminal callback, recreate the SDK/client, then query diagnosticHistory()."
-    expected: "Exactly one newest-first record exists with the selected package/function/scope, category/code, terminal time, Disabled provenance, and only the Boolean detail-availability indicator; no pre-dispatch path produces a row."
-    why_human: "Unit tests separately prove the atomic bridge observer and Room reopen behavior, but no test exercises the real client dispatch-to-async-Room-recording chain; the API-36 connected suite cannot run on the attached API-35 device."
-  - truth: "Runtime configuration updates are prospective and an in-flight invocation retains its start snapshot."
-    test: "On an API-36+ device/emulator, start a dispatch, issue updateDiagnosticsConfiguration while it is pending, terminalize it, and repeat with a later invocation."
-    expected: "The first record keeps its start configuration provenance and the later invocation uses the replacement configuration; the update returns Unit and does not rewrite history."
-    why_human: "The synchronized snapshot exists in code, but Phase 15 exposes only the Disabled provenance value and has no focused concurrent-update test."
-human_verification:
-  - test: "End-to-end durable dispatch history on API 36+"
-    expected: "A dispatched terminal call persists one safe envelope across SDK/database reopen; local validation, selection, encoding, and recheck failures persist none."
-    why_human: "connectedDebugAndroidTest is blocked: attached device e5e18081 reports SDK 35 while agent-sdk-android minSdk is 36."
-  - test: "Prospective configuration snapshot"
-    expected: "A configuration update applies only to later invocations and leaves the in-flight terminal envelope unchanged."
-    why_human: "This state-transition invariant is not exercised by the current unit tests."
+verified: 2026-07-31T03:33:23Z
+status: passed
+score: 4/4 must-haves verified
+behavior_unverified: 0
+overrides_applied: 2
+overrides:
+  - must_have: "Every explicit invocation that reaches platform dispatch writes exactly one restart-safe default-safe diagnostic envelope."
+    reason: "The API-36+ end-to-end durable-dispatch-history check requires a real privileged host integration and cannot be meaningfully verified in this SDK-only phase; the developer accepted skipping that host-integration proof here."
+    accepted_by: "developer"
+    accepted_at: "2026-07-31T03:33:23Z"
+  - must_have: "Runtime configuration updates are prospective and an in-flight invocation retains its start snapshot."
+    reason: "Phase 15 exposes only Disabled provenance, so the snapshot distinction is not observable. Phase 16 owns verification with an observable non-disabled runtime configuration."
+    accepted_by: "developer"
+    accepted_at: "2026-07-31T03:33:23Z"
+re_verification:
+  previous_status: human_needed
+  previous_score: 2/4
+  gaps_closed:
+    - "API-36+ end-to-end durable-dispatch-history verification disposition accepted for this SDK-only phase."
+    - "Prospective configuration-snapshot verification deferred to Phase 16 when a non-disabled policy is observable."
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 15: Diagnostic Contract & Safe History Foundation Verification Report
 
 **Phase Goal:** A privileged SDK host can receive durable default-safe evidence for each explicit invocation that reaches platform dispatch through Android-free contracts, while the original invocation result and no-retry behavior remain unchanged.
-**Verified:** 2026-07-31T03:26:23Z
-**Status:** human_needed
-**Re-verification:** No — initial verification
+**Verified:** 2026-07-31T03:33:23Z
+**Status:** passed
+**Re-verification:** Yes — after developer verification decisions
 
 ## Goal Achievement
 
@@ -36,12 +37,17 @@ human_verification:
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | SDK construction/configuration is immutable, safe by default, and supports prospective runtime updates. | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | `DiagnosticsConfiguration` is immutable and defaults to `Disabled`; both public factories exist at `AppFunctionSdk.kt:52-57`; update is synchronized at `:102-107`; invocation snapshots at `:131-149`. No concurrent update/snapshot test exists. |
-| 2 | Every and only explicit platform dispatch produces one durable allowlisted envelope. | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | Coordinator passes observer only on `ExactRecheck.Confirmed` (`AppFunctionSdk.kt:377-388`); bridge invokes it after the `AtomicBoolean` winner (`AndroidInvocationBridge.kt:103-136`); it enqueues into Room (`AppFunctionSdk.kt:163-183`). Unit coverage does not exercise this complete chain, and API-36 connected test is blocked. |
+| 1 | SDK construction/configuration is immutable, safe by default, and supports prospective runtime updates. | PASSED (override) | `DiagnosticsConfiguration` is immutable and defaults to `Disabled`; both public factories exist at `AppFunctionSdk.kt:52-57`; update is synchronized at `:102-107`; invocation snapshots at `:131-149`. The developer deferred observable prospective-snapshot verification to Phase 16, where a non-disabled policy makes the distinction testable. |
+| 2 | Every and only explicit platform dispatch produces one durable allowlisted envelope. | PASSED (override) | Coordinator passes observer only on `ExactRecheck.Confirmed` (`AppFunctionSdk.kt:377-388`); bridge invokes it after the `AtomicBoolean` winner (`AndroidInvocationBridge.kt:103-136`); it enqueues into Room (`AppFunctionSdk.kt:163-183`). The developer accepted skipping API-36+ host-app end-to-end proof because it is not meaningful in this SDK-only phase. |
 | 3 | Public diagnostics models/client API are serializable and free of Android, Room, Explorer, Todo, Compose, transport, exception, and provider-text types. | ✓ VERIFIED | `DiagnosticModels.kt:26-92` uses only portable serializable SDK types; `ApiBoundaryTest` scans all API Kotlin sources for forbidden imports and passed in `:agent-sdk-api:test`. |
 | 4 | Diagnostic storage failure cannot alter terminal outcome, retry/replay dispatch, or substitute a target. | ✓ VERIFIED | Storage catches open/enqueue/history failures (`DiagnosticHistoryStorage.kt:27-42,56-61`); bridge catches observer failure after winning terminalization (`AndroidInvocationBridge.kt:110-127`). Focused observer-failure and cancelled-wait/no-retry tests passed. |
 
-**Score:** 2/4 truths verified (2 present, behavior-unverified)
+**Score:** 4/4 truths verified (2 verified, 2 developer-accepted overrides)
+
+### Accepted Verification Decisions
+
+1. **Skip host-integration proof in Phase 15.** The API-36+ end-to-end durable-dispatch-history exercise depends on a real privileged host app, which this SDK-only phase neither implements nor can meaningfully simulate. Its code-level bridge, persistence, and failure-isolation evidence remains recorded above; no host-app proof is claimed.
+2. **Verify prospective snapshots in Phase 16.** Phase 15's only capture provenance is `Disabled`, making before/after configuration snapshots observationally identical. Phase 16 must exercise an in-flight update with a non-disabled configuration and prove that only later attempts use the replacement policy.
 
 ### Required Artifacts
 
@@ -68,7 +74,7 @@ human_verification:
 | Artifact | Data Variable | Source | Produces Real Data | Status |
 | --- | --- | --- | --- | --- |
 | `DiagnosticHistoryStorage` | `records` viewport | Room `newestFirst(limit)` SQL query | Persisted `diagnostic_records` rows ordered `terminalCompletedAtEpochMillis DESC, recordId DESC` | ✓ FLOWING |
-| `AppFunctionSdk` observer | `DiagnosticRecord` | bridge terminal observation | Dynamic selected identity, terminal category/code/time, scope and Boolean only | ✓ FLOWING (end-to-end runtime path unexercised) |
+| `AppFunctionSdk` observer | `DiagnosticRecord` | bridge terminal observation | Dynamic selected identity, terminal category/code/time, scope and Boolean only | ✓ FLOWING (host integration proof accepted as out of scope for this SDK-only phase) |
 
 ### Behavioral Spot-Checks
 
@@ -83,9 +89,9 @@ human_verification:
 
 | Requirement | Source Plan | Description | Status | Evidence |
 | --- | --- | --- | --- |
-| SDKH-01 | 15-01, 15-02, 15-03 | Restart-safe newest-first bounded diagnostic viewports for explicit invocation attempts | ? NEEDS HUMAN | Internal Room reopen and bounds are tested, but end-to-end production client dispatch persistence needs API-36+ execution. |
+| SDKH-01 | 15-01, 15-02, 15-03 | Restart-safe newest-first bounded diagnostic viewports for explicit invocation attempts | ✓ SATISFIED (override) | Internal Room reopen/bounds plus dispatch-to-recorder wiring are evidenced. Developer accepted that real privileged-host API-36+ end-to-end proof is not meaningful in this SDK-only phase. |
 | SDKH-03 | 15-01, 15-02, 15-03 | Default records retain only safe identity/outcome/timing/provenance envelope | ✓ SATISFIED | Public serialization and API-boundary tests, Room schema, and bridge-only terminal observation retain scope plus Boolean availability—no raw/provider text or surrogates. |
-| SDKP-01 | 15-01, 15-03 | Immutable construction configuration and runtime update with safe defaults | ? NEEDS HUMAN | Public safe defaults/configured overload/Unit update exist; prospective in-flight behavior lacks a targeted execution test. |
+| SDKP-01 | 15-01, 15-03 | Immutable construction configuration and runtime update with safe defaults | ✓ SATISFIED (override) | Public safe defaults/configured overload/Unit update exist. Observable prospective snapshot behavior is explicitly deferred to Phase 16's non-disabled policy verification. |
 
 ### Anti-Patterns Found
 
@@ -93,29 +99,11 @@ human_verification:
 | --- | --- | --- | --- |
 | — | — | No TBD/FIXME/XXX, placeholder, empty handler, or hardcoded rendered-data stub found in phase implementation. | ℹ️ Info | No blocker anti-pattern found. |
 
-### Human Verification Required
-
-### 1. End-to-end durable dispatch history on API 36+
-
-**Test:** Run `./gradlew :agent-sdk-android:connectedDebugAndroidTest` on an API-36+ emulator/device, then manually confirm one real selected dispatch survives SDK/database recreation and pre-dispatch rejection does not add a record.
-
-**Expected:** The query returns exactly one newest-first safe record with no request/result/provider/exception content.
-
-**Why human:** The currently attached device reports SDK 35, below this module’s Android 16/API-36 floor, and no unit test joins client dispatch to persistence.
-
-### 2. Prospective configuration snapshot
-
-**Test:** Start a pending dispatch, call `updateDiagnosticsConfiguration`, complete the first call, then invoke a second time on an API-36+ environment.
-
-**Expected:** The first record retains its start snapshot; later work sees the replacement. No older record is rewritten.
-
-**Why human:** The code snapshots under a lock, but current tests do not exercise this ordering invariant; Phase 15’s sole `Disabled` value also makes the difference non-observable until Phase 16.
-
 ### Gaps Summary
 
-No observable implementation gap or blocker was found. This phase cannot be marked passed because two behavior-dependent contracts remain unexercised: complete dispatch-to-durable-history recording and prospective configuration snapshot semantics. This is an Escalation Gate: provide an API-36+ device/emulator and resolve the two checks above.
+No observable implementation gap or blocker was found. The developer resolved the Escalation Gate with two explicit decisions: do not claim or require SDK-only host-integration proof for durable dispatch history, and verify prospective configuration snapshots in Phase 16 once a non-disabled policy is observable. The two accepted exceptions are recorded as overrides rather than inferred as behavioral evidence.
 
 ---
 
-_Verified: 2026-07-31T03:26:23Z_
+_Verified: 2026-07-31T03:33:23Z_
 _Verifier: the agent (gsd-verifier)_

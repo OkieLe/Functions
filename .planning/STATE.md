@@ -4,13 +4,13 @@ milestone: v2.2
 milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 15
 current_phase_name: Diagnostic Contract & Safe History Foundation
-status: verifying
+status: completed
 stopped_at: Completed 15-03-PLAN.md
-last_updated: "2026-07-31T03:16:40.012Z"
+last_updated: "2026-07-31T03:33:23Z"
 last_activity: 2026-07-31
-last_activity_desc: Phase 15 execution started
+last_activity_desc: Phase 15 complete; Phase 16 owns observable prospective-policy verification
 progress:
-  total_phases: 1
+  total_phases: 3
   completed_phases: 1
   total_plans: 3
   completed_plans: 3
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-30)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 15 — Diagnostic Contract & Safe History Foundation
+**Current focus:** Phase 16 — Runtime Policy & Filtered Viewports
 
 ## Current Position
 
-Phase: 15 (Diagnostic Contract & Safe History Foundation) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-07-31 — Phase 15 execution started
+Phase: 15 — Diagnostic Contract & Safe History Foundation
+Plan: Not started
+Status: Phase complete — Phase 16 ready to plan
+Last activity: 2026-07-31 — Phase 15 complete; prospective-policy verification deferred to Phase 16
 
 ## Performance Metrics
 
