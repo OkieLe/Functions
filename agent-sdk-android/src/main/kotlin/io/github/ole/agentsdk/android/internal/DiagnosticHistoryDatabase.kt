@@ -22,12 +22,12 @@ internal abstract class DiagnosticHistoryDatabase : RoomDatabase() {
             name,
         ).addMigrations(MIGRATION_1_2).build()
 
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE diagnostic_records ADD COLUMN requestPayloadJson TEXT")
-                database.execSQL("ALTER TABLE diagnostic_records ADD COLUMN resultPayloadJson TEXT")
-                database.execSQL("ALTER TABLE diagnostic_records ADD COLUMN historySequence INTEGER NOT NULL DEFAULT 0")
-                database.execSQL(
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE diagnostic_records ADD COLUMN requestPayloadJson TEXT")
+                db.execSQL("ALTER TABLE diagnostic_records ADD COLUMN resultPayloadJson TEXT")
+                db.execSQL("ALTER TABLE diagnostic_records ADD COLUMN historySequence INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
                     "UPDATE diagnostic_records AS current SET historySequence = " +
                         "(SELECT COUNT(*) FROM diagnostic_records AS prior WHERE prior.recordId <= current.recordId)",
                 )

@@ -3,6 +3,9 @@ package io.github.ole.agentsdk.android
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import io.github.ole.agentsdk.android.internal.DiagnosticHistoryDatabase
 import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
 import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
@@ -29,43 +32,67 @@ class DiagnosticHistoryPersistenceTest {
     }
 
     @Test
-    fun reopenPreservesSafeEnvelopeOrderBoundsScopesAndAvailability() = runBlocking {
+    fun migrationPreservesV1EnvelopeAndV2ReopenPreservesPayloadProvenance() = runBlocking {
+        val helper = MigrationTestHelper(
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation(),
+            requireNotNull(DiagnosticHistoryDatabase::class.java.canonicalName),
+            FrameworkSQLiteOpenHelperFactory(),
+        )
+        helper.createDatabase(databaseName, 1).apply {
+            execSQL(
+                "INSERT INTO diagnostic_records (recordId, packageName, functionId, scope, outcomeCategory, outcomeCode, terminalCompletedAtEpochMillis, captureProvenance, providerOrExceptionDetailAvailable) " +
+                    "VALUES ('legacy', 'com.example.provider', 'function', 'GLOBAL', 'Success', 'SUCCESS', 1000, 'Disabled', 0)",
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(databaseName, 2, true, DiagnosticHistoryDatabase.MIGRATION_1_2).close()
+
         val storage = DiagnosticHistoryStorage.open(context, databaseName)
         try {
-            storage.enqueue(record("record-global", 1_000L, FunctionScope.GLOBAL, false))
-            storage.enqueue(record("record-unknown", 2_000L, FunctionScope.UNKNOWN, true))
-            storage.enqueue(record("same-time-a", 3_000L, FunctionScope.ACTIVITY, false))
-            storage.enqueue(record("same-time-z", 3_000L, FunctionScope.GLOBAL, true))
+            val legacy = storage.history(100).records.single()
+            assertEquals("legacy", legacy.recordId)
+            assertEquals(CaptureProvenance.Disabled, legacy.captureProvenance)
+            assertEquals(null, legacy.requestPayloadJson)
+            assertEquals(null, legacy.resultPayloadJson)
+            storage.enqueue(record("captured", 2_000L, FunctionScope.GLOBAL, false).copy(
+                captureProvenance = CaptureProvenance.Captured,
+                requestPayloadJson = "{\"request\":true}",
+                resultPayloadJson = "{\"result\":true}",
+            ))
+            storage.enqueue(record("skipped", 3_000L, FunctionScope.UNKNOWN, true).copy(
+                captureProvenance = CaptureProvenance.SafelySkipped,
+                requestPayloadJson = "unsafe",
+                resultPayloadJson = "unsafe",
+            ))
         } finally {
             storage.close()
         }
 
         val reopened = DiagnosticHistoryStorage.open(context, databaseName)
         try {
-            val one = reopened.history(1)
-            val all = reopened.history(100)
-
-            assertEquals(listOf("same-time-z"), one.records.map(DiagnosticRecord::recordId))
-            assertEquals(
-                listOf("same-time-z", "same-time-a", "record-unknown", "record-global"),
-                all.records.map(DiagnosticRecord::recordId),
-            )
-            assertEquals(setOf(FunctionScope.GLOBAL, FunctionScope.ACTIVITY, FunctionScope.UNKNOWN), all.records.map(DiagnosticRecord::scope).toSet())
-            assertEquals(setOf(true, false), all.records.map(DiagnosticRecord::providerOrExceptionDetailAvailable).toSet())
+            val all = reopened.history(100).records.associateBy(DiagnosticRecord::recordId)
+            assertEquals("{\"request\":true}", all.getValue("captured").requestPayloadJson)
+            assertEquals("{\"result\":true}", all.getValue("captured").resultPayloadJson)
+            assertEquals(CaptureProvenance.Captured, all.getValue("captured").captureProvenance)
+            assertEquals(CaptureProvenance.SafelySkipped, all.getValue("skipped").captureProvenance)
+            assertEquals(null, all.getValue("skipped").requestPayloadJson)
+            assertEquals(null, all.getValue("skipped").resultPayloadJson)
         } finally {
             reopened.close()
         }
     }
 
     @Test
-    fun versionOneSchemaAssetContainsOnlyTheApprovedEnvelopeColumns() {
+    fun versionTwoSchemaAssetContainsOnlyApprovedPayloadColumnsAndSafeEnvelope() {
         val schema = context.assets.open(
-            "io.github.ole.agentsdk.android.internal.DiagnosticHistoryDatabase/1.json",
+            "io.github.ole.agentsdk.android.internal.DiagnosticHistoryDatabase/2.json",
         ).bufferedReader().use { it.readText() }
 
         assertTrue(schema.contains("\"scope\""))
         assertTrue(schema.contains("\"providerOrExceptionDetailAvailable\""))
-        listOf("payload", "request", "result", "message", "dispatchStart", "fingerprint", "detailSource", "detailType", "detailLength", "detailHash").forEach {
+        assertTrue(schema.contains("\"requestPayloadJson\""))
+        assertTrue(schema.contains("\"resultPayloadJson\""))
+        listOf("message", "dispatchStart", "fingerprint", "detailSource", "detailType", "detailLength", "detailHash", "delete", "health", "retention").forEach {
             forbidden -> assertFalse("Schema must not persist $forbidden", schema.contains("\"$forbidden\""))
         }
     }

@@ -24,6 +24,10 @@ class AndroidSdkAbiTest {
                 "The configured factory must be Java-callable without changing create(Context)\\n$factory",
                 factory.contains("public static final io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration);"),
             )
+            assertTrue(
+                "Both supported factories must retain the portable client return type\\n$factory",
+                factory.contains("io.github.ole.agentsdk.api.AppFunctionClient create"),
+            )
         } finally {
             deleteTemporaryExtraction(classesJar)
         }
