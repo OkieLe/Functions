@@ -31,7 +31,7 @@ An authorized independent application can reliably discover and invoke installed
 **Target features:**
 
 - Local diagnostic history with viewport-oriented query APIs.
-- Construction and runtime-update configuration for payload capture and automatic history retention.
+- Construction and runtime-update configuration for payload capture.
 - Opt-in full serialized request/result capture, disabled by default.
 - An explicit Explorer integration guide and stable adapter/seam, without migrating Explorer.
 
@@ -69,9 +69,8 @@ An authorized independent application can reliably discover and invoke installed
 ### Active
 
 - [ ] A privileged SDK host can inspect persisted invocation history through bounded newest-first viewports filtered by package, function, outcome, and time.
-- [ ] A host can configure and update SDK diagnostics at runtime, including payload-capture behavior and automatic count/age retention limits.
+- [ ] A host can configure and update SDK diagnostics at runtime, including payload-capture behavior.
 - [ ] The SDK captures full serialized request/result values only when payload capture is explicitly enabled; it retains a safe diagnostic envelope by default.
-- [ ] Expired diagnostic records are removed automatically according to caller-configured count and age limits, without a host-controlled clear operation.
 - [ ] A future Explorer adopter has a documented, stable SDK adapter/seam while the SDK remains independent of Explorer and Functions Todo.
 
 ### Out of Scope
@@ -84,6 +83,7 @@ An authorized independent application can reliably discover and invoke installed
 - Reminders and notifications — not required to verify the Todo function contract.
 - Recurring Todos — adds scheduling semantics unrelated to the core verification scenario.
 - Shared lists and collaboration — multi-user behavior is outside the local verification scenario.
+- Automatic diagnostic-history expiry, SDK-managed retention limits, and a host clear/delete API — v2.2 keeps durable history until external application-data removal.
 
 ## Context
 

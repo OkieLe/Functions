@@ -2,7 +2,7 @@
 
 ## Overview
 
-Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent App Functions Agent SDK and prepares a future Explorer adoption seam. It preserves explicit selection and exact at-most-once invocation behavior: diagnostics observe terminal outcomes but never alter them, retry a call, or make the SDK depend on Explorer or Functions Todo.
+Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent App Functions Agent SDK and prepares a future Explorer adoption seam. It preserves explicit selection and exact at-most-once invocation behavior: diagnostics observe terminal outcomes but never alter them, retry a call, or make the SDK depend on Explorer or Functions Todo. History has no SDK-managed expiry or clear operation and persists until external application-data removal.
 
 ## Milestones
 
@@ -14,7 +14,7 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 ## Phases
 
 - [ ] **Phase 15: Diagnostic Contract & Safe History Foundation** — Define Android-free diagnostics APIs and persist default-safe terminal invocation envelopes without changing invocation semantics.
-- [ ] **Phase 16: Runtime Policy, Retention & Filtered Viewports** — Add opt-in payload capture, automatic retention, bounded health reporting, and deterministic filtered history pagination.
+- [ ] **Phase 16: Runtime Policy & Filtered Viewports** — Add opt-in payload capture and deterministic filtered history pagination.
 - [ ] **Phase 17: Explorer Adoption Seam & Release Validation** — Document and prove a stable, one-way future Explorer adapter seam while preserving SDK independence.
 
 ## Phase Details
@@ -32,18 +32,16 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 3. The public diagnostics models and client API remain serializable and free of Android, Room, Explorer, Todo, Compose, transport, exception, and provider-text types.
 4. A diagnostic-storage failure does not replace the original invocation outcome, dispatch a retry/replay, or cause a substitute target to run.
 
-### Phase 16: Runtime Policy, Retention & Filtered Viewports
+### Phase 16: Runtime Policy & Filtered Viewports
 
-**Goal:** A host can control diagnostic capture and inspect automatically retained history deterministically without exposing sensitive default data or a manual deletion path.
+**Goal:** A host can control diagnostic capture and inspect durable history deterministically without exposing sensitive default data or a manual deletion path.
 **Depends on:** Phase 15
-**Requirements:** SDKH-02, SDKP-02, SDKP-03, SDKP-04
+**Requirements:** SDKH-02, SDKP-02
 
 **Success Criteria** (what must be TRUE):
 
 1. Full serialized request/result content is stored only for invocation attempts begun after an explicit runtime policy enables bounded capture, and each record truthfully distinguishes disabled, captured, and safely skipped payloads.
-2. Caller-configured maximum count and age limits expire records transactionally on writes, policy tightening, and queries, with no host clear/delete API.
-3. A host receives deterministic newest-first bounded viewports filterable by package, function, outcome, and documented time bounds; opaque cursors reject changed filters and avoid duplicates or skips for their retained snapshot domain.
-4. A host can inspect a bounded non-payload diagnostics-health signal for local storage or safe-serialization failures without affecting the corresponding invocation result or triggering retry/replay.
+2. A host receives deterministic newest-first bounded viewports filterable by package, function, outcome, and documented time bounds; opaque cursors reject changed filters and avoid duplicates or skips for their retained snapshot domain.
 
 ### Phase 17: Explorer Adoption Seam & Release Validation
 
@@ -55,7 +53,7 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 
 1. An integration guide maps SDK discovery, explicit selection, confirmation inputs, invocation outcomes, diagnostics configuration, and history viewports into Explorer-owned presentation and state.
 2. An adapter-facing SDK seam is compile- and behavior-verified without importing Explorer, Functions Todo, Compose, or Todo/Explorer persistence from either SDK module.
-3. Release-style tests prove privacy-safe defaults, schema migration/retention behavior, bounded viewport semantics, and unchanged exact one-attempt invocation behavior.
+3. Release-style tests prove privacy-safe defaults, schema migration behavior, bounded viewport semantics, and unchanged exact one-attempt invocation behavior.
 
 ## Progress
 
@@ -64,5 +62,5 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 | Phase | Milestone | Requirements | Status |
 |-------|-----------|--------------|--------|
 | 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | Pending |
-| 16. Runtime Policy, Retention & Filtered Viewports | v2.2 | SDKH-02, SDKP-02, SDKP-03, SDKP-04 | Pending |
+| 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | Pending |
 | 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | Pending |
