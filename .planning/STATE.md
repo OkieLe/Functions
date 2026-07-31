@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: SDK Diagnostics & Explorer Adoption Seams
-current_phase: 16
-current_phase_name: Runtime Policy & Filtered Viewports
-status: verifying
-stopped_at: Completed 17-02-PLAN.md
-last_updated: "2026-07-31T08:29:31.353Z"
+current_phase: 17
+current_phase_name: Explorer Adoption Seam & Release Validation
+status: completed
+stopped_at: Phase 17 verification passed
+last_updated: "2026-07-31T08:35:00Z"
 last_activity: 2026-07-31
-last_activity_desc: Phase 16 verification passed
+last_activity_desc: Phase 17 complete; v2.2 milestone ready to archive
 progress:
   total_phases: 3
   completed_phases: 3
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-30)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 17 — Explorer Adoption Seam & Release Validation
+**Current focus:** v2.2 complete — ready to archive
 
 ## Current Position
 
-Phase: 16 — Runtime Policy & Filtered Viewports
-Plan: 5 of 5
-Status: Phase complete — ready for verification
-Last activity: 2026-07-31 — Phase 16 verification passed
+Phase: 17 — Explorer Adoption Seam & Release Validation
+Plan: 2 of 2
+Status: All v2.2 phases complete
+Last activity: 2026-07-31 — Phase 17 verification passed
 
 ## Performance Metrics
 
@@ -172,8 +172,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T08:29:31.348Z
-Stopped at: Completed 17-02-PLAN.md
+Last session: 2026-07-31T08:35:00Z
+Stopped at: Phase 17 verification passed
 Resume file: None
 
 ## Operator Next Steps

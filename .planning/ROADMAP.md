@@ -9,13 +9,13 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 - ✅ **v1.0 MVP** — Phases 1–5 plus inserted Phase 05.1; 28/28 plans shipped on 2026-07-23. [Archived roadmap](./milestones/v1.0-ROADMAP.md)
 - ✅ **v2.0 App Functions Explorer** — Phases 6–11; 43/43 plans shipped on 2026-07-28. [Archived roadmap](./milestones/v2.0-ROADMAP.md)
 - ✅ **v2.1 App Functions Agent SDK** — Phases 12–14; 21/21 plans shipped on 2026-07-30. [Archived roadmap](./milestones/v2.1-ROADMAP.md)
-- 📋 **v2.2 SDK Diagnostics & Explorer Adoption Seams** — Phases 15–17; planned.
+- ✅ **v2.2 SDK Diagnostics & Explorer Adoption Seams** — Phases 15–17; 10/10 plans shipped on 2026-07-31.
 
 ## Phases
 
 - [x] **Phase 15: Diagnostic Contract & Safe History Foundation** — Define Android-free diagnostics APIs and persist default-safe terminal invocation envelopes without changing invocation semantics. (completed 2026-07-31)
 - [x] **Phase 16: Runtime Policy & Filtered Viewports** — Add opt-in payload capture and deterministic filtered history pagination. (completed 2026-07-31)
-- [ ] **Phase 17: Explorer Adoption Seam & Release Validation** — Document and prove a stable, one-way future Explorer adapter seam while preserving SDK independence.
+- [x] **Phase 17: Explorer Adoption Seam & Release Validation** — Document and prove a stable, one-way future Explorer adapter seam while preserving SDK independence. (completed 2026-07-31)
 
 ## Phase Details
 
@@ -79,4 +79,4 @@ Plans:
 |-------|-----------|--------------|--------|
 | 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | Complete |
 | 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | Complete |
-| 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | In Progress|
+| 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | Complete |
