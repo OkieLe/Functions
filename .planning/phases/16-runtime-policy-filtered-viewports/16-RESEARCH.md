@@ -13,16 +13,17 @@
 
 - **D-01:** Diagnostics payload capture is disabled by default. A runtime policy has one `captureEnabled` switch and a caller-configurable bounded shared size limit for both serialized request and result content. Updates affect only invocations begun after the update; in-flight calls retain their start-time snapshot. — **Reversibility:** costly — this is a public SDK policy contract and durable capture behavior.
 - **D-02:** If either serialized payload exceeds the shared limit, persist neither payload and mark the record as safely skipped; never truncate a value. — **Reversibility:** one-way — changing stored payload semantics requires a compatible public/schema decision.
+- **D-03:** Capture serialized payloads only for successful invocation results. Non-success outcomes always retain no payload and are marked safely skipped. The shared limit defaults to 64 KiB and callers may configure it up to 1 MiB.
 
 ### Filtered History and Cursors
 
-- **D-03:** Package, function, outcome, and time filters combine with AND semantics. Time start and end bounds are inclusive.
-- **D-04:** The first page fixes an opaque cursor's retained snapshot boundary; later matching records are excluded from that cursor sequence. A malformed cursor or one used with changed normalized filters yields a distinct invalid-cursor result. — **Reversibility:** costly — cursor semantics are observable host pagination behavior.
+- **D-04:** Package, function, outcome, and time filters combine with AND semantics. Time start and end bounds are inclusive.
+- **D-05:** The first page fixes an opaque cursor's retained snapshot boundary; later matching records are excluded from that cursor sequence. A malformed cursor or one used with changed normalized filters yields a distinct invalid-cursor result. — **Reversibility:** costly — cursor semantics are observable host pagination behavior.
 
 ### Carried Forward
 
-- **D-05:** Preserve Phase 15's durable allowlist for the default envelope, no SDK expiry/clear/delete/health API, silent fail-open storage behavior, and exact one-attempt dispatch semantics.
-- **D-06:** The prospective-policy verification deferred from Phase 15 is verified here with an observable enabled/disabled policy update.
+- **D-06:** Preserve Phase 15's durable allowlist for the default envelope, no SDK expiry/clear/delete/health API, silent fail-open storage behavior, and exact one-attempt dispatch semantics.
+- **D-07:** The prospective-policy verification deferred from Phase 15 is verified here with an observable enabled/disabled policy update.
 
 ### the agent's Discretion
 
@@ -158,7 +159,7 @@ val plan = synchronized(configurationLock) { diagnosticsConfiguration }.toCaptur
 
 **When to use:** Only when the snapshot says capture is enabled. `Disabled` writes no payload values and is not an error. [VERIFIED: Phase 16 CONTEXT.md]
 
-**Concrete discretion recommendation:** default 16 KiB and accept 1..256 KiB; normalize invalid/non-positive input to 16 KiB and clamp oversize input to 256 KiB. These numbers are a conservative implementation recommendation, not a locked product decision. [ASSUMED]
+**Resolved policy:** Normalize the shared payload limit to the locked 64 KiB default and accept caller configuration only through the locked 1 MiB maximum. Do not substitute the superseded 16 KiB/256 KiB research suggestion. [VERIFIED: Phase 16 CONTEXT.md; VERIFIED: `16-02-PLAN.md`]
 
 ### Pattern 3: Filter-bound snapshot keyset query
 
@@ -265,7 +266,7 @@ val storedRequest = requestJson.takeIf { captured }
 val storedResult = resultJson.takeIf { captured }
 ```
 
-The planner must make the null-result semantics explicit: treat a terminal outcome without a portable successful result as `SafelySkipped` rather than persisting only request content. This satisfies D-02’s all-or-nothing policy and avoids serializing error text. [VERIFIED: Phase 16 CONTEXT.md; VERIFIED: `InvocationModels.kt`; ASSUMED]
+The terminal payload contract is resolved: only `InvocationOutcome.Success.result` is eligible for serialization. Every non-success terminal outcome stores neither payload column and reports `SafelySkipped`; a missing or unserializable success result likewise stores neither column and reports `SafelySkipped`. This satisfies D-02/D-03’s all-or-nothing policy and avoids serializing error text. [VERIFIED: Phase 16 CONTEXT.md; VERIFIED: `16-03-PLAN.md`]
 
 ## State of the Art
 
@@ -281,22 +282,12 @@ The planner must make the null-result semantics explicit: treat a terminal outco
 | # | Claim | Section | Risk if Wrong |
 |---|---|---|---|
 | A1 | HMAC-SHA256 with a locally persisted private key is the appropriate concrete cursor-integrity mechanism. | Standard Stack / Cursor pattern | Medium; planner may need a different non-forgeable opaque-token mechanism. |
-| A2 | Default 16 KiB and maximum 256 KiB are suitable bounded payload limits. | Capture pattern | Medium; users may need another operational budget. |
-| A3 | Capturing only request plus successful result, and treating terminal non-success as safely skipped, is the intended all-or-nothing interpretation. | Capture pattern | High; this is a privacy/API semantic that should be explicitly asserted in implementation tests. |
-| A4 | A monotonic Room insertion sequence is required to protect a cursor sequence from later rows under clock skew. | Pagination pattern | Low; another durable insertion-visibility marker could meet the same contract. |
-| A5 | Keyset query should over-fetch one row for next-cursor detection. | Pagination pattern | Low; a count/existence query is a valid but less direct alternative. |
+| A2 | A monotonic Room insertion sequence is required to protect a cursor sequence from later rows under clock skew. | Pagination pattern | Low; another durable insertion-visibility marker could meet the same contract. |
+| A3 | Keyset query should over-fetch one row for next-cursor detection. | Pagination pattern | Low; a count/existence query is a valid but less direct alternative. |
 
 ## Open Questions
 
-1. **Payload taxonomy for non-success terminal outcomes**
-   - What we know: The locked decision requires all-or-nothing serialized request/result capture, while `InvocationOutcome` includes catalog messages/diagnostics that must not be accidentally retained. [VERIFIED: Phase 16 CONTEXT.md; VERIFIED: `InvocationModels.kt`]
-   - What's unclear: Whether any non-success outcome has a defined result payload that is allowed to persist.
-   - Recommendation: Implement and test `SafelySkipped` with both columns null for any non-success terminal outcome; do not serialize full `InvocationOutcome`. [ASSUMED]
-
-2. **Concrete bounded-limit values**
-   - What we know: The policy needs caller configuration and one shared bound; no values are locked. [VERIFIED: Phase 16 CONTEXT.md]
-   - What's unclear: Product’s preferred default and ceiling.
-   - Recommendation: Use 16 KiB default / 256 KiB maximum unless the planner’s human checkpoint chooses different values. [ASSUMED]
+None — the success-only payload taxonomy and 64 KiB default / 1 MiB maximum are locked by D-03. Remaining implementation choices are covered by the assumptions log and do not change the public policy. [VERIFIED: Phase 16 CONTEXT.md]
 
 ## Environment Availability
 
@@ -325,7 +316,7 @@ The planner must make the null-result semantics explicit: treat a terminal outco
 
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |---|---|---|---|---|
-| SDKP-02 | Disabled/captured/safely-skipped truth table; shared exact byte boundary; no truncation/no error message capture. | API + Robolectric unit | `:agent-sdk-api:test :agent-sdk-android:testDebugUnitTest` | ❌ Wave 0 |
+| SDKP-02 | Disabled/captured/safely-skipped truth table; 64 KiB default and 1 MiB ceiling; exact shared UTF-8 byte boundary; success-only capture; non-success safely skipped; no truncation/no error message capture. | API + Robolectric unit | `:agent-sdk-api:test :agent-sdk-android:testDebugUnitTest` | ❌ Wave 0 |
 | SDKP-02 | Update while call A awaits terminal callback; A retains old policy and call B uses new policy. | Robolectric bridge integration | `:agent-sdk-android:testDebugUnitTest --tests '*Diagnostic*'` | ❌ Wave 0 |
 | SDKH-02 | Exact AND filters, inclusive start/end, newest-first tie order, limit normalization. | API + Room storage unit | `:agent-sdk-api:test :agent-sdk-android:testDebugUnitTest` | ❌ Wave 0 |
 | SDKH-02 | Cursor rejects malformed/tampered/version/filter mismatch and excludes post-snapshot insert. | Robolectric Room integration | `:agent-sdk-android:testDebugUnitTest --tests '*Diagnostic*'` | ❌ Wave 0 |
@@ -339,8 +330,8 @@ The planner must make the null-result semantics explicit: treat a terminal outco
 
 ### Wave 0 Gaps
 
-- [ ] Extend API model tests for serializable policy/filter/viewport/cursor result and source-compatible fake defaults.
-- [ ] Add deterministic capture-policy snapshot integration test using `TestInvocationPlatform` callback control.
+- [ ] Extend API model tests for the 64 KiB default, 1 MiB maximum, serializable policy/filter/viewport/cursor result, and source-compatible fake defaults.
+- [ ] Add deterministic capture-policy snapshot integration tests using `TestInvocationPlatform` callback control, including success-only payload capture and non-success `SafelySkipped` rows with both payload columns null.
 - [ ] Add Room filter/keyset/cursor tests including post-snapshot insert with an older terminal timestamp.
 - [ ] Add AndroidJUnit4 `MigrationTestHelper` v1→v2 test that verifies both schema and preserved rows; current `DiagnosticHistoryPersistenceTest` only tests fresh v1 reopen. [VERIFIED: `DiagnosticHistoryPersistenceTest.kt`; CITED: https://developer.android.com/training/data-storage/room/migrating-db-versions]
 
@@ -380,7 +371,7 @@ The planner must make the null-result semantics explicit: treat a terminal outco
 
 ### Tertiary (LOW confidence)
 
-- Concrete payload bounds, HMAC cursor storage/key lifecycle, and success-only payload taxonomy are assumptions explicitly listed above.
+- HMAC cursor storage/key lifecycle and pagination implementation details are assumptions explicitly listed above; payload taxonomy and bounds are resolved locked decisions.
 
 ## Metadata
 
