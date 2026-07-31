@@ -22,10 +22,12 @@ Document and prove a future Explorer adoption path while shipping no Explorer mi
 
 - **D-03:** Add a separate Gradle test-only host-fixture module that exercises the SDK public API end-to-end. It must have no Explorer, Functions Todo, Compose, Todo, or persistence dependency. — **Reversibility:** costly — the module establishes the dependency-isolation validation boundary.
 - **D-04:** Release-style tests cover privacy-safe defaults, v1→v2 schema migration, bounded/filtered cursor viewports, and unchanged exact one-attempt invocation behavior.
+- **D-05:** Keep API-36 device validation in SDK-owned Android tests; the host fixture needs no connected test.
+- **D-06:** Use the existing release-style matrix rather than consuming a literal release AAR as a test dependency. No artifact-rewrite task may be added.
 
 ### Carried Forward
 
-- **D-05:** Explorer remains deferred; the SDK remains independent and no production Explorer integration is introduced in v2.2.
+- **D-07:** Explorer remains deferred; the SDK remains independent and no production Explorer integration is introduced in v2.2.
 
 ### the agent's Discretion
 

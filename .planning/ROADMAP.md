@@ -58,6 +58,12 @@ Plans:
 **Depends on:** Phase 16
 **Requirements:** SDKE-01, SDKE-02
 
+**Plans:** 2 plans
+
+Plans:
+- [ ] 17-01-PLAN.md — Test-only public host fixture and future Explorer adoption guide.
+- [ ] 17-02-PLAN.md — Fixture isolation regressions and qualified release-style validation matrix.
+
 **Success Criteria** (what must be TRUE):
 
 1. An integration guide maps SDK discovery, explicit selection, confirmation inputs, invocation outcomes, diagnostics configuration, and history viewports into Explorer-owned presentation and state.
