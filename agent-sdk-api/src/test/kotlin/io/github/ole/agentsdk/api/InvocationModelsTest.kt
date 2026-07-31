@@ -197,10 +197,26 @@ class InvocationModelsTest {
             override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult = SelectionResult.ProvenanceUnavailable
         }
 
-        fake.updateDiagnosticsConfiguration(DiagnosticsConfiguration())
+        fake.updateDiagnosticsConfiguration(
+            DiagnosticsConfiguration.normalized(
+                captureEnabled = true,
+                sharedPayloadByteLimit = MAX_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT + 1,
+            ),
+        )
         val defaultViewport = fake.diagnosticHistory()
         val normalizedViewport = fake.diagnosticHistory(101)
         val page = fake.diagnosticHistory(DiagnosticHistoryQuery(limit = 101))
+        val filteredPage = fake.diagnosticHistory(
+            DiagnosticHistoryQuery(
+                packageName = "com.example.target",
+                functionId = "create",
+                outcomeCategory = DiagnosticOutcomeCategory.Success,
+                startCompletedAtEpochMillis = 1L,
+                endCompletedAtEpochMillis = 1L,
+                limit = 101,
+                cursor = "opaque",
+            ),
+        )
 
         assertEquals(20, defaultViewport.limit)
         assertEquals(100, normalizedViewport.limit)
@@ -209,6 +225,22 @@ class InvocationModelsTest {
         assertEquals(
             DiagnosticHistoryResult.Page(emptyList(), DiagnosticHistoryQuery(limit = 101).normalized(), null),
             page,
+        )
+        assertEquals(
+            DiagnosticHistoryResult.Page(
+                emptyList(),
+                DiagnosticHistoryQuery(
+                    packageName = "com.example.target",
+                    functionId = "create",
+                    outcomeCategory = DiagnosticOutcomeCategory.Success,
+                    startCompletedAtEpochMillis = 1L,
+                    endCompletedAtEpochMillis = 1L,
+                    limit = 101,
+                    cursor = "opaque",
+                ).normalized(),
+                null,
+            ),
+            filteredPage,
         )
     }
 

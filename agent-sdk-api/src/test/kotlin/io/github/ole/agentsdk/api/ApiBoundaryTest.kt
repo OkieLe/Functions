@@ -98,6 +98,28 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun diagnosticsContractIsPortableBoundedAndReadOnly() {
+        val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
+        val client = apiRoot.resolve("AppFunctionClient.kt").readText()
+        val diagnostics = apiRoot.resolve("DiagnosticModels.kt").readText()
+
+        assertTrue(diagnostics.contains("const val DEFAULT_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT = 64 * 1024"))
+        assertTrue(diagnostics.contains("const val MAX_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT = 1024 * 1024"))
+        assertTrue(diagnostics.contains("data class DiagnosticHistoryQuery("))
+        assertTrue(diagnostics.contains("sealed interface DiagnosticHistoryResult"))
+        assertTrue(diagnostics.contains("data class Page("))
+        assertTrue(diagnostics.contains("data object InvalidCursor"))
+        assertTrue(client.contains("fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit"))
+        assertTrue(client.contains("suspend fun diagnosticHistory(\n        query: DiagnosticHistoryQuery,"))
+
+        listOf("fun delete", "fun clear", "fun retention", "fun health", "fun search", "fun replay", "fun batch", "fun fallback").forEach { forbidden ->
+            assertTrue("Public diagnostics API must not expose $forbidden", !client.contains(forbidden))
+            assertTrue("Public diagnostics models must not expose $forbidden", !diagnostics.contains(forbidden))
+        }
+        assertApiSourcesIndependent(apiRoot)
+    }
+
+    @Test
     fun androidResultDecoderStaysInternalAndBuildDoesNotRewriteReleasedArtifacts() {
         val decoder = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidResultDecoder.kt")
         val factory = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt")
