@@ -12,6 +12,7 @@ import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
 import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
 import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
+import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
 import io.github.ole.agentsdk.api.AppFunctionClient
 import io.github.ole.agentsdk.api.ArgumentPreflightResult
 import io.github.ole.agentsdk.api.CallableContract
@@ -19,6 +20,8 @@ import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.ConversionDiagnostic
 import io.github.ole.agentsdk.api.ConversionLimits
 import io.github.ole.agentsdk.api.DiscoveryResult
+import io.github.ole.agentsdk.api.DiagnosticHistoryViewport
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionIdentity
 import io.github.ole.agentsdk.api.FunctionScope
@@ -42,7 +45,12 @@ import kotlin.coroutines.resumeWithException
 /** Supported Android factory for the portable host-facing client. */
 object AppFunctionSdk {
     @JvmStatic
-    fun create(context: Context): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext, ProductionAndroidInvocationDependencies)
+    fun create(context: Context): AppFunctionClient = create(context, DiagnosticsConfiguration())
+
+    /** Creates a portable client with a privacy-safe, prospective diagnostics configuration. */
+    @JvmStatic
+    fun create(context: Context, configuration: DiagnosticsConfiguration): AppFunctionClient =
+        AndroidDiscoveryClient(context.applicationContext, ProductionAndroidInvocationDependencies, configuration = configuration)
 
     /** Internal test factory: it is not part of the host-facing Android SDK contract. */
     internal fun create(
@@ -50,6 +58,21 @@ object AppFunctionSdk {
         dependencies: AndroidInvocationDependencies,
         testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
     ): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery)
+
+    /** Extended internal test factory for deterministic diagnostics integration coverage. */
+    internal fun createForDiagnostics(
+        context: Context,
+        dependencies: AndroidInvocationDependencies,
+        testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
+        configuration: DiagnosticsConfiguration,
+        diagnosticStorage: () -> DiagnosticHistoryStorage,
+    ): AppFunctionClient = AndroidDiscoveryClient(
+        context.applicationContext,
+        dependencies,
+        testDiscovery,
+        configuration,
+        diagnosticStorage,
+    )
 
     /**
      * The issuing client retains identity-only discovery and selection witnesses. Public
@@ -59,10 +82,26 @@ object AppFunctionSdk {
         private val context: Context,
         private val invocationDependencies: AndroidInvocationDependencies,
         private val testDiscovery: (suspend (String) -> AndroidInvocationTestDiscovery)? = null,
+        configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
+        diagnosticStorage: (() -> DiagnosticHistoryStorage)? = null,
     ) : AppFunctionClient {
         private val discoveries = IdentityHashMap<PackageSnapshot, SnapshotWitness>()
         private val selectedDescriptors = IdentityHashMap<SelectedFunction, FunctionDescriptor>()
         private val discoveryOrder = ArrayDeque<PackageSnapshot>()
+        private val configurationLock = Any()
+        private var diagnosticsConfiguration = configuration
+        private val historyStorage: DiagnosticHistoryStorage by lazy {
+            diagnosticStorage?.invoke() ?: DiagnosticHistoryStorage.open(context)
+        }
+
+        override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) {
+            synchronized(configurationLock) {
+                if (diagnosticsConfiguration == configuration) return
+                diagnosticsConfiguration = configuration
+            }
+        }
+
+        override suspend fun diagnosticHistory(limit: Int): DiagnosticHistoryViewport = historyStorage.history(limit)
 
         override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult {
             val witness = discoveries[snapshot.snapshot] ?: return SelectionResult.ProvenanceUnavailable
@@ -85,6 +124,8 @@ object AppFunctionSdk {
         }
 
         override suspend fun invoke(selection: SelectedFunction, arguments: PortableValue.Object): InvocationOutcome {
+            // A later update must not revise the provenance of an invocation already underway.
+            val invocationConfiguration = synchronized(configurationLock) { diagnosticsConfiguration }
             val descriptor = selectedDescriptors[selection]
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
             if (rawMetadataFor(descriptor) == null) {
@@ -92,7 +133,14 @@ object AppFunctionSdk {
             }
             return when (val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)) {
                 is ArgumentPreflightResult.Rejected -> InvocationOutcome.LocalRejection(InvocationCode.ARGUMENT_REJECTED, portable.diagnostic)
-                ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.invoke(context, selection, descriptor, arguments, invocationDependencies)
+                ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.invoke(
+                    context,
+                    selection,
+                    descriptor,
+                    arguments,
+                    invocationDependencies,
+                    invocationConfiguration,
+                )
                 else -> InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable")
             }
         }
@@ -287,6 +335,7 @@ internal object AndroidInvocationCoordinator {
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
         dependencies: AndroidInvocationDependencies = ProductionAndroidInvocationDependencies,
+        diagnosticsConfiguration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
     ): InvocationOutcome = when (val fresh = dependencies.recheckExact(context, selection)) {
         ExactRecheck.LocalRejection -> InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
         is ExactRecheck.Availability -> InvocationOutcome.AvailabilityOrPolicy(fresh.code)
