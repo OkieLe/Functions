@@ -15,7 +15,7 @@
 ### Diagnostics Policy and Retention
 
 - [x] **SDKP-01**: `AppFunctionSdk` accepts an immutable diagnostics configuration at construction and exposes a runtime configuration-update API whose privacy-safe defaults disable full payload capture.
-- [ ] **SDKP-02**: When a host explicitly enables full capture, the SDK stores bounded, canonical serialized request and result content only for later invocation attempts; each record truthfully reports whether payload capture occurred, was disabled, or was safely skipped.
+- [x] **SDKP-02**: When a host explicitly enables full capture, the SDK stores bounded, canonical serialized request and result content only for later invocation attempts; each record truthfully reports whether payload capture occurred, was disabled, or was safely skipped.
 
 ### Explorer Adoption Seam
 
@@ -55,7 +55,7 @@
 | SDKH-02 | Phase 16 | Pending |
 | SDKH-03 | Phase 15 | Complete |
 | SDKP-01 | Phase 15 | Complete |
-| SDKP-02 | Phase 16 | Pending |
+| SDKP-02 | Phase 16 | Complete |
 | SDKE-01 | Phase 17 | Pending |
 | SDKE-02 | Phase 17 | Pending |
 
