@@ -74,6 +74,43 @@ class DiagnosticHistoryStorageTest {
         }
     }
 
+    @Test
+    fun capturedPayloadsSurviveReopenOnlyAsAnAllOrNothingPair() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val initial = DiagnosticHistoryStorage.open(context, databaseName)
+        try {
+            initial.enqueue(
+                record("captured", 1_000L, FunctionScope.GLOBAL, false).copy(
+                    captureProvenance = CaptureProvenance.Captured,
+                    requestPayloadJson = "{\"name\":\"request\"}",
+                    resultPayloadJson = "{\"name\":\"result\"}",
+                ),
+            )
+            initial.enqueue(
+                record("skipped", 2_000L, FunctionScope.GLOBAL, false).copy(
+                    captureProvenance = CaptureProvenance.SafelySkipped,
+                    requestPayloadJson = "must-not-persist",
+                    resultPayloadJson = "must-not-persist",
+                ),
+            )
+        } finally {
+            initial.close()
+        }
+
+        val reopened = DiagnosticHistoryStorage.open(context, databaseName)
+        try {
+            val records = reopened.history(10).records.associateBy(DiagnosticRecord::recordId)
+            assertEquals("{\"name\":\"request\"}", records.getValue("captured").requestPayloadJson)
+            assertEquals("{\"name\":\"result\"}", records.getValue("captured").resultPayloadJson)
+            assertEquals(CaptureProvenance.Captured, records.getValue("captured").captureProvenance)
+            assertEquals(null, records.getValue("skipped").requestPayloadJson)
+            assertEquals(null, records.getValue("skipped").resultPayloadJson)
+            assertEquals(CaptureProvenance.SafelySkipped, records.getValue("skipped").captureProvenance)
+        } finally {
+            reopened.close()
+        }
+    }
+
     private fun record(
         recordId: String,
         completedAt: Long,
