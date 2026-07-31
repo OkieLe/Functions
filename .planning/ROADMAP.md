@@ -14,7 +14,7 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 ## Phases
 
 - [x] **Phase 15: Diagnostic Contract & Safe History Foundation** — Define Android-free diagnostics APIs and persist default-safe terminal invocation envelopes without changing invocation semantics. (completed 2026-07-31)
-- [ ] **Phase 16: Runtime Policy & Filtered Viewports** — Add opt-in payload capture and deterministic filtered history pagination.
+- [x] **Phase 16: Runtime Policy & Filtered Viewports** — Add opt-in payload capture and deterministic filtered history pagination. (completed 2026-07-31)
 - [ ] **Phase 17: Explorer Adoption Seam & Release Validation** — Document and prove a stable, one-way future Explorer adapter seam while preserving SDK independence.
 
 ## Phase Details
@@ -71,5 +71,5 @@ Plans:
 | Phase | Milestone | Requirements | Status |
 |-------|-----------|--------------|--------|
 | 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | Complete |
-| 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | In Progress|
+| 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | Complete |
 | 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | Pending |
