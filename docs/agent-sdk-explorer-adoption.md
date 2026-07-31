@@ -6,6 +6,27 @@ presentation, navigation, selected-function state, confirmation inputs, and diag
 history state. The checked `:agent-sdk-host-fixture` unit test is the compilable companion
 to this guide.
 
+## Construct the client
+
+Start by constructing the portable client through the supported configured Android factory.
+The host owns both the Android application `Context` it passes in and its diagnostics
+configuration. `DiagnosticsConfiguration()` starts with payload capture disabled; the host
+can opt in later through the explicit policy flow below.
+
+```kotlin
+import android.content.Context
+import io.github.ole.agentsdk.android.AppFunctionSdk
+import io.github.ole.agentsdk.api.AppFunctionClient
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+
+fun createHostClient(context: Context): AppFunctionClient =
+    AppFunctionSdk.create(context, DiagnosticsConfiguration())
+```
+
+This exact public construction is covered at API 36 by
+`SupportedFactoryConstructionTest`. It runs whenever the existing
+`:agent-sdk-host-fixture:testDebugUnitTest` member is included in the qualified phase matrix.
+
 ## State owned by the host
 
 Keep the successful `DiscoveryResult.Success`, the descriptor chosen by the user, the
