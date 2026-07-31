@@ -5,15 +5,15 @@ milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 16
 current_phase_name: Runtime Policy & Filtered Viewports
 status: verifying
-stopped_at: Completed 16-04-PLAN.md
-last_updated: "2026-07-31T06:36:49.327Z"
+stopped_at: Completed 16-05-PLAN.md
+last_updated: "2026-07-31T07:02:21.982Z"
 last_activity: 2026-07-31
 last_activity_desc: Phase 16 execution started
 progress:
   total_phases: 2
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 8
+  completed_plans: 8
 ---
 
 # Project State
@@ -84,6 +84,7 @@ Last activity: 2026-07-31 — Phase 16 execution started
 | Phase 16 P02 | 8min | 2 tasks | 4 files |
 | Phase 16 P03 | 19min | 2 tasks | 10 files |
 | Phase 16 P04 | 14min | 2 tasks | 8 files |
+| Phase 16 P05 | 6min | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -144,6 +145,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: Only a successful result paired with an in-bound request persists; every unsafe case stores neither payload.
 - [Phase ?]: Continuation cursors bind normalized filters, snapshot sequence, and seek tuple with a private persisted HMAC key.
 - [Phase ?]: History pages use a fixed maximum insertion sequence so records written after page one never enter that cursor sequence.
+- [Phase ?]: Internal diagnostics test factory accepts test scheduling only; public factories keep IO-backed terminal persistence.
 
 ### Pending Todos
 
@@ -164,8 +166,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T06:36:49.323Z
-Stopped at: Completed 16-04-PLAN.md
+Last session: 2026-07-31T07:02:21.977Z
+Stopped at: Completed 16-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
