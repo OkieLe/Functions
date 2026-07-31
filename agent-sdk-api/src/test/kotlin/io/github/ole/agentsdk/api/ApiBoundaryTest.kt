@@ -73,6 +73,7 @@ class ApiBoundaryTest {
         val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
         val models = apiRoot.resolve("InvocationModels.kt").readText()
         val client = apiRoot.resolve("AppFunctionClient.kt").readText()
+        val diagnostics = apiRoot.resolve("DiagnosticModels.kt").readText()
 
         assertTrue(models.contains("@Serializable\nsealed interface InvocationOutcome"))
         assertTrue(models.contains("data class Success(val result: ResultEnvelope)"))
@@ -82,6 +83,18 @@ class ApiBoundaryTest {
         assertTrue(models.contains("data class SystemFailure"))
         assertTrue(models.contains("data class UncertainAfterDispatch"))
         assertTrue(client.contains("suspend fun invoke(") && client.contains("arguments: PortableValue.Object") && client.contains(": InvocationOutcome"))
+        assertTrue(client.contains("fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration)"))
+        assertTrue(client.contains("suspend fun diagnosticHistory(limit: Int = DEFAULT_DIAGNOSTIC_HISTORY_LIMIT)"))
+        assertTrue(diagnostics.contains("data class DiagnosticRecord("))
+        assertTrue(diagnostics.contains("val scope: FunctionScope"))
+        assertTrue(diagnostics.contains("val providerOrExceptionDetailAvailable: Boolean"))
+        assertTrue(diagnostics.contains("enum class DiagnosticOutcomeCategory"))
+        assertTrue(diagnostics.contains("enum class CaptureProvenance"))
+        assertTrue(diagnostics.contains("const val DEFAULT_DIAGNOSTIC_HISTORY_LIMIT = 20"))
+        assertTrue(diagnostics.contains("const val MAX_DIAGNOSTIC_HISTORY_LIMIT = 100"))
+        FORBIDDEN_DIAGNOSTIC_SURFACE.forEach { forbidden ->
+            assertTrue("Diagnostic contract contains forbidden surface $forbidden", !diagnostics.contains(forbidden))
+        }
         assertApiSourcesIndependent(apiRoot)
     }
 
@@ -156,6 +169,12 @@ class ApiBoundaryTest {
             "import android.os.Bundle",
             "import android.os.Parcelable",
             "import androidx.room.",
+        )
+        val FORBIDDEN_DIAGNOSTIC_SURFACE = listOf(
+            "payload", "Payload", "request", "Request", "result", "Result", "fingerprint",
+            "dispatchStart", "providerDetail", "exceptionDetail", "detailSource", "detailType",
+            "detailLength", "detailHash", "cursor", "filter", "retention", "expiry", "delete",
+            "clear", "health", "Flow<",
         )
     }
 }
