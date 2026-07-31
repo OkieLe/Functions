@@ -48,6 +48,7 @@ class ApiBoundaryTest {
 
     @Test
     fun hostFixtureUsesOnlyTestScopedSdkDependencies() {
+        assertTrue(root.resolve("settings.gradle.kts").readText().contains("include(\":agent-sdk-host-fixture\")"))
         assertHostFixtureBuildIsIsolated(root.resolve("agent-sdk-host-fixture"))
     }
 
@@ -180,6 +181,42 @@ class ApiBoundaryTest {
         assertTrue("$apiRoot must not use Android Gradle configuration", !apiBuild.contains("android {"))
     }
 
+    private fun assertHostFixtureBuildIsIsolated(fixtureRoot: Path) {
+        val buildScript = fixtureRoot.resolve("build.gradle.kts").readText()
+        HOST_FIXTURE_PROJECT_DEPENDENCIES.findAll(buildScript).forEach { match ->
+            val configuration = match.groupValues[1]
+            val dependency = match.groupValues[2]
+            assertTrue(
+                "$fixtureRoot must declare only test-scoped SDK project dependencies",
+                configuration == "testImplementation" && dependency in HOST_FIXTURE_SDK_MODULES,
+            )
+        }
+        assertTrue(
+            "$fixtureRoot must not use unrecognized project dependency syntax",
+            !Regex("""project\s*\(""").containsMatchIn(buildScript) ||
+                HOST_FIXTURE_PROJECT_DEPENDENCIES.findAll(buildScript).count() == Regex("""project\s*\(""").findAll(buildScript).count(),
+        )
+        HOST_FIXTURE_FORBIDDEN_BUILD_TOKENS.forEach { forbidden ->
+            assertTrue("$fixtureRoot has forbidden product/UI/persistence dependency $forbidden", !buildScript.contains(forbidden))
+        }
+    }
+
+    private fun assertHostFixtureSourcesAreIsolated(fixtureRoot: Path) {
+        listOf("src/main", "src/androidTest").forEach { sourceRoot ->
+            assertTrue("$fixtureRoot must not have $sourceRoot", !Files.exists(fixtureRoot.resolve(sourceRoot)))
+        }
+        val testSources = fixtureRoot.resolve("src/test/kotlin")
+        if (!Files.exists(testSources)) return
+        Files.walk(testSources).use { paths ->
+            paths.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".kt") }
+                .forEach { source ->
+                    HOST_FIXTURE_FORBIDDEN_IMPORTS.forEach { forbidden ->
+                        assertTrue("$source contains forbidden fixture import $forbidden", !source.readText().contains(forbidden))
+                    }
+                }
+        }
+    }
+
     private fun assertApiSourcesIndependent(sourceRoot: Path) {
         if (!Files.exists(sourceRoot)) return
         Files.walk(sourceRoot).use { paths ->
@@ -212,6 +249,17 @@ class ApiBoundaryTest {
         sourceRoot.resolve("Fixture.kt").writeText("package fixture\n$importLine\n")
     }
 
+    private fun writeHostFixtureBuild(fixtureRoot: Path, contents: String) {
+        fixtureRoot.createDirectories()
+        fixtureRoot.resolve("build.gradle.kts").writeText(contents)
+    }
+
+    private fun writeHostFixtureSource(fixtureRoot: Path, importLine: String) {
+        val sourceRoot = fixtureRoot.resolve("src/test/kotlin")
+        sourceRoot.createDirectories()
+        sourceRoot.resolve("Fixture.kt").writeText("package fixture\n$importLine\n")
+    }
+
     private fun repositoryRoot(): Path {
         var candidate = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize()
         while (candidate.parent != null) {
@@ -223,6 +271,29 @@ class ApiBoundaryTest {
 
     private companion object {
         val PROJECT_DEPENDENCIES = Regex("""project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)""")
+        val HOST_FIXTURE_PROJECT_DEPENDENCIES = Regex(
+            """\b(testImplementation|implementation|api|compileOnly|runtimeOnly)\s*\(\s*project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)\s*\)""",
+        )
+        val HOST_FIXTURE_SDK_MODULES = setOf("agent-sdk-api", "agent-sdk-android")
+        val HOST_FIXTURE_FORBIDDEN_BUILD_TOKENS = listOf(
+            "project(\":app\")",
+            "project(\":explorer\")",
+            "project(\":explorer-smoke-provider\")",
+            "androidx.compose",
+            "androidx.room",
+            "io.github.ole.todo",
+            "io.github.ole.funcexplorer",
+        )
+        val HOST_FIXTURE_FORBIDDEN_IMPORTS = listOf(
+            "import android.internal.",
+            "import android.os.Bundle",
+            "import android.os.Parcelable",
+            "import androidx.compose.",
+            "import androidx.room.",
+            "import io.github.ole.agentsdk.android.internal.",
+            "import io.github.ole.funcexplorer.",
+            "import io.github.ole.todo.",
+        )
         val FORBIDDEN_IMPORTS = listOf(
             "import android.",
             "import androidx.",
