@@ -21,14 +21,14 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 
 ### Phase 15: Diagnostic Contract & Safe History Foundation
 
-**Goal:** A privileged SDK host can receive durable default-safe evidence for each terminal explicit invocation through Android-free contracts, while the original invocation result and no-retry behavior remain unchanged.
+**Goal:** A privileged SDK host can receive durable default-safe evidence for each explicit invocation that reaches platform dispatch through Android-free contracts, while the original invocation result and no-retry behavior remain unchanged.
 **Depends on:** Phase 14
 **Requirements:** SDKH-01, SDKH-03, SDKP-01
 
 **Success Criteria** (what must be TRUE):
 
 1. A host can construct the SDK with immutable diagnostics configuration and update that configuration at runtime, with privacy-safe defaults that disable full payload capture.
-2. Every terminal explicit invocation attempt writes a restart-safe diagnostic envelope containing only allowlisted selection identity, outcome category/code, timing, capture provenance, and bounded health category.
+2. Every explicit invocation that reaches platform dispatch writes exactly one restart-safe diagnostic envelope containing only allowlisted package/function identity, outcome category/code, terminal-completion timing, and capture provenance.
 3. The public diagnostics models and client API remain serializable and free of Android, Room, Explorer, Todo, Compose, transport, exception, and provider-text types.
 4. A diagnostic-storage failure does not replace the original invocation outcome, dispatch a retry/replay, or cause a substitute target to run.
 
