@@ -31,6 +31,7 @@ internal abstract class DiagnosticHistoryDatabase : RoomDatabase() {
                     "UPDATE diagnostic_records AS current SET historySequence = " +
                         "(SELECT COUNT(*) FROM diagnostic_records AS prior WHERE prior.recordId <= current.recordId)",
                 )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_diagnostic_records_historySequence ON diagnostic_records(historySequence)")
             }
         }
     }

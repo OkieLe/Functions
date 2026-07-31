@@ -11,6 +11,8 @@ import androidx.room.Query
 import androidx.room.withTransaction
 import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.DiagnosticHistoryViewport
+import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
 import io.github.ole.agentsdk.api.DiagnosticRecord
 import io.github.ole.agentsdk.api.FunctionScope
@@ -24,6 +26,7 @@ import io.github.ole.agentsdk.api.normalizeDiagnosticHistoryLimit
 internal class DiagnosticHistoryStorage private constructor(
     private val database: DiagnosticHistoryDatabase?,
     private val dao: DiagnosticRecordDao?,
+    private val cursorCodec: DiagnosticCursorCodec?,
 ) {
     suspend fun enqueue(record: DiagnosticRecord) {
         try {
@@ -37,12 +40,41 @@ internal class DiagnosticHistoryStorage private constructor(
     }
 
     suspend fun history(requestedLimit: Int): DiagnosticHistoryViewport {
-        val limit = normalizeDiagnosticHistoryLimit(requestedLimit)
+        val normalizedLimit = normalizeDiagnosticHistoryLimit(requestedLimit)
+        return when (val result = history(DiagnosticHistoryQuery(limit = normalizedLimit))) {
+            is DiagnosticHistoryResult.Page -> DiagnosticHistoryViewport(result.records, result.query.limit)
+            DiagnosticHistoryResult.InvalidCursor -> DiagnosticHistoryViewport.empty(normalizedLimit)
+        }
+    }
+
+    suspend fun history(request: DiagnosticHistoryQuery): DiagnosticHistoryResult {
+        val query = request.normalized()
         return try {
-            val records = dao?.newestFirst(limit).orEmpty().map(DiagnosticRecordEntity::toRecord)
-            DiagnosticHistoryViewport(records, limit)
+            val codec = cursorCodec
+            val cursor = query.cursor?.let { token -> codec?.decode(token, query) ?: return DiagnosticHistoryResult.InvalidCursor }
+            val snapshotSequence = cursor?.snapshotSequence ?: dao?.maxHistorySequence().orZero()
+            val records = dao?.newestFirstInSnapshot(
+                packageName = query.packageName,
+                functionId = query.functionId,
+                outcomeCategory = query.outcomeCategory?.name,
+                startCompletedAtEpochMillis = query.startCompletedAtEpochMillis,
+                endCompletedAtEpochMillis = query.endCompletedAtEpochMillis,
+                snapshotSequence = snapshotSequence,
+                seekCompletedAtEpochMillis = cursor?.seekCompletedAtEpochMillis,
+                seekRecordId = cursor?.seekRecordId,
+                limit = query.limit + 1,
+            ).orEmpty()
+            val pageRows = records.take(query.limit)
+            val nextCursor = if (records.size > query.limit && codec != null) {
+                pageRows.lastOrNull()?.let { row ->
+                    codec.encode(query, snapshotSequence, row.terminalCompletedAtEpochMillis, row.recordId)
+                }
+            } else {
+                null
+            }
+            DiagnosticHistoryResult.Page(pageRows.map(DiagnosticRecordEntity::toRecord), query, nextCursor)
         } catch (_: Throwable) {
-            DiagnosticHistoryViewport.empty(limit)
+            DiagnosticHistoryResult.Page(emptyList(), query)
         }
     }
 
@@ -59,16 +91,16 @@ internal class DiagnosticHistoryStorage private constructor(
 
         fun open(context: Context, name: String = DEFAULT_DATABASE_NAME): DiagnosticHistoryStorage = try {
             val database = DiagnosticHistoryDatabase.open(context, name)
-            DiagnosticHistoryStorage(database, database.diagnosticRecordDao())
+            DiagnosticHistoryStorage(database, database.diagnosticRecordDao(), DiagnosticCursorCodec.open(context))
         } catch (_: Throwable) {
-            DiagnosticHistoryStorage(database = null, dao = null)
+            DiagnosticHistoryStorage(database = null, dao = null, cursorCodec = null)
         }
     }
 }
 
 @Entity(
     tableName = "diagnostic_records",
-    indices = [Index(value = ["terminalCompletedAtEpochMillis", "recordId"])],
+    indices = [Index(value = ["terminalCompletedAtEpochMillis", "recordId"]), Index(value = ["historySequence"])],
 )
 internal data class DiagnosticRecordEntity(
     @PrimaryKey val recordId: String,
@@ -93,12 +125,34 @@ internal interface DiagnosticRecordDao {
     @Query("SELECT COALESCE(MAX(historySequence), 0) + 1 FROM diagnostic_records")
     suspend fun nextHistorySequence(): Long
 
+    @Query("SELECT COALESCE(MAX(historySequence), 0) FROM diagnostic_records")
+    suspend fun maxHistorySequence(): Long?
+
     @Query(
-        "SELECT * FROM diagnostic_records " +
+        "SELECT * FROM diagnostic_records WHERE historySequence <= :snapshotSequence " +
+            "AND (:packageName IS NULL OR packageName = :packageName) " +
+            "AND (:functionId IS NULL OR functionId = :functionId) " +
+            "AND (:outcomeCategory IS NULL OR outcomeCategory = :outcomeCategory) " +
+            "AND (:startCompletedAtEpochMillis IS NULL OR terminalCompletedAtEpochMillis >= :startCompletedAtEpochMillis) " +
+            "AND (:endCompletedAtEpochMillis IS NULL OR terminalCompletedAtEpochMillis <= :endCompletedAtEpochMillis) " +
+            "AND (:seekCompletedAtEpochMillis IS NULL OR terminalCompletedAtEpochMillis < :seekCompletedAtEpochMillis " +
+            "OR (terminalCompletedAtEpochMillis = :seekCompletedAtEpochMillis AND recordId < :seekRecordId)) " +
             "ORDER BY terminalCompletedAtEpochMillis DESC, recordId DESC LIMIT :limit",
     )
-    suspend fun newestFirst(limit: Int): List<DiagnosticRecordEntity>
+    suspend fun newestFirstInSnapshot(
+        packageName: String?,
+        functionId: String?,
+        outcomeCategory: String?,
+        startCompletedAtEpochMillis: Long?,
+        endCompletedAtEpochMillis: Long?,
+        snapshotSequence: Long,
+        seekCompletedAtEpochMillis: Long?,
+        seekRecordId: String?,
+        limit: Int,
+    ): List<DiagnosticRecordEntity>
 }
+
+private fun Long?.orZero(): Long = this ?: 0L
 
 private fun DiagnosticRecord.safeForPersistence(): DiagnosticRecord = when {
     captureProvenance == CaptureProvenance.Captured && requestPayloadJson != null && resultPayloadJson != null -> this

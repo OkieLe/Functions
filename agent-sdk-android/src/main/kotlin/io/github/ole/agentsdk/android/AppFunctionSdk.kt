@@ -21,6 +21,8 @@ import io.github.ole.agentsdk.api.ConversionDiagnostic
 import io.github.ole.agentsdk.api.ConversionLimits
 import io.github.ole.agentsdk.api.DiscoveryResult
 import io.github.ole.agentsdk.api.DiagnosticHistoryViewport
+import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionIdentity
@@ -109,6 +111,8 @@ object AppFunctionSdk {
         }
 
         override suspend fun diagnosticHistory(limit: Int): DiagnosticHistoryViewport = historyStorage.history(limit)
+
+        override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult = historyStorage.history(query)
 
         override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult {
             val witness = discoveries[snapshot.snapshot] ?: return SelectionResult.ProvenanceUnavailable
