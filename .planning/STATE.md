@@ -5,15 +5,15 @@ milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 16
 current_phase_name: Runtime Policy & Filtered Viewports
 status: verifying
-stopped_at: Completed 17-01-PLAN.md
-last_updated: "2026-07-31T08:20:00.882Z"
+stopped_at: Completed 17-02-PLAN.md
+last_updated: "2026-07-31T08:29:31.353Z"
 last_activity: 2026-07-31
 last_activity_desc: Phase 16 verification passed
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -86,6 +86,7 @@ Last activity: 2026-07-31 — Phase 16 verification passed
 | Phase 16 P04 | 14min | 2 tasks | 8 files |
 | Phase 16 P05 | 6min | 1 tasks | 2 files |
 | Phase 17 P01 | 10min | 2 tasks | 4 files |
+| Phase 17-explorer-adoption-seam-release-validation P02 | 8min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -149,6 +150,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: Internal diagnostics test factory accepts test scheduling only; public factories keep IO-backed terminal persistence.
 - [Phase ?]: Keep the adoption seam as a public-only fixture and guide, without a new adapter or Explorer dependency.
 - [Phase ?]: Require the host to own explicit descriptor choice, confirmation, one invocation, diagnostics policy, and cursor state.
+- [Phase ?]: Fixture isolation remains a portable API regression owned by ApiBoundaryTest, not a product or device test.
+- [Phase ?]: The release matrix assembles and inspects the normal AAR read-only while keeping migration proof in the SDK Android API-36 suite.
 
 ### Pending Todos
 
@@ -169,8 +172,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T08:20:00.877Z
-Stopped at: Completed 17-01-PLAN.md
+Last session: 2026-07-31T08:29:31.348Z
+Stopped at: Completed 17-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
