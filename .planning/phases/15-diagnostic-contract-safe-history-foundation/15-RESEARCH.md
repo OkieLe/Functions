@@ -9,14 +9,16 @@
 
 ### Locked Decisions
 
-- **D-01:** Persist a diagnostic record only after an explicit `invoke()` call reaches the Android platform dispatch boundary; discovery, selection, local argument rejection, and other pre-dispatch outcomes create no record.
+- **D-01:** Persist a diagnostic record only after an explicit `invoke()` call reaches the Android platform dispatch boundary; discovery, selection, local argument rejection, and other pre-dispatch outcomes create no record. — **Reversibility:** costly — changing this later alters the established history meaning and public expectations.
 - **D-02:** Each dispatch creates exactly one record, including repeated identical dispatches. Record the eventual platform terminal outcome after a cancelled host wait; ignored duplicate or late callbacks create no additional record.
-- **D-03:** Retain only an opaque SDK-generated record ID, package name, function ID, terminal outcome category/stable code, and terminal-completion timestamp. Do not retain scope, fingerprint, dispatch-start time, request/result values, provider text, or exception text.
-- **D-04:** Add diagnostics operations directly to `AppFunctionClient`, including a one-shot `suspend` history query; do not expose a live database-observation stream.
+- **D-03:** Retain only an opaque SDK-generated record ID, package name, function ID, selected function scope, terminal outcome category/stable code, terminal-completion timestamp, capture provenance, and a boolean indicating whether provider/exception detail was available. Do not retain fingerprint, dispatch-start time, request/result values, or provider/exception text itself. — **Reversibility:** one-way — adding retained fields later changes the durable record schema and privacy contract.
+- **D-04:** Add diagnostics operations directly to `AppFunctionClient`, including a one-shot `suspend` history query; do not expose a live database-observation stream. — **Reversibility:** costly — this is a public SDK interface consumed by host fakes and callers.
 - **D-05:** Preserve `AppFunctionSdk.create(context)` with privacy-safe defaults and add a configuration overload. Runtime configuration updates return no value and apply only to invocations started after the update; in-flight calls keep their initial configuration snapshot.
-- **D-06:** Full serialized payload capture remains disabled by default. Phase 15 records default-safe envelopes only; payload capture mechanics are Phase 16.
-- **D-07:** Remove SDK-managed count/age expiry and all retention-limit configuration from v2.2. Diagnostic history has no SDK clear/delete API and persists until external application-data removal.
-- **D-08:** Diagnostic storage and safe-serialization failures are silent and fail open: they never change the invocation outcome, trigger retry/replay, or surface a host health signal.
+- **D-06:** The one-shot history query defaults to 20 records and accepts at most 100 records. This is a viewport bound only; it does not impose retention or expiry.
+- **D-07:** A diagnostic record uses the existing closed `InvocationOutcome` family as its coarse category (`Success`, `LocalRejection`, `AvailabilityOrPolicy`, `ProviderFailure`, `SystemFailure`, or `UncertainAfterDispatch`) and retains the exact stable `InvocationCode` alongside it. — **Reversibility:** costly — this is a public serialized diagnostic vocabulary.
+- **D-08:** Full serialized payload capture remains disabled by default. Phase 15 records default-safe envelopes only; payload capture mechanics are Phase 16.
+- **D-09:** Remove SDK-managed count/age expiry and all retention-limit configuration from v2.2. Diagnostic history has no SDK clear/delete API and persists until external application-data removal. — **Reversibility:** costly — reintroducing bounded retention changes durable-history semantics and configuration.
+- **D-10:** Diagnostic storage and safe-serialization failures are silent and fail open: they never change the invocation outcome, trigger retry/replay, or surface a host health signal. — **Reversibility:** costly — v2.2 deliberately removes the diagnostics-health requirement from its public contract.
 
 ### the agent's Discretion
 
@@ -33,7 +35,7 @@ None — discussion stayed within phase scope. Explorer adoption remains Phase 1
 | ID | Description | Research Support |
 |---|---|---|
 | SDKH-01 | Restart-safe, newest-first, bounded viewports for explicit invocation attempts. | Private Room v1 database, descending indexed query, and one-shot `suspend` client default. Phase 15 only needs the unfiltered foundation; Phase 16 adds filters/cursors. |
-| SDKH-03 | Default allowlisted envelope only. | Closed Android-free record model and a Room entity containing only record ID, package/function, category/code, terminal time, and capture provenance. |
+| SDKH-03 | Default allowlisted envelope only. | Closed Android-free record model and a Room entity containing only record ID, package/function/scope, category/code, terminal time, capture provenance, and a provider/exception-detail-available boolean—never the detail text. |
 | SDKP-01 | Immutable construction configuration plus prospective runtime update; safe default disables full capture. | Serializable immutable configuration in API, `AtomicReference`/synchronized snapshot in Android decorator, source-compatible factory overload and default client methods. |
 </phase_requirements>
 
@@ -42,6 +44,8 @@ None — discussion stayed within phase scope. Explorer adoption remains Phase 1
 Phase 15 should add the public contract in `:agent-sdk-api`, but add Room and all persistence code only in `:agent-sdk-android`. The existing API boundary test already rejects Android, AndroidX, Room, Todo, Explorer, and transport imports from the API module. Public records therefore use Kotlin serialization and primitive/string/enum fields only; Room entities and database are `internal` Android implementation details. [VERIFIED: codebase grep]
 
 The correct observation point is not the outer `AndroidDiscoveryClient.invoke` return path. It is the bridge's atomic `finish` function after `executeAppFunction` has been called: `finish` is the one terminal gate, ignores duplicate/late callbacks, and receives a terminal result even when the suspended host continuation is no longer active. Introduce a private terminal observer/decorated dispatch dependency whose single `onTerminal(...)` call is made by that winning gate before the branch that either resumes the waiter or logs cancelled wait. The observer must enqueue the envelope onto a private `SupervisorJob + Dispatchers.IO` writer and catch all construction/queue/insert errors locally; it must never block the terminal gate, cancel/retry/replay dispatch, or expose diagnostics health. [VERIFIED: codebase grep]
+
+At that terminal boundary, calculate one Boolean from transient provider/exception detail before discarding the detail. It reports availability only: neither the public record nor the Room row may retain the detail, a detail subtype/source, a length, a hash, or a transformed text surrogate. Carry the selected portable `FunctionScope` from `SelectedFunction` into the same envelope, but never its fingerprint. [VERIFIED: `DiscoveryModels.kt`; VERIFIED: `InvocationModels.kt`; VERIFIED: Phase 15 context]
 
 **Primary recommendation:** create a single private Room `diagnostic_record` table at schema version 1; make bridge terminalization notify a private recorder exactly once through a decorated dispatch dependency, and have the client own one-shot history and prospective configuration while retaining the original invocation outcome unchanged.
 
@@ -122,7 +126,7 @@ Names are discretionary; preserve the behavioral shape, serialization, and defau
 
 ### Public models: no Android/Room transport leakage
 
-Use a closed serializable `DiagnosticOutcomeCategory` rather than serializing `InvocationOutcome`, because `InvocationOutcome.Success` carries a `ResultEnvelope` and several outcomes carry diagnostics/messages. Map the existing closed `InvocationOutcome` to category plus existing `InvocationCode`, never retain the outcome object, provider message, exception, request, result, raw transport value, scope, fingerprint, or start time. Capture provenance should initially contain a single disabled/default-safe state; Phase 16 can extend the enum compatibly. [VERIFIED: `InvocationModels.kt`; VERIFIED: Phase 15 context]
+Use a closed serializable `DiagnosticOutcomeCategory` rather than serializing `InvocationOutcome`, because `InvocationOutcome.Success` carries a `ResultEnvelope` and several outcomes carry diagnostics/messages. Map the existing closed `InvocationOutcome` to category plus existing `InvocationCode`; retain the already portable selected `FunctionScope` and exactly one boolean, `providerOrExceptionDetailAvailable`, that says whether such detail existed at terminalization. Never retain the outcome object, provider/exception text, request, result, raw transport value, fingerprint, or dispatch-start time. The boolean must not encode the detail source, content, length, hash, or any other proxy. Capture provenance should initially contain a single disabled/default-safe state; Phase 16 can extend the enum compatibly. [VERIFIED: `InvocationModels.kt`; VERIFIED: `DiscoveryModels.kt`; VERIFIED: Phase 15 context]
 
 ```kotlin
 @Serializable
@@ -130,10 +134,12 @@ data class DiagnosticRecord(
     val recordId: String,
     val packageName: String,
     val functionId: String,
+    val scope: FunctionScope,
     val outcomeCategory: DiagnosticOutcomeCategory,
     val outcomeCode: InvocationCode,
     val terminalCompletedAtEpochMillis: Long,
     val captureProvenance: CaptureProvenance,
+    val providerOrExceptionDetailAvailable: Boolean,
 )
 ```
 
@@ -141,7 +147,7 @@ Generate `recordId` with a non-semantic opaque UUID/random identifier, store it 
 
 ### Private Room schema/repository
 
-Define one `@Entity(tableName = "diagnostic_record")` with only the public safe fields (plus no hidden payload/error columns in this phase), primary key `record_id`, and a composite index suitable for newest-first ordering: `(terminal_completed_at_epoch_millis DESC, record_id DESC)`. `@Database(version = 1, exportSchema = true)` owns one DAO with a transactional insert and a limited descending query. Room's database class is the DAO access point, while entities represent tables and DAOs provide query/insert methods. [CITED: https://developer.android.com/training/data-storage/room]
+Define one `@Entity(tableName = "diagnostic_record")` with only the public safe fields: opaque record ID, package name, function ID, selected `FunctionScope`, category/code, terminal time, capture provenance, and `provider_or_exception_detail_available`. Add no hidden payload, provider-text, exception-text, text-hash, error-detail, fingerprint, or dispatch-start columns in this phase. Use `record_id` as the primary key and a composite index suitable for newest-first ordering: `(terminal_completed_at_epoch_millis DESC, record_id DESC)`. `@Database(version = 1, exportSchema = true)` owns one DAO with a transactional insert and a limited descending query. Room's database class is the DAO access point, while entities represent tables and DAOs provide query/insert methods. [CITED: https://developer.android.com/training/data-storage/room]
 
 Phase 15 starts the first SDK-owned database, so there is no prior durable schema to migrate from. Still export version-1 JSON into the Android module and commit it: exported schemas are the future migration source and must be version-controlled; never configure destructive migration for diagnostic history because the contract says records persist until external application-data removal. [CITED: https://developer.android.com/training/data-storage/room/migrating-db-versions]
 
@@ -158,6 +164,8 @@ The recorder need not read configuration for Phase 15 beyond recording disabled 
 Configure a reproducible schema location for the Android module. The current Android docs allow a Room Gradle plugin schema directory or, without that plugin, a KSP `room.schemaLocation` argument supplied through a Gradle `CommandLineArgumentProvider`; choose the latter unless the plan deliberately adds the Room plugin/version to central build configuration. [CITED: https://developer.android.com/training/data-storage/room/migrating-db-versions]
 
 For version 1, test that a new database writes then reopens and returns newest-first records. Add an Android instrumented migration-test scaffold now: include exported schemas as test assets and use `MigrationTestHelper` when version 2 is introduced. That helper validates the schema, but migration tests must also assert retained data manually. Tests must not use `fallbackToDestructiveMigration`, which permanently deletes rows when a path is missing. [CITED: https://developer.android.com/training/data-storage/room/migrating-db-versions]
+
+For D-03, include serialization and persistence tests with both Boolean values and every `FunctionScope` enum value. Assert the serialized public record and Room schema contain the scope and Boolean columns, and assert they contain no provider/exception text, exception class/source, hash, length, request/result, fingerprint, or dispatch-start fields. [VERIFIED: `DiscoveryModels.kt`; VERIFIED: Phase 15 context]
 
 ## Don't Hand-Roll
 
@@ -182,8 +190,8 @@ For version 1, test that a new database writes then reopens and returns newest-f
 
 ### Capturing too much by convenience
 
-**What goes wrong:** persisting `InvocationOutcome`, request arguments, an exception, or `toString()` stores result/provider text.  
-**Avoidance:** construct the record from allowlisted primitives and an explicit outcome mapper only. [VERIFIED: `InvocationModels.kt`; VERIFIED: Phase 15 context]
+**What goes wrong:** persisting `InvocationOutcome`, request arguments, an exception, or `toString()` stores result/provider/exception text.
+**Avoidance:** construct the record from an explicit allowlist and outcome mapper only. The sole detail-related field is the locked Boolean availability indicator; it is not text, a hash, a length, or a source/type discriminator. [VERIFIED: `InvocationModels.kt`; VERIFIED: Phase 15 context]
 
 ### Breakage in custom client fakes
 
@@ -226,7 +234,7 @@ For version 1, test that a new database writes then reopens and returns newest-f
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |---|---|---|---|---|
 | SDKH-01 | one terminal post-dispatch record survives reopen; newest-first bounded default viewport | Robolectric/instrumented integration | `:agent-sdk-android:testDebugUnitTest` plus device test | ❌ Wave 0 |
-| SDKH-03 | persisted row/API record contain only allowlisted envelope and disabled provenance | unit + Room integration | `:agent-sdk-api:test`, `:agent-sdk-android:testDebugUnitTest` | ❌ Wave 0 |
+| SDKH-03 | persisted row/API record contain only the allowlisted envelope—scope and detail-availability Boolean included, provider/exception text excluded—and disabled provenance | unit + Room integration | `:agent-sdk-api:test`, `:agent-sdk-android:testDebugUnitTest` | ❌ Wave 0 |
 | SDKP-01 | default configuration, overload, prospective update, fake defaults | API/ABI unit tests | `:agent-sdk-api:test`, `:agent-sdk-android:testDebugUnitTest` | ❌ Wave 0 |
 
 Additional non-regression tests must prove: no pre-dispatch history; each repeated dispatch records separately; exactly one record after duplicate callbacks; cancelled host wait still records eventual terminal outcome; recorder exception returns the original outcome and platform execute count remains one. Reuse `AndroidInvocationNoRetryTest`/`AndroidInvocationBridgeTest` seams. [VERIFIED: existing Android tests]
@@ -243,7 +251,7 @@ Additional non-regression tests must prove: no pre-dispatch history; each repeat
 
 | Threat Pattern | STRIDE | Mitigation |
 |---|---|---|
-| Diagnostic data disclosure | Information disclosure | fixed allowlist; no payload/result/provider/exception storage by default. |
+| Diagnostic data disclosure | Information disclosure | fixed allowlist: preserve portable `FunctionScope` and a single provider/exception-detail-available Boolean, but never provider/exception text, source/type, length, hash, request, result, or transport values. |
 | History-driven invocation replay | Tampering | recorder is terminal observer only; never has a dispatch path. |
 | Storage outage changes call behavior | Denial of service | silent fail-open write/query handling; no retry/replay. |
 
