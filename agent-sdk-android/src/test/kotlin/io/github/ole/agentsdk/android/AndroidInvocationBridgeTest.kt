@@ -140,6 +140,32 @@ class AndroidInvocationBridgeTest {
             AndroidInvocationBridge.terminalTimeout().code,
         )
     }
+
+    @Test fun terminalObserverReceivesOnlyOneSafeEnvelopeFromTheWinningCallback() = runTest {
+        val platform = TestInvocationPlatform()
+        val observed = mutableListOf<AndroidInvocationBridge.TerminalObservation>()
+        val invocation = async {
+            AndroidInvocationBridge.invoke(
+                selection = selection(),
+                rawMetadata = TestInvocationPlatform.metadata(),
+                descriptor = descriptor(),
+                arguments = PortableValue.Object(emptyMap()),
+                executor = platform.executor(),
+                scheduler = platform.scheduler,
+                terminalObserver = AndroidInvocationBridge.TerminalObserver { observed += it },
+            )
+        }
+        yield()
+
+        platform.succeed(successResponse())
+        platform.fail(android.app.appfunctions.AppFunctionException.ERROR_SYSTEM_ERROR)
+
+        assertTrue(invocation.await() is InvocationOutcome.Success)
+        assertEquals(1, platform.calls)
+        assertEquals(1, observed.size)
+        assertEquals(FunctionScope.GLOBAL, observed.single().scope)
+        assertEquals(false, observed.single().providerOrExceptionDetailAvailable)
+    }
     @Test fun successfulCallbackKeepsPhase13LossInsidePortableSuccess() {
         val result = ExecuteAppFunctionResponse(
             GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema")
