@@ -3,6 +3,7 @@ package io.github.ole.agentsdk.api
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,19 +66,95 @@ class InvocationModelsTest {
             assertEquals(record, json.decodeFromString(DiagnosticRecord.serializer(), encoded))
             assertTrue(encoded.contains("providerOrExceptionDetailAvailable"))
             assertFalse(encoded.contains("detail"))
-            assertFalse(encoded.contains("payload"))
             assertFalse(encoded.contains("fingerprint"))
         }
         assertEquals(
             setOf(
                 "recordId", "packageName", "functionId", "scope", "outcomeCategory", "outcomeCode",
-                "terminalCompletedAtEpochMillis", "captureProvenance", "providerOrExceptionDetailAvailable",
+                "terminalCompletedAtEpochMillis", "captureProvenance", "requestPayloadJson", "resultPayloadJson",
+                "providerOrExceptionDetailAvailable",
             ),
             descriptorElementNames(DiagnosticRecord.serializer().descriptor).toSet(),
         )
         assertEquals(
-            listOf("captureProvenance"),
+            listOf("captureEnabled", "sharedPayloadByteLimit"),
             descriptorElementNames(DiagnosticsConfiguration.serializer().descriptor),
+        )
+    }
+
+    @Test fun diagnosticsConfigurationIsPrivacySafeAndNormalizesTheSharedCaptureBound() {
+        val default = DiagnosticsConfiguration()
+        val capped = DiagnosticsConfiguration.normalized(
+            captureEnabled = true,
+            sharedPayloadByteLimit = MAX_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT + 1,
+        )
+
+        assertFalse(default.captureEnabled)
+        assertEquals(DEFAULT_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT, default.sharedPayloadByteLimit)
+        assertTrue(capped.captureEnabled)
+        assertEquals(MAX_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT, capped.sharedPayloadByteLimit)
+        assertEquals(DEFAULT_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT, normalizeDiagnosticCapturePayloadByteLimit(0))
+    }
+
+    @Test fun diagnosticRecordCarriesOnlyNullableCapturedJsonAndThreeTruthfulProvenanceStates() {
+        val captured = diagnosticRecord(
+            scope = FunctionScope.GLOBAL,
+            providerOrExceptionDetailAvailable = false,
+            captureProvenance = CaptureProvenance.Captured,
+            requestPayloadJson = "{\"title\":\"safe\"}",
+            resultPayloadJson = "{\"id\":\"1\"}",
+        )
+        val safelySkipped = captured.copy(
+            captureProvenance = CaptureProvenance.SafelySkipped,
+            requestPayloadJson = null,
+            resultPayloadJson = null,
+        )
+
+        listOf(CaptureProvenance.Disabled, captured.captureProvenance, safelySkipped.captureProvenance).forEach {
+            assertEquals(it, json.decodeFromString(CaptureProvenance.serializer(), json.encodeToString(CaptureProvenance.serializer(), it)))
+        }
+        assertEquals(captured, json.decodeFromString(DiagnosticRecord.serializer(), json.encodeToString(DiagnosticRecord.serializer(), captured)))
+        assertNull(safelySkipped.requestPayloadJson)
+        assertNull(safelySkipped.resultPayloadJson)
+    }
+
+    @Test fun diagnosticHistoryQueryNormalizesAndFiltersAndValidatesInclusiveBounds() {
+        val query = DiagnosticHistoryQuery(
+            packageName = "com.example.target",
+            functionId = "create",
+            outcomeCategory = DiagnosticOutcomeCategory.Success,
+            startCompletedAtEpochMillis = 100L,
+            endCompletedAtEpochMillis = 200L,
+            limit = 101,
+            cursor = "opaque",
+        ).normalized()
+
+        assertEquals("com.example.target", query.packageName)
+        assertEquals("create", query.functionId)
+        assertEquals(DiagnosticOutcomeCategory.Success, query.outcomeCategory)
+        assertEquals(100L, query.startCompletedAtEpochMillis)
+        assertEquals(200L, query.endCompletedAtEpochMillis)
+        assertEquals(MAX_DIAGNOSTIC_HISTORY_LIMIT, query.limit)
+        assertEquals("opaque", query.cursor)
+        assertThrows(IllegalArgumentException::class.java) {
+            DiagnosticHistoryQuery(startCompletedAtEpochMillis = 201L, endCompletedAtEpochMillis = 200L)
+        }
+    }
+
+    @Test fun diagnosticHistoryResultsSerializeDistinctPageAndInvalidCursorBranches() {
+        val page = DiagnosticHistoryResult.Page(
+            records = listOf(diagnosticRecord(FunctionScope.GLOBAL, false)),
+            query = DiagnosticHistoryQuery(limit = 1).normalized(),
+            nextCursor = "opaque-next",
+        )
+
+        assertEquals(page, json.decodeFromString(DiagnosticHistoryResult.serializer(), json.encodeToString(DiagnosticHistoryResult.serializer(), page)))
+        assertEquals(
+            DiagnosticHistoryResult.InvalidCursor,
+            json.decodeFromString(
+                DiagnosticHistoryResult.serializer(),
+                json.encodeToString(DiagnosticHistoryResult.serializer(), DiagnosticHistoryResult.InvalidCursor),
+            ),
         )
     }
 
@@ -123,16 +200,24 @@ class InvocationModelsTest {
         fake.updateDiagnosticsConfiguration(DiagnosticsConfiguration())
         val defaultViewport = fake.diagnosticHistory()
         val normalizedViewport = fake.diagnosticHistory(101)
+        val page = fake.diagnosticHistory(DiagnosticHistoryQuery(limit = 101))
 
         assertEquals(20, defaultViewport.limit)
         assertEquals(100, normalizedViewport.limit)
         assertTrue(defaultViewport.records.isEmpty())
         assertTrue(normalizedViewport.records.isEmpty())
+        assertEquals(
+            DiagnosticHistoryResult.Page(emptyList(), DiagnosticHistoryQuery(limit = 101).normalized(), null),
+            page,
+        )
     }
 
     private fun diagnosticRecord(
         scope: FunctionScope,
         providerOrExceptionDetailAvailable: Boolean,
+        captureProvenance: CaptureProvenance = CaptureProvenance.Disabled,
+        requestPayloadJson: String? = null,
+        resultPayloadJson: String? = null,
     ) = DiagnosticRecord(
         recordId = "6b7e2270-32cb-4ca4-94e9-15244172e33e",
         packageName = "com.example.target",
@@ -141,7 +226,9 @@ class InvocationModelsTest {
         outcomeCategory = DiagnosticOutcomeCategory.Success,
         outcomeCode = InvocationCode.SUCCESS,
         terminalCompletedAtEpochMillis = 1_234L,
-        captureProvenance = CaptureProvenance.Disabled,
+        captureProvenance = captureProvenance,
+        requestPayloadJson = requestPayloadJson,
+        resultPayloadJson = resultPayloadJson,
         providerOrExceptionDetailAvailable = providerOrExceptionDetailAvailable,
     )
 
