@@ -19,7 +19,10 @@ import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
 import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.SelectedFunction
+import io.github.ole.agentsdk.api.utf8ByteCount
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.UUID
 import kotlin.coroutines.resume
@@ -29,7 +32,19 @@ internal object AndroidInvocationBridge {
     private const val TERMINAL_TIMEOUT_MILLIS = 30_000L
     private const val TAG = "AgentSdkInvocation"
 
-    /** Safe terminal envelope only; it deliberately has no request, result, text, or throwable. */
+    /** Immutable invocation-start capture decision; it is never revised by later policy updates. */
+    internal data class CapturePlan(
+        val captureEnabled: Boolean,
+        val sharedPayloadByteLimit: Int,
+        val requestPayloadJson: String?,
+        val requestSerializationFailed: Boolean,
+    ) {
+        companion object {
+            fun disabled() = CapturePlan(false, 0, null, false)
+        }
+    }
+
+    /** Terminal envelope carries only canonical successful payloads, never error or provider text. */
     internal data class TerminalObservation(
         val recordId: String,
         val packageName: String,
@@ -39,6 +54,8 @@ internal object AndroidInvocationBridge {
         val outcomeCode: InvocationCode,
         val terminalCompletedAtEpochMillis: Long,
         val captureProvenance: CaptureProvenance,
+        val requestPayloadJson: String?,
+        val resultPayloadJson: String?,
         val providerOrExceptionDetailAvailable: Boolean,
     )
 
@@ -52,7 +69,7 @@ internal object AndroidInvocationBridge {
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
         terminalObserver: TerminalObserver? = null,
-        captureProvenance: CaptureProvenance = CaptureProvenance.Disabled,
+        capturePlan: CapturePlan = CapturePlan.disabled(),
     ): InvocationOutcome {
         val manager = context.getSystemService(AppFunctionManager::class.java)
             ?: return InvocationOutcome.AvailabilityOrPolicy(InvocationCode.UNSUPPORTED_PLATFORM)
@@ -64,7 +81,7 @@ internal object AndroidInvocationBridge {
             executor = ContextExecutor(manager),
             scheduler = HandlerTerminalScheduler,
             terminalObserver = terminalObserver,
-            captureProvenance = captureProvenance,
+            capturePlan = capturePlan,
         )
     }
 
@@ -79,7 +96,7 @@ internal object AndroidInvocationBridge {
         clock: ElapsedClock = SystemElapsedClock,
         resultDecoder: (ExecuteAppFunctionResponse, FunctionDescriptor) -> InvocationOutcome.Success = ::decodeSuccess,
         terminalObserver: TerminalObserver? = null,
-        captureProvenance: CaptureProvenance = CaptureProvenance.Disabled,
+        capturePlan: CapturePlan = CapturePlan.disabled(),
     ): InvocationOutcome {
         val encoded = when (val result = AndroidArgumentEncoder.encode(rawMetadata, arguments)) {
             is AndroidArgumentEncoder.Result.Encoded -> result.data
@@ -108,6 +125,7 @@ internal object AndroidInvocationBridge {
                     postDispatchException()
                 }
                 try {
+                    val payload = capturePayload(capturePlan, terminal)
                     terminalObserver?.observe(
                         TerminalObservation(
                             recordId = UUID.randomUUID().toString(),
@@ -117,7 +135,9 @@ internal object AndroidInvocationBridge {
                             outcomeCategory = diagnosticCategory(terminal),
                             outcomeCode = terminal.code,
                             terminalCompletedAtEpochMillis = System.currentTimeMillis(),
-                            captureProvenance = captureProvenance,
+                            captureProvenance = payload.provenance,
+                            requestPayloadJson = payload.requestPayloadJson,
+                            resultPayloadJson = payload.resultPayloadJson,
                             providerOrExceptionDetailAvailable = terminal is InvocationOutcome.ProviderFailure ||
                                 terminal is InvocationOutcome.SystemFailure,
                         ),
@@ -244,6 +264,32 @@ internal object AndroidInvocationBridge {
         is InvocationOutcome.UncertainAfterDispatch -> DiagnosticOutcomeCategory.UncertainAfterDispatch
     }
 
+    private data class CapturedPayload(
+        val provenance: CaptureProvenance,
+        val requestPayloadJson: String? = null,
+        val resultPayloadJson: String? = null,
+    )
+
+    private fun capturePayload(plan: CapturePlan, outcome: InvocationOutcome): CapturedPayload {
+        if (!plan.captureEnabled) return CapturedPayload(CaptureProvenance.Disabled)
+        val success = outcome as? InvocationOutcome.Success
+            ?: return CapturedPayload(CaptureProvenance.SafelySkipped)
+        val request = plan.requestPayloadJson
+        if (plan.requestSerializationFailed || request == null) return CapturedPayload(CaptureProvenance.SafelySkipped)
+        val result = try {
+            captureJson.encodeToString(success.result)
+        } catch (_: Throwable) {
+            return CapturedPayload(CaptureProvenance.SafelySkipped)
+        }
+        return if (utf8ByteCount(request) <= plan.sharedPayloadByteLimit &&
+            utf8ByteCount(result) <= plan.sharedPayloadByteLimit
+        ) {
+            CapturedPayload(CaptureProvenance.Captured, request, result)
+        } else {
+            CapturedPayload(CaptureProvenance.SafelySkipped)
+        }
+    }
+
     /** This accepts closed metadata only; never pass an outcome, request, response, or throwable. */
     private fun logCancelledWait(
         category: String,
@@ -254,6 +300,8 @@ internal object AndroidInvocationBridge {
     ) {
         Log.d(TAG, "cancelled_wait category=$category code=$code package=$packageName function=$functionId elapsed_ms=$elapsedMillis")
     }
+
+    private val captureJson = Json { encodeDefaults = true; explicitNulls = false }
 
     /** Kept internal so tests prove Phase 13 loss preservation without exporting transport. */
     internal fun decodeSuccess(

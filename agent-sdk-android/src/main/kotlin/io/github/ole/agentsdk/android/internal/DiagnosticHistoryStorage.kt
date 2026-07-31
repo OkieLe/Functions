@@ -8,6 +8,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.withTransaction
 import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.DiagnosticHistoryViewport
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
@@ -26,7 +27,10 @@ internal class DiagnosticHistoryStorage private constructor(
 ) {
     suspend fun enqueue(record: DiagnosticRecord) {
         try {
-            dao?.insert(record.toEntity())
+            database?.withTransaction {
+                val safeRecord = record.safeForPersistence()
+                dao?.insert(safeRecord.toEntity(dao.nextHistorySequence()))
+            }
         } catch (_: Throwable) {
             // Diagnostics are optional and must never affect invocation behavior.
         }
@@ -75,6 +79,9 @@ internal data class DiagnosticRecordEntity(
     val outcomeCode: String,
     val terminalCompletedAtEpochMillis: Long,
     val captureProvenance: String,
+    val requestPayloadJson: String?,
+    val resultPayloadJson: String?,
+    val historySequence: Long,
     val providerOrExceptionDetailAvailable: Boolean,
 )
 
@@ -83,6 +90,9 @@ internal interface DiagnosticRecordDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(record: DiagnosticRecordEntity)
 
+    @Query("SELECT COALESCE(MAX(historySequence), 0) + 1 FROM diagnostic_records")
+    suspend fun nextHistorySequence(): Long
+
     @Query(
         "SELECT * FROM diagnostic_records " +
             "ORDER BY terminalCompletedAtEpochMillis DESC, recordId DESC LIMIT :limit",
@@ -90,7 +100,17 @@ internal interface DiagnosticRecordDao {
     suspend fun newestFirst(limit: Int): List<DiagnosticRecordEntity>
 }
 
-private fun DiagnosticRecord.toEntity() = DiagnosticRecordEntity(
+private fun DiagnosticRecord.safeForPersistence(): DiagnosticRecord = when {
+    captureProvenance == CaptureProvenance.Captured && requestPayloadJson != null && resultPayloadJson != null -> this
+    captureProvenance == CaptureProvenance.Disabled -> copy(requestPayloadJson = null, resultPayloadJson = null)
+    else -> copy(
+        captureProvenance = CaptureProvenance.SafelySkipped,
+        requestPayloadJson = null,
+        resultPayloadJson = null,
+    )
+}
+
+private fun DiagnosticRecord.toEntity(historySequence: Long) = DiagnosticRecordEntity(
     recordId = recordId,
     packageName = packageName,
     functionId = functionId,
@@ -99,6 +119,9 @@ private fun DiagnosticRecord.toEntity() = DiagnosticRecordEntity(
     outcomeCode = outcomeCode.name,
     terminalCompletedAtEpochMillis = terminalCompletedAtEpochMillis,
     captureProvenance = captureProvenance.name,
+    requestPayloadJson = requestPayloadJson,
+    resultPayloadJson = resultPayloadJson,
+    historySequence = historySequence,
     providerOrExceptionDetailAvailable = providerOrExceptionDetailAvailable,
 )
 
@@ -111,5 +134,7 @@ private fun DiagnosticRecordEntity.toRecord() = DiagnosticRecord(
     outcomeCode = InvocationCode.valueOf(outcomeCode),
     terminalCompletedAtEpochMillis = terminalCompletedAtEpochMillis,
     captureProvenance = CaptureProvenance.valueOf(captureProvenance),
+    requestPayloadJson = requestPayloadJson,
+    resultPayloadJson = resultPayloadJson,
     providerOrExceptionDetailAvailable = providerOrExceptionDetailAvailable,
 )

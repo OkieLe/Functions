@@ -33,7 +33,7 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
         terminalObserver: AndroidInvocationBridge.TerminalObserver?,
-        captureProvenance: io.github.ole.agentsdk.api.CaptureProvenance,
+        capturePlan: AndroidInvocationBridge.CapturePlan,
     ) = AndroidInvocationBridge.invoke(
         selection = selection,
         rawMetadata = rawMetadata,
@@ -47,7 +47,7 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
             AndroidInvocationBridge.decodeSuccess(response, descriptor)
         },
         terminalObserver = terminalObserver,
-        captureProvenance = captureProvenance,
+        capturePlan = capturePlan,
     )
 
     fun executor() = object : AndroidInvocationBridge.Executor {

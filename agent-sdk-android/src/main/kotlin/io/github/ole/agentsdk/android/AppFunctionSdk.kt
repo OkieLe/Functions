@@ -35,6 +35,8 @@ import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.api.ValueSchemaValidator
 import io.github.ole.agentsdk.api.isValidPackageName
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -131,6 +133,7 @@ object AppFunctionSdk {
         override suspend fun invoke(selection: SelectedFunction, arguments: PortableValue.Object): InvocationOutcome {
             // A later update must not revise the provenance of an invocation already underway.
             val invocationConfiguration = synchronized(configurationLock) { diagnosticsConfiguration }
+            val capturePlan = capturePlan(invocationConfiguration, arguments)
             val descriptor = selectedDescriptors[selection]
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
             if (rawMetadataFor(descriptor) == null) {
@@ -144,8 +147,8 @@ object AppFunctionSdk {
                     descriptor,
                     arguments,
                     invocationDependencies,
-                    invocationConfiguration,
-                    terminalObserver(invocationConfiguration),
+                    capturePlan,
+                    terminalObserver(),
                 )
                 else -> InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable")
             }
@@ -160,7 +163,7 @@ object AppFunctionSdk {
         private fun rawMetadataFor(descriptor: FunctionDescriptor): AppFunctionMetadata? =
             discoveries.values.firstNotNullOfOrNull { it.metadata[descriptor] }
 
-        private fun terminalObserver(configuration: DiagnosticsConfiguration): AndroidInvocationBridge.TerminalObserver =
+        private fun terminalObserver(): AndroidInvocationBridge.TerminalObserver =
             AndroidInvocationBridge.TerminalObserver { terminal ->
                 try {
                     diagnosticScope.launch {
@@ -173,7 +176,9 @@ object AppFunctionSdk {
                                 outcomeCategory = terminal.outcomeCategory,
                                 outcomeCode = terminal.outcomeCode,
                                 terminalCompletedAtEpochMillis = terminal.terminalCompletedAtEpochMillis,
-                                captureProvenance = configuration.captureProvenance,
+                                captureProvenance = terminal.captureProvenance,
+                                requestPayloadJson = terminal.requestPayloadJson,
+                                resultPayloadJson = terminal.resultPayloadJson,
                                 providerOrExceptionDetailAvailable = terminal.providerOrExceptionDetailAvailable,
                             ),
                         )
@@ -182,6 +187,28 @@ object AppFunctionSdk {
                     // Queueing diagnostics is strictly fail-open.
                 }
             }
+
+        private fun capturePlan(
+            configuration: DiagnosticsConfiguration,
+            arguments: PortableValue.Object,
+        ): AndroidInvocationBridge.CapturePlan {
+            if (!configuration.captureEnabled) return AndroidInvocationBridge.CapturePlan.disabled()
+            return try {
+                AndroidInvocationBridge.CapturePlan(
+                    captureEnabled = true,
+                    sharedPayloadByteLimit = configuration.sharedPayloadByteLimit,
+                    requestPayloadJson = captureJson.encodeToString(arguments),
+                    requestSerializationFailed = false,
+                )
+            } catch (_: Throwable) {
+                AndroidInvocationBridge.CapturePlan(
+                    captureEnabled = true,
+                    sharedPayloadByteLimit = configuration.sharedPayloadByteLimit,
+                    requestPayloadJson = null,
+                    requestSerializationFailed = true,
+                )
+            }
+        }
 
         private fun record(result: DiscoveryResult, suppliedMetadata: Map<FunctionDescriptor, AppFunctionMetadata>? = null) {
             val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return
@@ -200,7 +227,10 @@ object AppFunctionSdk {
             val selections: ArrayDeque<SelectedFunction> = ArrayDeque(),
         )
 
-        private companion object { const val MAX_WITNESSES = 64 }
+        private companion object {
+            const val MAX_WITNESSES = 64
+            val captureJson = Json { encodeDefaults = true; explicitNulls = false }
+        }
     }
 }
 
@@ -214,7 +244,7 @@ internal interface AndroidInvocationDependencies {
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
         terminalObserver: AndroidInvocationBridge.TerminalObserver?,
-        captureProvenance: io.github.ole.agentsdk.api.CaptureProvenance,
+        capturePlan: AndroidInvocationBridge.CapturePlan,
     ): InvocationOutcome
 }
 
@@ -222,8 +252,8 @@ private object ProductionAndroidInvocationDependencies : AndroidInvocationDepend
     override suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck =
         AndroidDiscoverySupport.recheckExact(context, selection)
 
-    override suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object, terminalObserver: AndroidInvocationBridge.TerminalObserver?, captureProvenance: io.github.ole.agentsdk.api.CaptureProvenance): InvocationOutcome =
-        AndroidInvocationBridge.invoke(context, selection, rawMetadata, descriptor, arguments, terminalObserver, captureProvenance)
+    override suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object, terminalObserver: AndroidInvocationBridge.TerminalObserver?, capturePlan: AndroidInvocationBridge.CapturePlan): InvocationOutcome =
+        AndroidInvocationBridge.invoke(context, selection, rawMetadata, descriptor, arguments, terminalObserver, capturePlan)
 }
 
 /** Test-only discovery witness used by the internal factory overload; raw metadata remains internal. */
@@ -372,7 +402,7 @@ internal object AndroidInvocationCoordinator {
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
         dependencies: AndroidInvocationDependencies = ProductionAndroidInvocationDependencies,
-        diagnosticsConfiguration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
+        capturePlan: AndroidInvocationBridge.CapturePlan = AndroidInvocationBridge.CapturePlan.disabled(),
         terminalObserver: AndroidInvocationBridge.TerminalObserver? = null,
     ): InvocationOutcome = when (val fresh = dependencies.recheckExact(context, selection)) {
         ExactRecheck.LocalRejection -> InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
@@ -384,7 +414,7 @@ internal object AndroidInvocationCoordinator {
             descriptor,
             arguments,
             terminalObserver,
-            diagnosticsConfiguration.captureProvenance,
+            capturePlan,
         )
     }
 }

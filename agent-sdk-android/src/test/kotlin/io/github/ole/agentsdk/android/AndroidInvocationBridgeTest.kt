@@ -5,6 +5,7 @@ import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.api.CallableContract
+import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionScope
@@ -182,6 +183,48 @@ class AndroidInvocationBridgeTest {
 
         assertTrue(invocation.await() is InvocationOutcome.Success)
         assertEquals(1, platform.calls)
+    }
+
+    @Test fun terminalWinnerCapturesOnlyEnabledSuccessfulBoundedPayloadPairs() = runTest {
+        val platform = TestInvocationPlatform()
+        val observations = mutableListOf<AndroidInvocationBridge.TerminalObservation>()
+        val invocation = async {
+            AndroidInvocationBridge.invoke(
+                selection = selection(), rawMetadata = TestInvocationPlatform.metadata(), descriptor = descriptor(),
+                arguments = PortableValue.Object(emptyMap()), executor = platform.executor(), scheduler = platform.scheduler,
+                terminalObserver = AndroidInvocationBridge.TerminalObserver { observations += it },
+                capturePlan = AndroidInvocationBridge.CapturePlan(true, 64 * 1024, "{\"request\":true}", false),
+            )
+        }
+        yield()
+        platform.succeed(successResponse())
+
+        assertTrue(invocation.await() is InvocationOutcome.Success)
+        assertEquals(1, platform.calls)
+        assertEquals(CaptureProvenance.Captured, observations.single().captureProvenance)
+        assertEquals("{\"request\":true}", observations.single().requestPayloadJson)
+        assertTrue(observations.single().resultPayloadJson != null)
+    }
+
+    @Test fun terminalWinnerNeverCapturesPayloadsForDisabledOrFailedAttempts() = runTest {
+        val platform = TestInvocationPlatform()
+        val observations = mutableListOf<AndroidInvocationBridge.TerminalObservation>()
+        val invocation = async {
+            AndroidInvocationBridge.invoke(
+                selection = selection(), rawMetadata = TestInvocationPlatform.metadata(), descriptor = descriptor(),
+                arguments = PortableValue.Object(emptyMap()), executor = platform.executor(), scheduler = platform.scheduler,
+                terminalObserver = AndroidInvocationBridge.TerminalObserver { observations += it },
+                capturePlan = AndroidInvocationBridge.CapturePlan(true, 64 * 1024, "{\"request\":true}", false),
+            )
+        }
+        yield()
+        platform.fail(android.app.appfunctions.AppFunctionException.ERROR_SYSTEM_ERROR)
+
+        assertEquals(InvocationOutcome.ProviderFailure::class, invocation.await()::class)
+        assertEquals(1, platform.calls)
+        assertEquals(CaptureProvenance.SafelySkipped, observations.single().captureProvenance)
+        assertEquals(null, observations.single().requestPayloadJson)
+        assertEquals(null, observations.single().resultPayloadJson)
     }
     @Test fun successfulCallbackKeepsPhase13LossInsidePortableSuccess() {
         val result = ExecuteAppFunctionResponse(
