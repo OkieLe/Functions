@@ -9,6 +9,8 @@ import io.github.ole.agentsdk.android.internal.DiagnosticHistoryDatabase
 import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
 import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
+import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticRecord
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
@@ -64,6 +66,7 @@ class DiagnosticHistoryPersistenceTest {
                 requestPayloadJson = "unsafe",
                 resultPayloadJson = "unsafe",
             ))
+            storage.enqueue(record("continuation", 4_000L, FunctionScope.GLOBAL, false))
         } finally {
             storage.close()
         }
@@ -77,6 +80,19 @@ class DiagnosticHistoryPersistenceTest {
             assertEquals(CaptureProvenance.SafelySkipped, all.getValue("skipped").captureProvenance)
             assertEquals(null, all.getValue("skipped").requestPayloadJson)
             assertEquals(null, all.getValue("skipped").resultPayloadJson)
+
+            val query = DiagnosticHistoryQuery(packageName = "com.example.provider", limit = 1)
+            val first = reopened.history(query) as DiagnosticHistoryResult.Page
+            assertEquals(listOf("continuation"), first.records.map(DiagnosticRecord::recordId))
+            reopened.close()
+
+            val recreated = DiagnosticHistoryStorage.open(context, databaseName)
+            try {
+                val second = recreated.history(query.copy(cursor = requireNotNull(first.nextCursor))) as DiagnosticHistoryResult.Page
+                assertEquals(listOf("skipped"), second.records.map(DiagnosticRecord::recordId))
+            } finally {
+                recreated.close()
+            }
         } finally {
             reopened.close()
         }

@@ -226,6 +226,26 @@ class AndroidInvocationBridgeTest {
         assertEquals(null, observations.single().requestPayloadJson)
         assertEquals(null, observations.single().resultPayloadJson)
     }
+
+    @Test fun successfulCaptureStillUsesOneTerminalObservationForHistoryEnvelope() = runTest {
+        val platform = TestInvocationPlatform()
+        val observations = mutableListOf<AndroidInvocationBridge.TerminalObservation>()
+        val invocation = async {
+            AndroidInvocationBridge.invoke(
+                selection = selection(), rawMetadata = TestInvocationPlatform.metadata(), descriptor = descriptor(),
+                arguments = PortableValue.Object(emptyMap()), executor = platform.executor(), scheduler = platform.scheduler,
+                terminalObserver = AndroidInvocationBridge.TerminalObserver { observations += it },
+                capturePlan = AndroidInvocationBridge.CapturePlan(true, 64 * 1024, "{\"request\":true}", false),
+            )
+        }
+        yield()
+        platform.succeed(successResponse())
+
+        assertTrue(invocation.await() is InvocationOutcome.Success)
+        assertEquals(1, platform.calls)
+        assertEquals(1, observations.size)
+        assertEquals(CaptureProvenance.Captured, observations.single().captureProvenance)
+    }
     @Test fun successfulCallbackKeepsPhase13LossInsidePortableSuccess() {
         val result = ExecuteAppFunctionResponse(
             GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema")

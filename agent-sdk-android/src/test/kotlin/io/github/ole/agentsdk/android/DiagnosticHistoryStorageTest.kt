@@ -140,6 +140,106 @@ class DiagnosticHistoryStorageTest {
         }
     }
 
+    @Test
+    fun exactMetadataFiltersComposeWithInclusiveTimeBounds() = runBlocking {
+        val storage = DiagnosticHistoryStorage.open(
+            ApplicationProvider.getApplicationContext(),
+            databaseName,
+        )
+        try {
+            storage.enqueue(record("start", 1_000L, FunctionScope.GLOBAL, false))
+            storage.enqueue(record("end", 2_000L, FunctionScope.GLOBAL, false))
+            storage.enqueue(record("wrong-function", 1_500L, FunctionScope.GLOBAL, false).copy(functionId = "other"))
+            storage.enqueue(record("wrong-package", 1_500L, FunctionScope.GLOBAL, false).copy(packageName = "com.example.other"))
+            storage.enqueue(record("wrong-outcome", 1_500L, FunctionScope.GLOBAL, false).copy(
+                outcomeCategory = DiagnosticOutcomeCategory.ProviderFailure,
+                outcomeCode = InvocationCode.PROVIDER_ERROR_UNKNOWN,
+            ))
+            storage.enqueue(record("too-early", 999L, FunctionScope.GLOBAL, false))
+            storage.enqueue(record("too-late", 2_001L, FunctionScope.GLOBAL, false))
+
+            val result = storage.history(
+                DiagnosticHistoryQuery(
+                    packageName = "com.example.provider",
+                    functionId = "function",
+                    outcomeCategory = DiagnosticOutcomeCategory.Success,
+                    startCompletedAtEpochMillis = 1_000L,
+                    endCompletedAtEpochMillis = 2_000L,
+                    limit = 10,
+                ),
+            ) as DiagnosticHistoryResult.Page
+
+            assertEquals(listOf("end", "start"), result.records.map(DiagnosticRecord::recordId))
+        } finally {
+            storage.close()
+        }
+    }
+
+    @Test
+    fun cursorRejectsChangedNormalizedQueryMalformedAndTamperedTokens() = runBlocking {
+        val storage = DiagnosticHistoryStorage.open(
+            ApplicationProvider.getApplicationContext(),
+            databaseName,
+        )
+        try {
+            listOf("same-time-a", "same-time-m", "same-time-z").forEach { recordId ->
+                storage.enqueue(record(recordId, 1_000L, FunctionScope.GLOBAL, false))
+            }
+            val query = DiagnosticHistoryQuery(packageName = "com.example.provider", limit = 1)
+            val first = storage.history(query) as DiagnosticHistoryResult.Page
+            val cursor = requireNotNull(first.nextCursor)
+
+            assertEquals(
+                DiagnosticHistoryResult.InvalidCursor,
+                storage.history(query.copy(functionId = "changed", cursor = cursor)),
+            )
+            assertEquals(
+                DiagnosticHistoryResult.InvalidCursor,
+                storage.history(query.copy(limit = 2, cursor = cursor)),
+            )
+            assertEquals(
+                DiagnosticHistoryResult.InvalidCursor,
+                storage.history(query.copy(cursor = "not-a-cursor")),
+            )
+            assertEquals(
+                DiagnosticHistoryResult.InvalidCursor,
+                storage.history(query.copy(cursor = cursor.dropLast(1) + "A")),
+            )
+        } finally {
+            storage.close()
+        }
+    }
+
+    @Test
+    fun cursorSurvivesStorageRecreationAndCoversTimestampTiesExactlyOnce() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val initial = DiagnosticHistoryStorage.open(context, databaseName)
+        val query = DiagnosticHistoryQuery(packageName = "com.example.provider", limit = 1)
+        val cursor: String
+        try {
+            listOf("same-time-a", "same-time-m", "same-time-z").forEach { recordId ->
+                initial.enqueue(record(recordId, 1_000L, FunctionScope.GLOBAL, false))
+            }
+            val first = initial.history(query) as DiagnosticHistoryResult.Page
+            assertEquals(listOf("same-time-z"), first.records.map(DiagnosticRecord::recordId))
+            cursor = requireNotNull(first.nextCursor)
+        } finally {
+            initial.close()
+        }
+
+        val reopened = DiagnosticHistoryStorage.open(context, databaseName)
+        try {
+            val second = reopened.history(query.copy(cursor = cursor)) as DiagnosticHistoryResult.Page
+            val third = reopened.history(query.copy(cursor = requireNotNull(second.nextCursor))) as DiagnosticHistoryResult.Page
+
+            assertEquals(listOf("same-time-m"), second.records.map(DiagnosticRecord::recordId))
+            assertEquals(listOf("same-time-a"), third.records.map(DiagnosticRecord::recordId))
+            assertEquals(null, third.nextCursor)
+        } finally {
+            reopened.close()
+        }
+    }
+
     private fun record(
         recordId: String,
         completedAt: Long,
