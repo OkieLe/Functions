@@ -5,6 +5,7 @@ import io.github.ole.agentsdk.api.AppFunctionClient
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.DiscoveryResult
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionIdentity
 import io.github.ole.agentsdk.api.FunctionScope
@@ -92,6 +93,22 @@ class AndroidDiscoveryClientTest {
         assertEquals(Metadata::class.java, AppFunctionSdk::class.java.getAnnotation(Metadata::class.java)?.annotationClass?.java)
         val create = AppFunctionSdk::class.java.getDeclaredMethod("create", android.content.Context::class.java)
         assertEquals(AppFunctionClient::class.java, create.returnType)
+    }
+
+    @Test fun configuredFactoryIsPublicAndStartsWithEmptySafeHistory() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val client = AppFunctionSdk.create(context, DiagnosticsConfiguration())
+
+        assertEquals(20, client.diagnosticHistory().limit)
+        assertEquals(emptyList<Any>(), client.diagnosticHistory().records)
+        assertEquals(
+            AppFunctionClient::class.java,
+            AppFunctionSdk::class.java.getDeclaredMethod(
+                "create",
+                android.content.Context::class.java,
+                DiagnosticsConfiguration::class.java,
+            ).returnType,
+        )
     }
 
     @Test fun invalidPackageNeverCallsGateway() = runTest {
