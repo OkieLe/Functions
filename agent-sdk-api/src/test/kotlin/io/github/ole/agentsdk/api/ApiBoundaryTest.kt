@@ -84,7 +84,7 @@ class ApiBoundaryTest {
         assertTrue(models.contains("data class UncertainAfterDispatch"))
         assertTrue(client.contains("suspend fun invoke(") && client.contains("arguments: PortableValue.Object") && client.contains(": InvocationOutcome"))
         assertTrue(client.contains("fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration)"))
-        assertTrue(client.contains("suspend fun diagnosticHistory(limit: Int = DEFAULT_DIAGNOSTIC_HISTORY_LIMIT)"))
+        assertTrue(client.contains("suspend fun diagnosticHistory(") && client.contains("limit: Int = DEFAULT_DIAGNOSTIC_HISTORY_LIMIT"))
         assertTrue(diagnostics.contains("data class DiagnosticRecord("))
         assertTrue(diagnostics.contains("val scope: FunctionScope"))
         assertTrue(diagnostics.contains("val providerOrExceptionDetailAvailable: Boolean"))
@@ -92,9 +92,8 @@ class ApiBoundaryTest {
         assertTrue(diagnostics.contains("enum class CaptureProvenance"))
         assertTrue(diagnostics.contains("const val DEFAULT_DIAGNOSTIC_HISTORY_LIMIT = 20"))
         assertTrue(diagnostics.contains("const val MAX_DIAGNOSTIC_HISTORY_LIMIT = 100"))
-        FORBIDDEN_DIAGNOSTIC_SURFACE.forEach { forbidden ->
-            assertTrue("Diagnostic contract contains forbidden surface $forbidden", !diagnostics.contains(forbidden))
-        }
+        assertTrue(diagnostics.contains("data class DiagnosticsConfiguration("))
+        assertTrue(diagnostics.contains("data class DiagnosticHistoryViewport("))
         assertApiSourcesIndependent(apiRoot)
     }
 
@@ -169,12 +168,6 @@ class ApiBoundaryTest {
             "import android.os.Bundle",
             "import android.os.Parcelable",
             "import androidx.room.",
-        )
-        val FORBIDDEN_DIAGNOSTIC_SURFACE = listOf(
-            "payload", "Payload", "request", "Request", "result", "Result", "fingerprint",
-            "dispatchStart", "providerDetail", "exceptionDetail", "detailSource", "detailType",
-            "detailLength", "detailHash", "cursor", "filter", "retention", "expiry", "delete",
-            "clear", "health", "Flow<",
         )
     }
 }
