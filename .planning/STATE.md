@@ -5,15 +5,15 @@ milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 17
 current_phase_name: Explorer Adoption Seam & Release Validation
 status: completed
-stopped_at: Phase 17 verification passed
-last_updated: "2026-07-31T08:35:00Z"
+stopped_at: Completed 17-03-PLAN.md
+last_updated: "2026-07-31T09:22:33.977Z"
 last_activity: 2026-07-31
-last_activity_desc: Phase 17 complete; v2.2 milestone ready to archive
+last_activity_desc: Phase 17 verification passed
 progress:
   total_phases: 3
   completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 11
+  completed_plans: 11
 ---
 
 # Project State
@@ -87,6 +87,7 @@ Last activity: 2026-07-31 — Phase 17 verification passed
 | Phase 16 P05 | 6min | 1 tasks | 2 files |
 | Phase 17 P01 | 10min | 2 tasks | 4 files |
 | Phase 17-explorer-adoption-seam-release-validation P02 | 8min | 2 tasks | 2 files |
+| Phase 17-explorer-adoption-seam-release-validation P03 | 11min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -152,6 +153,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: Require the host to own explicit descriptor choice, confirmation, one invocation, diagnostics policy, and cursor state.
 - [Phase ?]: Fixture isolation remains a portable API regression owned by ApiBoundaryTest, not a product or device test.
 - [Phase ?]: The release matrix assembles and inspects the normal AAR read-only while keeping migration proof in the SDK Android API-36 suite.
+- [Phase ?]: Document and prove only the supported configured public factory; subsequent discovery, selection, invocation, diagnostics policy, and history remain host-owned.
+- [Phase ?]: Keep factory proof test-only and API-36 Robolectric-based; do not introduce an Explorer migration or a new product adapter.
 
 ### Pending Todos
 
@@ -172,8 +175,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T08:35:00Z
-Stopped at: Phase 17 verification passed
+Last session: 2026-07-31T09:22:33.973Z
+Stopped at: Completed 17-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
