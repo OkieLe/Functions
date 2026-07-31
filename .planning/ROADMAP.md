@@ -37,6 +37,13 @@ Milestone v2.2 adds durable, privacy-controlled diagnostics to the independent A
 **Goal:** A host can control diagnostic capture and inspect durable history deterministically without exposing sensitive default data or a manual deletion path.
 **Depends on:** Phase 15
 **Requirements:** SDKH-02, SDKP-02
+**Plans:** 4 plans
+
+Plans:
+- [ ] 16-01-PLAN.md — Confirm the one-way payload persistence contract.
+- [ ] 16-02-PLAN.md — Define portable capture-policy and paged-history contracts.
+- [ ] 16-03-PLAN.md — Persist bounded, success-only payload capture through Room v2.
+- [ ] 16-04-PLAN.md — Deliver filtered snapshot cursor viewports.
 
 **Success Criteria** (what must be TRUE):
 

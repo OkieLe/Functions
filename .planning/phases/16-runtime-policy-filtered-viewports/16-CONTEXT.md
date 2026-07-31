@@ -17,16 +17,17 @@ Add explicit opt-in, bounded payload capture and deterministic filtered, cursor-
 
 - **D-01:** Diagnostics payload capture is disabled by default. A runtime policy has one `captureEnabled` switch and a caller-configurable bounded shared size limit for both serialized request and result content. Updates affect only invocations begun after the update; in-flight calls retain their start-time snapshot. — **Reversibility:** costly — this is a public SDK policy contract and durable capture behavior.
 - **D-02:** If either serialized payload exceeds the shared limit, persist neither payload and mark the record as safely skipped; never truncate a value. — **Reversibility:** one-way — changing stored payload semantics requires a compatible public/schema decision.
+- **D-03:** Capture serialized payloads only for successful invocation results. Non-success outcomes always retain no payload and are marked safely skipped. The shared limit defaults to 64 KiB and callers may configure it up to 1 MiB.
 
 ### Filtered History and Cursors
 
-- **D-03:** Package, function, outcome, and time filters combine with AND semantics. Time start and end bounds are inclusive.
-- **D-04:** The first page fixes an opaque cursor's retained snapshot boundary; later matching records are excluded from that cursor sequence. A malformed cursor or one used with changed normalized filters yields a distinct invalid-cursor result. — **Reversibility:** costly — cursor semantics are observable host pagination behavior.
+- **D-04:** Package, function, outcome, and time filters combine with AND semantics. Time start and end bounds are inclusive.
+- **D-05:** The first page fixes an opaque cursor's retained snapshot boundary; later matching records are excluded from that cursor sequence. A malformed cursor or one used with changed normalized filters yields a distinct invalid-cursor result. — **Reversibility:** costly — cursor semantics are observable host pagination behavior.
 
 ### Carried Forward
 
-- **D-05:** Preserve Phase 15's durable allowlist for the default envelope, no SDK expiry/clear/delete/health API, silent fail-open storage behavior, and exact one-attempt dispatch semantics.
-- **D-06:** The prospective-policy verification deferred from Phase 15 is verified here with an observable enabled/disabled policy update.
+- **D-06:** Preserve Phase 15's durable allowlist for the default envelope, no SDK expiry/clear/delete/health API, silent fail-open storage behavior, and exact one-attempt dispatch semantics.
+- **D-07:** The prospective-policy verification deferred from Phase 15 is verified here with an observable enabled/disabled policy update.
 
 ### the agent's Discretion
 
