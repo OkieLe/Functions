@@ -47,6 +47,47 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun hostFixtureUsesOnlyTestScopedSdkDependencies() {
+        assertHostFixtureBuildIsIsolated(root.resolve("agent-sdk-host-fixture"))
+    }
+
+    @Test
+    fun hostFixtureHasOnlyPortableUnitTestSources() {
+        assertHostFixtureSourcesAreIsolated(root.resolve("agent-sdk-host-fixture"))
+    }
+
+    @Test
+    fun hostFixtureBoundaryRejectsHostileDependenciesImportsAndSourceRoots() {
+        val fixtureRoot = temporaryFolder.newFolder("host-fixture").toPath()
+        writeHostFixtureBuild(
+            fixtureRoot,
+            """
+            dependencies {
+                testImplementation(project(\":agent-sdk-api\"))
+                implementation(project(\":explorer\"))
+            }
+            """.trimIndent(),
+        )
+        assertThrows(AssertionError::class.java) { assertHostFixtureBuildIsIsolated(fixtureRoot) }
+
+        writeHostFixtureBuild(
+            fixtureRoot,
+            """
+            dependencies {
+                testImplementation(project(\":agent-sdk-api\"))
+                testImplementation(project(\":agent-sdk-android\"))
+            }
+            """.trimIndent(),
+        )
+        writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.android.internal.AndroidClient")
+        assertThrows(AssertionError::class.java) { assertHostFixtureSourcesAreIsolated(fixtureRoot) }
+
+        writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.api.AppFunctionClient")
+        fixtureRoot.resolve("src/androidTest/kotlin").createDirectories()
+        assertThrows(AssertionError::class.java) { assertHostFixtureSourcesAreIsolated(fixtureRoot) }
+    }
+
+    @Test
     fun apiBoundaryRejectsPlatformAndProductImports() {
         val fixtureRoot = temporaryFolder.newFolder("source-fixture").toPath()
         writeSourceFile(fixtureRoot, "import android.os.Bundle")
