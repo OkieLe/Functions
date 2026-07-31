@@ -9,7 +9,7 @@
 ### Diagnostic History
 
 - [x] **SDKH-01**: A privileged SDK host can retrieve restart-safe, newest-first, bounded viewports of diagnostic records for explicit App Function invocation attempts.
-- [ ] **SDKH-02**: A host can filter diagnostic history by exact package, exact function, outcome category, and documented time bounds; an opaque continuation cursor remains bound to the same normalized filters and ordering.
+- [x] **SDKH-02**: A host can filter diagnostic history by exact package, exact function, outcome category, and documented time bounds; an opaque continuation cursor remains bound to the same normalized filters and ordering.
 - [x] **SDKH-03**: Default diagnostic records retain only an allowlisted envelope—selection identity, outcome category/code, timing, and capture provenance—never request/result values, platform transport values, exception text, or provider text.
 
 ### Diagnostics Policy and Retention
@@ -52,7 +52,7 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | SDKH-01 | Phase 15 | Complete |
-| SDKH-02 | Phase 16 | Pending |
+| SDKH-02 | Phase 16 | Complete |
 | SDKH-03 | Phase 15 | Complete |
 | SDKP-01 | Phase 15 | Complete |
 | SDKP-02 | Phase 16 | Complete |

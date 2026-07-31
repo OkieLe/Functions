@@ -5,15 +5,15 @@ milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 16
 current_phase_name: Runtime Policy & Filtered Viewports
 status: executing
-stopped_at: Completed 16-01-PLAN.md
-last_updated: "2026-07-31T05:51:41.010Z"
+stopped_at: Completed 16-02-PLAN.md
+last_updated: "2026-07-31T06:09:49.238Z"
 last_activity: 2026-07-31
 last_activity_desc: Phase 16 execution started
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-07-30)
 ## Current Position
 
 Phase: 16 (Runtime Policy & Filtered Viewports) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-07-31 — Phase 16 execution started
 
@@ -81,6 +81,7 @@ Last activity: 2026-07-31 — Phase 16 execution started
 | Phase 15 P02 | 9min | 2 tasks | 6 files |
 | Phase 15 P03 | 9min | 2 tasks | 5 files |
 | Phase 16 P01 | 4min | 1 tasks | 1 files |
+| Phase 16 P02 | 8min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -134,6 +135,9 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: Diagnostics queue work is fail-open and receives only an allowlisted terminal envelope.
 - [Phase ?]: The public create(Context) ABI delegates to a configured factory while retaining its original signature.
 - [Phase ?]: Phase 16 D-02 approved: opt-in request and successful-result JSON persist together only when both fit one shared bound; otherwise retain neither with safe-skip provenance.
+- [Phase ?]: Use a 64 KiB default and 1 MiB maximum shared capture bound, with capture disabled by default.
+- [Phase ?]: Use a typed Page or InvalidCursor result so malformed or mismatched cursors never restart history.
+- [Phase ?]: Keep legacy AppFunctionClient fakes compatible with no-op policy updates and empty normalized history.
 
 ### Pending Todos
 
@@ -154,8 +158,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T05:51:41.005Z
-Stopped at: Completed 16-01-PLAN.md
+Last session: 2026-07-31T06:09:49.234Z
+Stopped at: Completed 16-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
