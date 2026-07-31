@@ -1,6 +1,6 @@
 # Phase 17: Explorer Adoption Seam & Release Validation - Research
 
-**Researched:** 2026-07-31
+**Researched:** 2026-07-31 (refreshed)
 **Domain:** Independent Android SDK adoption documentation and release-style consumer validation
 **Confidence:** MEDIUM
 
@@ -47,7 +47,7 @@ Phase 17 should ship an adoption guide at `docs/agent-sdk-explorer-adoption.md` 
 
 The fixture must be an external-consumer simulation, not a second copy of the Android implementation test harness. It should have test-scoped dependencies only on `:agent-sdk-api`, `:agent-sdk-android`, JUnit, Robolectric/AndroidX test, and coroutines test as needed; it must contain no `src/main` code, no project dependency on `:app`, `:explorer`, or `:explorer-smoke-provider`, and no imports from Todo, Explorer, Compose, Room, or Android persistence packages. Gradle project dependencies add the producer and its transitive dependencies to a consumer classpath, so a module-local build/source audit is needed to make that narrow graph continuously enforceable. [CITED: https://docs.gradle.org/current/userguide/multi_project_builds.html; VERIFIED: `ApiBoundaryTest.kt`; VERIFIED: `settings.gradle.kts`]
 
-Release validation is a composed proof, not an excuse for fixture access to SDK internals. The host fixture proves a compiling consumer can execute the full public host workflow and preserves explicit-selection/no-auto-retry conventions. SDK-owned Android tests remain responsible for private Room migration and actual platform dispatch proof, and the release AAR ABI test continues to inspect a normally assembled `agent-sdk-android` release artifact. This keeps the fixture independent while satisfying the release test matrix. [VERIFIED: `AndroidSdkAbiTest.kt`; VERIFIED: `DiagnosticHistoryPersistenceTest.kt`; VERIFIED: `AndroidInvocationNoRetryTest.kt`]
+Release validation is a composed proof, not an excuse for fixture access to SDK internals. The host fixture runs only its `testDebugUnitTest` public-flow coverage; the SDK API boundary suite owns fixture-isolation checks, while SDK-owned Android tests remain responsible for the API-36 migration gate and actual platform-dispatch proof. The release matrix consumes normal Gradle project variants for the fixture and inspects a normally assembled `agent-sdk-android` release AAR read-only; it does not introduce a literal AAR consumer, substitution, rewrite, or transformation task. [VERIFIED: orchestrator direction; VERIFIED: `ApiBoundaryTest.kt`; VERIFIED: `AndroidSdkAbiTest.kt`; VERIFIED: `DiagnosticHistoryPersistenceTest.kt`; VERIFIED: `AndroidInvocationNoRetryTest.kt`]
 
 **Primary recommendation:** Add a documentation-only adoption seam plus `:agent-sdk-host-fixture`, with test-only SDK dependencies and a deterministic public-API host-flow test; orchestrate it with existing release-AAR, migration, cursor, privacy-default, and no-retry checks—without changing Explorer or adding a public adapter.
 
@@ -137,8 +137,8 @@ docs/
 agent-sdk-host-fixture/
 ├── build.gradle.kts                      # Android library; only test-scoped SDK dependencies
 └── src/test/kotlin/.../
-    ├── PublicHostFlowTest.kt             # discovery → select → confirm → invoke → policy/history
-    └── HostFixtureIndependenceTest.kt    # dependency/source no-product/no-persistence guard
+    └── PublicHostFlowTest.kt             # discovery → select → confirm → invoke → policy/history
+# Fixture isolation is enforced by the SDK API boundary suite in Plan 17-02.
 settings.gradle.kts                       # includes :agent-sdk-host-fixture
 agent-sdk-api/src/test/.../ApiBoundaryTest.kt
 agent-sdk-android/src/test/.../AndroidSdkAbiTest.kt
@@ -181,7 +181,7 @@ when (val history = client.diagnosticHistory(hostHistoryQuery)) {
 
 ### Pattern 2: Consumer fixture uses only public types
 
-**What:** Add an Android-library subproject with no `src/main`. Its `testImplementation` declarations reference the two SDK project modules, while test code imports public `io.github.ole.agentsdk.api` types and the public `AppFunctionSdk` factory only. It must not import internal SDK packages or compile a copy of `TestInvocationPlatform`. [VERIFIED: `AppFunctionSdk.kt`; VERIFIED: `TestInvocationPlatform.kt`; VERIFIED: Phase 17 CONTEXT.md]
+**What:** Add an Android-library subproject with no `src/main` or `src/androidTest`. Its `testImplementation` declarations reference the two SDK project modules, while test code imports public `io.github.ole.agentsdk.api` types and the public `AppFunctionSdk` factory only. Its only fixture test task is `testDebugUnitTest`; it must not import internal SDK packages or compile a copy of `TestInvocationPlatform`. [VERIFIED: orchestrator direction; VERIFIED: `AppFunctionSdk.kt`; VERIFIED: `TestInvocationPlatform.kt`; VERIFIED: Phase 17 CONTEXT.md]
 
 **When to use:** Compile/behavior proof that a future host can follow the documented seam without production Explorer coupling.
 
@@ -292,7 +292,7 @@ listOf(":app", ":explorer", ":explorer-smoke-provider", "androidx.room", "androi
   :agent-sdk-android:connectedDebugAndroidTest
 ```
 
-The plan should narrow unit execution to named regression classes when diagnosing failures, but the Phase gate must retain all matrix layers. The connected test requires an API 36 emulator/device; `MigrationTestHelper` is instrumentation-based in this repository. [VERIFIED: `agent-sdk-android/build.gradle.kts`; VERIFIED: `DiagnosticHistoryPersistenceTest.kt`]
+The fixture is never a connected-test owner: its only test task is `:agent-sdk-host-fixture:testDebugUnitTest`. The SDK-owned connected test requires an API 36 emulator/device and is the migration gate because `MigrationTestHelper` is instrumentation-based in this repository. [VERIFIED: orchestrator direction; VERIFIED: `agent-sdk-android/build.gradle.kts`; VERIFIED: `DiagnosticHistoryPersistenceTest.kt`]
 
 ## State of the Art
 
@@ -311,19 +311,13 @@ The plan should narrow unit execution to named regression classes when diagnosin
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
 | A1 | `:agent-sdk-host-fixture` is the best final module name. [ASSUMED] | Recommended Project Structure | Low: rename before implementation if existing naming conventions prefer another name. |
-| A2 | An Android-library module with no production source and test-scoped SDK dependencies is the most practical independent consumer host for current AGP/Robolectric configuration. [ASSUMED] | Standard Stack / Pattern 2 | Medium: planner must confirm the exact AGP variant/test task configuration during Wave 0. |
+| A2 | An Android-library module with no production source and test-scoped SDK dependencies is the most practical independent consumer host for current AGP/Robolectric configuration. [ASSUMED] | Standard Stack / Pattern 2 | Low: module naming and Gradle wiring remain at agent discretion, but the fixture task is locked to `testDebugUnitTest`. |
 
-## Open Questions
+## Resolved Planning Decisions
 
-1. **Should the fixture use `testDebugUnitTest`, `connectedDebugAndroidTest`, or both for its public consumer flow?**
-   - What we know: SDK bridge behavior already has Robolectric coverage and Room migration is already an API-36 instrumented test. [VERIFIED: `AndroidInvocationNoRetryTest.kt`; VERIFIED: `DiagnosticHistoryPersistenceTest.kt`]
-   - What's unclear: whether the new fixture needs its own device-only assertion beyond compilation/public-flow coverage.
-   - Recommendation: start with deterministic `testDebugUnitTest`; retain the SDK Android `connectedDebugAndroidTest` migration proof in the release matrix. Add fixture instrumentation only if a public-only behavior cannot be represented in Robolectric. [ASSUMED]
-
-2. **Should the fixture consume the project debug variant or a staged release AAR?**
-   - What we know: existing `AndroidSdkAbiTest` explicitly inspects a normally assembled release AAR, while normal project test dependencies resolve a project variant. [VERIFIED: `AndroidSdkAbiTest.kt`; CITED: https://docs.gradle.org/current/userguide/multi_project_builds.html]
-   - What's unclear: whether the phase demands literal binary consumption rather than a release-style matrix.
-   - Recommendation: do not add brittle cross-project AAR file wiring in this phase; use test-scoped project dependencies for consumer compilation and keep `bundleReleaseAar` + ABI inspection as the release-binary proof. Escalate only if planning requires literal artifact consumption. [ASSUMED]
+1. **Fixture execution:** Use `:agent-sdk-host-fixture:testDebugUnitTest` only. The fixture has no connected-test source set or connected-test command. [VERIFIED: orchestrator direction]
+2. **Device proof:** Keep API-36 migration validation in `:agent-sdk-android:connectedDebugAndroidTest`, where `DiagnosticHistoryPersistenceTest` owns `MigrationTestHelper` evidence. The fixture provides no device proof. [VERIFIED: orchestrator direction; VERIFIED: `DiagnosticHistoryPersistenceTest.kt`]
+3. **Consumer/release proof:** Use normal test-scoped Gradle project variants for the fixture, then build the release AAR normally and inspect it read-only with `AndroidSdkAbiTest`. Do not add a literal AAR consumer, artifact substitution, rewrite, or transformation. [VERIFIED: orchestrator direction; VERIFIED: `AndroidSdkAbiTest.kt`]
 
 ## Environment Availability
 
@@ -350,14 +344,14 @@ The plan should narrow unit execution to named regression classes when diagnosin
 | Framework | JUnit 4, Robolectric, Kotlin coroutines-test; AndroidX instrumentation/Room testing for migration |
 | Config file | Module `build.gradle.kts` files; no separate test config |
 | Quick run command | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest` |
-| Full suite command | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest :agent-sdk-android:connectedDebugAndroidTest` |
+| Full suite command | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest :agent-sdk-android:connectedDebugAndroidTest` (the last task is SDK-owned API-36 migration proof only) |
 
 ### Phase Requirements → Test Map
 
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |--------|----------|-----------|-------------------|-------------|
 | SDKE-01 | A future host can compile and execute discovery → explicit selection → confirmation → invocation outcome → policy/history viewport handling through public types. | unit/consumer contract | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest --tests '*PublicHostFlowTest'` | ❌ Wave 0 |
-| SDKE-02 | Fixture has no product/UI/persistence/internal SDK dependency and no production source. | unit/build-boundary | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest --tests '*HostFixtureIndependenceTest'` | ❌ Wave 0 |
+| SDKE-02 | Fixture has no product/UI/persistence/internal SDK dependency and no production or connected-test source. | API unit/build-boundary | `./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest'` | ✅ extend existing in Plan 17-02 |
 | SDKE-02 | Public API remains Android/Todo/Explorer/Room-free and release factory ABI remains portable. | unit/release artifact | `./gradlew :agent-sdk-api:test :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.AndroidSdkAbiTest'` | ✅ existing |
 | SDKE-02 | v1 data migrates to v2 and retains safe envelope/payload provenance. | instrumentation migration | `./gradlew :agent-sdk-android:connectedDebugAndroidTest --tests 'io.github.ole.agentsdk.android.DiagnosticHistoryPersistenceTest'` | ✅ existing |
 | SDKE-02 | Filtered cursor pages stay bounded/snapshot-bound and changed/tampered cursors reject. | Robolectric storage | `./gradlew :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.DiagnosticHistoryStorageTest'` | ✅ existing |
@@ -373,7 +367,7 @@ The plan should narrow unit execution to named regression classes when diagnosin
 
 - [ ] `agent-sdk-host-fixture/build.gradle.kts` — test-only Android host configuration with no production dependencies.
 - [ ] `agent-sdk-host-fixture/src/test/kotlin/.../PublicHostFlowTest.kt` — SDKE-01 public protocol behavior.
-- [ ] `agent-sdk-host-fixture/src/test/kotlin/.../HostFixtureIndependenceTest.kt` — SDKE-02 dependency/source isolation.
+- [ ] `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt` — extend with real-tree and hostile-fixture isolation assertions for SDKE-02.
 - [ ] `docs/agent-sdk-explorer-adoption.md` — full future-adopter guide and pseudocode.
 - [ ] `settings.gradle.kts` — include test-only fixture module.
 
