@@ -20,7 +20,10 @@ import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -38,6 +41,7 @@ import java.util.UUID
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@OptIn(ExperimentalCoroutinesApi::class)
 class AndroidInvocationBridgeTest {
 
     @Test fun factoryIssuedSelectionDispatchesOnlyItsOriginalTargetAndReturnsCallbackSuccess() = runTest {
@@ -257,6 +261,7 @@ class AndroidInvocationBridgeTest {
         val databaseName = "diagnostic-policy-transition-${UUID.randomUUID()}.db"
         val storage = DiagnosticHistoryStorage.open(context, databaseName)
         val platform = TestInvocationPlatform()
+        val diagnosticWork = Channel<Unit>(capacity = 2)
         val client = AppFunctionSdk.createForDiagnostics(
             context = context,
             dependencies = platform,
@@ -264,26 +269,29 @@ class AndroidInvocationBridgeTest {
             configuration = DiagnosticsConfiguration(),
             diagnosticStorage = { storage },
             diagnosticDispatcher = StandardTestDispatcher(testScheduler),
+            onDiagnosticWorkSettled = { diagnosticWork.trySend(Unit) },
         )
         try {
             val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
             val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
 
-            val first = async { client.invoke(selected, PortableValue.Object(mapOf("first" to PortableValue.StringValue("A")))) }
-            yield()
+            val first = async { client.invoke(selected, PortableValue.Object(emptyMap())) }
+            advanceUntilIdle()
             assertEquals(1, platform.calls)
 
             client.updateDiagnosticsConfiguration(DiagnosticsConfiguration(captureEnabled = true, sharedPayloadByteLimit = 1_024))
             platform.succeed(successResponse())
             assertTrue(first.await() is InvocationOutcome.Success)
-            runCurrent()
+            advanceUntilIdle()
+            diagnosticWork.receive()
 
-            val second = async { client.invoke(selected, PortableValue.Object(mapOf("second" to PortableValue.StringValue("B")))) }
-            yield()
+            val second = async { client.invoke(selected, PortableValue.Object(emptyMap())) }
+            advanceUntilIdle()
             assertEquals(2, platform.calls)
             platform.succeed(successResponse())
             assertTrue(second.await() is InvocationOutcome.Success)
-            runCurrent()
+            advanceUntilIdle()
+            diagnosticWork.receive()
 
             val records = client.diagnosticHistory(10).records
             assertEquals(2, records.size)
@@ -295,6 +303,7 @@ class AndroidInvocationBridgeTest {
             assertEquals(2, platform.calls)
         } finally {
             storage.close()
+            diagnosticWork.close()
             context.deleteDatabase(databaseName)
         }
     }

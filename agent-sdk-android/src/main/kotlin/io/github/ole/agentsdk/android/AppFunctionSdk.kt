@@ -40,6 +40,7 @@ import io.github.ole.agentsdk.api.isValidPackageName
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -74,12 +75,16 @@ object AppFunctionSdk {
         testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
         configuration: DiagnosticsConfiguration,
         diagnosticStorage: () -> DiagnosticHistoryStorage,
+        diagnosticDispatcher: CoroutineDispatcher = Dispatchers.IO,
+        onDiagnosticWorkSettled: () -> Unit = {},
     ): AppFunctionClient = AndroidDiscoveryClient(
         context.applicationContext,
         dependencies,
         testDiscovery,
         configuration,
         diagnosticStorage,
+        diagnosticDispatcher,
+        onDiagnosticWorkSettled,
     )
 
     /**
@@ -92,6 +97,8 @@ object AppFunctionSdk {
         private val testDiscovery: (suspend (String) -> AndroidInvocationTestDiscovery)? = null,
         configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
         diagnosticStorage: (() -> DiagnosticHistoryStorage)? = null,
+        diagnosticDispatcher: CoroutineDispatcher = Dispatchers.IO,
+        private val onDiagnosticWorkSettled: () -> Unit = {},
     ) : AppFunctionClient {
         private val discoveries = IdentityHashMap<PackageSnapshot, SnapshotWitness>()
         private val selectedDescriptors = IdentityHashMap<SelectedFunction, FunctionDescriptor>()
@@ -101,7 +108,7 @@ object AppFunctionSdk {
         private val historyStorage: DiagnosticHistoryStorage by lazy {
             diagnosticStorage?.invoke() ?: DiagnosticHistoryStorage.open(context)
         }
-        private val diagnosticScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private val diagnosticScope = CoroutineScope(SupervisorJob() + diagnosticDispatcher)
 
         override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) {
             synchronized(configurationLock) {
@@ -186,6 +193,7 @@ object AppFunctionSdk {
                                 providerOrExceptionDetailAvailable = terminal.providerOrExceptionDetailAvailable,
                             ),
                         )
+                        onDiagnosticWorkSettled()
                     }
                 } catch (_: Throwable) {
                     // Queueing diagnostics is strictly fail-open.
