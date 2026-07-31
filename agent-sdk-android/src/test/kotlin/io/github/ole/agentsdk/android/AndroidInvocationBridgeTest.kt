@@ -7,6 +7,7 @@ import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.CallableMetadata
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.MetadataNode
@@ -14,9 +15,12 @@ import io.github.ole.agentsdk.api.ResponseNode
 import io.github.ole.agentsdk.api.ResultValue
 import io.github.ole.agentsdk.api.ScalarKind
 import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
+import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.async
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -25,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.UUID
 
 /**
  * Tracer contract: the production client exposes one portable invocation operation and returns
@@ -246,6 +251,54 @@ class AndroidInvocationBridgeTest {
         assertEquals(1, observations.size)
         assertEquals(CaptureProvenance.Captured, observations.single().captureProvenance)
     }
+
+    @Test fun heldInvocationKeepsStartTimePolicyWhileLaterInvocationCapturesThroughDurableHistory() = runTest {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val databaseName = "diagnostic-policy-transition-${UUID.randomUUID()}.db"
+        val storage = DiagnosticHistoryStorage.open(context, databaseName)
+        val platform = TestInvocationPlatform()
+        val client = AppFunctionSdk.createForDiagnostics(
+            context = context,
+            dependencies = platform,
+            testDiscovery = testDiscovery(platform),
+            configuration = DiagnosticsConfiguration(),
+            diagnosticStorage = { storage },
+            diagnosticDispatcher = StandardTestDispatcher(testScheduler),
+        )
+        try {
+            val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
+            val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+
+            val first = async { client.invoke(selected, PortableValue.Object(mapOf("first" to PortableValue.StringValue("A")))) }
+            yield()
+            assertEquals(1, platform.calls)
+
+            client.updateDiagnosticsConfiguration(DiagnosticsConfiguration(captureEnabled = true, sharedPayloadByteLimit = 1_024))
+            platform.succeed(successResponse())
+            assertTrue(first.await() is InvocationOutcome.Success)
+            runCurrent()
+
+            val second = async { client.invoke(selected, PortableValue.Object(mapOf("second" to PortableValue.StringValue("B")))) }
+            yield()
+            assertEquals(2, platform.calls)
+            platform.succeed(successResponse())
+            assertTrue(second.await() is InvocationOutcome.Success)
+            runCurrent()
+
+            val records = client.diagnosticHistory(10).records
+            assertEquals(2, records.size)
+            val firstRecord = records.single { it.requestPayloadJson == null && it.captureProvenance == CaptureProvenance.Disabled }
+            assertEquals(null, firstRecord.resultPayloadJson)
+            val secondRecord = records.single { it.captureProvenance == CaptureProvenance.Captured }
+            assertTrue(secondRecord.requestPayloadJson != null)
+            assertTrue(secondRecord.resultPayloadJson != null)
+            assertEquals(2, platform.calls)
+        } finally {
+            storage.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
     @Test fun successfulCallbackKeepsPhase13LossInsidePortableSuccess() {
         val result = ExecuteAppFunctionResponse(
             GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema")
