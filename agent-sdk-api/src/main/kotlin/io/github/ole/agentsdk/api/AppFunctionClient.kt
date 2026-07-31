@@ -39,10 +39,24 @@ interface AppFunctionClient {
     fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit
 
     /**
-     * Returns one bounded history viewport. Non-positive limits normalize to 20 and values above
-     * 100 normalize to 100; the default fake intentionally has no diagnostic history.
+     * Returns a typed bounded page for an exact-filter query. Portable fakes deliberately have no
+     * persistence authority, so their default is an empty first page with normalized metadata.
+     */
+    suspend fun diagnosticHistory(
+        query: DiagnosticHistoryQuery,
+    ): DiagnosticHistoryResult = DiagnosticHistoryResult.Page(
+        records = emptyList(),
+        query = query.normalized(),
+    )
+
+    /**
+     * Source-compatible one-shot convenience viewport. It delegates through the typed paged seam;
+     * invalid cursors cannot arise because this convenience always requests an empty first cursor.
      */
     suspend fun diagnosticHistory(
         limit: Int = DEFAULT_DIAGNOSTIC_HISTORY_LIMIT,
-    ): DiagnosticHistoryViewport = DiagnosticHistoryViewport.empty(limit)
+    ): DiagnosticHistoryViewport = when (val result = diagnosticHistory(DiagnosticHistoryQuery(limit = limit))) {
+        is DiagnosticHistoryResult.Page -> DiagnosticHistoryViewport(result.records, result.query.limit)
+        DiagnosticHistoryResult.InvalidCursor -> DiagnosticHistoryViewport.empty(limit)
+    }
 }
