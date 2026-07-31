@@ -12,7 +12,7 @@ An authorized independent application can reliably discover and invoke installed
 
 ## Current State
 
-**Shipped:** v2.1 App Functions Agent SDK on 2026-07-30; v2.0 App Functions Explorer on 2026-07-28; v1.0 MVP shipped on 2026-07-23
+**Shipped:** v2.2 SDK Diagnostics & Explorer Adoption Seams on 2026-07-31; v2.1 App Functions Agent SDK on 2026-07-30; v2.0 App Functions Explorer on 2026-07-28; v1.0 MVP shipped on 2026-07-23
 
 - Six service-backed App Functions cover create, complete, delete, due-date change, deadline listing, and partial-description search.
 - Room persists Todo state and complete success/typed-failure invocation audits across process restarts.
@@ -23,17 +23,13 @@ An authorized independent application can reliably discover and invoke installed
 - All 30 v2.0 requirements, six phase verifications, and 43 plans passed; the remaining audit note is that history IDs are not rendered in the UI and were captured through read-only database inspection.
 - The independent SDK provides package-scoped serializable discovery, immutable explicit selections, bounded serializable conversion, and exact at-most-once invocation outcomes without Todo or Explorer dependencies.
 - All 11 v2.1 requirements, three phase verifications, and 21 plans passed. Installed privileged-host proof is deferred because this repository does not yet contain a privileged Android 16+ SDK host application.
+- The SDK now provides restart-safe, privacy-safe diagnostic history, explicit prospective payload-capture policy, deterministic filtered cursor viewports, and a public-only future Explorer adoption seam.
+- All seven v2.2 requirements, three phase verifications, and 11 plans passed. Explorer production migration and privileged installed-host validation remain future work.
 
-## Current Milestone: v2.2 SDK Diagnostics & Explorer Adoption Seams
+## Next Milestone Goals
 
-**Goal:** Give privileged SDK hosts durable, privacy-controlled diagnostic history and a stable, documented seam for a future Explorer adoption.
-
-**Target features:**
-
-- Local diagnostic history with viewport-oriented query APIs.
-- Construction and runtime-update configuration for payload capture.
-- Opt-in full serialized request/result capture, disabled by default.
-- An explicit Explorer integration guide and stable adapter/seam, without migrating Explorer.
+- Prove privileged Android 16+/AOSP host integration and the SDK release contract.
+- Adopt the SDK in Explorer while preserving its explicit confirmation UX and reconciling caller-side history.
 
 ## Requirements
 
@@ -65,13 +61,14 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ A generic AOSP 16 build can include and authorize the Explorer using repository-supplied integration assets and instructions — v2.0.
 - ✓ A privileged AI-agent app can list App Functions for a specific package through an independent SDK — v2.1.
 - ✓ A privileged AI-agent app can explicitly invoke a selected App Function with serializable requests and results — v2.1.
+- ✓ A privileged SDK host can inspect persisted invocation history through bounded newest-first viewports filtered by package, function, outcome, and time — v2.2.
+- ✓ A host can configure and update SDK diagnostics at runtime, including payload-capture behavior — v2.2.
+- ✓ The SDK captures full serialized request/result values only when payload capture is explicitly enabled and retains a safe envelope by default — v2.2.
+- ✓ A future Explorer adopter has a documented, stable SDK adapter seam while the SDK remains independent of Explorer and Functions Todo — v2.2.
 
 ### Active
 
-- [ ] A privileged SDK host can inspect persisted invocation history through bounded newest-first viewports filtered by package, function, outcome, and time.
-- [ ] A host can configure and update SDK diagnostics at runtime, including payload-capture behavior.
-- [ ] The SDK captures full serialized request/result values only when payload capture is explicitly enabled; it retains a safe diagnostic envelope by default.
-- [ ] A future Explorer adopter has a documented, stable SDK adapter/seam while the SDK remains independent of Explorer and Functions Todo.
+(Define after next-milestone discovery.)
 
 ### Out of Scope
 
@@ -101,6 +98,7 @@ An authorized independent application can reliably discover and invoke installed
 - Duplicate descriptions are allowed because stable IDs, rather than descriptions, identify Todos.
 - v2.1 shipped an Android-free public SDK contract; its Android adapter is verified by 80 local tests, while privileged installed-host validation remains future work.
 - v2.2 focuses on diagnostic history and future Explorer adoption preparation; it does not include an Explorer migration or privileged installed-host proof.
+- v2.2 shipped 2026-07-31 with seven validated requirements, 11 plans, and three verified phases; the archive is the authoritative milestone record.
 
 ## Constraints
 
@@ -136,6 +134,9 @@ An authorized independent application can reliably discover and invoke installed
 | Build v2.0 as an independent privileged Explorer plus generic AOSP integration | Device-wide discovery and execution require platform authorization and must remain reusable across products | ✓ Shipped in v2.0 |
 | Require confirmation before every Explorer invocation | A generic caller can trigger consequential behavior in arbitrary providers | ✓ Shipped in v2.0 |
 | Support common metadata-derived inputs before recursive schemas | Scalar, enum, and simple-object coverage delivers a useful generic caller while unsupported complexity remains explicit | ✓ Shipped in v2.0 |
+| Capture diagnostics only after the platform dispatch boundary and keep failures fail-open | Diagnostic history must not alter the one-attempt invocation contract or expose payloads by default | ✓ Shipped in v2.2 |
+| Make payload capture prospective, success-only, bounded, and all-or-nothing | A policy change must never alter an in-flight attempt or persist partial sensitive content | ✓ Shipped in v2.2 |
+| Keep Explorer adoption as a documented public-only seam | The SDK must remain independent until Explorer has an intentional production migration | ✓ Shipped in v2.2 |
 
 ## Evolution
 
@@ -155,4 +156,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-30 after starting milestone v2.2*
+*Last updated: 2026-07-31 after shipping milestone v2.2*

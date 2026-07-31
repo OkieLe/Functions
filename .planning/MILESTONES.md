@@ -1,5 +1,25 @@
 # Project Milestones: Functions Todo
 
+## v2.2 SDK Diagnostics & Explorer Adoption Seams (Shipped: 2026-07-31)
+
+**Phases completed:** 3 phases, 11 plans, 20 tasks
+
+**Key accomplishments:**
+
+- Android-free, serializable diagnostic envelopes with a strict D-03 allowlist and fake-safe one-shot history defaults.
+- Private Room v1 storage persists only the approved diagnostic envelope with restart-safe bounded ordering and silent fail-open behavior.
+- Android terminal diagnostics now record one privacy-safe D-03 envelope only after exact platform dispatch, without changing callback, timeout, cancellation, or retry semantics.
+- Explicit approval locks opt-in, all-or-nothing durable request and successful-result JSON capture before the Room v2 migration.
+- Android-free capture policy, filtered paged history, and compatibility defaults make diagnostic capture explicit, bounded, and safe for existing SDK fakes.
+- Prospective capture plans now persist only bounded canonical request/result pairs after successful single dispatch, with a lossless Room v1-to-v2 history upgrade.
+- Durable Android diagnostic history now supports exact metadata filters and snapshot-bound newest-first pages through private HMAC-authenticated continuation cursors.
+- A deterministic held-callback regression now proves that a disabled invocation remains payload-free after a runtime enablement, while the next successful invocation captures a bounded JSON pair through Room history.
+- A public-only Android host fixture and adoption guide now define explicit discovery, selection, one invocation, diagnostics, and typed history pagination for future Explorer owners.
+- Host-fixture isolation regressions and an API-36 release matrix now protect the portable SDK seam, normal AAR inspection, cursor behavior, exact dispatch, and migration proof.
+- API-36 public-factory construction proof and a future-host guide that begins with the configured AppFunctionSdk entry point.
+
+---
+
 ## v2.1 App Functions Agent SDK (Shipped: 2026-07-30)
 
 **Phases completed:** 3 phases, 21 plans, 14 tasks

@@ -2,35 +2,35 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: SDK Diagnostics & Explorer Adoption Seams
-current_phase: 17
-current_phase_name: Explorer Adoption Seam & Release Validation
-status: completed
-stopped_at: Re-verified Phase 17 after 17-03 audit-gap closure
-last_updated: "2026-07-31T09:28:01Z"
+status: Awaiting next milestone
+stopped_at: Completed 17-03-PLAN.md
+last_updated: "2026-07-31T09:37:31.997Z"
 last_activity: 2026-07-31
-last_activity_desc: Phase 17 audit gap closed and re-verification passed
+last_activity_desc: Milestone v2.2 completed and archived
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 11
   completed_plans: 11
+current_phase: 17
+current_phase_name: Explorer Adoption Seam & Release Validation
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-30)
+See: .planning/PROJECT.md (updated 2026-07-31)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** v2.2 complete — ready to archive
+**Current focus:** Planning next milestone
 
 ## Current Position
 
-Phase: 17 — Explorer Adoption Seam & Release Validation
-Plan: 3 of 3
-Status: All v2.2 phases complete
-Last activity: 2026-07-31 — Phase 17 audit gap closed and re-verification passed
+Phase: Milestone v2.2 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-07-31 — Milestone v2.2 completed and archived
 
 ## Performance Metrics
 

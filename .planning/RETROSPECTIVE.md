@@ -87,6 +87,47 @@
 
 ---
 
+## Milestone: v2.2 — SDK Diagnostics & Explorer Adoption Seams
+
+**Shipped:** 2026-07-31  
+**Phases:** 3 | **Plans:** 11 | **Tasks:** 20
+
+### What Was Built
+
+- Privacy-safe, Android-free diagnostic envelopes and restart-safe local history for explicit calls that reach platform dispatch.
+- Prospective, bounded, all-or-nothing payload capture with Room migration and deterministic filtered cursor viewports.
+- A public-only host fixture, integration guide, and release matrix for eventual Explorer adoption without adding an Explorer dependency.
+
+### What Worked
+
+- Locking the terminal-dispatch boundary before storage design kept diagnostics observational and preserved exact one-attempt behavior.
+- Portable contracts and focused API-36 tests made privacy, migration, cursor, and adoption-seam requirements independently verifiable.
+- Closing the final factory-construction gap with a real public entry point aligned the guide and fixture with the supported SDK surface.
+
+### What Was Inefficient
+
+- The milestone required several audit and gap-closure cycles to turn planned seam evidence into direct public-factory proof.
+- Privileged installed-host validation remains unavailable while this repository has no integrated Android 16+ SDK host application.
+
+### Patterns Established
+
+- Model diagnostic storage as fail-open evidence owned strictly after platform dispatch.
+- Bind opaque continuation cursors to normalized filters and a retained snapshot domain.
+- Keep future product adoption as a documented public seam until an intentional integration phase owns the migration.
+
+### Key Lessons
+
+1. Privacy controls need testable provenance states, not merely configuration flags.
+2. A test fixture proves an adoption seam only when it uses the exact supported production construction route.
+3. Device acceptance claims must remain distinct from release-style local matrix evidence.
+
+### Cost Observations
+
+- Model mix and sessions: not reliably recorded.
+- Notable: Most rework was contract-evidence refinement, rather than implementation churn.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -95,6 +136,7 @@
 |-----------|----------|--------|------------|
 | v1.0 | Not recorded | 6 | Established evidence-bound vertical phases and explicit residual proof boundaries |
 | v2.0 | Not recorded | 6 | Delivered an independent authorized Explorer with bounded execution and sanitized evidence |
+| v2.2 | Not recorded | 3 | Added privacy-controlled SDK diagnostics and a public-only Explorer adoption seam |
 
 ### Cumulative Quality
 
@@ -102,6 +144,7 @@
 |-----------|----------------|-----------------------|---------------------------|
 | v1.0 | 28/28 | 52/52 | 2 |
 | v2.0 | 43/43 | 30/30 | 1 minor evidence-capture note |
+| v2.2 | 11/11 | 7/7 | Privileged installed-host validation deferred |
 
 ### Top Lessons (Verified Across Milestones)
 
