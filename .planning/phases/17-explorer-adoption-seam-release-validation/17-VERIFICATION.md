@@ -1,18 +1,26 @@
 ---
 phase: 17-explorer-adoption-seam-release-validation
-verified: 2026-07-31T08:35:00Z
+verified: 2026-07-31T09:28:01Z
 status: passed
-score: 5/5 must-haves verified
+score: 6/6 must-haves verified
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 5/5
+  gaps_closed:
+    - "The fixture now constructs the production client through AppFunctionSdk.create(context, DiagnosticsConfiguration())."
+    - "The adoption guide now begins with that supported construction path."
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 17: Explorer Adoption Seam & Release Validation Verification Report
 
 **Phase Goal:** A future Explorer migration has an actionable, stable SDK adoption path while v2.2 ships no Explorer migration or dependency.
-**Verified:** 2026-07-31T08:35:00Z
+**Verified:** 2026-07-31T09:28:01Z
 **Status:** passed
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — after the v2.2 milestone-audit gap closure
 
 ## Goal Achievement
 
@@ -20,58 +28,59 @@ overrides_applied: 0
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | An integration guide maps discovery, explicit selection, confirmation inputs, invocation outcomes, diagnostics configuration, and history viewports into Explorer-owned presentation and state. | ✓ VERIFIED | [Guide](../../../docs/agent-sdk-explorer-adoption.md) explicitly keeps host state/presentation outside the SDK; it renders every `DiscoveryResult`, requires host-selected snapshot descriptors, preflights confirmation inputs, renders all six terminal `InvocationOutcome` families once, uses disabled-by-default diagnostics, and restarts an invalid history cursor with unchanged filters. Fresh `PublicHostFlowTest` passed all three matching behavior tests. |
-| 2 | An adapter-facing SDK seam is compile- and behavior-verified without importing Explorer, Functions Todo, Compose, or Todo/Explorer persistence from either SDK module. | ✓ VERIFIED | `:agent-sdk-host-fixture` is a test-only Android library with only `testImplementation` edges to `:agent-sdk-api` and `:agent-sdk-android`; it has no `src/main` or `src/androidTest`. Fresh `ApiBoundaryTest` passed its real-tree plus hostile dependency/import/source-root assertions. Source/build scans found no Explorer, Todo, or Compose coupling in either SDK module, and no public Explorer adapter or production migration. |
-| 3 | Release-style tests prove privacy-safe defaults, schema migration behavior, bounded viewport semantics, and unchanged exact one-attempt invocation behavior. | ✓ VERIFIED | `scripts/verify-phase-17.sh` requires exactly one booted API-36 device and runs fixture, API, normal `bundleReleaseAar`, Android unit, and connected suites. The verifier ran it successfully on API 36 (`123 actionable tasks`, connected `DiagnosticHistoryPersistenceTest` 2/2 passed). Existing targeted owners include `AndroidSdkAbiTest`, `DiagnosticHistoryStorageTest`, and `AndroidInvocationNoRetryTest`; the matrix retained them without artifact rewriting or binary substitution. |
-| 4 | The test-only fixture needs no connected-device execution; API-36 migration proof remains SDK-owned. | ✓ VERIFIED | Fixture has only `src/test` and the build declares no Android-test dependencies/configuration. The release script runs `:agent-sdk-android:connectedDebugAndroidTest`, and its fresh API-36 report names `DiagnosticHistoryPersistenceTest` only. |
-| 5 | The matrix consumes normal project test variants and verifies a normally assembled AAR without altering it. | ✓ VERIFIED | Fixture uses standard Gradle `testImplementation(project(...))` variants; the script invokes `bundleReleaseAar`, and `AndroidSdkAbiTest` reads that output with `ZipFile`. Boundary test rejects `zipTree`/`rewriteAar`; no artifact mutation/substitution code exists. |
+| 1 | An integration guide maps discovery, explicit selection, confirmation inputs, invocation outcomes, diagnostics configuration, and history viewports into Explorer-owned presentation and state. | ✓ VERIFIED | [Guide](../../../docs/agent-sdk-explorer-adoption.md) starts with supported configured-factory construction, then assigns discovery, descriptor choice, preflight, exactly one invocation, all terminal outcomes, diagnostics policy, and typed history/cursor handling to the host. |
+| 2 | An adapter-facing SDK seam is compile- and behavior-verified without importing Explorer, Functions Todo, Compose, or Todo/Explorer persistence from either SDK module. | ✓ VERIFIED | Fresh `ApiBoundaryTest` passed. Its real-tree and hostile-input checks reject product dependencies, forbidden imports, and `src/main`/`src/androidTest` in the fixture; current source/build scans found no prohibited coupling. |
+| 3 | Release-style tests prove privacy-safe defaults, schema migration behavior, bounded viewport semantics, and unchanged exact one-attempt invocation behavior. | ✓ VERIFIED | The prior API-36 matrix pass remains valid historical evidence: `scripts/verify-phase-17.sh` runs the normal fixture/API/AAR/Android-unit/connected matrix and had passed with `DiagnosticHistoryPersistenceTest` (2/2). The script wiring and normal release AAR remain intact; the optional connected rerun was unavailable today because `adb devices` reported no device. |
+| 4 | A future Android host can construct the production portable client through `AppFunctionSdk.create(context, DiagnosticsConfiguration())` at API 36. | ✓ VERIFIED | Fresh API-36 Robolectric `SupportedFactoryConstructionTest` obtained an application `Context`, invoked the public two-argument factory, and asserted the returned object implements public `AppFunctionClient`. |
+| 5 | The guide gives a future host that exact supported configured-factory construction before the host-owned workflow. | ✓ VERIFIED | The guide's first executable section imports public types and calls `AppFunctionSdk.create(context, DiagnosticsConfiguration())`; it links this call to the named API-36 test. |
+| 6 | The concrete construction proof remains test-only and free of Explorer, Todo, Compose, Room, persistence, and internal SDK coupling. | ✓ VERIFIED | `SupportedFactoryConstructionTest` is under `agent-sdk-host-fixture/src/test`, imports only public factory/API types plus Android test infrastructure, and the fresh isolation suite passed. Fixture has no `src/main` or `src/androidTest`; Gradle declares only test-scoped SDK dependencies. |
 
-**Score:** 5/5 truths verified (0 present, behavior-unverified)
+**Score:** 6/6 truths verified (0 present, behavior-unverified)
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 | --- | --- | --- | --- |
-| `agent-sdk-host-fixture/build.gradle.kts` | Test-only Android host-fixture configuration with test-scoped SDK dependencies. | ✓ VERIFIED | Exists; substantive Android-library configuration has API 36 minimum, Android-resources unit tests, and only test-scoped SDK project dependencies. Included by `settings.gradle.kts`; no production/device test tree exists. |
-| `agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt` | Public-only host adoption protocol regression. | ✓ VERIFIED | Exists (205 lines); fake implements public `AppFunctionClient` only. Fresh named class run passed discovery → user selection → preflight → exactly one invocation, all outcome families, diagnostics opt-in, page rendering, and invalid-cursor restart tests. |
-| `docs/agent-sdk-explorer-adoption.md` | Complete future-adopter Kotlin-style flow and state ownership guidance. | ✓ VERIFIED | Exists (152 lines); linked companion fixture and all mandated adoption stages/negative constraints are present. |
-| `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt` | Fixture build/source isolation regressions alongside portability checks. | ✓ VERIFIED | Exists (306 lines); fresh named class run passed real-tree isolation and hostile inputs for an Explorer dependency, Android-internal import, and connected-test source tree. |
-| `scripts/verify-phase-17.sh` | Named end-of-phase release-style Gradle matrix. | ✓ VERIFIED | Exists, executable, `bash -n` clean; checks an API-36 device before invoking every required matrix task. Verifier executed it successfully. |
+| `agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/SupportedFactoryConstructionTest.kt` | API-36 Robolectric public-factory construction regression. | ✓ VERIFIED | Exists (25 lines), has no stub branches, and its one named test passed fresh through normal fixture test variants. |
+| `docs/agent-sdk-explorer-adoption.md` | Complete future-adopter guide beginning with supported client construction. | ✓ VERIFIED | Exists (173 lines); concrete public construction and all mandated host-owned stages are present. |
+| `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt` | Fixture build/source isolation regression. | ✓ VERIFIED | Exists (306 lines); fresh named class run passed, including hostile dependency/import/source-root cases. |
+| `scripts/verify-phase-17.sh` | Qualified release-style validation matrix. | ✓ VERIFIED | Exists, substantive, and invokes fixture, API, normal `bundleReleaseAar`, Android unit, and SDK-owned connected API-36 suites after an exact-device preflight. |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
-| --- | --- | --- | --- |
-| `PublicHostFlowTest` | `AppFunctionClient` and public API models | Test-scoped SDK dependencies and a public fake client implementing the host protocol. | ✓ WIRED | Fixture imports `io.github.ole.agentsdk.api.*` public models and implements `AppFunctionClient`; Gradle compiles the class with `:agent-sdk-api`/`:agent-sdk-android` as `testImplementation` dependencies. |
-| Adoption guide | Explorer-owned presentation/state | Explicit descriptor selection, confirmation validation, one call, outcome branches, diagnostics policy, and typed history result handling. | ✓ WIRED | Guide code branches over discovery, selection, preflight, all invocation outcomes, `Page`, and `InvalidCursor`; prose prohibits SDK-owned selection, UI, state, retry, replay, batching, and fallback. |
-| `ApiBoundaryTest` | Host-fixture build and test trees | Deterministic real-tree and hostile-fixture scans. | ✓ WIRED | Test resolves repository root, reads fixture Gradle/source paths, and executes the scanner against both real and temporary hostile inputs. |
-| `scripts/verify-phase-17.sh` | Fixture, API, AAR, Android unit, and connected test tasks | One explicit Gradle matrix command. | ✓ WIRED | Script lines 39–44 invoke all five qualified Gradle tasks; Android unit suite owns ABI/privacy/cursor/no-retry tests and the connected suite owns the API-36 migration proof. |
+| --- | --- | --- | --- | --- |
+| `SupportedFactoryConstructionTest` | `AppFunctionSdk.create(Context, DiagnosticsConfiguration)` | Public Android SDK import and `ApplicationProvider` context. | ✓ WIRED | The test directly calls the exported two-argument factory, and `AppFunctionSdk` returns `AndroidDiscoveryClient` as `AppFunctionClient`; fresh test execution proves compilation and construction. |
+| Adoption guide | Supported factory | First executable host setup step. | ✓ WIRED | Guide code uses the exact public construction call before host state/discovery sections and names the companion test. |
+| `ApiBoundaryTest` | Fixture build and source trees | Real-tree plus hostile-fixture scans. | ✓ WIRED | The test scans the actual fixture and exercises rejected Explorer dependency, internal import, and Android-test-root inputs. |
+| `scripts/verify-phase-17.sh` | Release validation suites | One qualified Gradle matrix. | ✓ WIRED | Lines 39–44 invoke all five normal tasks; no artifact rewrite/substitution path is present. |
 
 ### Data-Flow Trace (Level 4)
 
 | Artifact | Data Variable | Source | Produces Real Data | Status |
 | --- | --- | --- | --- | --- |
-| `PublicHostFlowTest.kt` | Discovery snapshot, selected function, diagnostics configuration, history page | Host-local `PublicHostFake` implementing public SDK types | Test-controlled public protocol values, intentionally not production data | ✓ VERIFIED — this is a consumer contract fixture, not a product data renderer. |
-| Adoption guide | Host state / history viewport | `AppFunctionClient` public calls | Documents public SDK output flow rather than rendering a product UI | ✓ VERIFIED — documentation artifact; behavior is exercised by the fixture and SDK suites. |
+| `SupportedFactoryConstructionTest.kt` | `client` | Public production factory with real application context and diagnostics configuration. | Production `AndroidDiscoveryClient`, verified by runtime type-contract assertion. | ✓ FLOWING |
+| Adoption guide | Host-selected state and history page | Public `AppFunctionClient` calls documented for a future host. | Documentation/consumer protocol, not a product renderer; companion fixture exercises the factory entry path. | ✓ VERIFIED |
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 | --- | --- | --- | --- |
-| Public discovery-to-history host protocol, including exact-one invocation | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest --tests 'io.github.ole.agentsdk.hostfixture.PublicHostFlowTest' --rerun-tasks` | 3 named test cases passed. | ✓ PASS |
-| Fixture boundary rejects forbidden dependency/import/source roots | `./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest' --rerun-tasks` | 9 named test cases passed, including hostile-fixture assertions. | ✓ PASS |
-| Qualified release validation and API-36 migration | `bash scripts/verify-phase-17.sh` | Passed on attached `emulator-5554`, API 36; `DiagnosticHistoryPersistenceTest` reported 2 tests, 0 failures/errors. | ✓ PASS |
+| API-36 configured public-factory construction | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest --tests 'io.github.ole.agentsdk.hostfixture.SupportedFactoryConstructionTest' --rerun-tasks` | Build successful; named Robolectric test passed. | ✓ PASS |
+| Fixture isolation and API boundary enforcement | `./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest' --rerun-tasks` | Build successful; named boundary suite passed. | ✓ PASS |
+| Normal fixture member | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest --rerun-tasks` | Build successful; 47 actionable tasks executed. | ✓ PASS |
+| SDK-owned API-36 migration matrix | `bash scripts/verify-phase-17.sh` | Previously passed on API 36; not rerun today because `adb devices` listed no devices. | ✓ PRIOR PASS / CURRENT SKIP |
 
 ### Probe Execution
 
-Step 7c: SKIPPED — no phase-declared or conventional `scripts/*/tests/probe-*.sh` probe exists. `scripts/verify-phase-17.sh` is the declared release matrix and was executed above.
+Step 7c: SKIPPED — no phase-declared or conventional `scripts/*/tests/probe-*.sh` probe exists. `scripts/verify-phase-17.sh` is the release matrix, covered above.
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| SDKE-01 | 17-01 | Future Explorer adopter has an explicit host-owned integration guide covering discovery, selection, confirmation, invocation outcomes, diagnostics, and history. | ✓ SATISFIED | Guide and fresh public-host flow test provide matching protocol evidence. |
-| SDKE-02 | 17-01, 17-02 | Stable public adoption seam remains independent of Explorer/Todo/Compose/persistence and has release-style verification. | ✓ SATISFIED | Fixture isolation regression, normal AAR inspection, Android unit ownership, and successful API-36 migration matrix. |
+| SDKE-01 | 17-01, 17-03 | Future Explorer adopter has an explicit host-owned integration guide covering discovery, selection, confirmation, invocation outcomes, diagnostics, history, and supported construction. | ✓ SATISFIED | Guide plus fresh concrete factory regression close the prior fake-only audit finding. |
+| SDKE-02 | 17-01, 17-02, 17-03 | Stable public adoption seam is independent of Explorer/Todo/Compose/persistence and has release-style verification. | ✓ SATISFIED | Fresh construction and isolation tests; unchanged qualified normal-AAR/API-36 release matrix contract. |
 
 No orphaned Phase 17 requirements were found in `REQUIREMENTS.md`.
 
@@ -79,17 +88,17 @@ No orphaned Phase 17 requirements were found in `REQUIREMENTS.md`.
 
 | File | Line | Pattern | Severity | Impact |
 | --- | --- | --- | --- |
-| SDK compilation | compiler output | Kotlin 2.3 future copy-visibility warnings in pre-existing discovery models/tests | ℹ️ Info | No Phase 17 behavior failure; unrelated warning should be addressed before a Kotlin language-version upgrade. |
+| SDK compilation | compiler output | Pre-existing Kotlin 2.3 copy-visibility warnings in discovery models/tests. | ℹ️ Info | No Phase 17 behavior failure; address before a Kotlin language-version upgrade. |
 
 No Phase-17 `TBD`, `FIXME`, or `XXX` markers, placeholders, empty handlers, forbidden production dependencies, Explorer migration code, adapter type, or release-artifact rewrite/substitution was found.
 
 ### Disconfirmation Pass
 
-- **Partial-requirement check:** The fixture does not invoke a real platform service, but that is intentional and correct: it verifies the public host protocol only; the SDK-owned Android suite remains the platform/migration authority and was executed on API 36.
-- **Misleading-test check:** The matrix is not accepted merely because a shell script exists. The verifier ran the script and inspected the API-36 connected-test XML, which reports both migration tests with zero failures/errors.
-- **Uncovered-error-path check:** `InvalidCursor` and terminal outcomes are covered in `PublicHostFlowTest`; hostile build/import/source-root paths are exercised by `ApiBoundaryTest`. No uncovered Phase 17 error path that would block the stated goal was found.
+- **Partial-requirement check:** The old fake-only fixture gap is no longer present: `SupportedFactoryConstructionTest` calls the production factory and never substitutes `PublicHostFake` for this proof.
+- **Misleading-test check:** The construction assertion alone could be shallow, so the independent `ApiBoundaryTest` was also rerun; it confirms the test remains an isolated unit-test-only consumer and rejects hostile coupling.
+- **Uncovered-error-path check:** No device is attached for another connected migration run. This does not invalidate the factory proof (Robolectric API 36) or the previous matrix pass, but the report explicitly preserves that distinction rather than treating today as a connected pass.
 
 ---
 
-_Verified: 2026-07-31T08:35:00Z_
+_Verified: 2026-07-31T09:28:01Z_
 _Verifier: the agent (gsd-verifier)_

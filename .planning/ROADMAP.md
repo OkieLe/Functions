@@ -80,4 +80,4 @@ Plans:
 |-------|-----------|--------------|--------|
 | 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | Complete |
 | 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | Complete |
-| 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | In Progress|
+| 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | Complete |

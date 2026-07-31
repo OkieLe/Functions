@@ -5,10 +5,10 @@ milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 17
 current_phase_name: Explorer Adoption Seam & Release Validation
 status: completed
-stopped_at: Completed 17-03-PLAN.md
-last_updated: "2026-07-31T09:22:33.977Z"
+stopped_at: Re-verified Phase 17 after 17-03 audit-gap closure
+last_updated: "2026-07-31T09:28:01Z"
 last_activity: 2026-07-31
-last_activity_desc: Phase 17 verification passed
+last_activity_desc: Phase 17 audit gap closed and re-verification passed
 progress:
   total_phases: 3
   completed_phases: 3
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-07-30)
 ## Current Position
 
 Phase: 17 — Explorer Adoption Seam & Release Validation
-Plan: 2 of 2
+Plan: 3 of 3
 Status: All v2.2 phases complete
-Last activity: 2026-07-31 — Phase 17 verification passed
+Last activity: 2026-07-31 — Phase 17 audit gap closed and re-verification passed
 
 ## Performance Metrics
 
