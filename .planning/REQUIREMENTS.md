@@ -19,8 +19,8 @@
 
 ### Explorer Adoption Seam
 
-- [ ] **SDKE-01**: A future Explorer adopter has an explicit integration guide that maps SDK discovery, explicit selection, confirmation inputs, invocation outcomes, diagnostics configuration, and history viewports into Explorer-owned presentation/state.
-- [ ] **SDKE-02**: The SDK exposes and verifies a stable adapter-facing seam for that future adoption while retaining no dependency on Explorer, Functions Todo, Compose, or Todo/Explorer persistence and without migrating Explorer in v2.2.
+- [x] **SDKE-01**: A future Explorer adopter has an explicit integration guide that maps SDK discovery, explicit selection, confirmation inputs, invocation outcomes, diagnostics configuration, and history viewports into Explorer-owned presentation/state.
+- [x] **SDKE-02**: The SDK exposes and verifies a stable adapter-facing seam for that future adoption while retaining no dependency on Explorer, Functions Todo, Compose, or Todo/Explorer persistence and without migrating Explorer in v2.2.
 
 ## Future Requirements
 
@@ -56,8 +56,8 @@
 | SDKH-03 | Phase 15 | Complete |
 | SDKP-01 | Phase 15 | Complete |
 | SDKP-02 | Phase 16 | Complete |
-| SDKE-01 | Phase 17 | Pending |
-| SDKE-02 | Phase 17 | Pending |
+| SDKE-01 | Phase 17 | Complete |
+| SDKE-02 | Phase 17 | Complete |
 
 **Coverage:**
 

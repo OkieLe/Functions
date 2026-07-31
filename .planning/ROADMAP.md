@@ -58,10 +58,11 @@ Plans:
 **Depends on:** Phase 16
 **Requirements:** SDKE-01, SDKE-02
 
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
-- [ ] 17-01-PLAN.md — Test-only public host fixture and future Explorer adoption guide.
+
+- [x] 17-01-PLAN.md — Test-only public host fixture and future Explorer adoption guide.
 - [ ] 17-02-PLAN.md — Fixture isolation regressions and qualified release-style validation matrix.
 
 **Success Criteria** (what must be TRUE):
@@ -78,4 +79,4 @@ Plans:
 |-------|-----------|--------------|--------|
 | 15. Diagnostic Contract & Safe History Foundation | v2.2 | SDKH-01, SDKH-03, SDKP-01 | Complete |
 | 16. Runtime Policy & Filtered Viewports | v2.2 | SDKH-02, SDKP-02 | Complete |
-| 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | Pending |
+| 17. Explorer Adoption Seam & Release Validation | v2.2 | SDKE-01, SDKE-02 | In Progress|

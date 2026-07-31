@@ -4,16 +4,16 @@ milestone: v2.2
 milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 16
 current_phase_name: Runtime Policy & Filtered Viewports
-status: completed
-stopped_at: Phase 16 verification passed
-last_updated: "2026-07-31T07:07:33Z"
+status: verifying
+stopped_at: Completed 17-01-PLAN.md
+last_updated: "2026-07-31T08:20:00.882Z"
 last_activity: 2026-07-31
-last_activity_desc: Phase 16 complete; Phase 17 ready to plan
+last_activity_desc: Phase 16 verification passed
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 10
+  completed_plans: 9
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-30)
 
 Phase: 16 — Runtime Policy & Filtered Viewports
 Plan: 5 of 5
-Status: Phase complete — Phase 17 ready to plan
+Status: Phase complete — ready for verification
 Last activity: 2026-07-31 — Phase 16 verification passed
 
 ## Performance Metrics
@@ -85,6 +85,7 @@ Last activity: 2026-07-31 — Phase 16 verification passed
 | Phase 16 P03 | 19min | 2 tasks | 10 files |
 | Phase 16 P04 | 14min | 2 tasks | 8 files |
 | Phase 16 P05 | 6min | 1 tasks | 2 files |
+| Phase 17 P01 | 10min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -146,6 +147,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: Continuation cursors bind normalized filters, snapshot sequence, and seek tuple with a private persisted HMAC key.
 - [Phase ?]: History pages use a fixed maximum insertion sequence so records written after page one never enter that cursor sequence.
 - [Phase ?]: Internal diagnostics test factory accepts test scheduling only; public factories keep IO-backed terminal persistence.
+- [Phase ?]: Keep the adoption seam as a public-only fixture and guide, without a new adapter or Explorer dependency.
+- [Phase ?]: Require the host to own explicit descriptor choice, confirmation, one invocation, diagnostics policy, and cursor state.
 
 ### Pending Todos
 
@@ -166,8 +169,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T07:07:33Z
-Stopped at: Phase 16 verification passed
+Last session: 2026-07-31T08:20:00.877Z
+Stopped at: Completed 17-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
