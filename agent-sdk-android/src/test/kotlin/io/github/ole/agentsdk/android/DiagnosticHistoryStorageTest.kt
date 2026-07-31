@@ -1,0 +1,93 @@
+package io.github.ole.agentsdk.android
+
+import androidx.test.core.app.ApplicationProvider
+import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
+import io.github.ole.agentsdk.api.CaptureProvenance
+import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
+import io.github.ole.agentsdk.api.DiagnosticRecord
+import io.github.ole.agentsdk.api.FunctionScope
+import io.github.ole.agentsdk.api.InvocationCode
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class DiagnosticHistoryStorageTest {
+    private val databaseName = "diagnostic-history-${UUID.randomUUID()}.db"
+
+    @After
+    fun tearDown() {
+        ApplicationProvider.getApplicationContext<android.content.Context>().deleteDatabase(databaseName)
+    }
+
+    @Test
+    fun reopenReturnsNewestFirstSafeRecordsWithAllScopesAndAvailabilityStates() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val initial = DiagnosticHistoryStorage.open(context, databaseName)
+        try {
+            FunctionScope.entries.forEachIndexed { index, scope ->
+                initial.enqueue(record("record-$index", 1_000L, scope, index % 2 == 0))
+            }
+            initial.enqueue(record("same-time-a", 2_000L, FunctionScope.GLOBAL, false))
+            initial.enqueue(record("same-time-z", 2_000L, FunctionScope.ACTIVITY, true))
+        } finally {
+            initial.close()
+        }
+
+        val reopened = DiagnosticHistoryStorage.open(context, databaseName)
+        try {
+            val records = reopened.history(100).records
+
+            assertEquals(listOf("same-time-z", "same-time-a", "record-2", "record-1", "record-0"), records.map(DiagnosticRecord::recordId))
+            assertEquals(FunctionScope.ACTIVITY, records.first().scope)
+            assertTrue(records.first().providerOrExceptionDetailAvailable)
+            assertEquals(FunctionScope.entries.toSet(), records.map(DiagnosticRecord::scope).toSet())
+            assertEquals(setOf(true, false), records.map(DiagnosticRecord::providerOrExceptionDetailAvailable).toSet())
+        } finally {
+            reopened.close()
+        }
+    }
+
+    @Test
+    fun historyNormalizesBoundsWithoutRetainingRequestedLimit() = runBlocking {
+        val storage = DiagnosticHistoryStorage.open(
+            ApplicationProvider.getApplicationContext(),
+            databaseName,
+        )
+        try {
+            repeat(101) { index -> storage.enqueue(record("record-$index", index.toLong(), FunctionScope.GLOBAL, false)) }
+
+            assertEquals(20, storage.history(0).limit)
+            assertEquals(20, storage.history(-7).limit)
+            assertEquals(1, storage.history(1).limit)
+            assertEquals(100, storage.history(999).limit)
+            assertEquals(100, storage.history(999).records.size)
+        } finally {
+            storage.close()
+        }
+    }
+
+    private fun record(
+        recordId: String,
+        completedAt: Long,
+        scope: FunctionScope,
+        detailAvailable: Boolean,
+    ) = DiagnosticRecord(
+        recordId = recordId,
+        packageName = "com.example.provider",
+        functionId = "function",
+        scope = scope,
+        outcomeCategory = DiagnosticOutcomeCategory.Success,
+        outcomeCode = InvocationCode.SUCCESS,
+        terminalCompletedAtEpochMillis = completedAt,
+        captureProvenance = CaptureProvenance.Disabled,
+        providerOrExceptionDetailAvailable = detailAvailable,
+    )
+}
