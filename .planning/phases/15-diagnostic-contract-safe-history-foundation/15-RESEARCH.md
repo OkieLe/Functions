@@ -254,14 +254,16 @@ Additional non-regression tests must prove: no pre-dispatch history; each repeat
 | A1 | UUID-like random IDs are the best concrete opaque-ID representation. | Public models | Low; replace internally without changing opacity. |
 | A2 | A descending composite timestamp/ID index is the preferred Phase 15 query index. | Private Room schema | Low; query plan can refine it before Phase 16 filters. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **History default bound/name**
-   - Known: SDKH-01 requires bounded viewport, and Phase 16 owns filtering/cursors.
-   - Recommendation: define a small documented positive maximum/default in the public API now, but avoid filters/cursor types until Phase 16.
-2. **Terminal category vocabulary**
-   - Known: `InvocationCode` is closed and stable; individual outcome subclasses are already closed.
-   - Recommendation: introduce a closed coarse category mapped from subclass plus `InvocationCode`; explicitly test every existing code/subclass mapping.
+1. **One-shot history viewport limit**
+   - Default: 20.
+   - Maximum: 100.
+   - A non-positive requested limit normalizes to 20.
+   - An oversized requested limit normalizes to 100.
+2. **Diagnostic outcome category**
+   - Map exactly to the existing six `InvocationOutcome` families: `Success`, `LocalRejection`, `AvailabilityOrPolicy`, `ProviderFailure`, `SystemFailure`, and `UncertainAfterDispatch`.
+   - Retain the exact existing `InvocationCode` alongside that category.
 
 ## Sources
 

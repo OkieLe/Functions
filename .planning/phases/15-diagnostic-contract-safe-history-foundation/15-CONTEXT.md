@@ -23,12 +23,14 @@ Define the Android-free diagnostics contract and persist one default-safe record
 
 - **D-04:** Add diagnostics operations directly to `AppFunctionClient`, including a one-shot `suspend` history query; do not expose a live database-observation stream. — **Reversibility:** costly — this is a public SDK interface consumed by host fakes and callers.
 - **D-05:** Preserve `AppFunctionSdk.create(context)` with privacy-safe defaults and add a configuration overload. Runtime configuration updates return no value and apply only to invocations started after the update; in-flight calls keep their initial configuration snapshot.
+- **D-06:** The one-shot history query defaults to 20 records and accepts at most 100 records. This is a viewport bound only; it does not impose retention or expiry.
+- **D-07:** A diagnostic record uses the existing closed `InvocationOutcome` family as its coarse category (`Success`, `LocalRejection`, `AvailabilityOrPolicy`, `ProviderFailure`, `SystemFailure`, or `UncertainAfterDispatch`) and retains the exact stable `InvocationCode` alongside it. — **Reversibility:** costly — this is a public serialized diagnostic vocabulary.
 
 ### Privacy and Failure Policy
 
-- **D-06:** Full serialized payload capture remains disabled by default. Phase 15 records default-safe envelopes only; payload capture mechanics are Phase 16.
-- **D-07:** Remove SDK-managed count/age expiry and all retention-limit configuration from v2.2. Diagnostic history has no SDK clear/delete API and persists until external application-data removal. — **Reversibility:** costly — reintroducing bounded retention changes durable-history semantics and configuration.
-- **D-08:** Diagnostic storage and safe-serialization failures are silent and fail open: they never change the invocation outcome, trigger retry/replay, or surface a host health signal. — **Reversibility:** costly — v2.2 deliberately removes the diagnostics-health requirement from its public contract.
+- **D-08:** Full serialized payload capture remains disabled by default. Phase 15 records default-safe envelopes only; payload capture mechanics are Phase 16.
+- **D-09:** Remove SDK-managed count/age expiry and all retention-limit configuration from v2.2. Diagnostic history has no SDK clear/delete API and persists until external application-data removal. — **Reversibility:** costly — reintroducing bounded retention changes durable-history semantics and configuration.
+- **D-10:** Diagnostic storage and safe-serialization failures are silent and fail open: they never change the invocation outcome, trigger retry/replay, or surface a host health signal. — **Reversibility:** costly — v2.2 deliberately removes the diagnostics-health requirement from its public contract.
 
 ### the agent's Discretion
 

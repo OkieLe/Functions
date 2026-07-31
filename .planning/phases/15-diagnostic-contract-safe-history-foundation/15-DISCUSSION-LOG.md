@@ -43,6 +43,8 @@
 **User's choice:** `AppFunctionClient` gains diagnostics methods.
 **Notes:** Retain `AppFunctionSdk.create(context)` with safe defaults and add a configuration overload. History uses a one-shot suspend query. Runtime updates return no value and affect later calls only.
 
+**Follow-up choices:** Default history viewport count is 20; maximum accepted count is 100. Categories mirror the existing six closed `InvocationOutcome` families, with the exact `InvocationCode` retained alongside the category.
+
 ---
 
 ## Storage-failure Visibility
