@@ -5,15 +5,15 @@ milestone_name: SDK Diagnostics & Explorer Adoption Seams
 current_phase: 15
 current_phase_name: Diagnostic Contract & Safe History Foundation
 status: executing
-stopped_at: Completed 15-01-PLAN.md
-last_updated: "2026-07-31T02:54:11.623Z"
+stopped_at: Completed 15-02-PLAN.md
+last_updated: "2026-07-31T03:05:57.208Z"
 last_activity: 2026-07-31
 last_activity_desc: Phase 15 execution started
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-07-30)
 ## Current Position
 
 Phase: 15 (Diagnostic Contract & Safe History Foundation) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-07-31 — Phase 15 execution started
 
@@ -78,6 +78,7 @@ Last activity: 2026-07-31 — Phase 15 execution started
 | Phase 14-exact-explicit-invocation P07 | 18min | 2 tasks | 4 files |
 | Phase 14 P08 | 15min | 2 tasks | 5 files |
 | Phase 15-diagnostic-contract-safe-history-foundation P01 | 9min | 2 tasks | 4 files |
+| Phase 15 P02 | 9min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -125,6 +126,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: DiagnosticsConfiguration exposes only disabled capture provenance, with no payload, retention, or health controls.
 - [Phase ?]: Diagnostic history uses an empty bounded one-shot default so existing Android-free fakes remain source-compatible.
 - [Phase ?]: DiagnosticRecord retains scope and availability Boolean only; it never serializes provider or exception content or a surrogate.
+- [Phase ?]: Persist only the D-03 envelope as scalar Room columns; scope and outcome enums use stable names.
+- [Phase ?]: Diagnostic Room storage fails open to empty history and exposes no retention, deletion, health, or destructive-migration control.
 
 ### Pending Todos
 
@@ -145,8 +148,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-31T02:54:11.619Z
-Stopped at: Completed 15-01-PLAN.md
+Last session: 2026-07-31T03:05:57.203Z
+Stopped at: Completed 15-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
