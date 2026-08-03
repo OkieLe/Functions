@@ -35,6 +35,7 @@ internal class CapabilityRegistry(private val maxSnapshots: Int = DEFAULT_MAX_SN
             packageName = descriptor.packageName,
             functionId = descriptor.functionId,
             scope = descriptor.scope,
+            enabledAtIssue = descriptor.enabledAtDiscovery,
             fingerprint = descriptor.fingerprint,
         )
         witness.selections += selection

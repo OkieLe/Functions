@@ -130,7 +130,7 @@ class AndroidInvocationBridgeTest {
         assertEquals(InvocationOutcome.LocalRejection::class, client.invoke(foreign, PortableValue.Object(emptyMap()))::class)
         assertEquals(0, platform.calls)
 
-        platform.fresh = ExactRecheck.Confirmed(TestInvocationPlatform.metadata())
+        platform.fresh = ExactRecheck.Confirmed
         val invalid = client.invoke(selected, PortableValue.Object(mapOf("replacement" to PortableValue.StringValue("no"))))
         assertEquals(InvocationOutcome.LocalRejection::class, invalid::class)
         assertEquals(0, platform.calls)
@@ -365,6 +365,7 @@ class AndroidInvocationBridgeTest {
         packageName = "com.example.target",
         functionId = "create",
         scope = io.github.ole.agentsdk.api.FunctionScope.GLOBAL,
+        enabledAtIssue = true,
         fingerprint = "a".repeat(64),
     )
 

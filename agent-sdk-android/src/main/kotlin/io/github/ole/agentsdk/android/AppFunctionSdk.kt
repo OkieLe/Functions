@@ -66,6 +66,7 @@ internal data class IssuedSelection(
     val packageName: String,
     val functionId: String,
     val scope: FunctionScope,
+    val enabledAtIssue: Boolean,
     val fingerprint: String,
 )
 
@@ -195,15 +196,15 @@ object AppFunctionSdk {
             val capturePlan = capturePlan(invocationConfiguration, arguments)
             val descriptor = capabilities.descriptorFor(selection)
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
-            if (capabilities.rawMetadataFor(selection) == null) {
-                return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
-            }
+            val issuedRawMetadata = capabilities.rawMetadataFor(selection)
+                ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
             return when (val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)) {
                 is ArgumentPreflightResult.Rejected -> InvocationOutcome.LocalRejection(InvocationCode.ARGUMENT_REJECTED, portable.diagnostic)
                 ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.invoke(
                     context,
                     selection,
                     descriptor,
+                    issuedRawMetadata,
                     arguments,
                     invocationDependencies,
                     capturePlan,
@@ -445,16 +446,23 @@ internal object AndroidDiscoverySupport {
             val matches = manager.searchAppFunctions(
                 AppFunctionSearchSpec(packageNames = setOf(selection.packageName)),
             ).filter { it.packageName == selection.packageName && it.id == selection.functionId }
-            if (matches.size != 1) return ExactRecheck.LocalRejection
+            if (matches.size != 1) return ExactRecheck.Stale
             val scope = if (Build.VERSION.SDK_INT >= 37) {
                 val scopes = platformScopes(context, selection.packageName)[selection.packageName to selection.functionId].orEmpty().distinct()
-                if (scopes.size != 1 || scopes.single() != FunctionScope.GLOBAL) return ExactRecheck.LocalRejection
+                if (scopes.size != 1 || scopes.single() != selection.scope) return ExactRecheck.Stale
                 scopes.single()
             } else FunctionScope.GLOBAL
             val raw = matches.single()
-            if (!raw.isEnabled) return ExactRecheck.Availability(InvocationCode.TARGET_DISABLED)
-            val fresh = AndroidMetadataNormalizer().normalize(raw, scope) ?: return ExactRecheck.LocalRejection
-            if (fresh.fingerprint != selection.fingerprint) ExactRecheck.LocalRejection else ExactRecheck.Confirmed(raw)
+            val fresh = AndroidMetadataNormalizer().normalize(raw, scope) ?: return ExactRecheck.Stale
+            if (fresh.packageName != selection.packageName || fresh.functionId != selection.functionId ||
+                fresh.scope != selection.scope || fresh.enabledAtDiscovery != selection.enabledAtIssue ||
+                fresh.fingerprint != selection.fingerprint
+            ) return ExactRecheck.Stale
+            if (Build.VERSION.SDK_INT >= 37) {
+                val enabled = Api37StateReader.enabled(context, selection) ?: return ExactRecheck.Stale
+                if (enabled != selection.enabledAtIssue || enabled != fresh.enabledAtDiscovery) return ExactRecheck.Stale
+            }
+            ExactRecheck.Confirmed
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: SecurityException) {
@@ -497,12 +505,35 @@ internal object AndroidDiscoverySupport {
         }
     }
 
+    /** API 37 exposes current enabled state, but no stable per-function version token. */
+    @RequiresApi(37)
+    private object Api37StateReader {
+        suspend fun enabled(context: Context, selection: IssuedSelection): Boolean? = suspendCancellableCoroutine { continuation ->
+            val manager = context.getSystemService(android.app.appfunctions.AppFunctionManager::class.java)
+            val name = android.app.appfunctions.AppFunctionName(selection.packageName, selection.functionId)
+            manager.getAppFunctionStates(listOf(name), Runnable::run,
+                object : OutcomeReceiver<List<android.app.appfunctions.AppFunctionState>, Exception> {
+                    override fun onResult(result: List<android.app.appfunctions.AppFunctionState>) {
+                        val matches = result.filter {
+                            it.functionName.packageName == selection.packageName &&
+                                it.functionName.functionIdentifier == selection.functionId
+                        }
+                        continuation.resume(matches.singleOrNull()?.isEnabled)
+                    }
+
+                    override fun onError(error: Exception) = continuation.resume(null)
+                },
+            )
+        }
+    }
+
 }
 
 internal sealed interface ExactRecheck {
-    data class Confirmed(val metadata: AppFunctionMetadata) : ExactRecheck
+    data object Confirmed : ExactRecheck
     data class Availability(val code: InvocationCode) : ExactRecheck
-    data object LocalRejection : ExactRecheck
+    /** Fresh evidence is not exact enough to authorize the issued target. */
+    data object Stale : ExactRecheck
 }
 
 /** Keeps the Java-private factory client asynchronous without publishing a transport seam. */
@@ -511,17 +542,18 @@ internal object AndroidInvocationCoordinator {
         context: Context,
         selection: IssuedSelection,
         descriptor: FunctionDescriptor,
+        issuedRawMetadata: AppFunctionMetadata,
         arguments: PortableValue.Object,
         dependencies: AndroidInvocationDependencies = ProductionAndroidInvocationDependencies,
         capturePlan: AndroidInvocationBridge.CapturePlan = AndroidInvocationBridge.CapturePlan.disabled(),
         terminalObserver: AndroidInvocationBridge.TerminalObserver? = null,
     ): InvocationOutcome = when (val fresh = dependencies.recheckExact(context, selection)) {
-        ExactRecheck.LocalRejection -> InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
+        ExactRecheck.Stale -> InvocationOutcome.LocalRejection(InvocationCode.STALE_SELECTION)
         is ExactRecheck.Availability -> InvocationOutcome.AvailabilityOrPolicy(fresh.code)
-        is ExactRecheck.Confirmed -> dependencies.dispatch(
+        ExactRecheck.Confirmed -> dependencies.dispatch(
             context,
             selection,
-            fresh.metadata,
+            issuedRawMetadata,
             descriptor,
             arguments,
             terminalObserver,

@@ -43,7 +43,7 @@ internal class TestDiscoveryClient(private val gateway: TestGateway) : LegacyAnd
         return when {
             !descriptor.enabledAtDiscovery -> LegacySelection.Disabled
             descriptor.scope != FunctionScope.GLOBAL -> LegacySelection.UnsupportedScope(descriptor.scope)
-            else -> LegacySelection.Selected(IssuedSelection(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint))
+            else -> LegacySelection.Selected(IssuedSelection(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.enabledAtDiscovery, descriptor.fingerprint))
         }
     }
     override suspend fun discover(packageName: String): DiscoveryResult {

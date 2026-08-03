@@ -12,7 +12,7 @@ import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 
 /** Test-source-only callback platform; production construction remains context-backed. */
 internal class TestInvocationPlatform : AndroidInvocationDependencies {
-    var fresh: ExactRecheck = ExactRecheck.Confirmed(metadata())
+    var fresh: ExactRecheck = ExactRecheck.Confirmed
     var calls = 0
     var packageName: String? = null
     var functionId: String? = null
