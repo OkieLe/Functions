@@ -1,6 +1,7 @@
 package io.github.ole.agentsdk.api
 
 import kotlinx.serialization.Serializable
+import java.util.UUID
 
 private const val MAX_INVOCATION_MESSAGE_LENGTH = 160
 
@@ -16,6 +17,7 @@ enum class InvocationCode {
     SUCCESS,
     PREPARED_CALL_UNAVAILABLE,
     SELECTION_UNAVAILABLE,
+    STALE_SELECTION,
     ARGUMENT_REJECTED,
     TARGET_UNAVAILABLE,
     UNSUPPORTED_PLATFORM,
@@ -51,12 +53,20 @@ sealed interface InvocationOutcome {
         val diagnostic: ConversionDiagnostic? = null,
     ) : InvocationOutcome {
         init {
-            require(code == InvocationCode.SELECTION_UNAVAILABLE || code == InvocationCode.ARGUMENT_REJECTED)
+            require(code in setOf(
+                InvocationCode.PREPARED_CALL_UNAVAILABLE,
+                InvocationCode.SELECTION_UNAVAILABLE,
+                InvocationCode.STALE_SELECTION,
+                InvocationCode.ARGUMENT_REJECTED,
+            ))
         }
     }
 
     @Serializable
-    data class AvailabilityOrPolicy(override val code: InvocationCode) : InvocationOutcome {
+    data class AvailabilityOrPolicy(
+        override val code: InvocationCode,
+        val summary: String = "The target is unavailable",
+    ) : InvocationOutcome {
         init {
             require(code in setOf(
                 InvocationCode.TARGET_UNAVAILABLE,
@@ -65,6 +75,7 @@ sealed interface InvocationOutcome {
                 InvocationCode.PACKAGE_UNAVAILABLE,
                 InvocationCode.TARGET_DISABLED,
             ))
+            requireCatalogMessage(summary)
         }
     }
 
@@ -98,6 +109,8 @@ sealed interface InvocationOutcome {
     @Serializable
     data class UncertainAfterDispatch(
         override val code: InvocationCode = InvocationCode.POST_DISPATCH_EXCEPTION,
+        val reason: String = "The invocation may have reached the provider",
+        val diagnosticCorrelationId: String = UUID.randomUUID().toString(),
     ) : InvocationOutcome {
         init {
             require(code in setOf(
@@ -105,6 +118,10 @@ sealed interface InvocationOutcome {
                 InvocationCode.TERMINAL_TIMEOUT,
                 InvocationCode.RESPONSE_DECODE_FAILURE,
             ))
+            requireCatalogMessage(reason)
+            require(diagnosticCorrelationId.isNotBlank() && diagnosticCorrelationId.length <= MAX_INVOCATION_MESSAGE_LENGTH) {
+                "Diagnostic correlation ID must be non-blank and bounded"
+            }
         }
     }
 }

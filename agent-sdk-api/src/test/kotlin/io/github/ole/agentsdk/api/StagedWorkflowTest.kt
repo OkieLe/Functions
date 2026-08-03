@@ -3,6 +3,7 @@ package io.github.ole.agentsdk.api
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,6 +35,35 @@ class StagedWorkflowTest {
         val copied = descriptor.copy()
 
         assertEquals(SelectionOutcome.NotIssued, session.choose(copied))
+    }
+
+    @Test
+    fun closedProblemsAndTerminalOutcomesCarrySafeSerializableRecoveryData() {
+        val discovery = DiscoveryOutcome.Problem(DiscoveryOutcomeCode.PACKAGE_UNAVAILABLE, "The package cannot be discovered")
+        val selection = SelectionOutcome.Problem(SelectionOutcomeCode.SESSION_UNAVAILABLE, "Discover the package again")
+        val preparation = PreparationOutcome.Problem(PreparationOutcomeCode.ARGUMENT_REJECTED, "Fix the supplied arguments")
+        val unavailable = InvocationOutcome.AvailabilityOrPolicy(
+            InvocationCode.TARGET_UNAVAILABLE,
+            "The target is unavailable; rediscover before another attempt",
+        )
+        val provider = InvocationOutcome.ProviderFailure()
+        val stale = InvocationOutcome.LocalRejection(InvocationCode.STALE_SELECTION)
+        val uncertain = InvocationOutcome.UncertainAfterDispatch(
+            reason = "The provider may have received the invocation",
+            diagnosticCorrelationId = "correlation-123",
+        )
+
+        assertTrue(Json.encodeToString(DiscoveryOutcome.Problem.serializer(), discovery).contains("summary"))
+        assertTrue(Json.encodeToString(SelectionOutcome.Problem.serializer(), selection).contains("summary"))
+        assertTrue(Json.encodeToString(PreparationOutcome.Problem.serializer(), preparation).contains("summary"))
+        assertEquals("The target is unavailable; rediscover before another attempt", unavailable.summary)
+        assertEquals(InvocationCode.STALE_SELECTION, stale.code)
+        assertEquals("correlation-123", uncertain.diagnosticCorrelationId)
+        assertFalse(Json.encodeToString(uncertain).contains("retry"))
+        assertTrue(Json { encodeDefaults = true }.encodeToString(InvocationOutcome.ProviderFailure.serializer(), provider).contains("message"))
+        assertThrows(IllegalArgumentException::class.java) {
+            InvocationOutcome.UncertainAfterDispatch(reason = "", diagnosticCorrelationId = "correlation-123")
+        }
     }
 
     private fun testSession(descriptor: FunctionDescriptor): DiscoverySession = object : DiscoverySession {
