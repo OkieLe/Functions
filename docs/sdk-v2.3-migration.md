@@ -61,9 +61,13 @@ have reached the provider, so render the result and wait for a new person-initia
 
 ## Lifetime and closed outcomes
 
-- `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` are nonpersistable
-  capabilities. They cannot survive client or process recreation. After replacement or restart,
-  discover again and have the host select and prepare again.
+- `PackageSnapshot` and its `FunctionDescriptor` display values are immutable presentation data:
+  retain them for rendering, but a copied descriptor never substitutes for the exact descriptor
+  issued in its session snapshot.
+- `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` are SDK-issued, in-memory,
+  nonpersistable authority. Hosts cannot construct, serialize, persist, reconstruct, or substitute
+  them. They cannot survive client or process recreation. After replacement or restart, discover
+  again and have the host select and prepare again.
 - Closed discovery, selection, preparation, and invocation outcomes are safe to render. They do
   not grant an alternate target, structural authority, or a dispatch retry.
 - If the person edits arguments after confirmation, discard that prepared authority and

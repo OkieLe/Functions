@@ -24,7 +24,8 @@ class DiscoveryWitnessAbiTest {
     @Test
     fun stagedAuthorityHasNoPublicConstructionCopySerializationOrDirectDispatch() {
         listOf(DiscoverySession::class.java, ChosenFunction::class.java, PreparedInvocation::class.java).forEach { type ->
-            assertTrue(type.constructors.isEmpty())
+            assertTrue(type.isSealed)
+            assertTrue(type.constructors.none { constructor -> !constructor.isSynthetic })
             assertFalse(type.methods.any { method ->
                 method.name in setOf("copy", "serializer", "writeToParcel", "dispatch") ||
                     method.name.contains("token", ignoreCase = true) || method.name.contains("witness", ignoreCase = true)
