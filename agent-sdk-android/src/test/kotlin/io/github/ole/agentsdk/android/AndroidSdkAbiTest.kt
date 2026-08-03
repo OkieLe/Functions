@@ -33,32 +33,26 @@ class AndroidSdkAbiTest {
         }
     }
 
-    @Test fun releaseAarPublicStaticFactoryDoesNotExposeInvocationControlSeams() {
+    @Test fun releaseAarExportsNoInvocationControlSeams() {
         val classesJar = extractReleaseClassesJar()
         try {
-            val factory = javap(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk")
-            val publicStaticFactoryLines = factory.lineSequence()
-                .filter { it.trim().startsWith("public static") && it.contains(" create(") }
-                .toList()
-
-            assertTrue("Release facade must publish its supported static create factory\n$factory", publicStaticFactoryLines.isNotEmpty())
-            publicStaticFactoryLines.forEach { signature ->
-                assertTrue("Factory must return only the portable host client\n$signature", signature.contains("io.github.ole.agentsdk.api.AppFunctionSdkClient"))
-                listOf(
-                    "AppFunctionMetadata",
-                    "IssuedSelection",
-                    "AndroidInvocationTestDiscovery",
-                    "AndroidInvocationDependencies",
-                    "CancellationSignal",
-                    "OutcomeReceiver",
-                    "TerminalScheduler",
-                    "ElapsedClock",
-                    "Executor",
-                    "CoroutineDispatcher",
-                ).forEach { privateSeam ->
-                    assertTrue("Public static factory must not expose private invocation seam $privateSeam\\n$signature", !signature.contains(privateSeam))
-                }
+            val forbidden = listOf(
+                "AppFunctionMetadata", "IssuedSelection", "AndroidInvocationTestDiscovery",
+                "AndroidInvocationDependencies", "CancellationSignal", "OutcomeReceiver",
+                "TerminalScheduler", "ElapsedClock", "Executor", "CoroutineDispatcher",
+                "CapturePlan", "TerminalObserver",
+            )
+            val leaks = releaseClassNames(classesJar).flatMap { className ->
+                javap(classesJar, className).lineSequence()
+                    .filter { it.trim().startsWith("public ") || it.trim().startsWith("protected ") }
+                    .filter { declaration -> forbidden.any(declaration::contains) }
+                    .map { declaration -> "$className: ${declaration.trim()}" }
+                    .toList()
             }
+            assertTrue(
+                "Release AAR exports invocation-control declarations:\n${leaks.joinToString("\n")}",
+                leaks.isEmpty(),
+            )
         } finally {
             deleteTemporaryExtraction(classesJar)
         }
@@ -90,6 +84,15 @@ class AndroidSdkAbiTest {
         Files.walk(classesJar.parent).use { paths ->
             paths.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
         }
+    }
+
+    private fun releaseClassNames(classesJar: Path): List<String> = ZipFile(classesJar.toFile()).use { archive ->
+        archive.entries().asSequence()
+            .map { it.name }
+            .filter { it.endsWith(".class") && !it.endsWith("module-info.class") }
+            .map { it.removeSuffix(".class").replace('/', '.') }
+            .sorted()
+            .toList()
     }
 
     private fun javap(classesJar: Path, className: String): String {
