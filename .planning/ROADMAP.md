@@ -57,13 +57,13 @@ Plans:
   3. When a host cancels its coroutine, the Android invocation boundary receives cancellation, the SDK records one deterministic terminal result, and the cancelled caller observes `CancellationException`.
   4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
 
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 Plans:
 
 - [x] 19-00-PLAN.md — Probe and record API-37 state/version-token availability before exactness work.
 - [x] 19-01-PLAN.md — Record deterministic terminal results while propagating cancellation through the sole Android dispatch bridge.
-- [ ] 19-02-PLAN.md — Recheck the exact issued target and fail closed on stale or ambiguous evidence.
+- [x] 19-02-PLAN.md — Recheck the exact issued target and fail closed on stale or ambiguous evidence.
 - [ ] 19-03-PLAN.md — Verify private seams and record local, artifact, and unrun runtime evidence.
 
 ### Phase 20: Durable Diagnostics
@@ -98,6 +98,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 18. Public Contract Reset | 6/7 | In Progress|  |
-| 19. Exact Invocation Reliability | 2/4 | In Progress|  |
+| 19. Exact Invocation Reliability | 3/4 | In Progress|  |
 | 20. Durable Diagnostics | 0/TBD | Not started | - |
 | 21. Consumer Release Readiness | 0/TBD | Not started | - |

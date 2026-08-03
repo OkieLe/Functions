@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
 status: verifying
-stopped_at: Completed 19-01-PLAN.md
-last_updated: "2026-08-03T07:20:56.456Z"
+stopped_at: Completed 19-02-PLAN.md
+last_updated: "2026-08-03T07:29:25.867Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -32,7 +32,7 @@ Plan: 6 of 6
 Status: Phase complete — ready for verification
 Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ [████████░░] 82%
+Progress: ░░░░░░░░░░ [█████████░] 91%
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: ░░░░░░░░░░ [████████░░] 82%
 | Phase 18-public-contract-reset P04 | 5m | 2 tasks | 8 files |
 | Phase 18-public-contract-reset P05 | 10m | 2 tasks | 4 files |
 | Phase 19-exact-invocation-reliability P01 | 24min | 2 tasks | 9 files |
+| Phase 19-exact-invocation-reliability P02 | 16m | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,8 @@ Progress: ░░░░░░░░░░ [████████░░] 82%
 - [Phase ?]: Keep v2.3 migration guidance fixture-backed and public-only, with no Android transport authority or compatibility shim.
 - [Phase ?]: Cancelled callers observe CancellationException while the bridge records a private terminal cancellation outcome.
 - [Phase ?]: Every post-dispatch terminal outcome owns the correlation ID used by its diagnostic record.
+- [Phase ?]: Map exact-proof failures to STALE_SELECTION while retaining closed availability mappings.
+- [Phase ?]: Use API-37 enabled state as private evidence without fabricating a version token.
 
 ### Pending Todos
 
@@ -97,6 +100,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T07:20:56.452Z
-Stopped at: Completed 19-01-PLAN.md
+Last session: 2026-08-03T07:29:25.862Z
+Stopped at: Completed 19-02-PLAN.md
 Resume file: None
