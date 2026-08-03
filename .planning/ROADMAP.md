@@ -60,12 +60,22 @@ Plans:
 **Plans**: 5/6 plans executed
 
 Plans:
+**Wave 1**
 
 - [x] 19-00-PLAN.md — Probe and record API-37 state/version-token availability before exactness work.
 - [x] 19-01-PLAN.md — Record deterministic terminal results while propagating cancellation through the sole Android dispatch bridge.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [x] 19-02-PLAN.md — Recheck the exact issued target and fail closed on stale or ambiguous evidence.
 - [x] 19-03-PLAN.md — Verify private seams and record local, artifact, and unrun runtime evidence.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [x] 19-04-PLAN.md — Close the release-AAR invocation-seam leak and scan the complete exported ABI surface.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 19-05-PLAN.md — Close the remaining full-surface release-AAR accessibility leak and make its ABI gate authoritative.
 
 ### Phase 20: Durable Diagnostics
