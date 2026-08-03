@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
@@ -5,6 +7,10 @@ plugins {
 
 kotlin {
     jvmToolchain(17)
+}
+
+tasks.withType<KotlinCompile>().configureEach {
+    friendPaths.from(project(":agent-sdk-api").layout.buildDirectory.file("libs/agent-sdk-api.jar"))
 }
 
 dependencies {

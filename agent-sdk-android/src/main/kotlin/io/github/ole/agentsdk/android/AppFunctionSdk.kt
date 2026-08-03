@@ -46,6 +46,7 @@ import io.github.ole.agentsdk.api.SelectionOutcome
 import io.github.ole.agentsdk.api.SelectionOutcomeCode
 import io.github.ole.agentsdk.api.ValueSchemaValidator
 import io.github.ole.agentsdk.api.isValidPackageName
+import io.github.ole.agentsdk.api.IssuedCapabilities
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CancellationException
@@ -284,7 +285,7 @@ object AppFunctionSdk {
  */
 private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : AppFunctionSdkClient {
     override suspend fun discover(packageName: String): DiscoveryOutcome = when (val result = legacy.discover(packageName)) {
-        is DiscoveryResult.Success -> DiscoveryOutcome.Discovered(Session(result))
+        is DiscoveryResult.Success -> DiscoveryOutcome.Discovered(issuedSession(result))
         is DiscoveryResult.InvalidPackage -> discoveryProblem(DiscoveryOutcomeCode.INVALID_PACKAGE, result.message)
         is DiscoveryResult.PackageUnavailable -> discoveryProblem(DiscoveryOutcomeCode.PACKAGE_UNAVAILABLE, result.message)
         is DiscoveryResult.UnsupportedPlatform -> discoveryProblem(DiscoveryOutcomeCode.UNSUPPORTED_PLATFORM, result.message)
@@ -299,49 +300,44 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
     override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult =
         legacy.diagnosticHistory(query)
 
-    private inner class Session(private val issued: DiscoveryResult.Success) : DiscoverySession {
-        override val snapshot: PackageSnapshot get() = issued.snapshot
-
-        override fun choose(descriptor: FunctionDescriptor): SelectionOutcome = when (val selected = legacy.select(issued, descriptor)) {
-            is LegacySelection.Selected -> SelectionOutcome.Chosen(Choice(descriptor, selected.selection))
-            LegacySelection.NotIssued -> SelectionOutcome.NotIssued
-            LegacySelection.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
-            is LegacySelection.UnsupportedScope -> SelectionOutcome.Problem(SelectionOutcomeCode.UNSUPPORTED_SCOPE, "The selected function scope is unsupported")
-        }
-    }
-
-    private inner class Choice(
-        override val descriptor: FunctionDescriptor,
-        private val selection: IssuedSelection,
-    ) : ChosenFunction {
-        override fun prepare(arguments: PortableValue.Object): PreparationOutcome = when (val preflight = legacy.validateArguments(selection, arguments)) {
-            ArgumentPreflightResult.Accepted -> PreparationOutcome.Prepared(
-                Prepared(ConfirmationSnapshot(descriptor, arguments), selection, arguments),
-            )
-            is ArgumentPreflightResult.Rejected -> PreparationOutcome.Problem(
-                PreparationOutcomeCode.ARGUMENT_REJECTED,
-                "The arguments do not match the selected function",
-                preflight.diagnostic,
-            )
-            ArgumentPreflightResult.Unavailable -> PreparationOutcome.Problem(
-                PreparationOutcomeCode.CHOICE_UNAVAILABLE,
-                "The selected function is no longer available",
-            )
-        }
-    }
-
-    private inner class Prepared(
-        override val confirmation: ConfirmationSnapshot,
-        private val selection: IssuedSelection,
-        private val arguments: PortableValue.Object,
-    ) : PreparedInvocation {
-        private val consumed = AtomicBoolean(false)
-
-        override suspend fun invoke(): InvocationOutcome {
-            if (!consumed.compareAndSet(false, true)) {
-                return InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
+    private fun issuedSession(issued: DiscoveryResult.Success): DiscoverySession =
+        IssuedCapabilities.session(issued.snapshot) { descriptor ->
+            when (val selected = legacy.select(issued, descriptor)) {
+                is LegacySelection.Selected -> SelectionOutcome.Chosen(issuedChoice(descriptor, selected.selection))
+                LegacySelection.NotIssued -> SelectionOutcome.NotIssued
+                LegacySelection.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
+                is LegacySelection.UnsupportedScope -> SelectionOutcome.Problem(SelectionOutcomeCode.UNSUPPORTED_SCOPE, "The selected function scope is unsupported")
             }
-            return legacy.invoke(selection, arguments)
+        }
+
+    private fun issuedChoice(descriptor: FunctionDescriptor, selection: IssuedSelection): ChosenFunction =
+        IssuedCapabilities.chosen(descriptor) { arguments ->
+            when (val preflight = legacy.validateArguments(selection, arguments)) {
+                ArgumentPreflightResult.Accepted -> PreparationOutcome.Prepared(issuedPrepared(descriptor, selection, arguments))
+                is ArgumentPreflightResult.Rejected -> PreparationOutcome.Problem(
+                    PreparationOutcomeCode.ARGUMENT_REJECTED,
+                    "The arguments do not match the selected function",
+                    preflight.diagnostic,
+                )
+                ArgumentPreflightResult.Unavailable -> PreparationOutcome.Problem(
+                    PreparationOutcomeCode.CHOICE_UNAVAILABLE,
+                    "The selected function is no longer available",
+                )
+            }
+        }
+
+    private fun issuedPrepared(
+        descriptor: FunctionDescriptor,
+        selection: IssuedSelection,
+        arguments: PortableValue.Object,
+    ): PreparedInvocation {
+        val consumed = AtomicBoolean(false)
+        return IssuedCapabilities.prepared(ConfirmationSnapshot(descriptor, arguments)) {
+            if (!consumed.compareAndSet(false, true)) {
+                InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
+            } else {
+                legacy.invoke(selection, arguments)
+            }
         }
     }
 

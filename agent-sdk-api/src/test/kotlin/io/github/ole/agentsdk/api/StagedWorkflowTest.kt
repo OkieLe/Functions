@@ -84,33 +84,26 @@ class StagedWorkflowTest {
         }
     }
 
-    private fun testSession(descriptor: FunctionDescriptor): DiscoverySession = object : DiscoverySession {
-        override val snapshot = PackageSnapshot.create(descriptor.packageName, listOf(descriptor))
-
-        override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
-            if (snapshot.functions.any { it === descriptor }) {
-                error("The test only exercises rejected authority")
-            } else {
-                SelectionOutcome.NotIssued
-            }
+    private fun testSession(descriptor: FunctionDescriptor): DiscoverySession {
+        val snapshot = PackageSnapshot.create(descriptor.packageName, listOf(descriptor))
+        return IssuedCapabilities.session(snapshot) { SelectionOutcome.NotIssued }
     }
 
-    private fun issuedSession(descriptor: FunctionDescriptor): DiscoverySession = object : DiscoverySession {
-        override val snapshot = PackageSnapshot.create(descriptor.packageName, listOf(descriptor))
-
-        override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
-            if (snapshot.functions.single() === descriptor) SelectionOutcome.Chosen(object : ChosenFunction {
-                override val descriptor = descriptor
-                override fun prepare(arguments: PortableValue.Object): PreparationOutcome = PreparationOutcome.Prepared(object : PreparedInvocation {
-                    override val confirmation = ConfirmationSnapshot(descriptor, arguments)
-                    private var consumed = false
-                    override suspend fun invoke(): InvocationOutcome = if (consumed) {
+    private fun issuedSession(descriptor: FunctionDescriptor): DiscoverySession {
+        val snapshot = PackageSnapshot.create(descriptor.packageName, listOf(descriptor))
+        return IssuedCapabilities.session(snapshot) { selected ->
+            if (snapshot.functions.single() !== selected) return@session SelectionOutcome.NotIssued
+            SelectionOutcome.Chosen(IssuedCapabilities.chosen(selected) { arguments ->
+                var consumed = false
+                PreparationOutcome.Prepared(IssuedCapabilities.prepared(ConfirmationSnapshot(selected, arguments)) {
+                    if (consumed) {
                         InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
                     } else {
                         consumed = true
                         InvocationOutcome.Success(ResultEnvelope())
                     }
                 })
-            }) else SelectionOutcome.NotIssued
+            })
+        }
     }
 }

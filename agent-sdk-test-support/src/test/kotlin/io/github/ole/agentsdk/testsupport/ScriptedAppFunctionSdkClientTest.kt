@@ -54,7 +54,8 @@ class ScriptedAppFunctionSdkClientTest {
         val otherSession = (client.discover(descriptor.packageName) as DiscoveryOutcome.Discovered).session
         val session = (client.discover(descriptor.packageName) as DiscoveryOutcome.Discovered).session
 
-        assertEquals(SelectionOutcomeCode.NOT_ISSUED, (otherSession.choose(descriptor.copy(functionId = "other")) as SelectionOutcome.Problem).code)
+        assertEquals(SelectionOutcome.NotIssued, otherSession.choose(descriptor.copy()))
+        assertEquals(SelectionOutcome.NotIssued, otherSession.choose(descriptor.copy(functionId = "other")))
         val choice = (session.choose(descriptor) as SelectionOutcome.Chosen).function
         val first = (choice.prepare(PortableValue.Object(mapOf("title" to PortableValue.StringValue("one")))) as PreparationOutcome.Prepared).invocation
         val second = (choice.prepare(PortableValue.Object(mapOf("title" to PortableValue.StringValue("two")))) as PreparationOutcome.Prepared).invocation

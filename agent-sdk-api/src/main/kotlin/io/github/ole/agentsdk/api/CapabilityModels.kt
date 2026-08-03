@@ -1,19 +1,22 @@
 package io.github.ole.agentsdk.api
 
 /** An SDK-issued, package-scoped capability. It is intentionally not serializable. */
-interface DiscoverySession {
-    val snapshot: PackageSnapshot
-    fun choose(descriptor: FunctionDescriptor): SelectionOutcome
+sealed class DiscoverySession protected constructor(
+    val snapshot: PackageSnapshot,
+) {
+    abstract fun choose(descriptor: FunctionDescriptor): SelectionOutcome
 }
 
 /** An SDK-issued choice. It can prepare independent one-shot calls. */
-interface ChosenFunction {
-    val descriptor: FunctionDescriptor
-    fun prepare(arguments: PortableValue.Object): PreparationOutcome
+sealed class ChosenFunction protected constructor(
+    val descriptor: FunctionDescriptor,
+) {
+    abstract fun prepare(arguments: PortableValue.Object): PreparationOutcome
 }
 
 /** An SDK-issued one-shot authority. Only this operation can reach platform dispatch. */
-interface PreparedInvocation {
-    val confirmation: ConfirmationSnapshot
-    suspend fun invoke(): InvocationOutcome
+sealed class PreparedInvocation protected constructor(
+    val confirmation: ConfirmationSnapshot,
+) {
+    abstract suspend fun invoke(): InvocationOutcome
 }
