@@ -18,15 +18,15 @@ class AndroidSdkAbiTest {
             val factory = javap(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk")
             assertTrue(
                 "The Kotlin factory must retain the supported Java-callable contract\\n$factory",
-                factory.contains("public static final io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context);"),
+                factory.contains("public static final io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context);"),
             )
             assertTrue(
                 "The configured factory must be Java-callable without changing create(Context)\\n$factory",
-                factory.contains("public static final io.github.ole.agentsdk.api.AppFunctionClient create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration);"),
+                factory.contains("public static final io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration);"),
             )
             assertTrue(
                 "Both supported factories must retain the portable client return type\\n$factory",
-                factory.contains("io.github.ole.agentsdk.api.AppFunctionClient create"),
+                factory.contains("io.github.ole.agentsdk.api.AppFunctionSdkClient create"),
             )
         } finally {
             deleteTemporaryExtraction(classesJar)

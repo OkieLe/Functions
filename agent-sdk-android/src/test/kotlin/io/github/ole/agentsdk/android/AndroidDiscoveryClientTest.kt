@@ -2,6 +2,7 @@ package io.github.ole.agentsdk.android
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.api.AppFunctionClient
+import io.github.ole.agentsdk.api.AppFunctionSdkClient
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.DiscoveryResult
@@ -84,15 +85,15 @@ internal class TestDiscoveryClient(private val gateway: TestGateway) : AppFuncti
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidDiscoveryClientTest {
-    @Test fun factoryReturnsPortableClient() {
+    @Test fun factoryReturnsStagedPortableClient() {
         val client = AppFunctionSdk.create(ApplicationProvider.getApplicationContext())
-        assertEquals(AppFunctionClient::class.java, client::class.java.interfaces.single())
+        assertEquals(AppFunctionSdkClient::class.java, client::class.java.interfaces.single())
     }
 
     @Test fun factoryKeepsJvmStaticCreateContract() {
         assertEquals(Metadata::class.java, AppFunctionSdk::class.java.getAnnotation(Metadata::class.java)?.annotationClass?.java)
         val create = AppFunctionSdk::class.java.getDeclaredMethod("create", android.content.Context::class.java)
-        assertEquals(AppFunctionClient::class.java, create.returnType)
+        assertEquals(AppFunctionSdkClient::class.java, create.returnType)
     }
 
     @Test fun configuredFactoryIsPublicAndStartsWithEmptySafeHistory() = runTest {
@@ -102,7 +103,7 @@ class AndroidDiscoveryClientTest {
         assertEquals(20, client.diagnosticHistory().limit)
         assertEquals(emptyList<Any>(), client.diagnosticHistory().records)
         assertEquals(
-            AppFunctionClient::class.java,
+            AppFunctionSdkClient::class.java,
             AppFunctionSdk::class.java.getDeclaredMethod(
                 "create",
                 android.content.Context::class.java,
