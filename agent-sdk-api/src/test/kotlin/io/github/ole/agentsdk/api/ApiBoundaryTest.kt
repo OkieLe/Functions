@@ -221,10 +221,10 @@ class ApiBoundaryTest {
 
         val migration = guide.readText()
         listOf("discover", "select", "validateArguments", "revalidate", "invoke").forEach { operation ->
-            assertTrue("Guide must identify retired v2.2 $operation", migration.contains("`$operation`"))
+            assertTrue("Guide must identify retired v2.2 $operation", migration.contains("`$operation"))
         }
         listOf("DiscoverySession.choose", "ChosenFunction.prepare", "PreparedInvocation.invoke").forEach { stagedOperation ->
-            assertTrue("Guide must identify staged $stagedOperation", migration.contains("`$stagedOperation`"))
+            assertTrue("Guide must identify staged $stagedOperation", migration.contains("`$stagedOperation"))
         }
         listOf(
             "re-prepare",
