@@ -22,9 +22,7 @@ android {
 
 dependencies {
     testImplementation(project(":agent-sdk-api"))
-    testImplementation(project(":agent-sdk-android"))
+    testImplementation(project(":agent-sdk-test-support"))
     testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.coroutines.test)
 }
