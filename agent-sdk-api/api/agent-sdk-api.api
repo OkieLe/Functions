@@ -472,6 +472,8 @@ public final class io/github/ole/agentsdk/api/DiagnosticModelsKt {
 
 public final class io/github/ole/agentsdk/api/DiagnosticOutcomeCategory : java/lang/Enum {
 	public static final field AvailabilityOrPolicy Lio/github/ole/agentsdk/api/DiagnosticOutcomeCategory;
+	public static final field CancelledAfterDispatch Lio/github/ole/agentsdk/api/DiagnosticOutcomeCategory;
+	public static final field CancelledBeforeDispatch Lio/github/ole/agentsdk/api/DiagnosticOutcomeCategory;
 	public static final field Companion Lio/github/ole/agentsdk/api/DiagnosticOutcomeCategory$Companion;
 	public static final field LocalRejection Lio/github/ole/agentsdk/api/DiagnosticOutcomeCategory;
 	public static final field ProviderFailure Lio/github/ole/agentsdk/api/DiagnosticOutcomeCategory;
@@ -1017,6 +1019,8 @@ public final class io/github/ole/agentsdk/api/FunctionScope$Companion {
 
 public final class io/github/ole/agentsdk/api/InvocationCode : java/lang/Enum {
 	public static final field ARGUMENT_REJECTED Lio/github/ole/agentsdk/api/InvocationCode;
+	public static final field CANCELLED_AFTER_DISPATCH Lio/github/ole/agentsdk/api/InvocationCode;
+	public static final field CANCELLED_BEFORE_DISPATCH Lio/github/ole/agentsdk/api/InvocationCode;
 	public static final field Companion Lio/github/ole/agentsdk/api/InvocationCode$Companion;
 	public static final field EXECUTION_NOT_PERMITTED Lio/github/ole/agentsdk/api/InvocationCode;
 	public static final field PACKAGE_UNAVAILABLE Lio/github/ole/agentsdk/api/InvocationCode;
@@ -1079,6 +1083,68 @@ public final class io/github/ole/agentsdk/api/InvocationOutcome$AvailabilityOrPo
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class io/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch : io/github/ole/agentsdk/api/InvocationOutcome {
+	public static final field Companion Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lio/github/ole/agentsdk/api/InvocationCode;
+	public final fun getDiagnosticCorrelationId ()Ljava/lang/String;
+	public final fun getRecovery ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/ole/agentsdk/api/InvocationOutcome$CancelledAfterDispatch$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch : io/github/ole/agentsdk/api/InvocationOutcome {
+	public static final field Companion Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCode ()Lio/github/ole/agentsdk/api/InvocationCode;
+	public final fun getRecovery ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/ole/agentsdk/api/InvocationOutcome$CancelledBeforeDispatch$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class io/github/ole/agentsdk/api/InvocationOutcome$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
@@ -1116,14 +1182,16 @@ public final class io/github/ole/agentsdk/api/InvocationOutcome$LocalRejection$C
 public final class io/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure : io/github/ole/agentsdk/api/InvocationOutcome {
 	public static final field Companion Lio/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure$Companion;
 	public fun <init> ()V
-	public fun <init> (Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;)V
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/ole/agentsdk/api/InvocationCode;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;)Lio/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure;Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;Ljava/lang/String;)Lio/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure;Lio/github/ole/agentsdk/api/InvocationCode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCode ()Lio/github/ole/agentsdk/api/InvocationCode;
+	public final fun getDiagnosticCorrelationId ()Ljava/lang/String;
 	public final fun getMessage ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1146,12 +1214,15 @@ public final class io/github/ole/agentsdk/api/InvocationOutcome$ProviderFailure$
 
 public final class io/github/ole/agentsdk/api/InvocationOutcome$Success : io/github/ole/agentsdk/api/InvocationOutcome {
 	public static final field Companion Lio/github/ole/agentsdk/api/InvocationOutcome$Success$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/ResultEnvelope;)V
+	public fun <init> (Lio/github/ole/agentsdk/api/ResultEnvelope;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/ResultEnvelope;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/ole/agentsdk/api/ResultEnvelope;
-	public final fun copy (Lio/github/ole/agentsdk/api/ResultEnvelope;)Lio/github/ole/agentsdk/api/InvocationOutcome$Success;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/InvocationOutcome$Success;Lio/github/ole/agentsdk/api/ResultEnvelope;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/InvocationOutcome$Success;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lio/github/ole/agentsdk/api/ResultEnvelope;Ljava/lang/String;)Lio/github/ole/agentsdk/api/InvocationOutcome$Success;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/InvocationOutcome$Success;Lio/github/ole/agentsdk/api/ResultEnvelope;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/InvocationOutcome$Success;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCode ()Lio/github/ole/agentsdk/api/InvocationCode;
+	public final fun getDiagnosticCorrelationId ()Ljava/lang/String;
 	public final fun getResult ()Lio/github/ole/agentsdk/api/ResultEnvelope;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
