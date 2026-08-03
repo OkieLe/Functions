@@ -18,12 +18,14 @@ Make a confirmed staged SDK invocation reach only its originally selected Androi
 - **D-02:** The first terminal event wins deterministically when platform response and cancellation race; there is exactly one host outcome.
 - **D-03:** Distinguish `CancelledBeforeDispatch` from `CancelledAfterDispatch`; the latter warns that the target may have run. — **Reversibility:** costly — closed outcome codes become public host recovery semantics.
 - **D-04:** Any `PreparedInvocation.invoke()` attempt consumes its prepared call, including cancellation before dispatch; reuse requires preparation of a new call.
+- **D-16:** If the host cancels the coroutine awaiting `invoke()`, `invoke()` propagates normal `CancellationException`; the SDK still cancels Android and internally records the first terminal result for diagnostics. It does not promise a closed outcome from the cancelled suspension.
 
 ### Exact-target staleness proof
 - **D-05:** Immediately before dispatch, reject on disappearance or any dispatch-relevant metadata/fingerprint change; never substitute a replacement function. — **Reversibility:** costly — weakening the exact-target invariant would change consequential host behavior.
 - **D-06:** Return closed `StaleSelection` with rediscovery guidance and no replacement-target details.
 - **D-07:** Canonical freshness fingerprint covers package, function ID, schema, enabled state, and platform version/token when available.
 - **D-08:** Duplicate or malformed fresh lookup evidence is `StaleSelection`, because exact identity cannot be proven.
+- **D-17:** Probe the API-37 platform surface before relying on a state/version token. Include that token in the canonical fingerprint only when reliably available; otherwise use the stable package, function ID, schema, and enabled-state fields.
 
 ### Closed outcomes and diagnostics isolation
 - **D-09:** Every failure after dispatch begins remains `UncertainAfterDispatch` with a stable safe code and no retry/replay signal.
