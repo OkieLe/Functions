@@ -33,6 +33,37 @@ class AndroidSdkAbiTest {
         }
     }
 
+    @Test fun releaseAarPublicStaticFactoryDoesNotExposeInvocationControlSeams() {
+        val classesJar = extractReleaseClassesJar()
+        try {
+            val factory = javap(classesJar, "io.github.ole.agentsdk.android.AppFunctionSdk")
+            val publicStaticFactoryLines = factory.lineSequence()
+                .filter { it.trim().startsWith("public static") && it.contains(" create(") }
+                .toList()
+
+            assertTrue("Release facade must publish its supported static create factory\n$factory", publicStaticFactoryLines.isNotEmpty())
+            publicStaticFactoryLines.forEach { signature ->
+                assertTrue("Factory must return only the portable host client\n$signature", signature.contains("io.github.ole.agentsdk.api.AppFunctionSdkClient"))
+                listOf(
+                    "AppFunctionMetadata",
+                    "IssuedSelection",
+                    "AndroidInvocationTestDiscovery",
+                    "AndroidInvocationDependencies",
+                    "CancellationSignal",
+                    "OutcomeReceiver",
+                    "TerminalScheduler",
+                    "ElapsedClock",
+                    "Executor",
+                    "CoroutineDispatcher",
+                ).forEach { privateSeam ->
+                    assertTrue("Public static factory must not expose private invocation seam $privateSeam\\n$signature", !signature.contains(privateSeam))
+                }
+            }
+        } finally {
+            deleteTemporaryExtraction(classesJar)
+        }
+    }
+
     @Test fun releaseAarIsReadOnlyBuildOutput() {
         val aar = Path.of("build", "outputs", "aar", "agent-sdk-android-release.aar")
         assertTrue("Release AAR must be assembled before inspection: $aar", Files.exists(aar))

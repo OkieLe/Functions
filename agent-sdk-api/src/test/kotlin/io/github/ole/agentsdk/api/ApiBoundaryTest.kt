@@ -167,6 +167,39 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun portableInvocationFacadeDoesNotPublishAndroidWitnessOrRaceControlTypes() {
+        val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
+        val publicSources = listOf(
+            apiRoot.resolve("AppFunctionSdkClient.kt"),
+            apiRoot.resolve("CapabilityModels.kt"),
+            apiRoot.resolve("InvocationModels.kt"),
+            apiRoot.resolve("WorkflowOutcomes.kt"),
+        )
+
+        listOf(
+            "android.app.appfunctions",
+            "androidx.appfunctions",
+            "AppFunctionMetadata",
+            "IssuedSelection",
+            "AndroidInvocationTestDiscovery",
+            "AndroidInvocationDependencies",
+            "CancellationSignal",
+            "OutcomeReceiver",
+            "TerminalScheduler",
+            "ElapsedClock",
+            "Executor",
+        ).forEach { privateSeam ->
+            publicSources.forEach { source ->
+                assertTrue(
+                    "Portable public source $source must not publish private invocation seam $privateSeam",
+                    !source.readText().contains(privateSeam),
+                )
+            }
+        }
+        assertApiSourcesIndependent(apiRoot)
+    }
+
+    @Test
     fun publicFacadeRetiresDirectSelectionValidationAndInvocationChoreography() {
         val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
         val stagedClient = apiRoot.resolve("AppFunctionSdkClient.kt").readText()
