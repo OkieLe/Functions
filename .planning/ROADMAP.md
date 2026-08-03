@@ -57,7 +57,13 @@ Plans:
   3. When a host cancels its coroutine, the Android invocation boundary receives cancellation while the host still gets one deterministic terminal outcome for that action.
   4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+
+- [ ] 19-01-PLAN.md — Return deterministic portable cancellation outcomes through the sole Android dispatch bridge.
+- [ ] 19-02-PLAN.md — Recheck the exact issued target and fail closed on stale or ambiguous evidence.
+- [ ] 19-03-PLAN.md — Verify private seams and record local, artifact, and unrun runtime evidence.
 
 ### Phase 20: Durable Diagnostics
 
