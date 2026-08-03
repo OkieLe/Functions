@@ -4,16 +4,16 @@ milestone: v2.3
 milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
-status: planning
-stopped_at: Phase 18 context gathered
-last_updated: "2026-08-03T02:41:22.291Z"
+status: executing
+stopped_at: Completed 18-00-PLAN.md
+last_updated: "2026-08-03T03:23:57.848Z"
 last_activity: 2026-08-03
-last_activity_desc: v2.3 roadmap created with four phases and complete requirement coverage
+last_activity_desc: Phase 18 execution started
 progress:
   total_phases: 1
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 6
+  completed_plans: 1
 ---
 
 # Project State
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-08-03)
 
 ## Current Position
 
-Phase: 18 of 21 (Public Contract Reset)
-Plan: —
-Status: Ready to plan
-Last activity: 2026-08-03 — v2.3 roadmap created with four phases and complete requirement coverage
+Phase: 18 (Public Contract Reset) — EXECUTING
+Plan: 2 of 6
+Status: Ready to execute
+Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ 0%
+Progress: ░░░░░░░░░░ [██░░░░░░░░] 17%
 
 ## Performance Metrics
 
@@ -51,6 +51,11 @@ Progress: ░░░░░░░░░░ 0%
 | 12–14 | 21 | Shipped in v2.1 |
 | 15–17 | 11 | Shipped in v2.2 |
 | 18–21 | 0 | Planned in v2.3 |
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 18-public-contract-reset P00 | 18min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -60,6 +65,7 @@ Progress: ░░░░░░░░░░ 0%
 - [v2.3]: Preserve explicit host discovery, selection, confirmation, one dispatch, and typed outcomes; never retry, replay, batch, or substitute a target.
 - [v2.3]: Keep Android platform details and Room diagnostics private; diagnostics are observational and fail open.
 - [v2.3]: Explorer production migration remains deferred; this milestone ends with public-flow fit assessment only.
+- [Phase ?]: Use Kotlin 2.2.10 built-in legacy ABI tasks with agent-sdk-api/api/agent-sdk-api.api as the v2.3 baseline.
 
 ### Pending Todos
 
@@ -78,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T02:41:22.287Z
-Stopped at: Phase 18 context gathered
-Resume file: .planning/phases/18-public-contract-reset/18-CONTEXT.md
+Last session: 2026-08-03T03:23:57.844Z
+Stopped at: Completed 18-00-PLAN.md
+Resume file: None

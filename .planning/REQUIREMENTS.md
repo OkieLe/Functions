@@ -11,7 +11,7 @@
 - [ ] **API-01**: A host can use one Android-free public workflow to discover a package, explicitly choose an offered function, prepare arguments, and invoke only after its own confirmation.
 - [ ] **API-02**: A host can render closed, serializable outcomes for discovery, selection, argument rejection, availability, provider failure, stale selection, and uncertain-after-dispatch states without parsing exceptions.
 - [ ] **API-03**: A host can retain immutable function snapshots for presentation while only SDK-issued opaque handles authorize selection and invocation.
-- [ ] **API-04**: A host migrating from v2.2 can follow a documented v2.3 breaking-change guide with before/after examples and no ambiguous compatibility shims.
+- [x] **API-04**: A host migrating from v2.2 can follow a documented v2.3 breaking-change guide with before/after examples and no ambiguous compatibility shims.
 
 ### Android Runtime Reliability
 
@@ -54,7 +54,7 @@
 | API-01 | Phase 18 | Pending |
 | API-02 | Phase 18 | Pending |
 | API-03 | Phase 18 | Pending |
-| API-04 | Phase 18 | Pending |
+| API-04 | Phase 18 | Complete |
 | RUN-01 | Phase 19 | Pending |
 | RUN-02 | Phase 19 | Pending |
 | RUN-03 | Phase 19 | Pending |
@@ -68,6 +68,7 @@
 | REL-04 | Phase 21 | Pending |
 
 **Coverage:**
+
 - v2.3 requirements: 15 total
 - Mapped to phases: 15
 - Unmapped: 0 ✓
