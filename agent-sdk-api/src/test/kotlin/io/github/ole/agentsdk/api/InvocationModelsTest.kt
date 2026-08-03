@@ -21,6 +21,8 @@ class InvocationModelsTest {
             InvocationOutcome.ProviderFailure(),
             InvocationOutcome.SystemFailure(),
             InvocationOutcome.UncertainAfterDispatch(),
+            InvocationOutcome.CancelledBeforeDispatch(),
+            InvocationOutcome.CancelledAfterDispatch(),
         )
 
         outcomes.forEach { outcome ->
@@ -155,6 +157,8 @@ class InvocationModelsTest {
             InvocationOutcome.ProviderFailure(),
             InvocationOutcome.SystemFailure(),
             InvocationOutcome.UncertainAfterDispatch(),
+            InvocationOutcome.CancelledBeforeDispatch(),
+            InvocationOutcome.CancelledAfterDispatch(),
         )
 
         assertEquals(
@@ -165,10 +169,29 @@ class InvocationModelsTest {
                 DiagnosticOutcomeCategory.ProviderFailure,
                 DiagnosticOutcomeCategory.SystemFailure,
                 DiagnosticOutcomeCategory.UncertainAfterDispatch,
+                DiagnosticOutcomeCategory.CancelledBeforeDispatch,
+                DiagnosticOutcomeCategory.CancelledAfterDispatch,
             ),
             outcomes.map(::diagnosticOutcomeCategory),
         )
         assertEquals(outcomes.map { it.code }, outcomes.map(::diagnosticInvocationCode))
+    }
+
+    @Test fun dispatchedTerminalOutcomesCarryCorrelationAndCancellationRecoveryIsStageSpecific() {
+        val dispatched = listOf(
+            InvocationOutcome.Success(ResultEnvelope()),
+            InvocationOutcome.ProviderFailure(),
+            InvocationOutcome.UncertainAfterDispatch(),
+            InvocationOutcome.CancelledAfterDispatch(),
+        )
+
+        dispatched.forEach { outcome ->
+            val encoded = json.encodeToString(InvocationOutcome.serializer(), outcome)
+            assertTrue(encoded.contains("diagnosticCorrelationId"))
+            assertEquals(outcome, json.decodeFromString(InvocationOutcome.serializer(), encoded))
+        }
+        assertEquals("Prepare a new invocation before trying again", InvocationOutcome.CancelledBeforeDispatch().recovery)
+        assertEquals("Check the target before preparing a new invocation", InvocationOutcome.CancelledAfterDispatch().recovery)
     }
 
     @Test fun diagnosticHistoryLimitUsesThePublicViewportNormalizationRule() {

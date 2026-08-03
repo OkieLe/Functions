@@ -136,12 +136,14 @@ class ApiBoundaryTest {
         val diagnostics = apiRoot.resolve("DiagnosticModels.kt").readText()
 
         assertTrue(models.contains("@Serializable\nsealed interface InvocationOutcome"))
-        assertTrue(models.contains("data class Success(val result: ResultEnvelope)"))
+        assertTrue(models.contains("data class Success("))
         assertTrue(models.contains("data class LocalRejection"))
         assertTrue(models.contains("data class AvailabilityOrPolicy"))
         assertTrue(models.contains("data class ProviderFailure"))
         assertTrue(models.contains("data class SystemFailure"))
         assertTrue(models.contains("data class UncertainAfterDispatch"))
+        assertTrue(models.contains("data class CancelledBeforeDispatch"))
+        assertTrue(models.contains("data class CancelledAfterDispatch"))
         assertTrue(client.contains("interface AppFunctionSdkClient"))
         assertTrue(client.contains("suspend fun discover(packageName: String): DiscoveryOutcome"))
         assertTrue(!client.contains("suspend fun invoke("))
@@ -157,6 +159,11 @@ class ApiBoundaryTest {
         assertTrue(diagnostics.contains("data class DiagnosticsConfiguration("))
         assertTrue(diagnostics.contains("data class DiagnosticHistoryViewport("))
         assertApiSourcesIndependent(apiRoot)
+
+        listOf("CancellationSignal", "OutcomeReceiver", "TerminalScheduler", "ElapsedClock", "Executor").forEach { control ->
+            assertTrue("Public API must not expose Android invocation control $control", !models.contains(control))
+            assertTrue("Public client must not expose Android invocation control $control", !client.contains(control))
+        }
     }
 
     @Test
