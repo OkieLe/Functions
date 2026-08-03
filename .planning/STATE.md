@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
 status: verifying
-stopped_at: Completed 19-02-PLAN.md
-last_updated: "2026-08-03T07:29:25.867Z"
+stopped_at: Completed 19-04-PLAN.md
+last_updated: "2026-08-03T08:05:34.777Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
   total_phases: 2
-  completed_phases: 1
-  total_plans: 11
-  completed_plans: 10
+  completed_phases: 2
+  total_plans: 12
+  completed_plans: 12
 ---
 
 # Project State
@@ -32,7 +32,7 @@ Plan: 6 of 6
 Status: Phase complete — ready for verification
 Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ [█████████░] 91%
+Progress: ░░░░░░░░░░ [██████████] 100%
 
 ## Performance Metrics
 
@@ -62,6 +62,7 @@ Progress: ░░░░░░░░░░ [█████████░] 91%
 | Phase 18-public-contract-reset P05 | 10m | 2 tasks | 4 files |
 | Phase 19-exact-invocation-reliability P01 | 24min | 2 tasks | 9 files |
 | Phase 19-exact-invocation-reliability P02 | 16m | 2 tasks | 6 files |
+| Phase 19-exact-invocation-reliability P04 | 25min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,7 @@ Progress: ░░░░░░░░░░ [█████████░] 91%
 - [Phase ?]: Every post-dispatch terminal outcome owns the correlation ID used by its diagnostic record.
 - [Phase ?]: Map exact-proof failures to STALE_SELECTION while retaining closed availability mappings.
 - [Phase ?]: Use API-37 enabled state as private evidence without fabricating a version token.
+- [Phase ?]: Use release R8 shrinking with explicit AppFunctionSdk factory keep rules so implementation seams are not stable consumer ABI.
 
 ### Pending Todos
 
@@ -100,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T07:29:25.862Z
-Stopped at: Completed 19-02-PLAN.md
+Last session: 2026-08-03T08:05:34.773Z
+Stopped at: Completed 19-04-PLAN.md
 Resume file: None
