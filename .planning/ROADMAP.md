@@ -54,14 +54,15 @@ Plans:
 
   1. Immediately before dispatch, the SDK revalidates the originally selected function and reports it as stale when it changed or disappeared, without choosing a substitute.
   2. One confirmed host action causes no more than one platform dispatch; any failure after dispatch is reported as explicit uncertainty and is never retried or replayed by the SDK.
-  3. When a host cancels its coroutine, the Android invocation boundary receives cancellation while the host still gets one deterministic terminal outcome for that action.
+  3. When a host cancels its coroutine, the Android invocation boundary receives cancellation, the SDK records one deterministic terminal result, and the cancelled caller observes `CancellationException`.
   4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
 
-- [ ] 19-01-PLAN.md — Return deterministic portable cancellation outcomes through the sole Android dispatch bridge.
+- [ ] 19-00-PLAN.md — Probe and record API-37 state/version-token availability before exactness work.
+- [ ] 19-01-PLAN.md — Record deterministic terminal results while propagating cancellation through the sole Android dispatch bridge.
 - [ ] 19-02-PLAN.md — Recheck the exact issued target and fail closed on stale or ambiguous evidence.
 - [ ] 19-03-PLAN.md — Verify private seams and record local, artifact, and unrun runtime evidence.
 
