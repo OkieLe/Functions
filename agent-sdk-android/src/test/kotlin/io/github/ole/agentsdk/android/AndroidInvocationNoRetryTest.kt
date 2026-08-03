@@ -33,7 +33,7 @@ import org.robolectric.shadows.ShadowLog
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidInvocationNoRetryTest {
-    @Test fun cancelledWaitKeepsPlatformSignalActiveAndLogsOneRedactedTerminalEvent() = runTest {
+    @Test fun cancelledWaitCancelsSignalAndRecordsOneRedactedTerminalEvent() = runTest {
         ShadowLog.clear()
         val platform = TestInvocationPlatform()
         val client = clientFor(platform)
@@ -42,18 +42,16 @@ class AndroidInvocationNoRetryTest {
 
         assertEquals(1, platform.calls)
         invocation.cancel()
-        assertFalse(checkNotNull(platform.signal).isCanceled)
-        platform.succeed(successResponse())
         yield()
 
         assertTrue(invocation.isCancelled)
         assertEquals(1, platform.calls)
-        assertFalse(checkNotNull(platform.signal).isCanceled)
-        val logs = ShadowLog.getLogs().filter { it.tag == "AgentSdkInvocation" && it.msg.startsWith("cancelled_wait ") }
-        assertEquals(1, logs.size)
-        assertTrue(logs.single().msg.matches(Regex("cancelled_wait category=[A-Za-z]+ code=[A-Z_]+ package=com\\.example\\.target function=create elapsed_ms=\\d+")))
-        assertFalse(logs.single().msg.contains("result"))
-        assertFalse(logs.single().msg.contains("failure"))
+        assertTrue(checkNotNull(platform.signal).isCanceled)
+        assertEquals(1, platform.terminalObservations.size)
+        val observation = platform.terminalObservations.single()
+        assertEquals(InvocationCode.CANCELLED_AFTER_DISPATCH, observation.outcomeCode)
+        assertTrue(observation.recordId.isNotBlank())
+        assertTrue(ShadowLog.getLogs().none { it.tag == "AgentSdkInvocation" && it.msg.startsWith("cancelled_wait ") })
     }
 
     @Test fun competingCallbacksKeepFirstTerminalOutcomeAndOneRequest() = runTest {
@@ -65,7 +63,9 @@ class AndroidInvocationNoRetryTest {
         platform.succeed(successResponse())
         platform.fail(AppFunctionException.ERROR_SYSTEM_ERROR)
 
-        assertTrue(invocation.await() is InvocationOutcome.Success)
+        val outcome = invocation.await() as InvocationOutcome.Success
+        assertTrue(outcome.diagnosticCorrelationId.isNotBlank())
+        assertEquals(outcome.diagnosticCorrelationId, platform.terminalObservations.single().recordId)
         assertEquals(1, platform.calls)
         assertEquals(0, platform.scheduler.scheduledCount)
     }
@@ -80,6 +80,7 @@ class AndroidInvocationNoRetryTest {
 
         val outcome = invocation.await() as InvocationOutcome.UncertainAfterDispatch
         assertEquals(InvocationCode.RESPONSE_DECODE_FAILURE, outcome.code)
+        assertTrue(outcome.diagnosticCorrelationId.isNotBlank())
         assertEquals(1, platform.calls)
         assertEquals(0, platform.scheduler.scheduledCount)
     }
@@ -100,6 +101,7 @@ class AndroidInvocationNoRetryTest {
         platform.advanceBy(1)
         val outcome = invocation.await() as InvocationOutcome.UncertainAfterDispatch
         assertEquals(InvocationCode.TERMINAL_TIMEOUT, outcome.code)
+        assertTrue(outcome.diagnosticCorrelationId.isNotBlank())
         assertEquals(0, platform.scheduler.scheduledCount)
         platform.succeed(successResponse())
         assertEquals(1, platform.calls)
@@ -166,6 +168,18 @@ class AndroidInvocationNoRetryTest {
         assertEquals("The provider returned an unrecognized terminal error", outcome.message)
         assertFalse(outcome.message.contains("sentinel-provider-message"))
         assertEquals(InvocationCode.POST_DISPATCH_EXCEPTION, AndroidInvocationBridge.postDispatchException().code)
+    }
+
+    @Test fun synchronousExecutionFailureIsUncertainCorrelatedAndNeverReplayed() = runTest {
+        val platform = TestInvocationPlatform().apply { throwBeforeReturn = true }
+        val invocation = async { prepared(clientFor(platform)).invoke() }
+        yield()
+
+        val outcome = invocation.await() as InvocationOutcome.UncertainAfterDispatch
+        assertEquals(InvocationCode.POST_DISPATCH_EXCEPTION, outcome.code)
+        assertTrue(outcome.diagnosticCorrelationId.isNotBlank())
+        assertEquals(outcome.diagnosticCorrelationId, platform.terminalObservations.single().recordId)
+        assertEquals(1, platform.calls)
     }
 
     private suspend fun prepared(client: AppFunctionSdkClient): PreparedInvocation {

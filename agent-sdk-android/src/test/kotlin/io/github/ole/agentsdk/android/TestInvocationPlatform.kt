@@ -20,6 +20,7 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
     var callback: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>? = null
     var throwBeforeReturn = false
     var forceDecodeFailure = false
+    val terminalObservations = mutableListOf<AndroidInvocationBridge.TerminalObservation>()
     val scheduler = TestTerminalScheduler()
     val clock = TestElapsedClock()
 
@@ -45,7 +46,10 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
             if (forceDecodeFailure) throw IllegalStateException("test decode failure")
             AndroidInvocationBridge.decodeSuccess(response, descriptor)
         },
-        terminalObserver = terminalObserver,
+        terminalObserver = AndroidInvocationBridge.TerminalObserver { observation ->
+            terminalObservations += observation
+            terminalObserver?.observe(observation)
+        },
         capturePlan = capturePlan,
     )
 

@@ -111,7 +111,7 @@ class AndroidInvocationBridgeTest {
         assertEquals(null, platform.packageName)
     }
 
-    @Test fun executorThrowBeforeReturnIsOneAttemptedPreDispatchSystemFailure() = runTest {
+    @Test fun executorThrowAfterDispatchBoundaryIsOneCorrelatedUncertainAttempt() = runTest {
         val platform = TestInvocationPlatform().apply { throwBeforeReturn = true }
         val client = clientFor(platform)
         val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
@@ -120,8 +120,9 @@ class AndroidInvocationBridgeTest {
         val outcome = client.invoke(selected, PortableValue.Object(emptyMap()))
 
         assertEquals(1, platform.calls)
-        assertEquals(InvocationOutcome.SystemFailure::class, outcome::class)
-        assertEquals(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, (outcome as InvocationOutcome.SystemFailure).code)
+        assertEquals(InvocationOutcome.UncertainAfterDispatch::class, outcome::class)
+        assertEquals(InvocationCode.POST_DISPATCH_EXCEPTION, (outcome as InvocationOutcome.UncertainAfterDispatch).code)
+        assertTrue(outcome.diagnosticCorrelationId.isNotBlank())
     }
 
     @Test fun factoryClientExposesOnlyTheStagedFacade() = runTest {
