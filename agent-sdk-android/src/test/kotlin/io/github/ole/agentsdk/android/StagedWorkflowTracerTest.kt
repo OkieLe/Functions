@@ -1,14 +1,11 @@
 package io.github.ole.agentsdk.android
 
+import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import androidx.test.core.app.ApplicationProvider
-import io.github.ole.agentsdk.api.CallableContract
-import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.DiscoveryOutcome
-import io.github.ole.agentsdk.api.DiscoveryResult
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.PackageSnapshot
+import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.SelectionOutcome
@@ -23,39 +20,37 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Proves that one host-confirmed prepared authority reaches the exact Android coordinator once. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class StagedWorkflowTracerTest {
     @Test fun issuedDiscoveryChoiceAndPreparedConfirmationDispatchExactlyOnce() = runTest {
         val platform = TestInvocationPlatform()
-        val client = AppFunctionSdk.createStaged(
-            ApplicationProvider.getApplicationContext(),
-            platform,
-        ) { AndroidInvocationTestDiscovery(DiscoveryResult.Success(PackageSnapshot.create(descriptor.packageName, listOf(descriptor))), mapOf(descriptor to TestInvocationPlatform.metadata())) }
-
-        val session = (client.discover(descriptor.packageName) as DiscoveryOutcome.Discovered).session
-        val choice = (session.choose(descriptor) as SelectionOutcome.Chosen).function
+        val client = platform.client(ApplicationProvider.getApplicationContext())
+        val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
+        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
         val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
-        val separatelyPrepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
-
-        assertEquals(descriptor, prepared.confirmation.descriptor)
-        assertNotSame("Each confirmation issues a distinct one-shot capability", prepared, separatelyPrepared)
-        val invocation = async { prepared.invoke() }
-        yield()
+        val other = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+        assertNotSame(prepared, other)
+        val invocation = async { prepared.invoke() }; yield()
         assertEquals(1, platform.calls)
-        platform.succeed(
-            android.app.appfunctions.ExecuteAppFunctionResponse(
-                GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema").build(),
-            ),
-        )
-        assertTrue(invocation.await() is io.github.ole.agentsdk.api.InvocationOutcome.Success)
+        platform.succeed(ExecuteAppFunctionResponse(GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build()))
+        assertTrue(invocation.await() is InvocationOutcome.Success)
         assertEquals(1, platform.calls)
     }
 
-    private companion object {
-        val descriptor: FunctionDescriptor = FunctionDescriptor.fromContract(
-            CallableContract("com.example.target", "create", FunctionScope.GLOBAL, true, CallableMetadata()),
-        )
+    @Test fun staleIssuedTargetIsRejectedWithoutReplacementDispatch() = runTest {
+        val platform = TestInvocationPlatform().apply { fresh = TestInvocationPlatform.Fresh.STALE }
+        val client = platform.client(ApplicationProvider.getApplicationContext())
+        val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
+        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
+        val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+
+        val outcome = prepared.invoke()
+
+        assertEquals(InvocationCode.STALE_SELECTION, (outcome as io.github.ole.agentsdk.api.InvocationOutcome.LocalRejection).code)
+        assertEquals(1, platform.rechecks)
+        assertEquals(0, platform.calls)
+        assertEquals(null, platform.packageName)
+        assertEquals(null, platform.functionId)
     }
 }

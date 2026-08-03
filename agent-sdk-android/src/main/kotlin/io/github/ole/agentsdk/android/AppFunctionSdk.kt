@@ -917,7 +917,9 @@ private class CapabilityRegistry(private val maxSnapshots: Int = DEFAULT_MAX_SNA
         if (order.size >= maxSnapshots) {
             snapshots.remove(order.removeFirst())?.selections?.forEach(selections::remove)
         }
-        val metadata = IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>()
+        // The public session accepts an equal portable descriptor value. Snapshot ownership is
+        // still identity-bound below; metadata lookup must not reject that portable round-trip.
+        val metadata = HashMap<FunctionDescriptor, AppFunctionMetadata>()
         snapshot.functions.forEach { descriptor -> rawMetadata[descriptor]?.let { metadata[descriptor] = it } }
         snapshots[snapshot] = SnapshotWitness(metadata)
         order.addLast(snapshot)
@@ -943,7 +945,7 @@ private class CapabilityRegistry(private val maxSnapshots: Int = DEFAULT_MAX_SNA
     fun rawMetadataFor(selection: IssuedSelection): AppFunctionMetadata? = selections[selection]?.rawMetadata
 
     private class SnapshotWitness(
-        val metadata: IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>,
+        val metadata: Map<FunctionDescriptor, AppFunctionMetadata>,
         val selections: ArrayDeque<IssuedSelection> = ArrayDeque(),
     )
 
