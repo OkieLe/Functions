@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
 status: verifying
-stopped_at: Completed 19-04-PLAN.md
-last_updated: "2026-08-03T08:05:34.777Z"
+stopped_at: Completed 19-06-PLAN.md
+last_updated: "2026-08-03T09:40:51.400Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
   total_phases: 2
-  completed_phases: 2
-  total_plans: 12
-  completed_plans: 12
+  completed_phases: 1
+  total_plans: 17
+  completed_plans: 13
 ---
 
 # Project State
@@ -32,7 +32,7 @@ Plan: 6 of 6
 Status: Phase complete — ready for verification
 Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ [██████████] 100%
+Progress: ░░░░░░░░░░ [████████░░] 76%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 | Phase 19-exact-invocation-reliability P01 | 24min | 2 tasks | 9 files |
 | Phase 19-exact-invocation-reliability P02 | 16m | 2 tasks | 6 files |
 | Phase 19-exact-invocation-reliability P04 | 25min | 2 tasks | 4 files |
+| Phase 19 P06 | 18m | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 - [Phase ?]: Map exact-proof failures to STALE_SELECTION while retaining closed availability mappings.
 - [Phase ?]: Use API-37 enabled state as private evidence without fabricating a version token.
 - [Phase ?]: Use release R8 shrinking with explicit AppFunctionSdk factory keep rules so implementation seams are not stable consumer ABI.
+- [Phase ?]: Use a Java package-private SQLite store so diagnostics controls cannot become host API.
 
 ### Pending Todos
 
@@ -102,6 +104,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T08:05:34.773Z
-Stopped at: Completed 19-04-PLAN.md
+Last session: 2026-08-03T09:40:51.394Z
+Stopped at: Completed 19-06-PLAN.md
 Resume file: None
