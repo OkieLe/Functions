@@ -11,6 +11,7 @@ import androidx.appfunctions.metadata.AppFunctionMetadata
 import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
 import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
+import io.github.ole.agentsdk.android.internal.CapabilityRegistry
 import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
 import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
@@ -54,7 +55,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import java.util.ArrayDeque
 import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
@@ -152,9 +152,7 @@ object AppFunctionSdk {
         diagnosticDispatcher: CoroutineDispatcher = Dispatchers.IO,
         private val onDiagnosticWorkSettled: () -> Unit = {},
     ) : LegacyAndroidClient {
-        private val discoveries = IdentityHashMap<PackageSnapshot, SnapshotWitness>()
-        private val selectedDescriptors = IdentityHashMap<IssuedSelection, FunctionDescriptor>()
-        private val discoveryOrder = ArrayDeque<PackageSnapshot>()
+        private val capabilities = CapabilityRegistry()
         private val configurationLock = Any()
         private var diagnosticsConfiguration = configuration
         private val historyStorage: DiagnosticHistoryStorage by lazy {
@@ -174,19 +172,16 @@ object AppFunctionSdk {
         override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult = historyStorage.history(query)
 
         override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection {
-            val witness = discoveries[snapshot.snapshot] ?: return LegacySelection.NotIssued
-            if (!witness.metadata.containsKey(descriptor)) return LegacySelection.NotIssued
             if (!descriptor.enabledAtDiscovery) return LegacySelection.Disabled
             if (descriptor.scope != FunctionScope.GLOBAL) return LegacySelection.UnsupportedScope(descriptor.scope)
-            val selection = IssuedSelection(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint)
-            witness.selections += selection
-            selectedDescriptors[selection] = descriptor
-            return LegacySelection.Selected(selection)
+            return capabilities.issue(snapshot.snapshot, descriptor)
+                ?.let(LegacySelection::Selected)
+                ?: LegacySelection.NotIssued
         }
 
         override fun validateArguments(selection: IssuedSelection, arguments: PortableValue.Object): ArgumentPreflightResult {
-            val descriptor = selectedDescriptors[selection] ?: return ArgumentPreflightResult.Unavailable
-            val raw = rawMetadataFor(descriptor) ?: return ArgumentPreflightResult.Unavailable
+            val descriptor = capabilities.descriptorFor(selection) ?: return ArgumentPreflightResult.Unavailable
+            val raw = capabilities.rawMetadataFor(selection) ?: return ArgumentPreflightResult.Unavailable
             val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)
             if (portable !is ArgumentPreflightResult.Accepted) return portable
             val diagnostic: ConversionDiagnostic? = AndroidArgumentEncoder.preflight(raw, arguments)
@@ -197,9 +192,9 @@ object AppFunctionSdk {
             // A later update must not revise the provenance of an invocation already underway.
             val invocationConfiguration = synchronized(configurationLock) { diagnosticsConfiguration }
             val capturePlan = capturePlan(invocationConfiguration, arguments)
-            val descriptor = selectedDescriptors[selection]
+            val descriptor = capabilities.descriptorFor(selection)
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
-            if (rawMetadataFor(descriptor) == null) {
+            if (capabilities.rawMetadataFor(selection) == null) {
                 return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
             }
             return when (val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)) {
@@ -222,9 +217,6 @@ object AppFunctionSdk {
             if (test != null) return test.result.also { record(it, test.rawMetadata) }
             return AndroidDiscoverySupport.discover(context, packageName).also(::record)
         }
-
-        private fun rawMetadataFor(descriptor: FunctionDescriptor): AppFunctionMetadata? =
-            discoveries.values.firstNotNullOfOrNull { it.metadata[descriptor] }
 
         private fun terminalObserver(): AndroidInvocationBridge.TerminalObserver =
             AndroidInvocationBridge.TerminalObserver { terminal ->
@@ -276,23 +268,11 @@ object AppFunctionSdk {
 
         private fun record(result: DiscoveryResult, suppliedMetadata: Map<FunctionDescriptor, AppFunctionMetadata>? = null) {
             val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return
-            if (discoveryOrder.size >= MAX_WITNESSES) {
-                discoveries.remove(discoveryOrder.removeFirst())?.selections?.forEach(selectedDescriptors::remove)
-            }
             val rawMetadata = suppliedMetadata ?: AndroidDiscoverySupport.takeRawMetadata(snapshot)
-            val descriptors = IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>()
-            snapshot.functions.forEach { descriptor -> rawMetadata[descriptor]?.let { descriptors[descriptor] = it } }
-            discoveries[snapshot] = SnapshotWitness(descriptors)
-            discoveryOrder.addLast(snapshot)
+            capabilities.record(snapshot, rawMetadata)
         }
 
-        private class SnapshotWitness(
-            val metadata: IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>,
-            val selections: ArrayDeque<IssuedSelection> = ArrayDeque(),
-        )
-
         private companion object {
-            const val MAX_WITNESSES = 64
             val captureJson = Json { encodeDefaults = true; explicitNulls = false }
         }
     }

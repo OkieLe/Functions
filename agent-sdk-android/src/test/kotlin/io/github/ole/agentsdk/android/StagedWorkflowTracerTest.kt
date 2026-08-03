@@ -16,6 +16,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,8 +37,10 @@ class StagedWorkflowTracerTest {
         val session = (client.discover(descriptor.packageName) as DiscoveryOutcome.Discovered).session
         val choice = (session.choose(descriptor) as SelectionOutcome.Chosen).function
         val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+        val separatelyPrepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
 
         assertEquals(descriptor, prepared.confirmation.descriptor)
+        assertNotSame("Each confirmation issues a distinct one-shot capability", prepared, separatelyPrepared)
         val invocation = async { prepared.invoke() }
         yield()
         assertEquals(1, platform.calls)
