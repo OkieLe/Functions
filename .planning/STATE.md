@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
 status: executing
-stopped_at: Completed 18-04-PLAN.md
-last_updated: "2026-08-03T04:05:02.561Z"
+stopped_at: Completed 18-05-PLAN.md
+last_updated: "2026-08-03T05:22:41.087Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-03)
 ## Current Position
 
 Phase: 18 (Public Contract Reset) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
 Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ [████████░░] 83%
+Progress: ░░░░░░░░░░ [██████████] 100%
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Progress: ░░░░░░░░░░ [████████░░] 83%
 | Phase 18-public-contract-reset P01 | 18min | 2 tasks | 14 files |
 | Phase 18-public-contract-reset P02 | 27min | 2 tasks | 16 files |
 | Phase 18-public-contract-reset P04 | 5m | 2 tasks | 8 files |
+| Phase 18-public-contract-reset P05 | 10m | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,8 @@ Progress: ░░░░░░░░░░ [████████░░] 83%
 - [Phase ?]: Retired public structural selection authority is represented only by Android-internal issued witnesses for legacy transport tests.
 - [Phase ?]: Future host tests script only public staged values and observe calls rather than receiving Android transport authority.
 - [Phase ?]: The host fixture renders immutable confirmation before its explicit approval invokes a one-shot prepared call.
+- [Phase ?]: Use Kotlin 2.2.10 built-in legacy ABI validation to lock the approved v2.3 staged public contract.
+- [Phase ?]: Keep v2.3 migration guidance fixture-backed and public-only, with no Android transport authority or compatibility shim.
 
 ### Pending Todos
 
@@ -91,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T04:05:02.557Z
-Stopped at: Completed 18-04-PLAN.md
+Last session: 2026-08-03T05:22:41.082Z
+Stopped at: Completed 18-05-PLAN.md
 Resume file: None

@@ -33,7 +33,7 @@ v2.3 makes the independent Android App Functions SDK simpler and safer for privi
   3. A host can keep immutable function snapshots for display, while only opaque handles issued by the SDK can authorize a selection or invocation.
   4. A v2.2 host developer can follow a before-and-after breaking-change guide to the v2.3 workflow without encountering ambiguous compatibility shims.
 
-**Plans**: 5/6 plans executed
+**Plans**: 6/6 plans executed
 
 Plans:
 
@@ -42,7 +42,7 @@ Plans:
 - [x] 18-02-PLAN.md — Complete public model/outcome coverage and public-boundary assertions.
 - [x] 18-03-PLAN.md — Adapt the Android implementation to issued staged capabilities.
 - [x] 18-04-PLAN.md — Add scripted public support and a replacement-authority fixture proof.
-- [ ] 18-05-PLAN.md — Configure and verify the intentional ABI baseline and migration guide.
+- [x] 18-05-PLAN.md — Configure and verify the intentional ABI baseline and migration guide.
 
 ### Phase 19: Exact Invocation Reliability
 
@@ -89,7 +89,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 18. Public Contract Reset | 5/6 | In Progress|  |
+| 18. Public Contract Reset | 6/6 | In Progress|  |
 | 19. Exact Invocation Reliability | 0/TBD | Not started | - |
 | 20. Durable Diagnostics | 0/TBD | Not started | - |
 | 21. Consumer Release Readiness | 0/TBD | Not started | - |
