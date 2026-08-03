@@ -67,9 +67,34 @@ class AndroidInvocationBridgeTest {
         assertTrue(invocation.await() is InvocationOutcome.Success)
     }
 
-    @Test fun rejectedFreshEvidenceNeverDispatchesOrSubstitutesTarget() = runTest {
+    @Test fun staleFreshEvidenceNeverDispatchesOrSubstitutesTarget() = runTest {
         val cases = listOf(
-            ExactRecheck.LocalRejection to InvocationOutcome.LocalRejection::class,
+            "disappeared" to ExactRecheck.Stale,
+            "duplicate" to ExactRecheck.Stale,
+            "malformed" to ExactRecheck.Stale,
+            "identity changed" to ExactRecheck.Stale,
+            "schema changed" to ExactRecheck.Stale,
+            "enabled state changed" to ExactRecheck.Stale,
+            "scope changed" to ExactRecheck.Stale,
+        )
+        cases.forEach { (_, fresh) ->
+            val platform = TestInvocationPlatform().apply { this.fresh = fresh }
+            val client = clientFor(platform)
+            val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
+            val selected = (client.select(discovery, discovery.snapshot.functions.single()) as LegacySelection.Selected).selection
+
+            val outcome = client.invoke(selected, PortableValue.Object(emptyMap()))
+
+            assertEquals(InvocationOutcome.LocalRejection::class, outcome::class)
+            assertEquals(InvocationCode.STALE_SELECTION, outcome.code)
+            assertEquals(0, platform.calls)
+            assertEquals(null, platform.packageName)
+            assertEquals(null, platform.functionId)
+        }
+    }
+
+    @Test fun availabilityFreshEvidenceNeverDispatchesOrSubstitutesTarget() = runTest {
+        val cases = listOf(
             ExactRecheck.Availability(InvocationCode.TARGET_DISABLED) to InvocationOutcome.AvailabilityOrPolicy::class,
             ExactRecheck.Availability(InvocationCode.UNSUPPORTED_PLATFORM) to InvocationOutcome.AvailabilityOrPolicy::class,
             ExactRecheck.Availability(InvocationCode.EXECUTION_NOT_PERMITTED) to InvocationOutcome.AvailabilityOrPolicy::class,
@@ -96,8 +121,9 @@ class AndroidInvocationBridgeTest {
         val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
         val selected = (client.select(discovery, discovery.snapshot.functions.single()) as LegacySelection.Selected).selection
 
-        platform.fresh = ExactRecheck.LocalRejection // stale fingerprint, duplicate, and malformed fresh evidence
-        assertEquals(InvocationOutcome.LocalRejection::class, client.invoke(selected, PortableValue.Object(emptyMap()))::class)
+        platform.fresh = ExactRecheck.Stale
+        val stale = client.invoke(selected, PortableValue.Object(emptyMap())) as InvocationOutcome.LocalRejection
+        assertEquals(InvocationCode.STALE_SELECTION, stale.code)
         assertEquals(0, platform.calls)
 
         val foreign = selected.copy(packageName = "com.example.replacement", functionId = "createReplacement")
