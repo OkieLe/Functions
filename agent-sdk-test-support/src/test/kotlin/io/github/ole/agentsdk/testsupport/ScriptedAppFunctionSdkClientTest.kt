@@ -10,6 +10,7 @@ import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.api.SelectionOutcomeCode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,9 +28,7 @@ class ScriptedAppFunctionSdkClientTest {
     @Test
     fun scriptsStagedOutcomesAndRecordsOnlyPublicCalls() = runTest {
         val client = ScriptedAppFunctionSdkClient(
-            discovery = DiscoveryOutcome.Discovered,
             descriptors = listOf(descriptor),
-            invocation = InvocationOutcome.Success,
         )
 
         val session = (client.discover(descriptor.packageName) as DiscoveryOutcome.Discovered).session
