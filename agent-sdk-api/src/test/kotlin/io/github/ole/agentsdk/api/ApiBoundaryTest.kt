@@ -215,6 +215,36 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun migrationGuideMapsTheRetiredDirectClientToThePublicStagedWorkflow() {
+        val guide = root.resolve("docs/sdk-v2.3-migration.md")
+        assertTrue("The v2.3 host migration guide must be published", Files.isRegularFile(guide))
+
+        val migration = guide.readText()
+        listOf("discover", "select", "validateArguments", "revalidate", "invoke").forEach { operation ->
+            assertTrue("Guide must identify retired v2.2 $operation", migration.contains("`$operation`"))
+        }
+        listOf("DiscoverySession.choose", "ChosenFunction.prepare", "PreparedInvocation.invoke").forEach { stagedOperation ->
+            assertTrue("Guide must identify staged $stagedOperation", migration.contains("`$stagedOperation`"))
+        }
+        listOf(
+            "re-prepare",
+            "consumed before every terminal outcome",
+            "client or process recreation",
+            "safe to render",
+            "same configured AppFunctionSdkClient",
+            "never requests an automatic retry",
+            "no compatibility shim",
+        ).forEach { contract ->
+            assertTrue("Guide must state $contract", migration.contains(contract))
+        }
+
+        val fixture = root.resolve("agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt").readText()
+        listOf("hostRendersImmutableConfirmationBeforeExplicitApprovalInvokes", "host.discover", "host.choose", "host.prepare", "host.approve").forEach { identifier ->
+            assertTrue("Public fixture must compile the guide flow via $identifier", fixture.contains(identifier))
+        }
+    }
+
+    @Test
     fun androidResultDecoderStaysInternalAndBuildDoesNotRewriteReleasedArtifacts() {
         val decoder = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidResultDecoder.kt")
         val factory = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt")
