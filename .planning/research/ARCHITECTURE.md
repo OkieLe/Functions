@@ -1,164 +1,225 @@
 # Architecture Patterns
 
-**Domain:** Durable, privacy-controlled diagnostics for a UI-neutral Android App Functions SDK
-**Researched:** 2026-07-30
+**Domain:** Kotlin/Android App Functions Agent SDK quality and Explorer-migration readiness
+**Researched:** 2026-08-03
 **Confidence:** MEDIUM
 
 ## Recommended Architecture
 
-Extend the two existing SDK modules; do not change Explorer. `:agent-sdk-api` owns Android-free diagnostic value types and host-facing operations. `:agent-sdk-android` owns a private Room implementation and returns a decorator around the existing discovery/invocation client. That decorator observes one closed invocation outcome but cannot change selection, exact recheck, dispatch, mapping, or retry behavior.
+Keep the two published modules, but deliberately replace the current all-purpose `AppFunctionClient` workflow with a small, explicit host facade. The public API must express the only valid path — discover a package, choose an issued function, validate a concrete request, then invoke once — while `:agent-sdk-android` retains AndroidX metadata, raw witnesses, platform policy checks, and Room behind that facade.
 
 ```text
-Privileged host / future Explorer adapter
-        │ portable models and suspend operations
-        ▼
+Future Explorer / any privileged host
+  owns UI state, confirmation, navigation, and host policy
+                  │ Android-free SDK API
+                  ▼
 :agent-sdk-api
-  AppFunctionClient + diagnostics contract
-        │
-        ▼
+  AppFunctionSdkClient (facade) ── discovery → issued selection → prepared call
+  DiagnosticsReader / DiagnosticsPolicy
+  immutable serializable request, outcome, and history values
+                  │ implementation only
+                  ▼
 :agent-sdk-android
-  AppFunctionSdk factory
-       └─ DiagnosticsDecoratingClient ─────┐
-          │ delegates                       │ writes/queries
-          ▼                                 ▼
-  AndroidDiscoveryClient             DiagnosticHistoryRepository
-          │                                 │
-          ▼                                 ▼
- AndroidInvocationCoordinator      Room DAO / private database
-          │
-          ▼
- AndroidX / platform AppFunctionManager
+  AndroidSdkClient
+  ├── AndroidDiscoveryAdapter     (AppFunctionManager search/status/version gates)
+  ├── SelectionRegistry           (bounded private raw-metadata witnesses)
+  ├── InvocationCoordinator       (preflight → exact recheck → sole dispatch)
+  └── DiagnosticsSink/Reader      (private Room + cursor codec)
+                  │
+                  ▼
+Android AppFunctionManager / privileged platform boundary
 ```
 
-The dependency direction is one-way: a future Explorer adapter depends on the SDK public API, while neither SDK module imports Explorer, Todo, Compose, ViewModel, or Explorer Room types.
+The migration seam remains one-way: Explorer consumes only `:agent-sdk-api` and creates the Android implementation through `AppFunctionSdk`. Neither SDK module imports Explorer, Compose, Todo, or Explorer persistence. The host retains explicit confirmation above `invoke`; the SDK never selects autonomously or retries a dispatched action.
 
 ### Component Boundaries
 
-| Component | Responsibility | Communicates with |
+| Component | Responsibility | Communicates With |
 |---|---|---|
-| `:agent-sdk-api` diagnostics models | Serializable configuration, retention policy, record envelope, filters, opaque cursor, viewport, payload-capture state | Host, tests, future Explorer adapter; no Android dependencies |
-| `AppFunctionClient` diagnostics capability | Runtime configuration update and bounded history viewport query alongside existing discover/select/validate/invoke operations | Public models only |
-| `AppFunctionSdk` factory | Accepts initial configuration and application context; builds base client plus history implementation | Android private implementation |
-| `DiagnosticsDecoratingClient` | Snapshots configuration, delegates exactly once, then records an envelope and optional payloads | Existing client, repository |
-| Existing `AndroidDiscoveryClient` | Owns raw metadata witnesses, argument validation, recheck, exact dispatch | Android discovery/coordinator only |
-| `DiagnosticHistoryRepository` | Serializes allowed payloads, runs viewport reads and retention | DAO and injected clock |
-| Room DAO/database | Versioned rows, deterministic filtered keyset SQL, atomic retention | Repository only |
-| Future `ExplorerSdkAdapter` | Translates SDK values to Explorer catalog/form/result/history UI models while preserving confirmation UX | SDK public API only |
+| `:agent-sdk-api` workflow facade | Public, Android-free discover/select/preflight/invoke operations and closed outcomes | Hosts and Android implementation |
+| `DiscoverySession` / issued catalog handle | Makes a successful discovery the capability needed to select; owns no Android transport | Facade and private registry token |
+| `PreparedInvocation` | Immutable, selection-bound request after preflight; presents exactly one `invoke()` operation | Host confirmation UI and invocation coordinator |
+| `DiagnosticsReader` and `DiagnosticsPolicy` | Typed bounded pages and explicit prospective capture policy, separate from call execution ergonomics | Host and private diagnostics adapter |
+| `AndroidDiscoveryAdapter` | Package grammar, manager availability, scoped search, API 36/37 capability differences, normalization | `AppFunctionManager`, private witness registry |
+| `SelectionRegistry` | Bounded association of issued public handles with raw metadata; invalidates stale/revoked issuance | Discovery adapter and invocation coordinator |
+| `InvocationCoordinator` | Validates portable values, performs exact original-target recheck, then reaches the sole dispatch bridge | Registry, encoder, bridge |
+| `AndroidInvocationBridge` | The only production `executeAppFunction` call; terminal gate, timeout classification, cancellation semantics, decode | Platform and diagnostic observer |
+| `DiagnosticsSink/Reader` | Fail-open, serialized asynchronous record persistence; Room migration, typed cursor pages | Bridge observation and host history queries |
+| Explorer adapter (future, Explorer-owned) | Maps catalog/form/confirmation/outcome/history view state to public SDK values | SDK public API only |
 
-## Public Contract Shape
+### Public Contract Shape
 
-Keep new public values Android-free and immutable. Exact names should follow repository conventions, but the seam needs a configuration, bounded query, serializable viewport, and no mutation operation for history.
+The existing interface forces hosts to retain both a `DiscoveryResult.Success` and a `FunctionDescriptor`, call `select`, separately call `validateArguments`, and then call `invoke`. It also supplies no-op/default implementations for execution and diagnostics, which makes an incomplete fake appear operational. v2.3 permits breaking changes, so use one cohesive replacement rather than layering more default methods onto this interface.
 
 ```kotlin
-@Serializable
-data class DiagnosticsConfiguration(
-    val captureSerializedPayloads: Boolean = false,
-    val retention: HistoryRetention,
-)
+interface AppFunctionSdkClient : AutoCloseable {
+    suspend fun discover(packageName: String): DiscoveryOutcome
+    suspend fun history(query: DiagnosticHistoryQuery): DiagnosticHistoryResult
+    fun updateDiagnostics(policy: DiagnosticsPolicy)
+}
 
-@Serializable
-data class HistoryQuery(
-    val packageName: String? = null,
-    val functionId: String? = null,
-    val outcome: InvocationCode? = null,
-    val occurredFromEpochMillis: Long? = null,
-    val occurredUntilEpochMillis: Long? = null,
-    val before: HistoryCursor? = null,
-    val limit: Int,
-)
+interface DiscoverySession {
+    val catalog: PackageSnapshot
+    fun choose(descriptor: FunctionDescriptor): ChooseOutcome
+}
 
-interface AppFunctionClient {
-    suspend fun invoke(selection: SelectedFunction, arguments: PortableValue.Object): InvocationOutcome
-    suspend fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration)
-    suspend fun queryInvocationHistory(query: HistoryQuery): HistoryViewport
+interface ChosenFunction {
+    fun prepare(arguments: PortableValue.Object): PrepareOutcome
+}
+
+interface PreparedInvocation {
+    val summary: InvocationSummary // safe identity + schema-derived display data
+    suspend fun invoke(): InvocationOutcome // exactly one host-confirmed attempt
 }
 ```
 
-`HistoryViewport` contains bounded envelope/payload-presence values and an opaque `nextCursor`; it must not expose Room entities, `Flow`, `PagingSource`, raw JSON columns, `Context`, AndroidX types, or a clear/delete operation. Payload details, if exposed, are an explicit bounded record-detail operation, never implicit in a list viewport.
+`DiscoveryOutcome`, `ChooseOutcome`, and `PrepareOutcome` stay closed serializable result families analogous to the existing results. A `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` are opaque, non-serializable capability handles issued by one client; their public snapshots remain serializable for rendering. This makes host code read left-to-right, prevents constructed `SelectedFunction` values from being mistaken for authorization, and keeps raw metadata private. `PreparedInvocation` is single-use: consume its local atomic gate before suspension, returning a closed `AlreadyAttempted`/selection-unavailable result on a duplicate press without redispatching.
 
-The existing `AppFunctionSdk.create(context)` remains compatible by using a privacy-safe default. The new factory configuration establishes count/age retention and disabled payload capture. Runtime update replaces configuration for later calls and invokes retention immediately; it cannot synthesize payloads for older rows.
+Keep data-only values — `PackageSnapshot`, `FunctionDescriptor`, portable values, outcomes, diagnostics query/record/page — Android-free and immutable. Do not make Explorer's ViewModels, Room entities, `Flow`, `PagingSource`, `Context`, AndroidX metadata, exception instances, or callback transports public SDK types.
 
-## Invocation and Retention Flow
+## Data Flow
 
 ```text
-Host invokes immutable target + portable arguments
-  → decorator snapshots configuration
-  → existing client validates/rechecks/dispatches once
-  → receives existing terminal InvocationOutcome
-  → creates safe envelope (identity, time, outcome; no raw values)
-  → if capture is enabled, serializes bounded canonical args/outcome
-  → Room transaction: insert + age prune + count prune
-  → returns original InvocationOutcome unchanged
+1. Host: client.discover(package)
+   → Android adapter checks supported manager, privilege/visibility, searches only that package
+   → normalizes metadata and issues a bounded session + raw witness registry entry
+   → host renders serializable catalog
 
-Host updates configuration
-  → atomically replaces current configuration
-  → Room transaction immediately applies count/age limits
+2. Host: session.choose(user-chosen descriptor)
+   → registry verifies exact issued catalog member, enabled global scope, and provenance
+   → returns opaque chosen-function handle
 
-Host queries history
-  → validates bounded filter/cursor
-  → DAO filters package/function/outcome/time
-  → orders capturedAtMillis DESC, recordId DESC; fetches limit + 1
-  → returns entries and opaque next cursor
+3. Host: chosen.prepare(form values)
+   → portable schema validation + private Android encoder preflight
+   → returns explicit renderable rejection or one single-use prepared invocation
+
+4. Host: user confirms → prepared.invoke()
+   → consume prepared handle
+   → exact recheck of original package/function/fingerprint; never search for a replacement
+   → sole bridge dispatch and terminal outcome mapping; no retry after dispatch
+   → terminal observer queues a fail-open diagnostic record
+   → return original closed outcome unchanged
+
+5. Host: client.history(query)
+   → private Room DAO applies exact AND filters and authenticated cursor snapshot
+   → returns bounded public page; host owns pagination and rendering
 ```
 
-Inject a wall clock for deterministic age tests and use record IDs as the timestamp tie-breaker. Use the same sort order for retention and viewport SQL. Keyset pagination over `(capturedAtMillis, recordId)` avoids offset duplication/skips when new rows arrive. Select composite indexes from the concrete DAO queries, but timestamp and exact package/function/outcome filters are the mandatory access patterns.
+For API 36, treat discovery and execution as the baseline already verified by the repository. Encapsulate API 37+ scope/observer/visibility additions in `AndroidDiscoveryAdapter` capability branches, returning explicit unsupported/availability states rather than leaking build-version checks across client flow code. The platform is still experimental, so that adapter becomes the small replacement point when AndroidX/platform signatures move.
 
-Persist only after the existing call reaches a terminal result, including local rejection and availability/policy outcomes. Do not add a `DISPATCHING` state unless crash-recovery becomes a stated requirement: the current public outcome is terminal, and write-after-outcome cannot replay a remote dispatch. A history-store failure is diagnostic-only—it must return the original outcome, never retry the call, and never fall back to Logcat payload logging.
+Diagnostics remain observational: record only after the terminal bridge boundary, never turn storage failures into invocation failures, and never let history write timing create a retry. Give the client explicit application-lifetime ownership (`close()` cancels the diagnostics scope and closes private storage); construct one client per host process/application rather than per Compose recomposition or screen.
 
 ## Patterns to Follow
 
-### Decorator around the existing client
+### Capability pipeline, not a bag-of-methods client
 
-Build `AndroidDiscoveryClient` unchanged, then wrap it before returning it from `AppFunctionSdk.create`. The existing client owns identity-witness maps and the exact single-dispatch path; persistence inside `AndroidInvocationBridge` would miss local rejections and risks tested no-retry behavior.
+**What:** Return opaque issued handles for each advancement of the explicit flow, but retain public immutable snapshots for rendering and durable host state.
 
-### Immutable configuration snapshot
+**When:** All host discovery, confirmation, and invocation flows.
 
-Guard configuration with mutex/atomic state and snapshot it at invocation entry. A runtime update therefore cannot make one record claim a different capture policy than the serializer used. Apply retention after the configuration replacement.
+**Why:** It removes incidental host bookkeeping and makes the valid execution sequence visible in types. It also preserves the v2.1 identity-witness property without exporting Android metadata.
 
-### Safe envelope separate from payload
+### Narrow Android adapter and one dispatch chokepoint
 
-Store identity/timing/outcome in normal columns and optional canonical JSON in nullable payload columns (or an FK table), with a capture marker and schema version. Missing payload means “not captured,” not a null request/result. Only existing SDK `PortableValue` and `InvocationOutcome` representations may be persisted.
+**What:** Move manager access, platform-version branching, recheck, raw-metadata ownership, and direct framework calls behind dedicated internal adapters. Preserve exactly one production `executeAppFunction` call site.
 
-### Documentation-first Explorer seam
+**When:** Android/App Functions alpha evolution and reliability work.
 
-Publish an adoption guide mapping Explorer catalog, selection, form values, confirmation, outcome surface, and history screen to SDK values. The later adapter lives in Explorer and preserves its human confirmation policy above the SDK invocation operation. No current Explorer migration or dependency is needed.
+**Why:** It localizes preview API churn and makes one-attempt/no-retry proof mechanically auditable.
+
+### Explicit lifecycle and structured diagnostic work
+
+**What:** Make the factory return an `AutoCloseable` SDK client (or an explicit owner object); give its `SupervisorJob`, database, and observers a documented application scope. Serialize diagnostic writes through one sink/actor or transaction queue and expose a test drain hook only internally.
+
+**When:** Factory, diagnostics, and host migration preparation.
+
+**Why:** The current private background scope is unowned by the public client contract, so close/recreate and immediate-history ordering are otherwise ambiguous.
+
+### Contract-first public API migration
+
+**What:** Define the replacement API and one host-fixture flow first; delete obsolete default-method compatibility shims in the intentional v2.3 break, then add API dump/check validation and a concise migration guide.
+
+**When:** Before changing Android implementation internals.
+
+**Why:** A clean pre-Explorer break is cheaper than propagating today’s ergonomics into Explorer. Kotlin distinguishes source, binary, and behavioral compatibility; even when binary compatibility is intentionally broken, the new public surface needs a checked baseline.
+
+### Private Room storage with migration proof
+
+**What:** Keep Room entities/DAO/cursor codec internal, version schemas in source control, and test all historical migrations plus reopen/query behavior on API 36+.
+
+**When:** Any diagnostics schema/index/cursor evolution.
+
+**Why:** This keeps host APIs portable and follows Room’s migration model; device-side verification matters because host SQLite behavior can differ from Android devices.
 
 ## Anti-Patterns to Avoid
 
-### Leaking Room or Android types
+### Default execution/diagnostic methods on a fakeable interface
 
-This forces hosts to share storage/lifecycle choices and makes the AndroidX alpha transport part of the stable API. Return serializable snapshots/cursors; retain Android and Room internals.
+**What:** A public interface where unsupported implementations silently return `SystemFailure`, empty pages, or no-op configuration updates.
 
-### Recording raw platform transport
+**Why bad:** It conflates “not implemented” with real platform failure and permits partial fakes to pass through production-looking host flows.
 
-`AppFunctionData`, bundles, parcelables, exception objects, and stack traces are neither durable nor privacy-safe SDK values. Serialize only portable arguments/outcomes, and only when the per-call config snapshot explicitly permits it.
+**Instead:** Require the cohesive facade for production capability; provide a deliberate `FakeAppFunctionSdkClient` test utility or explicit unsupported result only where a feature is truly optional.
 
-### Background cleanup or host clearing
+### Passing `SelectedFunction` as the host’s long-lived execution authority
 
-Workers add timing/power/boot behavior, while a clear API violates automatic retention/no-manual-clear requirements. Prune synchronously in history write/config-update transactions; expose no clear/delete/file API.
+**What:** Treating a serializable selected value as sufficient to execute after arbitrary time or client lifecycle changes.
 
-### SDK dependency on Explorer
+**Why bad:** It obscures witness ownership, makes stale selection handling indirect, and exposes a multi-step protocol as loosely connected calls.
 
-It reverses the intended seam and blocks generic hosts on a UI app. Explorer adapts to SDK values later; SDK never depends on Explorer.
+**Instead:** Use opaque session/chosen/prepared handles while allowing serializable identity snapshots only for display/persistence. Require fresh discovery after process recreation.
+
+### UI-dependent or SDK-owned confirmation
+
+**What:** Add Explorer forms, ViewModels, navigation, or automatic confirmation into the SDK.
+
+**Why bad:** It couples a generic privileged caller to one UI and weakens the established host-owned human confirmation boundary.
+
+**Instead:** Return schema/summary values needed for UI; Explorer applies confirmation and calls the single-use prepared invocation.
+
+### “Best effort” rediscovery or retry after dispatch
+
+**What:** On stale target, timeout, callback anomaly, or cancellation, search again or invoke again automatically.
+
+**Why bad:** A provider might already have performed a consequential mutation.
+
+**Instead:** Recheck only the original target before dispatch; after dispatch return a closed uncertain terminal outcome and leave a new explicit host confirmation to create any future attempt.
+
+### Public Room/history implementation details
+
+**What:** Expose database names, rows, Room DAO/Flow/Paging APIs, raw cursor payload, or a host clearing operation.
+
+**Why bad:** It fixes implementation choices in the SDK contract, makes privacy boundaries harder to maintain, and blocks storage redesign.
+
+**Instead:** Public immutable filtered pages and opaque cursors only; private migration and retention policy remain implementation details.
 
 ## Scalability Considerations
 
-| Concern | Bounded approach |
-|---|---|
-| Repeated host calls | One small terminal row per call; count and age pruning cap growth. |
-| Large payloads | Capture defaults off; serializer reuses SDK conversion budgets plus an explicit persisted-byte ceiling. |
-| Concurrent calls/config changes | Snapshot per invocation; Room transactions serialize insert/prune operations. |
-| UI adoption | Suspend snapshot viewports let Explorer adapt without Room, Paging, or SDK UI dependencies. |
+| Concern | At 100 users / calls | At 10K calls | At 1M calls |
+|---|---|---|---|
+| Metadata discovery | Per-explicit-package search, small bounded witness registry | Evict sessions by age/count; never retain raw metadata in UI state | Keep only scoped discovery; consider manager observation as invalidation signal on supported API levels, not broad polling |
+| Invocation correctness | One prepared handle and terminal atomic gate | Per-invocation state isolated; no global locks around platform callback | Keep bridge stateless except terminal gate; emit metrics/envelopes asynchronously |
+| Diagnostics | Small Room rows, bounded public pages | Indexed filter + cursor queries; serialized writes; explicit client close | Retention/rotation policy requires a separate product decision; do not add silent data loss in v2.3 |
+| Explorer migration | Public fixture proves workflow | Adapter maps public snapshots only | SDK remains UI-neutral; batch/observer behavior needs a dedicated later phase |
+
+## Advisable Build Order
+
+1. **Freeze behavioral invariants and public replacement contract.** Write API-level tests for issued-session provenance, explicit selection, single-use prepared invocation, closed failures, public-boundary isolation, and source/binary API baseline. Decide the intentional breaking package/type names before refactoring internals.
+2. **Introduce the facade over current tested internals.** Implement discovery session, chosen-function, and prepared-invocation adapters atop the existing witness registry and coordinator; prove the exact old end-to-end flow still maps to one platform dispatch.
+3. **Extract Android reliability seams.** Separate manager/version/permission discovery, selection registry, recheck coordinator, and bridge. Inject clock/scheduler/manager dependencies only internally; add API 36 and API 37 capability-branch regression suites.
+4. **Own lifecycle and diagnostics delivery.** Return the closeable client/owner, cancel background work deterministically, define query-after-terminal ordering, and run Room schema/migration/reopen tests on qualifying API 36+ hardware or emulator.
+5. **Publish host migration evidence.** Update the public-only fixture and adoption guide to the new linear flow, build a thin Explorer adapter prototype in test/fixture code only, and add release-AAR/API-dump gates. Do not migrate Explorer production screens in this milestone.
 
 ## Sources
 
-- [Room overview](https://developer.android.com/training/data-storage/room) and [Room DAOs](https://developer.android.com/training/data-storage/room/accessing-data) — structured persistence, DAO query/transaction boundaries, and migrations. **MEDIUM** (official).
-- [Android data-layer guidance](https://developer.android.com/topic/architecture/data-layer) — repositories/data sources keep storage implementation behind application boundaries. **MEDIUM** (official).
-- [Kotlin JSON configuration](https://kotlinlang.org/docs/serialization-json-configuration.html) — fixed serializer configuration is part of durable JSON schema. **MEDIUM** (official).
-- [Android privacy guidance](https://developer.android.com/privacy) — minimize collection, supporting envelope-default and explicit payload capture. **MEDIUM** (official).
+- [AppFunctions overview](https://developer.android.com/ai/appfunctions) — caller permission, Android 16 availability, discovery/execution through `AppFunctionManager`, and experimental status. **LOW** (official page retrieved via WebSearch; provider classification was LOW).
+- [AppFunctionManager API reference](https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager) — API 37 observer and cross-package visibility surface. **LOW** (official page retrieved via WebSearch; provider classification was LOW).
+- [Room testing guidance](https://developer.android.com/training/data-storage/room/testing-db) and [Room migration guidance](https://developer.android.com/training/data-storage/room/migrating-db-versions) — device-side DAO/migration testing and schema history. **LOW** (official pages retrieved via WebSearch; provider classification was LOW).
+- [Kotlin backward-compatibility guidance](https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html) — source/binary/behavioral compatibility and API validation. **LOW** (official page retrieved via WebSearch; provider classification was LOW).
 
 ## Research Flags
 
-- Adding diagnostics directly to `AppFunctionClient` is the smallest stable host seam; compatibility defaults may be needed for current fake clients.
-- Validate concrete composite indexes through DAO query-plan tests.
-- Add upgrade/migration tests before publishing diagnostics schema.
+- The platform’s API 37 observer/permission details are evolving; verify exact AndroidX/platform signatures during the implementation phase against the target SDK, rather than exporting them through the SDK facade.
+- Decide whether a prepared invocation may survive configuration change only or must be invalidated by all new discovery; preserve the no-replacement/no-retry rule either way.
+- A connected API 36+ Room migration/reopen test is still an evidence gap in project records and must become a v2.3 reliability gate.
+- Before Explorer migration, validate that the new host flow can represent Explorer’s current schema-form, confirmation, and history state without leaking Explorer types back into SDK.

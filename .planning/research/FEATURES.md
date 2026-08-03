@@ -1,108 +1,76 @@
-# Feature Landscape: v2.2 SDK Diagnostics & Explorer Adoption Seams
+# Feature Landscape
 
-**Domain:** Durable, privacy-controlled diagnostics for a UI-neutral Kotlin/Android App Functions caller SDK
-**Researched:** 2026-07-30
-**Confidence:** MEDIUM — Android privacy guidance is authoritative; the exact public diagnostic contract and Explorer seam are product decisions to validate with the existing SDK's ABI and persistence tests.
-
-## Product Standard
-
-v2.2 turns every explicit SDK invocation attempt into locally durable operational evidence that a privileged host can inspect after process death. The record is an allowlisted diagnostic envelope, not an unbounded transcript: it identifies the target package and function, attempt/completion time, terminal outcome category/code, and whether payloads were captured. It must be sufficient to explain what happened without retaining request or result values by default.
-
-The host owns diagnostic policy at construction and can replace it at runtime. A new policy affects future capture immediately and automatic cleanup thereafter; it does not retroactively manufacture payloads for older safe records. Count and age retention are enforcement limits, not a convenience UI feature: expired rows disappear automatically, and no public host operation clears history on demand.
-
-The Explorer seam is a future adoption boundary, not a migration. The SDK remains independent of Explorer, Functions Todo, Compose, and provider-specific types. Documentation plus a stable adapter-facing contract should let Explorer later translate its UI models and history needs into the SDK without changing the SDK to accommodate Explorer internals.
+**Domain:** Kotlin/Android App Functions host SDK quality and migration readiness
+**Researched:** 2026-08-03
+**Overall confidence:** MEDIUM — the shipped v2.1/v2.2 contracts provide high-confidence local evidence; current Android and Kotlin primary guidance confirms the platform and public-library constraints.
 
 ## Table Stakes
 
-| Feature | Why Expected | Complexity | Observable acceptance behavior |
-|---|---|---:|---|
-| Persistent safe diagnostic envelope | An SDK host needs restart-safe evidence for every attempted call, including pre-dispatch rejection and uncertain completion. | High | An attempt is queryable after client/process recreation with stable ID, target package/function, timestamps, outcome code/category, dispatch state, and payload-capture state; request/result values are absent by default. |
-| Newest-first bounded viewport | A diagnostics UI/tool must not load the entire database and must have deterministic ordering. | Med | Query accepts a bounded page/viewport and returns records ordered `(completedAt DESC, recordId DESC)` (or equivalent documented tie-breaker); the first viewport is newest-first and never exceeds its declared bound. |
-| Package, function, outcome, and time filters | Operational investigation starts from “which provider/function failed and when?” | Med | A viewport can combine any filters; every returned row satisfies all supplied filters and its order/cursor semantics remain stable. |
-| Construction-time diagnostics configuration | Hosts need a secure, explicit default before the first invocation. | Low | `AppFunctionSdk.create(...)` accepts configuration; omitted configuration produces no serialized request/result payload capture and finite retention defaults. |
-| Runtime configuration update | A host may enable a short forensic window or tighten retention without rebuilding its client. | Med | A public update operation atomically publishes the new policy for later calls; a subsequent invocation reflects it and existing data is trimmed by the new limits. |
-| Opt-in full serialized payload capture | Payloads can make provider failures explainable, but cross-app values can contain sensitive data. | High | Fresh/default configuration captures no serialized request/result body. Enabling capture affects only future records; each full record says it was captured under the enabled policy. |
-| Automatic age and count expiry | Diagnostic data must not grow forever or survive longer than the host policy permits. | High | Retention enforcement removes rows older than the age threshold and removes oldest excess rows beyond the count limit during normal write/query/config-update paths; no manual-clear SDK API exists. |
-| Explorer adoption guide and adapter seam | Future migration should reuse the SDK rather than duplicate platform-caller behavior. | Med | Documentation shows a one-way Explorer adapter over public SDK contracts; the SDK compiles without Explorer/Todo/Compose dependencies and does not instantiate Explorer UI/history classes. |
+Features a privileged Android SDK host needs before a production UI adopts the SDK. Missing any of these leaves a host with an unsafe, awkward, or unprovable integration.
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| One obvious public host workflow | A host developer must be able to follow discovery → explicit choice → argument preflight → one confirmed invocation → typed outcome without learning private provenance or combining overlapping convenience APIs. | High | Make one coherent, documented public path the primary API; retain explicit selection and host-owned confirmation. A v2.3 break is appropriate where it removes competing or misleading entry points. [MEDIUM] |
+| Clear, closed outcome and problem vocabulary | Hosts must render discovery, selection, argument, availability, provider, and uncertain-after-dispatch states deterministically without parsing exceptions or provider text. | Medium | Use stable public codes and serializable models, with KDoc that distinguishes safe retryable local rejections from `UncertainAfterDispatch`, which must never auto-retry. [HIGH local / MEDIUM external] |
+| Explicit selection authority and stale-target handling | App Function metadata may change between discovery and execution, while cross-package calls require visibility, privilege, and enabled state. | High | Preserve a selection tied to an SDK-issued discovery snapshot; expose the revalidation/refresh decision in a host-ergonomic way, never a fallback selection. [MEDIUM] |
+| Exactly-once dispatch semantics | A generic host can invoke consequential functions; retries or a second dispatch after a callback, cancellation, or decode failure can duplicate side effects. | High | The API must make one explicit confirmed action map to at most one platform request. It should surface terminal uncertainty rather than retrying. [HIGH local / MEDIUM external] |
+| Android lifecycle, cancellation, and threading reliability | The SDK's platform bridge crosses callbacks, Android permissions, package visibility, storage, and host coroutine lifecycles. | High | Establish regression coverage for cold client creation, cancellation timing, callback completion races, package/app updates, enabled-state changes, and fail-open diagnostics. Keep platform calls on their documented callback executor and storage off the UI path. [MEDIUM] |
+| Privacy-safe diagnostics that remain easy to use | Hosts need durable evidence during migration, but default diagnostic output must not capture arbitrary cross-app payloads. | Medium | Keep default-safe envelopes, explicit prospective opt-in for bounded payload capture, typed filtered cursor pages, and diagnostics failures that do not alter invocation outcomes. Make this flow discoverable from the main client API. [HIGH local] |
+| Consumer-grade public API and migration proof | Explorer adoption needs an SDK contract that compiles and behaves as an external host sees it, not merely internal tests. | High | Add public API/ABI baselines, isolated consumer fixture tests, release-AAR checks, migration notes mapping v2.2 calls to v2.3, and Android 16/API 36 privileged-host evidence where the platform is the authority. Kotlin distinguishes binary, source, and behavioral compatibility; because v2.3 permits intentional breaks, version and document them rather than accidentally retaining them. [MEDIUM] |
+| Intentional internal boundaries | The public host API must be simple while metadata witnesses, Android transport, Room/cursors, and diagnostic queueing remain replaceable implementation details. | High | Restructure behind explicit seams; tests should prove the public contract and key boundary behavior, not grant consumers access to internals. [HIGH local] |
 
 ## Differentiators
 
+Features that make the SDK notably safer to migrate into Explorer, beyond merely retaining the existing v2.2 behavior.
+
 | Feature | Value Proposition | Complexity | Notes |
-|---|---|---:|---|
-| Safe envelope always, full bodies only by opt-in | Gives hosts useful evidence while following Android guidance to avoid sensitive logs. | High | Define an allowlist; do not serialize `toString()` outputs, throwables, platform extras, or arbitrary provider messages into default rows. |
-| Per-record capture provenance | A host can tell whether absent payloads were deliberately not captured rather than lost. | Low | Expose `payloadCapture = NONE/FULL` and policy version/effective-at information if the API has a configuration generation. |
-| Closed outcome taxonomy in history | Existing `InvocationCode` values make filtering stable across UI, tests, and future consumers. | Low | Preserve exact existing SDK outcome code/category; do not make consumers parse message text. |
-| Snapshot/viewport rather than unbounded `Flow<List<...>>` public API | Fits both headless hosts and a later Explorer page while putting memory and latency bounds in the contract. | Med | Prefer a stable seek cursor/token over public raw Room offset; document invalid/stale cursor behavior. |
-| One-way adapter boundary | Lets Explorer adopt incrementally and keeps its UI lifecycle/history presentation outside the SDK. | Med | The adapter translates SDK `HistoryViewport`/records into Explorer view models; no bidirectional callback or SDK dependency on Explorer types. |
+|---------|-------------------|------------|-------|
+| Host-oriented facade or session flow over existing safety primitives | Reduces the current cognitive load of coordinating discovery success, descriptor identity, selection, preflight, invocation, diagnostics policy, and cursors while keeping the host in control. | High | Prefer a small, composable public flow with coherent names over an Explorer-specific adapter. Do not hide selection or confirmation. [MEDIUM] |
+| Explicit migration kit | Lets Explorer owners move deliberately: a short before/after guide, migration checklist, API-diff report, and consumer fixture demonstrate the new intended flow. | Medium | This is especially valuable because v2.3 can break public API intentionally; source changes should be mechanical where possible and semantic changes called out. [MEDIUM] |
+| Runtime reliability evidence matrix | Gives adopters a concise proof of what is local, Robolectric, API-36 device/emulator, and privileged AOSP-only evidence. | Medium | Makes unsupported claims visible and turns future host integration into a bounded validation task rather than rediscovery. [MEDIUM] |
+| Public-contract test harness patterns | A minimal fake/test support story lets host teams test their presentation state machines without acquiring Android dispatch authority. | Medium | Keep fakes constrained to the public contract; do not expose production transport constructors or internal metadata witnesses. [HIGH local] |
 
 ## Anti-Features
 
+Features to explicitly NOT build in this milestone.
+
 | Anti-Feature | Why Avoid | What to Do Instead |
-|---|---|---|
-| Payload capture enabled by default | Request/result bodies can contain user, provider, credential, or proprietary data. | Store an allowlisted envelope by default; require explicit host configuration for full serialized values. |
-| A public `clearHistory()` or destructive “clear all” control | It defeats durable diagnostic evidence and the stated automatic-retention contract. | Enforce finite count/age retention automatically; hosts shorten policy if they need future data to expire faster. |
-| Retroactive capture/redaction rewrite as a configuration side effect | It creates misleading historical provenance and cannot recover uncaptured data. | Make policy prospective; expire old rows through normal retention enforcement. |
-| Unbounded history/export/sync/cloud telemetry | It creates privacy, storage, and authorization scope beyond local diagnostics. | Keep data local, bounded, and queryable through viewports only. |
-| Explorer migration, Compose surfaces, or Explorer database replacement | v2.2 must establish the seam before committing a UI migration. | Ship an integration guide and a small adapter contract/sample; defer Explorer implementation. |
-| Explorer/Todo types in SDK public models | Couples a reusable caller SDK to current applications and risks circular dependencies. | Use SDK-owned serializable records, filters, and adapter interfaces. |
-| Automatic retry/replay prompted by history | A record does not establish operation idempotency; replay can duplicate side effects. | Preserve existing at-most-once behavior; a host may initiate a new explicit call. |
-| Filtering on serialized payload content | It encourages broad sensitive-data indexing and makes the privacy default ineffective. | Filter only allowlisted envelope metadata: package, function, outcome, and time. |
+|--------------|-----------|-------------------|
+| Explorer production migration | It couples the quality-improvement work to UI behavior and makes it hard to distinguish SDK contract defects from migration defects. | Finish v2.3 API, reliability, and consumer-proof work; migrate Explorer in the next milestone. |
+| Public Explorer adapter, UI state model, or Compose dependency | Freezes an Explorer-shaped abstraction before real migration requirements are known and violates SDK independence. | Provide a host-oriented public contract and migration guide/fixture only. |
+| Autonomous discovery ranking, function selection, or natural-language planning | It weakens the security model and contradicts the explicit human-selection/confirmation boundary. | Let the host present candidates and require a human-confirmed exact selection. |
+| Automatic retry, replay, batching, or fallback target selection | App Functions can be consequential; a post-dispatch failure is uncertain rather than permission to duplicate the call. | Return a typed terminal outcome and require a new explicit host action for another attempt. |
+| Raw exception/provider text or default request/result payload logging | Cross-app metadata and payloads can contain sensitive data and unstable implementation details. | Keep bounded codes and allowlisted diagnostic envelopes; capture payloads only through the existing explicit, bounded policy. |
+| Recursive schema rendering or a general form/UI framework | That is Explorer product scope and adds a broad, difficult-to-test UI abstraction to the SDK. | Keep portable schemas and preflight; let the future Explorer own rendering. |
+| Compatibility theater | Retaining deprecated overloads or default-parameter shims can create accidental JVM binary/source ambiguity while v2.3 expressly allows improvement-driven breaks. | Make the v2.3 API clean, version/document the break, ship migration examples, and establish ABI checks for the new baseline. |
 
 ## Feature Dependencies
 
 ```text
-Existing explicit selection + one-attempt InvocationOutcome
-    └──> SDK-owned diagnostic envelope and stable outcome mapping
-            └──> local persistence + deterministic newest-first key
-                    ├──> bounded filtered history viewport
-                    └──> automatic count/age retention
-
-Construction configuration ──> initial capture/retention policy
-Runtime policy update ───────> prospective capture behavior + cleanup
-Explicit full-capture opt-in ─> serialized request/result fields on new rows only
-
-Public SDK history/config contracts ─> documented one-way Explorer adapter
+Public workflow redesign → migration guide + isolated consumer fixture → Explorer migration
+Explicit discovery snapshot/selection → preflight → exactly-once invocation
+Closed terminal outcomes → host rendering + default-safe diagnostic envelope
+Android reliability seams → local regressions + API-36/privileged integration evidence
+Diagnostics policy/history → host-oriented diagnostics ergonomics + migration proof
+Intentional v2.3 API baseline → ABI/source contract checks for subsequent releases
 ```
 
 ## MVP Recommendation
 
 Prioritize:
 
-1. **SDK-owned envelope, storage, and deterministic viewport contract** — record every terminal/local attempt with a stable outcome code and minimal metadata; prove persistence and combined filters.
-2. **Configuration and retention enforcement** — default-safe construction, runtime update, finite count/age cleanup, and no manual-clear surface.
-3. **Full-capture gate and privacy regression suite** — prove values are absent by default, appear only in post-enable entries, and stop appearing after disable.
-4. **Explorer seam documentation** — publish the adapter boundary and adoption steps without modifying Explorer production code.
+1. **Coherent public host workflow and closed outcomes** — settle the public API before improving internals, because every later consumer test and migration artifact depends on it.
+2. **Selection/invocation reliability hardening** — preserve explicit authority, revalidation, at-most-once dispatch, and lifecycle-safe Android bridge behavior with focused regressions.
+3. **Release-quality consumer and migration evidence** — prove the revised public API from an isolated host, publish a deliberately versioned migration path, and separate device/platform evidence from local tests.
 
-Defer: Explorer migration, history UI redesign, cloud export, payload search, manual purge, payload encryption/key-management product work, telemetry upload, agent policy/retries, and installed privileged-host proof. They either broaden the milestone or require a separate host/application acceptance boundary.
-
-## Acceptance Behaviors
-
-| Scenario | Required observable result |
-|---|---|
-| Fresh SDK construction without a diagnostics argument | Invocation history persists safe envelope rows but not serialized request/result values; any public default configuration reports payload capture disabled. |
-| Client constructed with full capture disabled then a successful invocation occurs | Row contains package, function, terminal outcome, timestamps/ordering identity, and capture mode `NONE`; request and result body fields are absent, not merely hidden by UI. |
-| Host enables capture at runtime | A later valid invocation produces a `FULL` record with serialized request/result values subject to defined serialization bounds; a prior `NONE` record remains without bodies. |
-| Host disables capture after a forensic window | Subsequent records revert to `NONE`; disabling never triggers an invocation or replay. |
-| Local rejection, provider failure, system failure, and uncertain-after-dispatch outcome | Each produces one diagnosable record with the matching stable existing `InvocationCode`; no normal outcome is converted to an unstructured exception or silently omitted. |
-| Query first viewport | It returns no more than the requested bounded size, newest first, using a documented deterministic tie-breaker for equal timestamps. |
-| Query filters | Package, function, outcome, start/end time filters can be composed; all rows match every supplied condition and unrelated rows are excluded. |
-| Query continuation | The follow-on viewport/cursor advances through the same filtered ordering without duplicate rows; invalid request bounds/cursors fail predictably and without mutating history. |
-| Count limit is reduced below stored rows | Automatic enforcement removes the oldest rows until the configured maximum is satisfied; no host calls a clear API. |
-| Age limit passes or is reduced | Automatically expired rows are no longer returned after the next defined enforcement point; clock boundary behavior is documented and testable. |
-| Restart/recreate | Retained envelopes and effective configuration remain available locally; expired rows remain absent and no historic call is reissued. |
-| Explorer adoption proof | Integration documentation identifies the public SDK types/methods an Explorer adapter uses, mapping selection, invocation result, and history viewport; a dependency check proves SDK code has no Explorer, Todo, or Compose imports. |
-| Existing SDK invocation semantics | Diagnostics does not alter explicit target selection, package scope, outcome algebra, or at-most-once/no-retry behavior. |
+Defer: Explorer migration, UI adapters, autonomous selection, payload-search/retention management, and broad schema rendering. They either pre-commit the SDK to one host or expand the security surface before the quality baseline is stable.
 
 ## Sources
 
-Official Android guidance checked 2026-07-30 (MEDIUM confidence through the research seam):
-
-- [Log Info Disclosure — Android Developers](https://developer.android.com/privacy-and-security/risks/log-info-disclosure) — Android advises against logging sensitive data, recommends predictable/sanitized fields, and recommends app-managed internal storage for necessary detailed logs.
-- [Android privacy checklist](https://developer.android.com/privacy-and-security/about) — directs apps not to include sensitive data in Logcat messages or log files.
-- [Android security checklist](https://developer.android.com/privacy-and-security/security-tips) — recommends minimising access to sensitive/personal information and warns about on-device logs.
-- [AndroidX Room](https://developer.android.com/training/data-storage/room) — local persistence basis; v2.2 must define its own public ordering, filtering, and bounded viewport semantics rather than expose database implementation details.
-
-Repository evidence checked 2026-07-30:
-
-- `agent-sdk-api` already exposes a serializable closed `InvocationOutcome`/`InvocationCode` model and a UI-neutral `AppFunctionClient`.
-- `agent-sdk-android` already protects explicit selection witnesses and retains its no-retry invocation behavior; diagnostics should decorate this boundary rather than replace it.
+- [Android App Function Manager reference](https://developer.android.com/sdk/api_diff/b-dp2/changes/android.app.appfunctions.AppFunctionManager) — discovery can be stale; cross-package discovery/execution is permission, visibility, and enabled-state constrained. **MEDIUM** via Context7 official documentation.
+- [Android App Functions integration guidance](https://developer.android.com/ai/appfunctions/add-appfunctions) — platform integration and verification context. **MEDIUM** via existing project research and official Android guidance.
+- [Kotlin backward-compatibility guidelines for library authors](https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html) — binary/source/behavioral compatibility distinctions, default-parameter and data-class pitfalls, and API baseline validation. **MEDIUM**.
+- [Kotlin API consistency guidance](https://kotlinlang.org/docs/api-guidelines-consistency.html) — consistent naming, parameter ordering, and error handling reduce developer misuse. **MEDIUM**.
+- [Kotlin API simplicity guidance](https://kotlinlang.org/docs/api-guidelines-simplicity.html) — public API should minimize components and state intent explicitly. **MEDIUM**.
+- [Android app compatibility guidance](https://developer.android.com/guide/app-compatibility) — proactive platform compatibility testing and avoiding non-SDK dependencies. **MEDIUM**.
+- Local shipped evidence: `.planning/PROJECT.md`, v2.1/v2.2 milestone verification reports, and current SDK public contracts. **HIGH** for the existing behavior and scope; not proof of future privileged-host behavior.

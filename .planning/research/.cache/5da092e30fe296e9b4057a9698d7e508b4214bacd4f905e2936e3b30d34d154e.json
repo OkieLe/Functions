@@ -1,0 +1,1 @@
+{"content":"Android official compatibility guidance calls for proactive platform compatibility testing and avoiding non-SDK APIs. SDK public contracts should have consumer-facing build and runtime tests in addition to internal tests.","source":"web","provider":"websearch","confidence":"MEDIUM","fetched_at":"2026-08-03T01:55:53.801Z","ttl":86400000,"kind":"web"}

@@ -1,105 +1,153 @@
 # Technology Stack
 
-**Project:** Functions Todo v2.2 — SDK Diagnostics & Explorer Adoption Seams
-**Researched:** 2026-07-30
+**Project:** Functions Todo v2.3 — SDK Quality & Migration Readiness
+**Researched:** 2026-08-03
 **Confidence:** MEDIUM
 
 ## Recommended Stack
 
-Keep diagnostics as an internal implementation of `:agent-sdk-android`. Add Room to that module only; retain the Android-free `:agent-sdk-api` model contract and do not move Explorer onto the SDK in this milestone. The existing Explorer already demonstrates a Room-backed, newest-first history implementation, but its user-clear behavior and Explorer-specific presentation types must not be reused as the SDK contract.
+Do not add a new runtime framework. The shipped split is correct: `:agent-sdk-api` is a pure Kotlin/JVM public contract, and `:agent-sdk-android` is the sole Android/App Functions/Room implementation. v2.3 should make that split easier to use and harder to misuse, then add release-grade API and Android integration checks around it.
 
 ### Core Framework
 
 | Technology | Version | Purpose | Why |
 |---|---:|---|---|
-| Existing `:agent-sdk-android` Android library | AGP 9.3.0; `compileSdk 37`, `minSdk 36`; JDK 17 | SDK implementation and host factory | This is the established Android boundary for `AppFunctionSdk.create(context)`. Add diagnostics behind it, retaining its application context and internal AndroidX transport witnesses. |
-| Kotlin | 2.2.10 | Public immutable diagnostics/query/configuration models and `suspend` APIs | Matches the current modules and keeps the API small, fakeable, and coroutine-native. |
-| Jetpack AppFunctions | 1.0.0-alpha10 | Existing discovery and exact at-most-once invocation transport | No change: diagnostics wrap the existing explicit `invoke` terminal outcome; they must not create retries or alter selection/recheck behavior. |
-| Room | 2.8.4 (`room-runtime`, `room-ktx`, KSP compiler) | Durable envelope rows, newest-first filtered viewport queries, and transactional retention | Room is the official Android solution for non-trivial structured local data. DAO SQL gives deterministic `ORDER BY capturedAtMillis DESC, recordId DESC`, bounded `LIMIT`, indexed filters, and atomic insert/prune operations. The repo already uses this exact Room version in `:explorer`. |
-| Kotlinx Serialization JSON | 1.8.1 (repository catalog) | Opt-in persistence of SDK `PortableValue` request and `InvocationOutcome` result JSON | The public portable models are already `@Serializable`. Only the Android implementation needs `kotlinx-serialization-json` at runtime to create a fixed, SDK-owned representation. JSON is a durable value format; AndroidX `AppFunctionData`, bundles, parcelables, and exceptions are not. |
-| Kotlin coroutines Android | 1.10.2 | Internal non-main database work and cancellation propagation | Existing SDK dependency. Keep capture/retention inside the invocation coroutine and rethrow `CancellationException`; recording must never cause a second dispatch. |
+| Existing `:agent-sdk-api` Kotlin/JVM library | Kotlin 2.2.10, JDK 17 | Small host-facing contract for discovery, selection, preflight, invocation, and history | Keep all Android types and raw metadata witnesses out of public API. Redesign the existing `AppFunctionClient` around an explicit session/selection flow rather than adding a second facade. |
+| Existing `:agent-sdk-android` Android library | AGP 9.3.0, compileSdk 37, minSdk 36 | Android factory and platform transport adapter | Keep `Context`, `AppFunctionManager`, `CancellationSignal`, Room, and app-private diagnostics here. Use application context only. |
+| Jetpack AppFunctions | 1.0.0-alpha10 | Discovery and one-shot function dispatch | Retain the current bridge; its platform metadata can be stale between search and execute, so the SDK must keep exact revalidation immediately before a single dispatch. No retry layer. |
+| Room | 2.8.4 | Existing durable diagnostics history | Retain the private Room store and exported schemas. Add explicit migration tests for every retained historical database version; do not expose Room entities, DAO, or DB file. |
+| Kotlin coroutines | 1.10.2 | `suspend` public operations and cancellation | Preserve cancellation propagation from host coroutine to Android `CancellationSignal`; never convert cancellation into an SDK failure or write a second dispatch attempt. |
 
-### Module Integration
+### Quality and Release Tooling
 
-| Module | Add/change | Keep out |
-|---|---|---|
-| `:agent-sdk-api` | Add Android-free serializable diagnostic envelope, viewport/filter, outcome category, retention, and configuration value types only if the public contract needs them. | Room, `Context`, AndroidX AppFunctions, Explorer models, UI types. |
-| `:agent-sdk-android` | Apply KSP; add `room-runtime`, `room-ktx`, `room-compiler`, and runtime `kotlinx-serialization-json`. Own the internal database/DAO, serializer, retention executor, and a delegating `AppFunctionClient`. | Compose, Material, Room entities/DAOs in public signatures, app-specific DI. |
-| `:explorer` | No production dependency or migration in v2.2. Supply a written adoption guide and an adapter-facing, SDK-owned public interface/value contract. | A reverse `:agent-sdk-*` dependency, copied SDK internals, or concurrent history stores. |
+| Technology | Version | Purpose | Why / Integration point |
+|---|---:|---|---|
+| JetBrains Binary Compatibility Validator (`org.jetbrains.kotlinx.binary-compatibility-validator`) | Current release compatible with Kotlin 2.2.10; pin in the version catalog | VCS-tracked ABI snapshots and CI API-diff gate | Apply to `:agent-sdk-api` and `:agent-sdk-android`. Run `apiDump` deliberately after the v2.3 breaking redesign, commit snapshots, then run `apiCheck` through `check` for every later change. Prefer this maintained validator to KGP's still-experimental built-in ABI validation. |
+| Kotlin explicit API mode | Kotlin 2.2.10 built-in | Prevent inferred public signatures | Enable strict explicit API mode in `:agent-sdk-api`; specify all public/protected return and property types. It makes an intended boundary reviewable rather than compiler-accidental. |
+| Existing `:agent-sdk-host-fixture` | Existing module | Compile-time consumer contract | Expand it into concise public-host journeys that compile only against published public packages: construct SDK, discover one package, choose one descriptor, preflight, invoke, read diagnostics. It must not use Android/internal test overloads. |
+| JUnit 4 + coroutines-test | 4.13.2 / 1.10.2 | Fast deterministic contract and concurrency tests | Cover result algebra exhaustively, configuration snapshot semantics, cancellation, bounded witness eviction, and exactly-once terminal observation with injected dispatcher/clock/dependencies. |
+| Robolectric | 4.16.1 | Fast Android adapter regression tests | Use only for Android-dependent adapter/Room behavior that cannot be pure Kotlin; retain fakes for platform calls. Do not treat it as proof of privileged App Functions behavior. |
+| AndroidJUnitRunner + API 36 emulator/AOSP image | 1.7.0; Android 16 | Runtime authority, persistence, and platform callback evidence | Add a small installed test matrix for `AppFunctionManager` availability/permission mapping, cancellation wiring, process/reopen Room history, and database migration. Privileged cross-package discovery/invocation remains a system-image acceptance test, not a JVM assertion. |
+| R8 release-AAR check | AGP 9.3.0 / R8 bundled with AGP | Detect missing consumer rules/reflection breakage | Build and consume the release AAR from the host fixture with minification enabled. Run `analyzeReleaseR8Config` when adding or changing keep rules; do not add broad keep-all rules preemptively. |
 
 ### Supporting Libraries
 
 | Library | Version | Purpose | When to Use |
 |---|---:|---|---|
-| `androidx.room:room-runtime`, `androidx.room:room-ktx` | 2.8.4 | Internal SDK history database and coroutine DAOs | Always when diagnostics are enabled; database opening can remain lazy until first capture/query. |
-| `androidx.room:room-compiler` via KSP | 2.8.4 | Generate the internal DAO/database | Add only to `:agent-sdk-android`; SDK consumers should not configure KSP for a prebuilt AAR. |
-| `org.jetbrains.kotlinx:kotlinx-serialization-json` | 1.8.1 | Canonical payload JSON | Only to serialize opt-in captured portable values/outcomes. Use a fixed `Json` instance and explicit schema version in the row/envelope. |
-| `androidx.room:room-testing` | 2.8.4 | DAO/retention/viewport tests | Test SQL ordering, all four filters, exact page boundaries, count pruning, age pruning, and migration behavior. |
-| `kotlinx-coroutines-test` | 1.10.2 | Time/control-flow tests | Inject clock and dispatcher so timestamp ordering, expiry, and cancellation have deterministic tests. |
+| `kotlinx-serialization-core/json` | 1.8.1 | Existing portable request/result and opt-in diagnostic payload encoding | Keep JSON configuration SDK-owned and versioned. Do not persist Android transport classes, Bundles, parcelables, raw exceptions, or stack traces. |
+| `androidx.room:room-testing` | 2.8.4 | Database migration/schema tests | Keep as `androidTestImplementation`; test version 1→current and version 2→current paths with real fixture rows and exported schemas. |
+| `androidx.test:core-ktx`, runner, ext-junit | 1.7.0 / 1.7.0 / 1.3.0 | Instrumented SDK tests | Use for device-only behavior. These are already pinned; no new test framework is needed. |
 
-## Storage and Privacy Contract
+## Public API Direction
 
-Use one private Room database owned by the host application's SDK instance. Persist a safe envelope for every terminal explicit invocation by default: record ID, capture timestamp, package name, function ID, outcome category/code, and duration/phase if available. Store nullable request/result JSON columns only when `capturePayloads` was enabled for that invocation.
+Make one intentional v2.3 breaking public-contract pass before Explorer migration. The recommended shape is a single immutable `AppFunctionSession`/`AppFunctionClient` flow with values owned by `:agent-sdk-api`:
 
-Represent a query as a value object: optional exact package, function, outcome category, inclusive/exclusive time bounds as explicitly named, opaque newest-first cursor, and caller-supplied bounded limit. Back it with a composite index beginning with timestamp plus indexes matching common filter combinations; confirm the final index design from the actual SQL/query plan. Retention runs automatically after each write and immediately after a configuration update: delete rows older than `now - maxAge`, then delete excess oldest rows over `maxCount`, in one Room transaction. No public `clear()` method exists.
+1. `discover(packageName)` returns a closed `DiscoveryResult`.
+2. A success snapshot exposes deterministic descriptors and explicit rejections.
+3. `select(...)` returns a closed `SelectionResult` that owns the opaque selection witness; callers cannot forge one from strings.
+4. `preflight(selection, arguments)` and `invoke(selection, arguments)` accept only that selected value and return closed result/outcome types.
+5. Diagnostics are a separate capability on the same client/session with typed configuration and bounded pages, not overloads that blur discovery or invocation.
 
-Runtime configuration belongs in the `AppFunctionSdk` client instance: `create(context, diagnosticsConfig)` plus an update operation that atomically replaces the in-memory configuration and applies stricter retention. Do not introduce DataStore for this milestone. Official Android architecture guidance positions Preferences DataStore for small settings and Room for structured/queryable records; v2.2 requires runtime host configuration, not persistence of configuration across application restarts. A later requirement for persisted host preferences can add an optional host-owned DataStore adapter without changing diagnostics rows.
+Keep one obvious happy path, but do not conceal terminal failures behind nullable values, exceptions, booleans, mutable builders, or implicit "first matching function" selection. Preserve the existing explicit selection and confirmation-friendly caller control. Name values for their lifetime and authority (`DiscoverySnapshot`, `SelectedFunction`, `DiagnosticHistoryPage`) rather than for Android implementation details.
 
-## Exact Integration Points
+Do not promise binary compatibility across this explicitly breaking milestone. Instead, freeze the redesigned API with ABI snapshots at the end of v2.3 and publish a migration note mapping old types/methods to the final flow. Do not add parameters—defaulted or otherwise—to a released method as a future evolution mechanism; use a new overload or a new request/configuration value type.
 
-1. Extend the Android factory to accept an SDK-defined diagnostics configuration, defaulting to metadata-only collection. The current zero-argument `create(context)` remains source-compatible and privacy-safe.
-2. Inside `AndroidDiscoveryClient.invoke`, record one envelope for every terminal local rejection, pre-dispatch availability failure, dispatch result, or mapped terminal exception. Capture no payload before the explicit configuration snapshot has been read.
-3. Insert the row after the existing invocation reaches a terminal outcome. Diagnostics persistence failure must not replace the invocation outcome or trigger retry; expose it only through a bounded SDK diagnostic state if required.
-4. Query history through an SDK-owned repository/client interface that returns serializable viewport values, never Room rows or `Flow` as the sole API. A `suspend` viewport is stable for both headless hosts and a future Explorer adapter.
-5. Keep the Explorer seam dependency-directed: an Explorer-side adapter may translate SDK viewport/configuration/outcome values into its UI models later. The SDK must not import `io.github.ole.funcexplorer`, Compose, or Explorer Room types.
+## Module Integration
+
+| Module | Add/change | Keep out |
+|---|---|---|
+| `:agent-sdk-api` | Final ergonomic public result/value types; strict explicit API mode; ABI dump/check; high-value contract tests. | Android, Room, `Context`, AppFunctions classes, coroutine scopes, Explorer/Todo/UI types. |
+| `:agent-sdk-android` | Internal lifecycle-safe factory, Android bridge, Room migrations, release-AAR/consumer-rule verification, device-only platform tests. | Public Android metadata/raw witnesses, host DI mandate, auto-retry, Explorer dependency. |
+| `:agent-sdk-host-fixture` | Public-only source consumer and release/minified consumption fixture. | Internal packages and test-only constructors. |
+| `:explorer` | No migration or production dependency in v2.3. Use only as a future compatibility target when reviewing names and required user flow. | SDK implementation changes, copied public models, dependency inversion from SDK to Explorer. |
 
 ## Alternatives Considered
 
 | Category | Recommended | Alternative | Why Not |
 |---|---|---|---|
-| History store | Internal Room 2.8.4 | Preferences/Proto DataStore | DataStore suits settings, not indexed multi-row filtering, cursor paging, and retention deletion. |
-| Payload representation | Versioned JSON of SDK portable models | `AppFunctionData`, `Bundle`, Parcelable, Java serialization | These are transport/runtime objects rather than a durable SDK contract and can retain unsupported capabilities or fail across versions. |
-| Configuration lifetime | Per-client in-memory configuration update | SDK-owned persistent DataStore | The requirement says runtime update, not cross-restart preference persistence. Persisting privacy settings silently would add behavior and dependencies without a stated need. |
-| Explorer preparation | Stable documented SDK adapter seam | Migrate Explorer now | Explicitly deferred; migration would merge two independently verified histories and enlarge the milestone. |
-| Database access | Internal concrete Room store behind a narrow SDK interface | Require Hilt/Dagger or expose DAO | A library must not dictate the host DI system or leak persistence implementation. |
+| ABI protection | JetBrains Binary Compatibility Validator | KGP built-in ABI validation | KGP support is documented as experimental; the standalone validator is the conservative release guard for this Android/JVM library. |
+| API ergonomics | One explicit client/session result flow | New fluent builder/DSL | Builders create hidden mutable state and make a future confirmation UX harder to audit. Immutable values keep selection and invocation authority clear. |
+| Runtime testing | Unit + Robolectric + installed API 36 layers | Robolectric-only validation | Robolectric is fast but does not establish restricted permission, system service, or AOSP behavior. |
+| Reliability feature | Exact recheck + cancellation + at-most-once tests | SDK automatic retry | Retrying a mutation can duplicate an externally visible action; callers must decide whether to retry after a terminal outcome. |
+| Internal cleanup | Narrow internal adapters and injected seams | DI framework / a new SDK module | The SDK is small; Hilt/Dagger or another module adds host coupling and migration surface without addressing the quality goal. |
 
 ## What Not to Add
 
-- No new `:diagnostics` module, cloud store, telemetry/analytics client, logcat payload logging, account, or network permission.
-- No SQLCipher/keystore encryption baseline. Minimize collection first; host app-private storage plus opt-in bounded payload retention meets the stated local diagnostic requirement. Make a future encrypted store injectable only if a host threat model demands it.
-- No DataStore, SharedPreferences, or persistent configuration state in v2.2.
-- No Explorer, Todo, Compose, Activity, ViewModel, navigation, or AndroidX AppFunctions types in public diagnostic models.
-- No `clearHistory`, `deleteHistory`, raw SQL, or database-file API for hosts; expiry is the only mutation after capture.
-- No raw request/response transport persistence, exception stack traces, or automatic invocation retries.
+- No Explorer migration, dependency, adapter implementation, UI, Compose, ViewModel, or navigation work.
+- No new backend/network, account, telemetry, crash reporter, analytics SDK, or payload logging.
+- No `Flow`-only public diagnostics API: headless hosts need a bounded suspend page, and UI can adapt that page later.
+- No generic unbounded discovery, implicit cross-package scanning, natural-language matching, automatic function selection, or automatic invocation retry.
+- No leakage of `AppFunctionMetadata`, `AppFunctionData`, `Bundle`, `Context`, Room entities/DAO, `CancellationSignal`, or raw exception types through `:agent-sdk-api`.
+- No public diagnostics clear/delete operation, database access, durable configuration preference, or change to v2.2's opt-in payload-capture/privacy contract.
+- No broad R8 keep rules or reflection-based public API; add narrowly justified consumer rules only after release-AAR proof.
+- No Kotlin Multiplatform, Hilt/Dagger, RxJava, DataStore, SQLCipher, or a separate diagnostics module for this milestone.
 
 ## Installation
 
-`agent-sdk-android/build.gradle.kts` should gain the KSP plugin and internal implementation dependencies while preserving `:agent-sdk-api` as the Android-free public contract:
+Keep current runtime versions pinned. Add the ABI plugin centrally and apply it only to the two shipped SDK modules; generate and commit API snapshots only after the intentionally breaking API redesign is complete.
 
 ```kotlin
+// root build.gradle.kts — pin the selected compatible BCV plugin version in libs.versions.toml
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.ksp)
+    alias(libs.plugins.binary.compatibility.validator) apply false
 }
 
-dependencies {
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
-    implementation(libs.kotlinx.serialization.json)
+// agent-sdk-api/build.gradle.kts and agent-sdk-android/build.gradle.kts
+plugins {
+    alias(libs.plugins.binary.compatibility.validator)
+}
+
+// agent-sdk-api only
+kotlin {
+    explicitApi()
 }
 ```
 
-No new version-catalog version is required: the project already pins Room 2.8.4, Serialization 1.8.1, coroutines 1.10.2, Kotlin 2.2.10, and KSP 2.3.4. `kotlinx-serialization-json` is already catalogued, though presently used only for API-module tests.
+CI/release checks should include:
+
+```bash
+./gradlew :agent-sdk-api:apiCheck :agent-sdk-android:apiCheck
+./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest
+./gradlew :agent-sdk-android:connectedDebugAndroidTest
+./gradlew :agent-sdk-android:bundleReleaseAar :agent-sdk-host-fixture:test
+```
+
+## Pitfalls
+
+### Breaking shape while claiming a smooth migration
+
+**Risk:** Public Kotlin data-class constructor changes, return-type refinements, and adding even defaulted parameters can break compiled hosts.
+**Prevention:** Treat v2.3 as one declared breaking boundary; write migration notes, commit post-redesign ABI baselines, and block subsequent accidental ABI changes with `apiCheck`.
+
+### Trusting a discovered descriptor at execute time
+
+**Risk:** Platform search metadata can be outdated after package/state changes; dispatching the old raw witness can invoke a disabled or changed function.
+**Prevention:** Retain exact identity/fingerprint revalidation immediately before exactly one dispatch, and make the stale-selection outcome explicit and actionable.
+
+### Losing cancellation or creating duplicate mutations
+
+**Risk:** Callback/coroutine bridging can swallow cancellation, record a misleading generic failure, or race into a retry.
+**Prevention:** Test cancellation at every bridge boundary, cancel the Android `CancellationSignal`, rethrow `CancellationException`, record at most one terminal diagnostic envelope, and never retry in SDK code.
+
+### Treating JVM tests as privileged-host evidence
+
+**Risk:** Fakes and Robolectric cannot prove restricted permission grants, AOSP service behavior, or system-image visibility.
+**Prevention:** Keep fast tests for mapping and lifecycle, but require a focused installed API 36/AOSP verification row before declaring runtime readiness.
+
+### Letting diagnostics dictate the public abstraction
+
+**Risk:** History/Room implementation details spread into discovery/invocation models, locking Explorer migration to an accidental store design.
+**Prevention:** Preserve serializable immutable public envelopes/pages and keep Room private; test the public-only host fixture against the release AAR.
 
 ## Sources
 
-- [Save data in a local database using Room](https://developer.android.com/training/data-storage/room) — Room is recommended for non-trivial structured local data, SQL verification, and migrations. **MEDIUM** (official, current documentation).
-- [Accessing data using Room DAOs](https://developer.android.com/training/data-storage/room/accessing-data) — DAO/query/transaction boundaries used for deterministic viewport and retention operations. **MEDIUM** (official, current documentation).
-- [Android Data Layer guidance](https://developer.android.com/topic/architecture/data-layer) and [DataStore guidance](https://developer.android.com/topic/libraries/architecture/datastore) — DataStore is for settings/key-value or typed configuration, versus Room for local structured records. **MEDIUM** (official, cross-checked).
-- [Kotlin JSON configuration](https://kotlinlang.org/docs/serialization-json-configuration.html) — JSON defaults/null configuration affects persisted payload schema; use a fixed SDK-owned configuration. **MEDIUM** (official).
-- [Android privacy guidance](https://developer.android.com/privacy) — minimize data collection and permissions; supports metadata-default, explicit payload capture, and bounded automatic retention. **MEDIUM** (official).
+- [Android AppFunctions overview](https://developer.android.com/ai/appfunctions) — Android 16 floor, authorized-caller model, and current platform status. **MEDIUM** (official, current).
+- [AppFunctionManager reference](https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager) and [Jetpack AppFunctionManager](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager) — permissions, enabled-state requirement, cancellation/executor, metadata freshness, and search/execute surface. **MEDIUM** (official, cross-checked).
+- [AndroidX AppFunctions release notes](https://developer.android.com/jetpack/androidx/releases/appfunctions) — current alpha10 release. **MEDIUM** (official, current).
+- [Kotlin backward-compatibility guidance](https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html) — ABI snapshots/checking, explicit types, data class/default-argument risks, and deprecation/opt-in strategy. **MEDIUM** (official, current).
+- [Android testing fundamentals](https://developer.android.com/training/testing/fundamentals), [Robolectric strategy](https://developer.android.com/training/testing/local-tests/robolectric), and [Room migration testing reference](https://developer.android.com/reference/androidx/room3/testing/MigrationTestHelper) — layered local/device testing and exported-schema migration verification. **MEDIUM** (official, current).
+- [AGP 9.3 release notes](https://developer.android.com/build/releases/agp-9-3-0-release-notes) — current project toolchain compatibility and R8 configuration analyzer. **MEDIUM** (official, current).
 
 ## Research Limits
 
-Context7 was selected by the research seam for the library questions but was unavailable in this agent runtime; official Android and Kotlin documentation was used as the fallback. Cache writes for those three Context7-planned questions were sandbox-denied outside the workspace; the web privacy digest cached successfully.
+The research seam selected Context7 for App Functions and Room documentation. Official Android documentation was returned through Context7 and cross-checked with current official pages. Cache persistence was sandbox-denied because the configured cache is outside the workspace. The exact latest standalone Binary Compatibility Validator plugin version was not established from a primary release source in this pass; pin its current Kotlin-2.2-compatible release in the catalog during implementation rather than guessing a version here.
