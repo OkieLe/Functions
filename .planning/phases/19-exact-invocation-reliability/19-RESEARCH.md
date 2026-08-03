@@ -245,16 +245,14 @@ assertEquals(1, terminalRecords.size) // even if the cancelled host cannot await
 | A1 | A platform version/token, if exposed by the project’s concrete API 36/37 build surface, can be incorporated without public API leakage. The official reference checked establishes distinct state APIs but not a specific token field used by this project. | Architecture Patterns | Fingerprint design may need to represent absence rather than compare a token. |
 | A2 | An independently observable terminal receipt/history is an acceptable way to reconcile D-02/D-03 with coroutine cancellation, if the user wants a normal closed result after cancellation. | Summary | This changes/clarifies the public observation contract and requires a decision. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What exactly is the post-cancellation host observation contract?**
-   - What we know: Android cancellation can be delivered; Kotlin cancelled continuations cannot reliably return a normal result.
-   - What's unclear: Whether D-02/D-03 mean an internal/durable terminal result, a result to a non-cancelled observer, or a new public receipt.
-   - Recommendation: Block Plan 19-01 implementation until the plan specifies one of those meanings and updates its must-have/test wording.
+1. **Post-cancellation host observation contract — resolved by D-16 / Plan 19-01.**
+   - A caller whose coroutine is cancelled observes `CancellationException`; the bridge must still deliver Android cancellation and record exactly one internal first-terminal cancellation outcome for diagnostics and race resolution.
+   - Plan 19-01 owns the cancellation listener, terminal arbiter, and tests that distinguish caller cancellation from the internally recorded terminal outcome.
 
-2. **Which API 37 state/version fields are canonical dispatch proof in this build?**
-   - What we know: current code checks metadata normalization, enablement, global scope, and a descriptor fingerprint; official docs distinguish metadata and runtime state.
-   - What's unclear: exact availability and semantics of an SDK-accessible version/token for the current compiled artifacts.
+2. **API 37 dispatch-freshness proof — resolved by D-17 / Plan 19-00.**
+   - Plan 19-00 probes the concrete API 37 surface for a usable version/token field. If none is available, the witness uses only stable fields and records that fallback without exposing platform internals publicly.
    - Recommendation: Add a Wave 0 compile/API-reference probe; absence must be represented as unavailable evidence, never silently omitted where D-07 requires it.
 
 ## Environment Availability
