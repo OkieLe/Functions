@@ -43,6 +43,20 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class AndroidInvocationBridgeTest {
 
+    @Test fun factoryExposesOnlySupportedPortableCreateOverloads() {
+        val exported = AppFunctionSdk::class.java.methods
+            .filter { it.declaringClass == AppFunctionSdk::class.java }
+            .map { it.toGenericString() }
+
+        assertEquals(
+            listOf(
+                "public static final io.github.ole.agentsdk.api.AppFunctionSdkClient io.github.ole.agentsdk.android.AppFunctionSdk.create(android.content.Context)",
+                "public static final io.github.ole.agentsdk.api.AppFunctionSdkClient io.github.ole.agentsdk.android.AppFunctionSdk.create(android.content.Context,io.github.ole.agentsdk.api.DiagnosticsConfiguration)",
+            ),
+            exported.sorted(),
+        )
+    }
+
     @Test fun factoryIssuedSelectionDispatchesOnlyItsOriginalTargetAndReturnsCallbackSuccess() = runTest {
         val platform = TestInvocationPlatform()
         val client = AppFunctionSdk.create(
