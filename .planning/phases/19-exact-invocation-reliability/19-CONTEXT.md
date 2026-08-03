@@ -41,6 +41,9 @@ Make a confirmed staged SDK invocation reach only its originally selected Androi
 ### the agent's Discretion
 - Exact Kotlin names for cancellation codes, private seams, fingerprint representation, and test fixture design may follow established SDK style while preserving these decisions.
 
+### Boundary replan decision
+- **D-18:** Keep the Android implementation in Kotlin. The supported, documented SDK host API is the `AppFunctionSdk` facade with exactly two `create` overloads. Kotlin-private or internal Android helper classes can remain JVM-visible and are unsupported implementation details; no plan or test may claim those classes are JVM-invisible or enforce a whole-AAR bytecode-private allowlist. The public-contract boundary is protected by facade/API compatibility and explicit source/reflection checks. — **Reversibility:** costly — changing the supported host entry point later affects released SDK consumers.
+
 </decisions>
 
 <canonical_refs>

@@ -57,7 +57,7 @@ Plans:
   3. When a host cancels its coroutine, the Android invocation boundary receives cancellation, the SDK records one deterministic terminal result, and the cancelled caller observes `CancellationException`.
   4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
 
-**Plans**: 6/9 plans executed
+**Plans**: 6 executed; 2 Kotlin-focused gap-closure plans pending
 
 Plans:
 **Wave 1**
@@ -81,11 +81,19 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 19-07-PLAN.md — Atomically move discovery through terminal invocation behind one Java package-private runtime.
+- [ ] 19-07-SUPERSEDED.md — Retired by D-18; Kotlin implementation remains the selected boundary.
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
-- [ ] 19-09-PLAN.md — Prove the rebuilt release AAR exposes only the documented facade.
+- [ ] 19-09-SUPERSEDED.md — Retired by D-18; a whole-AAR JVM-visibility assertion is not the RUN-04 contract.
+
+**Wave 7** *(blocked on Wave 4 completion)*
+
+- [ ] 19-10-PLAN.md — Stabilize the retained Kotlin implementation and prove exactness, cancellation, no replay, and diagnostics locally.
+
+**Wave 8** *(blocked on Wave 7 completion)*
+
+- [ ] 19-11-PLAN.md — Protect the documented two-overload facade and align artifact evidence without claiming JVM-private helpers.
 
 ### Phase 20: Durable Diagnostics
 
