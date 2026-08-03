@@ -6,7 +6,69 @@
 - ✅ **v2.0 App Functions Explorer** — Phases 6–11; 43/43 plans shipped on 2026-07-28. [Archived roadmap](./milestones/v2.0-ROADMAP.md)
 - ✅ **v2.1 App Functions Agent SDK** — Phases 12–14; 21/21 plans shipped on 2026-07-30. [Archived roadmap](./milestones/v2.1-ROADMAP.md)
 - ✅ **v2.2 SDK Diagnostics & Explorer Adoption Seams** — Phases 15–17; 11/11 plans shipped on 2026-07-31. [Archived roadmap](./milestones/v2.2-ROADMAP.md)
+- 📋 **v2.3 SDK Quality & Migration Readiness** — Phases 18–21; planned.
 
-## Next
+## Overview
 
-Define the next milestone with `$gsd-new-milestone`.
+v2.3 makes the independent Android App Functions SDK simpler and safer for privileged host developers before any Explorer production migration. It first resets the Android-free public contract, then proves exact one-dispatch Android reliability and durable diagnostics, and finishes by validating the released artifact and documenting its fit for a future Explorer adopter.
+
+## Phases
+
+- [ ] **Phase 18: Public Contract Reset** - Hosts receive one ergonomic, Android-free capability workflow with an intentional v2.3 API baseline.
+- [ ] **Phase 19: Exact Invocation Reliability** - Confirmed host calls retain exact-target, at-most-once Android execution under staleness and cancellation.
+- [ ] **Phase 20: Durable Diagnostics** - Hosts own privacy-safe diagnostics and can rely on fail-open persisted history across upgrades and reopen.
+- [ ] **Phase 21: Consumer Release Readiness** - Maintainers prove released-SDK consumption and clearly separate local from installed privileged-runtime evidence.
+
+## Phase Details
+
+### Phase 18: Public Contract Reset
+**Goal**: Hosts can complete an explicit, Android-free discovery-to-confirmed-invocation workflow using immutable presentation snapshots, opaque SDK authority, and closed serializable outcomes.
+**Depends on**: Nothing (first v2.3 phase)
+**Requirements**: API-01, API-02, API-03, API-04
+**Success Criteria** (what must be TRUE):
+  1. A host can discover one package, explicitly choose an offered function, prepare its arguments, and invoke only after the host confirms that prepared call.
+  2. A host can render every discovery, selection, argument, availability, provider, staleness, and post-dispatch uncertainty outcome from serializable SDK values without interpreting exceptions.
+  3. A host can keep immutable function snapshots for display, while only opaque handles issued by the SDK can authorize a selection or invocation.
+  4. A v2.2 host developer can follow a before-and-after breaking-change guide to the v2.3 workflow without encountering ambiguous compatibility shims.
+**Plans**: TBD
+
+### Phase 19: Exact Invocation Reliability
+**Goal**: A confirmed host action reaches only its originally selected Android function at most once, with deterministic terminal behavior under platform change and cancellation.
+**Depends on**: Phase 18
+**Requirements**: RUN-01, RUN-02, RUN-03, RUN-04
+**Success Criteria** (what must be TRUE):
+  1. Immediately before dispatch, the SDK revalidates the originally selected function and reports it as stale when it changed or disappeared, without choosing a substitute.
+  2. One confirmed host action causes no more than one platform dispatch; any failure after dispatch is reported as explicit uncertainty and is never retried or replayed by the SDK.
+  3. When a host cancels its coroutine, the Android invocation boundary receives cancellation while the host still gets one deterministic terminal outcome for that action.
+  4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
+**Plans**: TBD
+
+### Phase 20: Durable Diagnostics
+**Goal**: Hosts can manage observational diagnostics over their own lifecycle and inspect bounded, privacy-safe terminal history without storage behavior affecting invocation.
+**Depends on**: Phase 19
+**Requirements**: DIA-01, DIA-02, DIA-03
+**Success Criteria** (what must be TRUE):
+  1. A host can configure and own SDK diagnostics for its lifecycle without diagnostics changing any invocation outcome or exposing Android or Room types.
+  2. After terminal invocations, a host can retrieve bounded privacy-safe diagnostic history, and an unavailable or failed diagnostic store leaves invocation behavior intact.
+  3. A host reopening upgraded application data can query preserved diagnostic history after supported Room schema migrations, without accessing storage internals.
+**Plans**: TBD
+
+### Phase 21: Consumer Release Readiness
+**Goal**: SDK maintainers and future Explorer owners can trust the redesigned release artifact, its compatibility baseline, and the evidence supporting its Android runtime claims without migrating Explorer.
+**Depends on**: Phase 20
+**Requirements**: REL-01, REL-02, REL-03, REL-04
+**Success Criteria** (what must be TRUE):
+  1. SDK maintainers can detect an unintended public API or ABI change against the approved v2.3 redesign baseline.
+  2. A standalone host fixture can compile and run using only the minified released SDK artifact and its public APIs.
+  3. Maintainers can consult one reliability matrix that distinguishes local, Robolectric, API-36 device/emulator, and privileged-AOSP runtime evidence.
+  4. Explorer owners can assess how the public SDK supports catalog, confirmation, invocation, diagnostics, and history flows without a production Explorer migration or SDK dependency on Explorer.
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 18. Public Contract Reset | 0/TBD | Not started | - |
+| 19. Exact Invocation Reliability | 0/TBD | Not started | - |
+| 20. Durable Diagnostics | 0/TBD | Not started | - |
+| 21. Consumer Release Readiness | 0/TBD | Not started | - |

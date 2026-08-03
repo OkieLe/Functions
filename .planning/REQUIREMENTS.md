@@ -51,27 +51,27 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| API-01 | TBD | Pending |
-| API-02 | TBD | Pending |
-| API-03 | TBD | Pending |
-| API-04 | TBD | Pending |
-| RUN-01 | TBD | Pending |
-| RUN-02 | TBD | Pending |
-| RUN-03 | TBD | Pending |
-| RUN-04 | TBD | Pending |
-| DIA-01 | TBD | Pending |
-| DIA-02 | TBD | Pending |
-| DIA-03 | TBD | Pending |
-| REL-01 | TBD | Pending |
-| REL-02 | TBD | Pending |
-| REL-03 | TBD | Pending |
-| REL-04 | TBD | Pending |
+| API-01 | Phase 18 | Pending |
+| API-02 | Phase 18 | Pending |
+| API-03 | Phase 18 | Pending |
+| API-04 | Phase 18 | Pending |
+| RUN-01 | Phase 19 | Pending |
+| RUN-02 | Phase 19 | Pending |
+| RUN-03 | Phase 19 | Pending |
+| RUN-04 | Phase 19 | Pending |
+| DIA-01 | Phase 20 | Pending |
+| DIA-02 | Phase 20 | Pending |
+| DIA-03 | Phase 20 | Pending |
+| REL-01 | Phase 21 | Pending |
+| REL-02 | Phase 21 | Pending |
+| REL-03 | Phase 21 | Pending |
+| REL-04 | Phase 21 | Pending |
 
 **Coverage:**
 - v2.3 requirements: 15 total
-- Mapped to phases: 0
-- Unmapped: 15 ⚠️
+- Mapped to phases: 15
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-08-03*
-*Last updated: 2026-08-03 after initial v2.3 definition*
+*Last updated: 2026-08-03 after v2.3 roadmap creation*
