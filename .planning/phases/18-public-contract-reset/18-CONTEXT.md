@@ -40,6 +40,9 @@ Replace the fragmented public SDK client surface with one Android-free, explicit
 - **D-18:** The v2.2-to-v2.3 guide maps every retired operation to a before/after workflow, includes a host-flow checklist, and names behavioral changes. — **Reversibility:** costly — the intentional break must remain mechanically migratable for future Explorer work.
 - **D-19:** Maintain a public-only host fixture that compiles and exercises the documented workflow against the released API.
 
+### Public diagnostics placement
+- **D-20:** Diagnostics configuration and bounded-history queries remain methods on `AppFunctionSdkClient`, alongside `discover(...)`; the single configured client owns both the staged workflow and diagnostics. — **Reversibility:** costly — moving diagnostics after the v2.3 ABI baseline would require another public API migration.
+
 ### the agent's Discretion
 - Exact Kotlin naming, package layout, internal registry strategy, and migration-guide format may follow the established SDK style as long as they preserve all decisions above.
 

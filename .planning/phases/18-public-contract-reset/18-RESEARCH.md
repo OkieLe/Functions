@@ -348,17 +348,13 @@ This illustrates the required atomic state transition; final code must use the p
 | A1 | `AtomicBoolean` is the preferred implementation primitive for consuming a prepared capability. | Architecture Pattern 3 / Code Example | Low: another private synchronization primitive can meet the same atomic contract. |
 | A2 | A new `AppFunctionSdkClient` name is clearer than reusing `AppFunctionClient` for the reset. | File-Level Integration Guidance | Medium: naming affects migration docs and ABI baseline, but not the locked workflow semantics. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Exact Kotlin Gradle Plugin 2.2.10 ABI-validation configuration**
-   - What we know: Kotlin documents binary compatibility validation and the local toolchain exposes `dumpLegacyAbi`, `checkLegacyAbi`, and `updateLegacyAbi`. [CITED: https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html] [VERIFIED: Gradle task probe]
-   - What is unclear: The repository contains no checked-in source configuration or baseline file explaining those legacy task names, their baseline location, or whether `check` invokes them. [VERIFIED: rg codebase search; Gradle task probe]
-   - Recommendation: Planner includes a Wave 0 configuration/verification task to run the existing tasks, locate/generated baseline, and wire `check` if necessary; do not add a third-party plugin without an authoritative compatibility check.
+1. **Kotlin Gradle Plugin 2.2.10 ABI-validation configuration**
+   - **Resolution:** Plan 18-00 is a blocking Wave 0 probe. Before any public-contract task runs, it records the observed supported Gradle task, configuration, baseline path, generation command, and check command in `18-ABI-PROBE.md`. The dependent ABI task uses that recorded mechanism unconditionally; no third-party ABI plugin or executor-halt fallback is allowed.
 
 2. **Diagnostic-history surface placement**
-   - What we know: D-17 test support must script diagnostic-history results, while Phase 20 owns durable diagnostics lifecycle. [VERIFIED: CONTEXT.md; ROADMAP.md]
-   - What is unclear: Whether the new staged client keeps diagnostic configuration/history methods on the same facade in Phase 18 or moves them to a separate public diagnostics reader is a public-baseline decision.
-   - Recommendation: Keep the existing portable diagnostic methods on the single returned facade for this phase unless the planner finds a locked downstream contract that requires separation; do not redesign persistence behavior here. [ASSUMED]
+   - **Resolution:** Locked decision D-20 keeps diagnostics configuration and bounded-history queries on `AppFunctionSdkClient` alongside `discover(...)`. Phase 18 changes placement only; Phase 20 owns persistence lifecycle behavior.
 
 ## Environment Availability
 

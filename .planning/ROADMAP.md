@@ -30,7 +30,15 @@ v2.3 makes the independent Android App Functions SDK simpler and safer for privi
   2. A host can render every discovery, selection, argument, availability, provider, staleness, and post-dispatch uncertainty outcome from serializable SDK values without interpreting exceptions.
   3. A host can keep immutable function snapshots for display, while only opaque handles issued by the SDK can authorize a selection or invocation.
   4. A v2.2 host developer can follow a before-and-after breaking-change guide to the v2.3 workflow without encountering ambiguous compatibility shims.
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+- [ ] 18-00-PLAN.md — Prove and record the Kotlin ABI task and baseline path before the API reset.
+- [ ] 18-01-PLAN.md — Establish the staged Android-free client, including diagnostics on the same client.
+- [ ] 18-02-PLAN.md — Complete public model/outcome coverage and public-boundary assertions.
+- [ ] 18-03-PLAN.md — Adapt the Android implementation to issued staged capabilities.
+- [ ] 18-04-PLAN.md — Add scripted public support and a replacement-authority fixture proof.
+- [ ] 18-05-PLAN.md — Configure and verify the intentional ABI baseline and migration guide.
 
 ### Phase 19: Exact Invocation Reliability
 **Goal**: A confirmed host action reaches only its originally selected Android function at most once, with deterministic terminal behavior under platform change and cancellation.
