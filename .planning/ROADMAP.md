@@ -57,7 +57,7 @@ Plans:
   3. When a host cancels its coroutine, the Android invocation boundary receives cancellation, the SDK records one deterministic terminal result, and the cancelled caller observes `CancellationException`.
   4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
 
-**Plans**: 6 executed; 2 Kotlin-focused gap-closure plans pending
+**Plans**: 7/8 plans executed
 
 Plans:
 **Wave 1**
@@ -89,7 +89,7 @@ Plans:
 
 **Wave 7** *(blocked on Wave 4 completion)*
 
-- [ ] 19-10-PLAN.md — Stabilize the retained Kotlin implementation and prove exactness, cancellation, no replay, and diagnostics locally.
+- [x] 19-10-PLAN.md — Stabilize the retained Kotlin implementation and prove exactness, cancellation, no replay, and diagnostics locally.
 
 **Wave 8** *(blocked on Wave 7 completion)*
 
@@ -127,6 +127,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 18. Public Contract Reset | 6/7 | In Progress|  |
-| 19. Exact Invocation Reliability | 6/9 | In Progress|  |
+| 19. Exact Invocation Reliability | 7/8 | In Progress|  |
 | 20. Durable Diagnostics | 0/TBD | Not started | - |
 | 21. Consumer Release Readiness | 0/TBD | Not started | - |
