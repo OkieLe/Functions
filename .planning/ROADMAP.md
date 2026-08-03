@@ -57,7 +57,7 @@ Plans:
   3. When a host cancels its coroutine, the Android invocation boundary receives cancellation, the SDK records one deterministic terminal result, and the cancelled caller observes `CancellationException`.
   4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
 
-**Plans**: 5/5 plans executed
+**Plans**: 5/6 plans executed
 
 Plans:
 
@@ -66,6 +66,7 @@ Plans:
 - [x] 19-02-PLAN.md — Recheck the exact issued target and fail closed on stale or ambiguous evidence.
 - [x] 19-03-PLAN.md — Verify private seams and record local, artifact, and unrun runtime evidence.
 - [x] 19-04-PLAN.md — Close the release-AAR invocation-seam leak and scan the complete exported ABI surface.
+- [ ] 19-05-PLAN.md — Close the remaining full-surface release-AAR accessibility leak and make its ABI gate authoritative.
 
 ### Phase 20: Durable Diagnostics
 
