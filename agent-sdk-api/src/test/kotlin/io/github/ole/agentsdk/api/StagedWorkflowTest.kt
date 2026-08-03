@@ -1,6 +1,7 @@
 package io.github.ole.agentsdk.api
 
 import kotlinx.serialization.json.Json
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -35,6 +36,23 @@ class StagedWorkflowTest {
         val copied = descriptor.copy()
 
         assertEquals(SelectionOutcome.NotIssued, session.choose(copied))
+    }
+
+    @Test
+    fun issuedSessionIsPackageScopedImmutableAndPreparationsHaveIndependentConfirmationAndLifecycle() = runBlocking {
+        val first = descriptor.copy(functionId = "first", fingerprint = "1".repeat(64))
+        val session = issuedSession(first)
+        val choice = (session.choose(first) as SelectionOutcome.Chosen).function
+        val firstPrepared = (choice.prepare(PortableValue.Object(mapOf("title" to PortableValue.StringValue("one")))) as PreparationOutcome.Prepared).invocation
+        val secondPrepared = (choice.prepare(PortableValue.Object(mapOf("title" to PortableValue.StringValue("two")))) as PreparationOutcome.Prepared).invocation
+
+        assertEquals("com.example.target", session.snapshot.packageName)
+        assertEquals("one", (firstPrepared.confirmation.arguments.fields.getValue("title") as PortableValue.StringValue).value)
+        assertEquals("two", (secondPrepared.confirmation.arguments.fields.getValue("title") as PortableValue.StringValue).value)
+        assertEquals(InvocationCode.SUCCESS, firstPrepared.invoke().code)
+        assertEquals(InvocationCode.SUCCESS, secondPrepared.invoke().code)
+        assertEquals(InvocationCode.PREPARED_CALL_UNAVAILABLE, firstPrepared.invoke().code)
+        assertEquals(InvocationCode.PREPARED_CALL_UNAVAILABLE, secondPrepared.invoke().code)
     }
 
     @Test
@@ -75,5 +93,24 @@ class StagedWorkflowTest {
             } else {
                 SelectionOutcome.NotIssued
             }
+    }
+
+    private fun issuedSession(descriptor: FunctionDescriptor): DiscoverySession = object : DiscoverySession {
+        override val snapshot = PackageSnapshot.create(descriptor.packageName, listOf(descriptor))
+
+        override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
+            if (snapshot.functions.single() === descriptor) SelectionOutcome.Chosen(object : ChosenFunction {
+                override val descriptor = descriptor
+                override fun prepare(arguments: PortableValue.Object): PreparationOutcome = PreparationOutcome.Prepared(object : PreparedInvocation {
+                    override val confirmation = ConfirmationSnapshot(descriptor, arguments)
+                    private var consumed = false
+                    override suspend fun invoke(): InvocationOutcome = if (consumed) {
+                        InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
+                    } else {
+                        consumed = true
+                        InvocationOutcome.Success(ResultEnvelope())
+                    }
+                })
+            }) else SelectionOutcome.NotIssued
     }
 }

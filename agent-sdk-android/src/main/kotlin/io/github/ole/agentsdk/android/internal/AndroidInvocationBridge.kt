@@ -18,7 +18,7 @@ import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
 import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.SelectedFunction
+import io.github.ole.agentsdk.android.IssuedSelection
 import io.github.ole.agentsdk.api.utf8ByteCount
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.encodeToString
@@ -64,7 +64,7 @@ internal object AndroidInvocationBridge {
     }
     suspend fun invoke(
         context: Context,
-        selection: SelectedFunction,
+        selection: IssuedSelection,
         rawMetadata: AppFunctionMetadata,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
@@ -87,7 +87,7 @@ internal object AndroidInvocationBridge {
 
     /** Internal test seam; production reaches it only through [ContextExecutor]. */
     internal suspend fun invoke(
-        selection: SelectedFunction,
+        selection: IssuedSelection,
         rawMetadata: AppFunctionMetadata,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,

@@ -13,7 +13,6 @@ import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
 import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
 import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
-import io.github.ole.agentsdk.api.AppFunctionClient
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
 import io.github.ole.agentsdk.api.ArgumentPreflightResult
 import io.github.ole.agentsdk.api.ChosenFunction
@@ -42,8 +41,6 @@ import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.PreparationOutcomeCode
 import io.github.ole.agentsdk.api.RejectedFunction
 import io.github.ole.agentsdk.api.RejectionCategory
-import io.github.ole.agentsdk.api.SelectedFunction
-import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.api.SelectionOutcome
 import io.github.ole.agentsdk.api.SelectionOutcomeCode
 import io.github.ole.agentsdk.api.ValueSchemaValidator
@@ -63,6 +60,38 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+/** Android-private authority retained only between discovery and the exact recheck. */
+internal data class IssuedSelection(
+    val packageName: String,
+    val functionId: String,
+    val scope: FunctionScope,
+    val fingerprint: String,
+)
+
+internal sealed interface LegacySelection {
+    data class Selected(val selection: IssuedSelection) : LegacySelection
+    data object NotIssued : LegacySelection
+    data object Disabled : LegacySelection
+    data class UnsupportedScope(val scope: FunctionScope) : LegacySelection
+
+    companion object {
+        val NotInSnapshot: LegacySelection = NotIssued
+        val ProvenanceUnavailable: LegacySelection = NotIssued
+    }
+}
+
+/** Internal adapter seam; never exported from the Android factory. */
+internal interface LegacyAndroidClient {
+    suspend fun discover(packageName: String): DiscoveryResult
+    fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection
+    fun validateArguments(selection: IssuedSelection, arguments: PortableValue.Object): ArgumentPreflightResult = ArgumentPreflightResult.Unavailable
+    suspend fun invoke(selection: IssuedSelection, arguments: PortableValue.Object): InvocationOutcome = InvocationOutcome.SystemFailure()
+    fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit
+    suspend fun diagnosticHistory(limit: Int): DiagnosticHistoryViewport = DiagnosticHistoryViewport.empty(limit)
+    suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult =
+        DiagnosticHistoryResult.Page(emptyList(), query.normalized())
+}
+
 /** Supported Android factory for the portable host-facing client. */
 object AppFunctionSdk {
     @JvmStatic
@@ -80,7 +109,7 @@ object AppFunctionSdk {
         context: Context,
         dependencies: AndroidInvocationDependencies,
         testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
-    ): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery)
+    ): LegacyAndroidClient = AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery)
 
     /** Internal tracer factory; it exercises the exact released staged path with scripted Android dispatch. */
     internal fun createStaged(
@@ -100,7 +129,7 @@ object AppFunctionSdk {
         diagnosticStorage: () -> DiagnosticHistoryStorage,
         diagnosticDispatcher: CoroutineDispatcher = Dispatchers.IO,
         onDiagnosticWorkSettled: () -> Unit = {},
-    ): AppFunctionClient = AndroidDiscoveryClient(
+    ): LegacyAndroidClient = AndroidDiscoveryClient(
         context.applicationContext,
         dependencies,
         testDiscovery,
@@ -122,9 +151,9 @@ object AppFunctionSdk {
         diagnosticStorage: (() -> DiagnosticHistoryStorage)? = null,
         diagnosticDispatcher: CoroutineDispatcher = Dispatchers.IO,
         private val onDiagnosticWorkSettled: () -> Unit = {},
-    ) : AppFunctionClient {
+    ) : LegacyAndroidClient {
         private val discoveries = IdentityHashMap<PackageSnapshot, SnapshotWitness>()
-        private val selectedDescriptors = IdentityHashMap<SelectedFunction, FunctionDescriptor>()
+        private val selectedDescriptors = IdentityHashMap<IssuedSelection, FunctionDescriptor>()
         private val discoveryOrder = ArrayDeque<PackageSnapshot>()
         private val configurationLock = Any()
         private var diagnosticsConfiguration = configuration
@@ -144,18 +173,18 @@ object AppFunctionSdk {
 
         override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult = historyStorage.history(query)
 
-        override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult {
-            val witness = discoveries[snapshot.snapshot] ?: return SelectionResult.ProvenanceUnavailable
-            if (!witness.metadata.containsKey(descriptor)) return SelectionResult.ProvenanceUnavailable
-            if (!descriptor.enabledAtDiscovery) return SelectionResult.Disabled
-            if (descriptor.scope != FunctionScope.GLOBAL) return SelectionResult.UnsupportedScope(descriptor.scope)
-            val selection = SelectedFunction(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint)
+        override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection {
+            val witness = discoveries[snapshot.snapshot] ?: return LegacySelection.NotIssued
+            if (!witness.metadata.containsKey(descriptor)) return LegacySelection.NotIssued
+            if (!descriptor.enabledAtDiscovery) return LegacySelection.Disabled
+            if (descriptor.scope != FunctionScope.GLOBAL) return LegacySelection.UnsupportedScope(descriptor.scope)
+            val selection = IssuedSelection(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint)
             witness.selections += selection
             selectedDescriptors[selection] = descriptor
-            return SelectionResult.Selected(selection)
+            return LegacySelection.Selected(selection)
         }
 
-        override fun validateArguments(selection: SelectedFunction, arguments: PortableValue.Object): ArgumentPreflightResult {
+        override fun validateArguments(selection: IssuedSelection, arguments: PortableValue.Object): ArgumentPreflightResult {
             val descriptor = selectedDescriptors[selection] ?: return ArgumentPreflightResult.Unavailable
             val raw = rawMetadataFor(descriptor) ?: return ArgumentPreflightResult.Unavailable
             val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)
@@ -164,7 +193,7 @@ object AppFunctionSdk {
             return diagnostic?.let(ArgumentPreflightResult::Rejected) ?: ArgumentPreflightResult.Accepted
         }
 
-        override suspend fun invoke(selection: SelectedFunction, arguments: PortableValue.Object): InvocationOutcome {
+        override suspend fun invoke(selection: IssuedSelection, arguments: PortableValue.Object): InvocationOutcome {
             // A later update must not revise the provenance of an invocation already underway.
             val invocationConfiguration = synchronized(configurationLock) { diagnosticsConfiguration }
             val capturePlan = capturePlan(invocationConfiguration, arguments)
@@ -259,7 +288,7 @@ object AppFunctionSdk {
 
         private class SnapshotWitness(
             val metadata: IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>,
-            val selections: ArrayDeque<SelectedFunction> = ArrayDeque(),
+            val selections: ArrayDeque<IssuedSelection> = ArrayDeque(),
         )
 
         private companion object {
@@ -273,7 +302,7 @@ object AppFunctionSdk {
  * Adapts the private, identity-witnessed Android client to the released staged contract. The
  * retired method bag never leaves this file; prepared calls are the only route to dispatch.
  */
-private class StagedAndroidClient(private val legacy: AppFunctionClient) : AppFunctionSdkClient {
+private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : AppFunctionSdkClient {
     override suspend fun discover(packageName: String): DiscoveryOutcome = when (val result = legacy.discover(packageName)) {
         is DiscoveryResult.Success -> DiscoveryOutcome.Discovered(Session(result))
         is DiscoveryResult.InvalidPackage -> discoveryProblem(DiscoveryOutcomeCode.INVALID_PACKAGE, result.message)
@@ -294,17 +323,16 @@ private class StagedAndroidClient(private val legacy: AppFunctionClient) : AppFu
         override val snapshot: PackageSnapshot get() = issued.snapshot
 
         override fun choose(descriptor: FunctionDescriptor): SelectionOutcome = when (val selected = legacy.select(issued, descriptor)) {
-            is SelectionResult.Selected -> SelectionOutcome.Chosen(Choice(descriptor, selected.selection))
-            SelectionResult.NotInSnapshot,
-            SelectionResult.ProvenanceUnavailable -> SelectionOutcome.NotIssued
-            SelectionResult.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
-            is SelectionResult.UnsupportedScope -> SelectionOutcome.Problem(SelectionOutcomeCode.UNSUPPORTED_SCOPE, "The selected function scope is unsupported")
+            is LegacySelection.Selected -> SelectionOutcome.Chosen(Choice(descriptor, selected.selection))
+            LegacySelection.NotIssued -> SelectionOutcome.NotIssued
+            LegacySelection.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
+            is LegacySelection.UnsupportedScope -> SelectionOutcome.Problem(SelectionOutcomeCode.UNSUPPORTED_SCOPE, "The selected function scope is unsupported")
         }
     }
 
     private inner class Choice(
         override val descriptor: FunctionDescriptor,
-        private val selection: SelectedFunction,
+        private val selection: IssuedSelection,
     ) : ChosenFunction {
         override fun prepare(arguments: PortableValue.Object): PreparationOutcome = when (val preflight = legacy.validateArguments(selection, arguments)) {
             ArgumentPreflightResult.Accepted -> PreparationOutcome.Prepared(
@@ -324,7 +352,7 @@ private class StagedAndroidClient(private val legacy: AppFunctionClient) : AppFu
 
     private inner class Prepared(
         override val confirmation: ConfirmationSnapshot,
-        private val selection: SelectedFunction,
+        private val selection: IssuedSelection,
         private val arguments: PortableValue.Object,
     ) : PreparedInvocation {
         private val consumed = AtomicBoolean(false)
@@ -343,10 +371,10 @@ private class StagedAndroidClient(private val legacy: AppFunctionClient) : AppFu
 
 /** Internal invocation boundary; only the production singleton reaches Android system services. */
 internal interface AndroidInvocationDependencies {
-    suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck
+    suspend fun recheckExact(context: Context, selection: IssuedSelection): ExactRecheck
     suspend fun dispatch(
         context: Context,
-        selection: SelectedFunction,
+        selection: IssuedSelection,
         rawMetadata: AppFunctionMetadata,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
@@ -356,10 +384,10 @@ internal interface AndroidInvocationDependencies {
 }
 
 private object ProductionAndroidInvocationDependencies : AndroidInvocationDependencies {
-    override suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck =
+    override suspend fun recheckExact(context: Context, selection: IssuedSelection): ExactRecheck =
         AndroidDiscoverySupport.recheckExact(context, selection)
 
-    override suspend fun dispatch(context: Context, selection: SelectedFunction, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object, terminalObserver: AndroidInvocationBridge.TerminalObserver?, capturePlan: AndroidInvocationBridge.CapturePlan): InvocationOutcome =
+    override suspend fun dispatch(context: Context, selection: IssuedSelection, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object, terminalObserver: AndroidInvocationBridge.TerminalObserver?, capturePlan: AndroidInvocationBridge.CapturePlan): InvocationOutcome =
         AndroidInvocationBridge.invoke(context, selection, rawMetadata, descriptor, arguments, terminalObserver, capturePlan)
 }
 
@@ -429,7 +457,7 @@ internal object AndroidDiscoverySupport {
         }
 
     /** Fresh evidence for the original selection only; this never discovers a replacement. */
-    internal suspend fun recheckExact(context: Context, selection: SelectedFunction): ExactRecheck {
+    internal suspend fun recheckExact(context: Context, selection: IssuedSelection): ExactRecheck {
         val manager = AppFunctionManager.getInstance(context) ?: return ExactRecheck.Availability(
             InvocationCode.UNSUPPORTED_PLATFORM)
         when (packageEvidence(context, selection.packageName)) {
@@ -505,7 +533,7 @@ internal sealed interface ExactRecheck {
 internal object AndroidInvocationCoordinator {
     suspend fun invoke(
         context: Context,
-        selection: SelectedFunction,
+        selection: IssuedSelection,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
         dependencies: AndroidInvocationDependencies = ProductionAndroidInvocationDependencies,

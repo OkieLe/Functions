@@ -42,17 +42,6 @@ class InvocationModelsTest {
         assertFalse(system.contains("Exception"))
     }
 
-    @Test fun portableFakeNeedsNoAndroidDispatcherAndGetsClosedDefault() = kotlinx.coroutines.runBlocking {
-        val fake = object : AppFunctionClient {
-            override suspend fun discover(packageName: String): DiscoveryResult = DiscoveryResult.PackageUnavailable("Unavailable")
-            override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult = SelectionResult.ProvenanceUnavailable
-        }
-
-        val outcome = fake.invoke(selection(), PortableValue.Object(emptyMap()))
-
-        assertEquals(InvocationOutcome.SystemFailure(), outcome)
-    }
-
     @Test fun diagnosticRecordRoundTripsOnlyTheDurableAllowlist() {
         val records = FunctionScope.entries.flatMap { scope ->
             listOf(
@@ -191,59 +180,6 @@ class InvocationModelsTest {
         assertEquals(100, normalizeDiagnosticHistoryLimit(101))
     }
 
-    @Test fun portableFakeGetsNoOpConfigurationAndEmptyNormalizedHistory() = kotlinx.coroutines.runBlocking {
-        val fake = object : AppFunctionClient {
-            override suspend fun discover(packageName: String): DiscoveryResult = DiscoveryResult.PackageUnavailable("Unavailable")
-            override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult = SelectionResult.ProvenanceUnavailable
-        }
-
-        fake.updateDiagnosticsConfiguration(
-            DiagnosticsConfiguration.normalized(
-                captureEnabled = true,
-                sharedPayloadByteLimit = MAX_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT + 1,
-            ),
-        )
-        val defaultViewport = fake.diagnosticHistory()
-        val normalizedViewport = fake.diagnosticHistory(101)
-        val page = fake.diagnosticHistory(DiagnosticHistoryQuery(limit = 101))
-        val filteredPage = fake.diagnosticHistory(
-            DiagnosticHistoryQuery(
-                packageName = "com.example.target",
-                functionId = "create",
-                outcomeCategory = DiagnosticOutcomeCategory.Success,
-                startCompletedAtEpochMillis = 1L,
-                endCompletedAtEpochMillis = 1L,
-                limit = 101,
-                cursor = "opaque",
-            ),
-        )
-
-        assertEquals(20, defaultViewport.limit)
-        assertEquals(100, normalizedViewport.limit)
-        assertTrue(defaultViewport.records.isEmpty())
-        assertTrue(normalizedViewport.records.isEmpty())
-        assertEquals(
-            DiagnosticHistoryResult.Page(emptyList(), DiagnosticHistoryQuery(limit = 101).normalized(), null),
-            page,
-        )
-        assertEquals(
-            DiagnosticHistoryResult.Page(
-                emptyList(),
-                DiagnosticHistoryQuery(
-                    packageName = "com.example.target",
-                    functionId = "create",
-                    outcomeCategory = DiagnosticOutcomeCategory.Success,
-                    startCompletedAtEpochMillis = 1L,
-                    endCompletedAtEpochMillis = 1L,
-                    limit = 101,
-                    cursor = "opaque",
-                ).normalized(),
-                null,
-            ),
-            filteredPage,
-        )
-    }
-
     private fun diagnosticRecord(
         scope: FunctionScope,
         providerOrExceptionDetailAvailable: Boolean,
@@ -267,10 +203,4 @@ class InvocationModelsTest {
     private fun descriptorElementNames(descriptor: kotlinx.serialization.descriptors.SerialDescriptor): List<String> =
         (0 until descriptor.elementsCount).map(descriptor::getElementName)
 
-    private fun selection() = SelectedFunction(
-        packageName = "com.example.target",
-        functionId = "create",
-        scope = FunctionScope.GLOBAL,
-        fingerprint = "a".repeat(64),
-    )
 }
