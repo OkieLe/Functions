@@ -135,16 +135,29 @@ class AndroidInvocationNoRetryTest {
         }
     }
 
-    @Test fun preparedCallIsConsumedBeforeExactRecheckRejection() = runTest {
-        val platform = TestInvocationPlatform().apply { fresh = ExactRecheck.LocalRejection }
-        val prepared = prepared(clientFor(platform))
+    @Test fun staleExactEvidenceConsumesPreparedAuthorityWithoutRetryOrRediscovery() = runTest {
+        listOf(
+            "disappearance",
+            "duplicate evidence",
+            "malformed evidence",
+            "identity mismatch",
+            "schema mismatch",
+            "enabled-state mismatch",
+            "scope mismatch",
+        ).forEach {
+            val platform = TestInvocationPlatform().apply { fresh = ExactRecheck.Stale }
+            val prepared = prepared(clientFor(platform))
 
-        val first = prepared.invoke() as InvocationOutcome.LocalRejection
-        val second = prepared.invoke() as InvocationOutcome.LocalRejection
+            val first = prepared.invoke() as InvocationOutcome.LocalRejection
+            val second = prepared.invoke() as InvocationOutcome.LocalRejection
 
-        assertEquals(InvocationCode.SELECTION_UNAVAILABLE, first.code)
-        assertEquals(InvocationCode.PREPARED_CALL_UNAVAILABLE, second.code)
-        assertEquals(0, platform.calls)
+            assertEquals(InvocationCode.STALE_SELECTION, first.code)
+            assertEquals(InvocationCode.PREPARED_CALL_UNAVAILABLE, second.code)
+            assertEquals(1, platform.rechecks)
+            assertEquals(0, platform.calls)
+            assertEquals(null, platform.packageName)
+            assertEquals(null, platform.functionId)
+        }
     }
 
     @Test fun concurrentPreparedCallsHaveOneCoordinatorPathAndOneUnavailableOutcome() = runTest {

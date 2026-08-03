@@ -13,6 +13,7 @@ import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 /** Test-source-only callback platform; production construction remains context-backed. */
 internal class TestInvocationPlatform : AndroidInvocationDependencies {
     var fresh: ExactRecheck = ExactRecheck.Confirmed
+    var rechecks = 0
     var calls = 0
     var packageName: String? = null
     var functionId: String? = null
@@ -24,7 +25,10 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
     val scheduler = TestTerminalScheduler()
     val clock = TestElapsedClock()
 
-    override suspend fun recheckExact(context: android.content.Context, selection: IssuedSelection): ExactRecheck = fresh
+    override suspend fun recheckExact(context: android.content.Context, selection: IssuedSelection): ExactRecheck {
+        rechecks++
+        return fresh
+    }
 
     override suspend fun dispatch(
         context: android.content.Context,
