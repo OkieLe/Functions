@@ -198,6 +198,23 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun legacyAbiBaselineTracksTheApprovedStagedClientContract() {
+        val apiModule = root.resolve("agent-sdk-api")
+        val buildScript = apiModule.resolve("build.gradle.kts").readText()
+        val baseline = apiModule.resolve("api/agent-sdk-api.api")
+
+        assertTrue(buildScript.contains("ExperimentalAbiValidation"))
+        assertTrue(buildScript.contains("abiValidation") && buildScript.contains("enabled.set(true)"))
+        assertTrue("The v2.3 ABI reference must be checked in", Files.isRegularFile(baseline))
+
+        val contract = baseline.readText()
+        assertTrue(contract.contains("interface class io/github/ole/agentsdk/api/AppFunctionSdkClient"))
+        assertTrue(contract.contains("discover"))
+        assertTrue(contract.contains("updateDiagnosticsConfiguration"))
+        assertTrue(contract.contains("diagnosticHistory"))
+    }
+
+    @Test
     fun androidResultDecoderStaysInternalAndBuildDoesNotRewriteReleasedArtifacts() {
         val decoder = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidResultDecoder.kt")
         val factory = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt")
