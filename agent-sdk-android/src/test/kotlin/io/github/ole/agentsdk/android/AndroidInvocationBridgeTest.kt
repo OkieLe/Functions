@@ -42,6 +42,23 @@ import java.util.UUID
 @Config(sdk = [36])
 @OptIn(ExperimentalCoroutinesApi::class)
 class AndroidInvocationBridgeTest {
+    @Test fun hostFacadeDeclaresOnlyDocumentedCreateOverloads() {
+        val exported = AppFunctionSdk::class.java.declaredMethods
+            .filter { java.lang.reflect.Modifier.isPublic(it.modifiers) || java.lang.reflect.Modifier.isProtected(it.modifiers) }
+            .map { method ->
+                "${method.name}(${method.parameterTypes.joinToString { it.name }}): ${method.returnType.name}"
+            }
+            .sorted()
+
+        assertEquals(
+            listOf(
+                "create(android.content.Context): io.github.ole.agentsdk.api.AppFunctionSdkClient",
+                "create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration): io.github.ole.agentsdk.api.AppFunctionSdkClient",
+            ),
+            exported,
+        )
+    }
+
 
     @Test fun factoryIssuedSelectionDispatchesOnlyItsOriginalTargetAndReturnsCallbackSuccess() = runTest {
         val platform = TestInvocationPlatform()
