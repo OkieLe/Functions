@@ -36,6 +36,14 @@ class StagedWorkflowTest {
         assertEquals(SelectionOutcome.NotIssued, session.choose(copied))
     }
 
-    private fun testSession(descriptor: FunctionDescriptor): DiscoverySession =
-        error("The staged test implementation is introduced with the public contract")
+    private fun testSession(descriptor: FunctionDescriptor): DiscoverySession = object : DiscoverySession {
+        override val snapshot = PackageSnapshot.create(descriptor.packageName, listOf(descriptor))
+
+        override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
+            if (snapshot.functions.any { it === descriptor }) {
+                error("The test only exercises rejected authority")
+            } else {
+                SelectionOutcome.NotIssued
+            }
+    }
 }

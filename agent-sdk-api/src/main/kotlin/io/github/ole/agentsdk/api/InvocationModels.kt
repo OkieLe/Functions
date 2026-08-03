@@ -14,6 +14,7 @@ private fun requireCatalogMessage(message: String) {
 @Serializable
 enum class InvocationCode {
     SUCCESS,
+    PREPARED_CALL_UNAVAILABLE,
     SELECTION_UNAVAILABLE,
     ARGUMENT_REJECTED,
     TARGET_UNAVAILABLE,

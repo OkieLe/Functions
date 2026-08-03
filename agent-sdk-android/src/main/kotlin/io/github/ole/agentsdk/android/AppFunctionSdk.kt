@@ -14,7 +14,13 @@ import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
 import io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
 import io.github.ole.agentsdk.android.internal.DiagnosticHistoryStorage
 import io.github.ole.agentsdk.api.AppFunctionClient
+import io.github.ole.agentsdk.api.AppFunctionSdkClient
 import io.github.ole.agentsdk.api.ArgumentPreflightResult
+import io.github.ole.agentsdk.api.ChosenFunction
+import io.github.ole.agentsdk.api.ConfirmationSnapshot
+import io.github.ole.agentsdk.api.DiscoveryOutcome
+import io.github.ole.agentsdk.api.DiscoveryOutcomeCode
+import io.github.ole.agentsdk.api.DiscoverySession
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
 import io.github.ole.agentsdk.api.ConversionDiagnostic
@@ -31,10 +37,15 @@ import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PackageSnapshot
 import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.PreparedInvocation
+import io.github.ole.agentsdk.api.PreparationOutcome
+import io.github.ole.agentsdk.api.PreparationOutcomeCode
 import io.github.ole.agentsdk.api.RejectedFunction
 import io.github.ole.agentsdk.api.RejectionCategory
 import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.api.SelectionResult
+import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.api.SelectionOutcomeCode
 import io.github.ole.agentsdk.api.ValueSchemaValidator
 import io.github.ole.agentsdk.api.isValidPackageName
 import kotlinx.serialization.encodeToString
@@ -48,18 +59,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** Supported Android factory for the portable host-facing client. */
 object AppFunctionSdk {
     @JvmStatic
-    fun create(context: Context): AppFunctionClient = create(context, DiagnosticsConfiguration())
+    fun create(context: Context): AppFunctionSdkClient = create(context, DiagnosticsConfiguration())
 
     /** Creates a portable client with a privacy-safe, prospective diagnostics configuration. */
     @JvmStatic
-    fun create(context: Context, configuration: DiagnosticsConfiguration): AppFunctionClient =
-        AndroidDiscoveryClient(context.applicationContext, ProductionAndroidInvocationDependencies, configuration = configuration)
+    fun create(context: Context, configuration: DiagnosticsConfiguration): AppFunctionSdkClient =
+        StagedAndroidClient(
+            AndroidDiscoveryClient(context.applicationContext, ProductionAndroidInvocationDependencies, configuration = configuration),
+        )
 
     /** Internal test factory: it is not part of the host-facing Android SDK contract. */
     internal fun create(
@@ -67,6 +81,15 @@ object AppFunctionSdk {
         dependencies: AndroidInvocationDependencies,
         testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
     ): AppFunctionClient = AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery)
+
+    /** Internal tracer factory; it exercises the exact released staged path with scripted Android dispatch. */
+    internal fun createStaged(
+        context: Context,
+        dependencies: AndroidInvocationDependencies,
+        testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
+    ): AppFunctionSdkClient = StagedAndroidClient(
+        AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery),
+    )
 
     /** Extended internal test factory for deterministic diagnostics integration coverage. */
     internal fun createForDiagnostics(
@@ -244,6 +267,78 @@ object AppFunctionSdk {
             val captureJson = Json { encodeDefaults = true; explicitNulls = false }
         }
     }
+}
+
+/**
+ * Adapts the private, identity-witnessed Android client to the released staged contract. The
+ * retired method bag never leaves this file; prepared calls are the only route to dispatch.
+ */
+private class StagedAndroidClient(private val legacy: AppFunctionClient) : AppFunctionSdkClient {
+    override suspend fun discover(packageName: String): DiscoveryOutcome = when (val result = legacy.discover(packageName)) {
+        is DiscoveryResult.Success -> DiscoveryOutcome.Discovered(Session(result))
+        is DiscoveryResult.InvalidPackage -> discoveryProblem(DiscoveryOutcomeCode.INVALID_PACKAGE, result.message)
+        is DiscoveryResult.PackageUnavailable -> discoveryProblem(DiscoveryOutcomeCode.PACKAGE_UNAVAILABLE, result.message)
+        is DiscoveryResult.UnsupportedPlatform -> discoveryProblem(DiscoveryOutcomeCode.UNSUPPORTED_PLATFORM, result.message)
+        is DiscoveryResult.MissingPrivilege -> discoveryProblem(DiscoveryOutcomeCode.MISSING_PRIVILEGE, result.message)
+        is DiscoveryResult.PackageNotFound -> discoveryProblem(DiscoveryOutcomeCode.PACKAGE_NOT_FOUND, result.message)
+        is DiscoveryResult.VisibilityRestricted -> discoveryProblem(DiscoveryOutcomeCode.VISIBILITY_RESTRICTED, result.message)
+    }
+
+    override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) =
+        legacy.updateDiagnosticsConfiguration(configuration)
+
+    override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult =
+        legacy.diagnosticHistory(query)
+
+    private inner class Session(private val issued: DiscoveryResult.Success) : DiscoverySession {
+        override val snapshot: PackageSnapshot get() = issued.snapshot
+
+        override fun choose(descriptor: FunctionDescriptor): SelectionOutcome = when (val selected = legacy.select(issued, descriptor)) {
+            is SelectionResult.Selected -> SelectionOutcome.Chosen(Choice(descriptor, selected.selection))
+            SelectionResult.NotInSnapshot,
+            SelectionResult.ProvenanceUnavailable -> SelectionOutcome.NotIssued
+            SelectionResult.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
+            is SelectionResult.UnsupportedScope -> SelectionOutcome.Problem(SelectionOutcomeCode.UNSUPPORTED_SCOPE, "The selected function scope is unsupported")
+        }
+    }
+
+    private inner class Choice(
+        override val descriptor: FunctionDescriptor,
+        private val selection: SelectedFunction,
+    ) : ChosenFunction {
+        override fun prepare(arguments: PortableValue.Object): PreparationOutcome = when (val preflight = legacy.validateArguments(selection, arguments)) {
+            ArgumentPreflightResult.Accepted -> PreparationOutcome.Prepared(
+                Prepared(ConfirmationSnapshot(descriptor, arguments), selection, arguments),
+            )
+            is ArgumentPreflightResult.Rejected -> PreparationOutcome.Problem(
+                PreparationOutcomeCode.ARGUMENT_REJECTED,
+                "The arguments do not match the selected function",
+                preflight.diagnostic,
+            )
+            ArgumentPreflightResult.Unavailable -> PreparationOutcome.Problem(
+                PreparationOutcomeCode.CHOICE_UNAVAILABLE,
+                "The selected function is no longer available",
+            )
+        }
+    }
+
+    private inner class Prepared(
+        override val confirmation: ConfirmationSnapshot,
+        private val selection: SelectedFunction,
+        private val arguments: PortableValue.Object,
+    ) : PreparedInvocation {
+        private val consumed = AtomicBoolean(false)
+
+        override suspend fun invoke(): InvocationOutcome {
+            if (!consumed.compareAndSet(false, true)) {
+                return InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
+            }
+            return legacy.invoke(selection, arguments)
+        }
+    }
+
+    private fun discoveryProblem(code: DiscoveryOutcomeCode, summary: String): DiscoveryOutcome =
+        DiscoveryOutcome.Problem(code, summary)
 }
 
 /** Internal invocation boundary; only the production singleton reaches Android system services. */

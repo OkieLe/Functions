@@ -1,0 +1,16 @@
+package io.github.ole.agentsdk.api
+
+import kotlinx.serialization.Serializable
+
+/** Immutable, portable data rendered by the host before it chooses to invoke. */
+@Serializable
+data class ConfirmationSnapshot(
+    val descriptor: FunctionDescriptor,
+    val arguments: PortableValue.Object,
+) {
+    init {
+        require(arguments.fields.keys == arguments.fields.keys.sorted().toSet()) {
+            "Confirmation arguments must be canonical"
+        }
+    }
+}

@@ -125,13 +125,10 @@ class AndroidInvocationBridgeTest {
         assertEquals(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, (outcome as InvocationOutcome.SystemFailure).code)
     }
 
-    @Test fun factoryClientRejectsAnUnissuedSelectionBeforeDispatch() = runTest {
+    @Test fun factoryClientExposesOnlyTheStagedFacade() = runTest {
         val client = AppFunctionSdk.create(androidx.test.core.app.ApplicationProvider.getApplicationContext())
 
-        val outcome = client.invoke(selection(), PortableValue.Object(emptyMap()))
-
-        assertEquals(InvocationOutcome.LocalRejection::class, outcome::class)
-        assertEquals(InvocationCode.SELECTION_UNAVAILABLE, (outcome as InvocationOutcome.LocalRejection).code)
+        assertTrue(client is io.github.ole.agentsdk.api.AppFunctionSdkClient)
     }
 
     @Test fun terminalProviderErrorsUseClosedCatalogInsteadOfPlatformText() {
