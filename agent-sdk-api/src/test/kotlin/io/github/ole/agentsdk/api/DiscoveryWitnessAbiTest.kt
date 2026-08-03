@@ -20,4 +20,23 @@ class DiscoveryWitnessAbiTest {
 
         assertTrue(witnessAccessors.isEmpty())
     }
+
+    @Test
+    fun stagedAuthorityHasNoPublicConstructionCopySerializationOrDirectDispatch() {
+        listOf(DiscoverySession::class.java, ChosenFunction::class.java, PreparedInvocation::class.java).forEach { type ->
+            assertTrue(type.constructors.isEmpty())
+            assertFalse(type.methods.any { method ->
+                method.name in setOf("copy", "serializer", "writeToParcel", "dispatch") ||
+                    method.name.contains("token", ignoreCase = true) || method.name.contains("witness", ignoreCase = true)
+            })
+        }
+        assertTrue(PreparedInvocation::class.java.methods.single { it.name == "invoke" }.parameterTypes.single().name.startsWith("kotlin.coroutines.Continuation"))
+    }
+
+    @Test
+    fun retiredStructuralAuthorityTypesAreAbsentFromThePublicApi() {
+        listOf("AppFunctionClient", "SelectedFunction", "SelectionResult", "RevalidationResult").forEach { retired ->
+            assertTrue(runCatching { Class.forName("io.github.ole.agentsdk.api.$retired") }.isFailure)
+        }
+    }
 }

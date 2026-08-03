@@ -114,7 +114,7 @@ class ApiBoundaryTest {
     fun invocationContractAndPortableClientSignatureStayAndroidFree() {
         val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
         val models = apiRoot.resolve("InvocationModels.kt").readText()
-        val client = apiRoot.resolve("AppFunctionClient.kt").readText()
+        val client = apiRoot.resolve("AppFunctionSdkClient.kt").readText()
         val diagnostics = apiRoot.resolve("DiagnosticModels.kt").readText()
 
         assertTrue(models.contains("@Serializable\nsealed interface InvocationOutcome"))
@@ -124,7 +124,9 @@ class ApiBoundaryTest {
         assertTrue(models.contains("data class ProviderFailure"))
         assertTrue(models.contains("data class SystemFailure"))
         assertTrue(models.contains("data class UncertainAfterDispatch"))
-        assertTrue(client.contains("suspend fun invoke(") && client.contains("arguments: PortableValue.Object") && client.contains(": InvocationOutcome"))
+        assertTrue(client.contains("interface AppFunctionSdkClient"))
+        assertTrue(client.contains("suspend fun discover(packageName: String): DiscoveryOutcome"))
+        assertTrue(!client.contains("suspend fun invoke("))
         assertTrue(client.contains("fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration)"))
         assertTrue(client.contains("suspend fun diagnosticHistory(") && client.contains("limit: Int = DEFAULT_DIAGNOSTIC_HISTORY_LIMIT"))
         assertTrue(diagnostics.contains("data class DiagnosticRecord("))
@@ -140,9 +142,25 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun publicFacadeRetiresDirectSelectionValidationAndInvocationChoreography() {
+        val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
+        val stagedClient = apiRoot.resolve("AppFunctionSdkClient.kt").readText()
+        val retiredClient = apiRoot.resolve("AppFunctionClient.kt").readText()
+        val retiredSelection = apiRoot.resolve("SelectionModels.kt").readText()
+
+        listOf("fun select(", "fun validateArguments(", "fun revalidate(", "suspend fun invoke(").forEach { directOperation ->
+            assertTrue("Staged client must not publish $directOperation", !stagedClient.contains(directOperation))
+            assertTrue("Retired v2.2 client must not publish $directOperation", !retiredClient.contains(directOperation))
+        }
+        listOf("data class SelectedFunction", "sealed interface SelectionResult", "sealed interface RevalidationResult").forEach { structuralAuthority ->
+            assertTrue("Public API must not publish $structuralAuthority", !retiredSelection.contains(structuralAuthority))
+        }
+    }
+
+    @Test
     fun diagnosticsContractIsPortableBoundedAndReadOnly() {
         val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
-        val client = apiRoot.resolve("AppFunctionClient.kt").readText()
+        val client = apiRoot.resolve("AppFunctionSdkClient.kt").readText()
         val diagnostics = apiRoot.resolve("DiagnosticModels.kt").readText()
 
         assertTrue(diagnostics.contains("const val DEFAULT_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT = 64 * 1024"))
@@ -151,8 +169,8 @@ class ApiBoundaryTest {
         assertTrue(diagnostics.contains("sealed interface DiagnosticHistoryResult"))
         assertTrue(diagnostics.contains("data class Page("))
         assertTrue(diagnostics.contains("data object InvalidCursor"))
-        assertTrue(client.contains("fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit"))
-        assertTrue(client.contains("suspend fun diagnosticHistory(\n        query: DiagnosticHistoryQuery,"))
+        assertTrue(client.contains("fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration)"))
+        assertTrue(client.contains("suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult"))
 
         listOf("fun delete", "fun clear", "fun retention", "fun health", "fun search", "fun replay", "fun batch", "fun fallback").forEach { forbidden ->
             assertTrue("Public diagnostics API must not expose $forbidden", !client.contains(forbidden))
@@ -168,7 +186,7 @@ class ApiBoundaryTest {
         val buildScript = root.resolve("agent-sdk-android/build.gradle.kts").readText()
 
         assertTrue("Result transport decoder must remain internal", decoder.readText().contains("internal object AndroidResultDecoder"))
-        assertTrue("Android factory must keep the portable AppFunctionClient return type", factory.readText().contains("fun create(context: Context): AppFunctionClient"))
+        assertTrue("Android factory must keep the portable staged return type", factory.readText().contains("fun create(context: Context): AppFunctionSdkClient"))
         assertTrue("Release AAR must be verified as assembled, never rewritten", !buildScript.contains("zipTree(") && !buildScript.contains("rewriteAar"))
     }
 
