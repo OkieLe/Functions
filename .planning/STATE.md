@@ -4,16 +4,16 @@ milestone: v2.3
 milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
-status: executing
-stopped_at: Completed 18-05-PLAN.md
-last_updated: "2026-08-03T05:22:41.087Z"
+status: verifying
+stopped_at: Completed 19-01-PLAN.md
+last_updated: "2026-08-03T07:20:56.456Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 1
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 11
+  completed_plans: 9
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-08-03)
 
 Phase: 18 (Public Contract Reset) — EXECUTING
 Plan: 6 of 6
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ [██████████] 100%
+Progress: ░░░░░░░░░░ [████████░░] 82%
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 | Phase 18-public-contract-reset P02 | 27min | 2 tasks | 16 files |
 | Phase 18-public-contract-reset P04 | 5m | 2 tasks | 8 files |
 | Phase 18-public-contract-reset P05 | 10m | 2 tasks | 4 files |
+| Phase 19-exact-invocation-reliability P01 | 24min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,8 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 - [Phase ?]: The host fixture renders immutable confirmation before its explicit approval invokes a one-shot prepared call.
 - [Phase ?]: Use Kotlin 2.2.10 built-in legacy ABI validation to lock the approved v2.3 staged public contract.
 - [Phase ?]: Keep v2.3 migration guidance fixture-backed and public-only, with no Android transport authority or compatibility shim.
+- [Phase ?]: Cancelled callers observe CancellationException while the bridge records a private terminal cancellation outcome.
+- [Phase ?]: Every post-dispatch terminal outcome owns the correlation ID used by its diagnostic record.
 
 ### Pending Todos
 
@@ -94,6 +97,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T05:22:41.082Z
-Stopped at: Completed 18-05-PLAN.md
+Last session: 2026-08-03T07:20:56.452Z
+Stopped at: Completed 19-01-PLAN.md
 Resume file: None

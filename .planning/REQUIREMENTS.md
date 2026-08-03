@@ -16,9 +16,9 @@
 ### Android Runtime Reliability
 
 - [ ] **RUN-01**: The SDK revalidates the exact originally selected function immediately before a confirmed invocation and reports staleness without selecting a replacement.
-- [ ] **RUN-02**: One confirmed host action causes at most one platform dispatch; post-dispatch failures produce explicit uncertainty rather than automatic retry or replay.
-- [ ] **RUN-03**: Host coroutine cancellation reaches the Android invocation boundary while preserving a single, deterministic terminal result.
-- [ ] **RUN-04**: The Android implementation confines platform permissions, metadata witnesses, callbacks, and transport details behind private testable seams.
+- [x] **RUN-02**: One confirmed host action causes at most one platform dispatch; post-dispatch failures produce explicit uncertainty rather than automatic retry or replay.
+- [x] **RUN-03**: Host coroutine cancellation reaches the Android invocation boundary while preserving a single, deterministic terminal result.
+- [x] **RUN-04**: The Android implementation confines platform permissions, metadata witnesses, callbacks, and transport details behind private testable seams.
 
 ### Diagnostics and Internal Quality
 
@@ -56,9 +56,9 @@
 | API-03 | Phase 18 | Complete |
 | API-04 | Phase 18 | Complete |
 | RUN-01 | Phase 19 | Pending |
-| RUN-02 | Phase 19 | Pending |
-| RUN-03 | Phase 19 | Pending |
-| RUN-04 | Phase 19 | Pending |
+| RUN-02 | Phase 19 | Complete |
+| RUN-03 | Phase 19 | Complete |
+| RUN-04 | Phase 19 | Complete |
 | DIA-01 | Phase 20 | Pending |
 | DIA-02 | Phase 20 | Pending |
 | DIA-03 | Phase 20 | Pending |
