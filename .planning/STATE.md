@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
 status: executing
-stopped_at: Completed 18-01-PLAN.md
-last_updated: "2026-08-03T03:44:36.792Z"
+stopped_at: Completed 18-02-PLAN.md
+last_updated: "2026-08-03T03:55:35.608Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 6
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-03)
 ## Current Position
 
 Phase: 18 (Public Contract Reset) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ [███░░░░░░░] 33%
+Progress: ░░░░░░░░░░ [█████░░░░░] 50%
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: ░░░░░░░░░░ [███░░░░░░░] 33%
 |------|----------|-------|-------|
 | Phase 18-public-contract-reset P00 | 18min | 1 tasks | 1 files |
 | Phase 18-public-contract-reset P01 | 18min | 2 tasks | 14 files |
+| Phase 18-public-contract-reset P02 | 27min | 2 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,7 @@ Progress: ░░░░░░░░░░ [███░░░░░░░] 33%
 - [v2.3]: Explorer production migration remains deferred; this milestone ends with public-flow fit assessment only.
 - [Phase ?]: Use Kotlin 2.2.10 built-in legacy ABI tasks with agent-sdk-api/api/agent-sdk-api.api as the v2.3 baseline.
 - [Phase ?]: Approved v2.3 staged SDK facade: only PreparedInvocation.invoke() dispatches, and diagnostics stay on AppFunctionSdkClient.
+- [Phase ?]: Retired public structural selection authority is represented only by Android-internal issued witnesses for legacy transport tests.
 
 ### Pending Todos
 
@@ -86,6 +88,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T03:44:36.787Z
-Stopped at: Completed 18-01-PLAN.md
+Last session: 2026-08-03T03:55:35.604Z
+Stopped at: Completed 18-02-PLAN.md
 Resume file: None
