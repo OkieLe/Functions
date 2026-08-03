@@ -3,7 +3,6 @@ package io.github.ole.agentsdk.android
 import io.github.ole.agentsdk.api.DiscoveryResult
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.RejectionCategory
-import io.github.ole.agentsdk.api.SelectionResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,7 +17,7 @@ class ApiCompatibilityTest {
         val result = client.discover("com.example.target") as DiscoveryResult.Success
         assertEquals(FunctionScope.ACTIVITY, result.snapshot.functions.first { it.functionId == "activity" }.scope)
         val activity = result.snapshot.functions.first { it.functionId == "activity" }
-        assertTrue(client.select(result, activity) is SelectionResult.UnsupportedScope)
+        assertTrue(client.select(result, activity) is LegacySelection.UnsupportedScope)
     }
 
     @Test fun api36DoesNotReadPlatformScopeAndTreatsServiceFunctionsAsGlobal() = runTest {
@@ -28,7 +27,7 @@ class ApiCompatibilityTest {
         val descriptor = result.snapshot.functions.single()
         assertEquals(FunctionScope.GLOBAL, descriptor.scope)
         assertEquals(0, gateway.scopeCalls)
-        assertTrue(client.select(result, descriptor) is SelectionResult.Selected)
+        assertTrue(client.select(result, descriptor) is LegacySelection.Selected)
     }
 
     @Test fun selectionRequiresThisClientsExactDiscoveryWitnessAndContract() = runTest {
@@ -36,10 +35,10 @@ class ApiCompatibilityTest {
         val result = client.discover("com.example.target") as DiscoveryResult.Success
         val descriptor = result.snapshot.functions.single()
 
-        assertTrue(client.select(result, descriptor) is SelectionResult.Selected)
-        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(packageName = "com.example.other")), descriptor) is SelectionResult.ProvenanceUnavailable)
-        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(functions = listOf(descriptor.copy(enabledAtDiscovery = false)))), descriptor) is SelectionResult.ProvenanceUnavailable)
-        assertTrue(TestDiscoveryClient(FakeGateway()).select(result, descriptor) is SelectionResult.ProvenanceUnavailable)
+        assertTrue(client.select(result, descriptor) is LegacySelection.Selected)
+        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(packageName = "com.example.other")), descriptor) is LegacySelection.NotIssued)
+        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(functions = listOf(descriptor.copy(enabledAtDiscovery = false)))), descriptor) is LegacySelection.NotIssued)
+        assertTrue(TestDiscoveryClient(FakeGateway()).select(result, descriptor) is LegacySelection.NotIssued)
     }
 
     @Test fun duplicateIdentityBecomesRejectionWhileValidFunctionRemains() = runTest {

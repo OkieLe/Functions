@@ -11,7 +11,6 @@ import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -139,11 +138,11 @@ class AndroidInvocationNoRetryTest {
         assertEquals(InvocationCode.POST_DISPATCH_EXCEPTION, AndroidInvocationBridge.postDispatchException().code)
     }
 
-    private suspend fun selected(client: io.github.ole.agentsdk.api.AppFunctionClient) =
+    private suspend fun selected(client: LegacyAndroidClient) =
         (client.select(
             client.discover("com.example.target") as DiscoveryResult.Success,
             descriptor,
-        ) as SelectionResult.Selected).selection
+        ) as LegacySelection.Selected).selection
 
     private fun clientFor(platform: TestInvocationPlatform) = AppFunctionSdk.create(
         androidx.test.core.app.ApplicationProvider.getApplicationContext(), platform,

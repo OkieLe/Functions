@@ -3,7 +3,6 @@ package io.github.ole.agentsdk.android
 import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.CallableMetadata
@@ -53,7 +52,7 @@ class AndroidInvocationBridgeTest {
         )
         val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
         val descriptor = discovery.snapshot.functions.single()
-        val selection = (client.select(discovery, descriptor) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+        val selection = (client.select(discovery, descriptor) as LegacySelection.Selected).selection
 
         val invocation = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
         yield()
@@ -80,7 +79,7 @@ class AndroidInvocationBridgeTest {
             val platform = TestInvocationPlatform().apply { this.fresh = fresh }
             val client = clientFor(platform)
             val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
-            val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+            val selected = (client.select(discovery, discovery.snapshot.functions.single()) as LegacySelection.Selected).selection
 
             val outcome = client.invoke(selected, PortableValue.Object(emptyMap()))
 
@@ -95,7 +94,7 @@ class AndroidInvocationBridgeTest {
         val platform = TestInvocationPlatform()
         val client = clientFor(platform)
         val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
-        val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+        val selected = (client.select(discovery, discovery.snapshot.functions.single()) as LegacySelection.Selected).selection
 
         platform.fresh = ExactRecheck.LocalRejection // stale fingerprint, duplicate, and malformed fresh evidence
         assertEquals(InvocationOutcome.LocalRejection::class, client.invoke(selected, PortableValue.Object(emptyMap()))::class)
@@ -116,7 +115,7 @@ class AndroidInvocationBridgeTest {
         val platform = TestInvocationPlatform().apply { throwBeforeReturn = true }
         val client = clientFor(platform)
         val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
-        val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+        val selected = (client.select(discovery, discovery.snapshot.functions.single()) as LegacySelection.Selected).selection
 
         val outcome = client.invoke(selected, PortableValue.Object(emptyMap()))
 
@@ -270,7 +269,7 @@ class AndroidInvocationBridgeTest {
         )
         try {
             val discovery = client.discover("com.example.target") as io.github.ole.agentsdk.api.DiscoveryResult.Success
-            val selected = (client.select(discovery, discovery.snapshot.functions.single()) as io.github.ole.agentsdk.api.SelectionResult.Selected).selection
+            val selected = (client.select(discovery, discovery.snapshot.functions.single()) as LegacySelection.Selected).selection
 
             val first = async { client.invoke(selected, PortableValue.Object(emptyMap())) }
             advanceUntilIdle()
@@ -322,9 +321,9 @@ class AndroidInvocationBridgeTest {
 
     @Test
     fun portableFakeReceivesClosedDefaultInvocationOutcome() = runTest {
-        val client = object : io.github.ole.agentsdk.api.AppFunctionClient {
+        val client = object : LegacyAndroidClient {
             override suspend fun discover(packageName: String) = io.github.ole.agentsdk.api.DiscoveryResult.PackageUnavailable("Unavailable")
-            override fun select(snapshot: io.github.ole.agentsdk.api.DiscoveryResult.Success, descriptor: io.github.ole.agentsdk.api.FunctionDescriptor) = io.github.ole.agentsdk.api.SelectionResult.ProvenanceUnavailable
+            override fun select(snapshot: io.github.ole.agentsdk.api.DiscoveryResult.Success, descriptor: io.github.ole.agentsdk.api.FunctionDescriptor) = LegacySelection.NotIssued
         }
         val outcome = client.invoke(
             selection = selection(),
@@ -335,7 +334,7 @@ class AndroidInvocationBridgeTest {
         assertEquals(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, (outcome as InvocationOutcome.SystemFailure).code)
     }
 
-    private fun selection() = io.github.ole.agentsdk.api.SelectedFunction(
+    private fun selection() = IssuedSelection(
         packageName = "com.example.target",
         functionId = "create",
         scope = io.github.ole.agentsdk.api.FunctionScope.GLOBAL,

@@ -1,7 +1,6 @@
 package io.github.ole.agentsdk.android
 
 import androidx.test.core.app.ApplicationProvider
-import io.github.ole.agentsdk.api.AppFunctionClient
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
@@ -13,7 +12,6 @@ import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.PackageSnapshot
 import io.github.ole.agentsdk.api.RejectedFunction
 import io.github.ole.agentsdk.api.RejectionCategory
-import io.github.ole.agentsdk.api.SelectionResult
 import io.github.ole.agentsdk.api.isValidPackageName
 import java.util.IdentityHashMap
 import kotlin.Metadata
@@ -37,15 +35,15 @@ internal interface TestGateway {
     suspend fun platformScopes(packageName: String): List<TestPlatformScope>
 }
 
-internal class TestDiscoveryClient(private val gateway: TestGateway) : AppFunctionClient {
+internal class TestDiscoveryClient(private val gateway: TestGateway) : LegacyAndroidClient {
     private val discoveries = IdentityHashMap<PackageSnapshot, IdentityHashMap<FunctionDescriptor, Boolean>>()
-    override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResult {
-        val descriptors = discoveries[snapshot.snapshot] ?: return SelectionResult.ProvenanceUnavailable
-        if (!descriptors.containsKey(descriptor)) return SelectionResult.ProvenanceUnavailable
+    override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection {
+        val descriptors = discoveries[snapshot.snapshot] ?: return LegacySelection.NotIssued
+        if (!descriptors.containsKey(descriptor)) return LegacySelection.NotIssued
         return when {
-            !descriptor.enabledAtDiscovery -> SelectionResult.Disabled
-            descriptor.scope != FunctionScope.GLOBAL -> SelectionResult.UnsupportedScope(descriptor.scope)
-            else -> SelectionResult.Selected(io.github.ole.agentsdk.api.SelectedFunction(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint))
+            !descriptor.enabledAtDiscovery -> LegacySelection.Disabled
+            descriptor.scope != FunctionScope.GLOBAL -> LegacySelection.UnsupportedScope(descriptor.scope)
+            else -> LegacySelection.Selected(IssuedSelection(descriptor.packageName, descriptor.functionId, descriptor.scope, descriptor.fingerprint))
         }
     }
     override suspend fun discover(packageName: String): DiscoveryResult {

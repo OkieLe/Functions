@@ -8,7 +8,6 @@ import androidx.appfunctions.metadata.AppFunctionResponseMetadata
 import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.SelectedFunction
 import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 
 /** Test-source-only callback platform; production construction remains context-backed. */
@@ -24,11 +23,11 @@ internal class TestInvocationPlatform : AndroidInvocationDependencies {
     val scheduler = TestTerminalScheduler()
     val clock = TestElapsedClock()
 
-    override suspend fun recheckExact(context: android.content.Context, selection: SelectedFunction): ExactRecheck = fresh
+    override suspend fun recheckExact(context: android.content.Context, selection: IssuedSelection): ExactRecheck = fresh
 
     override suspend fun dispatch(
         context: android.content.Context,
-        selection: SelectedFunction,
+        selection: IssuedSelection,
         rawMetadata: AppFunctionMetadata,
         descriptor: FunctionDescriptor,
         arguments: PortableValue.Object,
