@@ -24,7 +24,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.UUID
 import kotlin.coroutines.resume
 
 /** The sole production direct platform execution route. */
@@ -112,8 +111,8 @@ internal object AndroidInvocationBridge {
         ).toPlatformExecuteAppFunctionRequest()
         return suspendCancellableCoroutine { continuation ->
             val completed = AtomicBoolean(false)
-            val callbackReturned = AtomicBoolean(false)
-            // This signal intentionally has no host-wait cancellation listener.
+            val dispatchStarted = AtomicBoolean(false)
+            val signalCancelled = AtomicBoolean(false)
             val signal = CancellationSignal()
             val startedAtMillis = clock.elapsedRealtime()
             var watchdog: Runnable? = null
@@ -128,7 +127,7 @@ internal object AndroidInvocationBridge {
                     val payload = capturePayload(capturePlan, terminal)
                     terminalObserver?.observe(
                         TerminalObservation(
-                            recordId = UUID.randomUUID().toString(),
+                            recordId = terminal.diagnosticCorrelationIdOrNull() ?: java.util.UUID.randomUUID().toString(),
                             packageName = selection.packageName,
                             functionId = selection.functionId,
                             scope = selection.scope,
@@ -147,15 +146,21 @@ internal object AndroidInvocationBridge {
                 }
                 watchdog?.let(scheduler::cancel)
                 if (continuation.isActive) continuation.resume(terminal)
-                else logCancelledWait(
-                    category = terminal::class.simpleName ?: "terminal",
-                    code = terminal.code,
-                    packageName = selection.packageName,
-                    functionId = selection.functionId,
-                    elapsedMillis = clock.elapsedRealtime() - startedAtMillis,
-                )
+            }
+            fun cancelSignal() {
+                if (signalCancelled.compareAndSet(false, true)) signal.cancel()
+            }
+            continuation.invokeOnCancellation {
+                cancelSignal()
+                finish {
+                    if (dispatchStarted.get()) InvocationOutcome.CancelledAfterDispatch()
+                    else InvocationOutcome.CancelledBeforeDispatch()
+                }
             }
             try {
+                if (!continuation.isActive) return@suspendCancellableCoroutine
+                dispatchStarted.set(true)
+                if (completed.get()) return@suspendCancellableCoroutine
                 executor.execute(
                     request,
                     signal,
@@ -173,7 +178,6 @@ internal object AndroidInvocationBridge {
                         }
                     },
                 )
-                callbackReturned.set(true)
                 // A synchronous callback may already have won the terminal gate.  In that
                 // case there is no live invocation to watch (or stale task to retain).
                 if (!completed.get()) {
@@ -181,7 +185,7 @@ internal object AndroidInvocationBridge {
                     scheduler.schedule(TERMINAL_TIMEOUT_MILLIS, watchdog!!)
                 }
             } catch (_: Throwable) {
-                if (!callbackReturned.get()) finish { InvocationOutcome.SystemFailure() }
+                finish(::postDispatchException)
             }
         }
     }
@@ -262,6 +266,8 @@ internal object AndroidInvocationBridge {
         is InvocationOutcome.ProviderFailure -> DiagnosticOutcomeCategory.ProviderFailure
         is InvocationOutcome.SystemFailure -> DiagnosticOutcomeCategory.SystemFailure
         is InvocationOutcome.UncertainAfterDispatch -> DiagnosticOutcomeCategory.UncertainAfterDispatch
+        is InvocationOutcome.CancelledBeforeDispatch -> DiagnosticOutcomeCategory.CancelledBeforeDispatch
+        is InvocationOutcome.CancelledAfterDispatch -> DiagnosticOutcomeCategory.CancelledAfterDispatch
     }
 
     private data class CapturedPayload(
@@ -290,17 +296,6 @@ internal object AndroidInvocationBridge {
         }
     }
 
-    /** This accepts closed metadata only; never pass an outcome, request, response, or throwable. */
-    private fun logCancelledWait(
-        category: String,
-        code: InvocationCode,
-        packageName: String,
-        functionId: String,
-        elapsedMillis: Long,
-    ) {
-        Log.d(TAG, "cancelled_wait category=$category code=$code package=$packageName function=$functionId elapsed_ms=$elapsedMillis")
-    }
-
     private val captureJson = Json { encodeDefaults = true; explicitNulls = false }
 
     /** Kept internal so tests prove Phase 13 loss preservation without exporting transport. */
@@ -313,4 +308,15 @@ internal object AndroidInvocationBridge {
         val document = value as? android.app.appsearch.GenericDocument ?: result.resultDocument
         return InvocationOutcome.Success(AndroidResultDecoder.decode(document, response))
     }
+}
+
+private fun InvocationOutcome.diagnosticCorrelationIdOrNull(): String? = when (this) {
+    is InvocationOutcome.Success -> diagnosticCorrelationId
+    is InvocationOutcome.ProviderFailure -> diagnosticCorrelationId
+    is InvocationOutcome.UncertainAfterDispatch -> diagnosticCorrelationId
+    is InvocationOutcome.CancelledAfterDispatch -> diagnosticCorrelationId
+    is InvocationOutcome.LocalRejection,
+    is InvocationOutcome.AvailabilityOrPolicy,
+    is InvocationOutcome.SystemFailure,
+    is InvocationOutcome.CancelledBeforeDispatch -> null
 }

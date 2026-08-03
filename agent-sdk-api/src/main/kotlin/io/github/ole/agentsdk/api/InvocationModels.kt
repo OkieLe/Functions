@@ -32,6 +32,8 @@ enum class InvocationCode {
     POST_DISPATCH_EXCEPTION,
     TERMINAL_TIMEOUT,
     RESPONSE_DECODE_FAILURE,
+    CANCELLED_BEFORE_DISPATCH,
+    CANCELLED_AFTER_DISPATCH,
 }
 
 /**
@@ -43,8 +45,13 @@ sealed interface InvocationOutcome {
     val code: InvocationCode
 
     @Serializable
-    data class Success(val result: ResultEnvelope) : InvocationOutcome {
+    data class Success(
+        val result: ResultEnvelope,
+        val diagnosticCorrelationId: String = UUID.randomUUID().toString(),
+    ) : InvocationOutcome {
         override val code: InvocationCode = InvocationCode.SUCCESS
+
+        init { requireDiagnosticCorrelationId(diagnosticCorrelationId) }
     }
 
     @Serializable
@@ -83,6 +90,7 @@ sealed interface InvocationOutcome {
     data class ProviderFailure(
         override val code: InvocationCode = InvocationCode.PROVIDER_UNKNOWN,
         val message: String = "The provider rejected the invocation",
+        val diagnosticCorrelationId: String = UUID.randomUUID().toString(),
     ) : InvocationOutcome {
         init {
             require(code in setOf(
@@ -92,6 +100,7 @@ sealed interface InvocationOutcome {
                 InvocationCode.PROVIDER_ERROR_UNKNOWN,
             ))
             requireCatalogMessage(message)
+            requireDiagnosticCorrelationId(diagnosticCorrelationId)
         }
     }
 
@@ -119,9 +128,37 @@ sealed interface InvocationOutcome {
                 InvocationCode.RESPONSE_DECODE_FAILURE,
             ))
             requireCatalogMessage(reason)
-            require(diagnosticCorrelationId.isNotBlank() && diagnosticCorrelationId.length <= MAX_INVOCATION_MESSAGE_LENGTH) {
-                "Diagnostic correlation ID must be non-blank and bounded"
-            }
+            requireDiagnosticCorrelationId(diagnosticCorrelationId)
         }
+    }
+
+    /** A consumed call was cancelled before its irreversible platform-dispatch boundary. */
+    @Serializable
+    data class CancelledBeforeDispatch(
+        val recovery: String = "Prepare a new invocation before trying again",
+    ) : InvocationOutcome {
+        override val code: InvocationCode = InvocationCode.CANCELLED_BEFORE_DISPATCH
+
+        init { requireCatalogMessage(recovery) }
+    }
+
+    /** A dispatched call was cancelled; the selected target may already have run. */
+    @Serializable
+    data class CancelledAfterDispatch(
+        val recovery: String = "Check the target before preparing a new invocation",
+        val diagnosticCorrelationId: String = UUID.randomUUID().toString(),
+    ) : InvocationOutcome {
+        override val code: InvocationCode = InvocationCode.CANCELLED_AFTER_DISPATCH
+
+        init {
+            requireCatalogMessage(recovery)
+            requireDiagnosticCorrelationId(diagnosticCorrelationId)
+        }
+    }
+}
+
+private fun requireDiagnosticCorrelationId(diagnosticCorrelationId: String) {
+    require(diagnosticCorrelationId.isNotBlank() && diagnosticCorrelationId.length <= MAX_INVOCATION_MESSAGE_LENGTH) {
+        "Diagnostic correlation ID must be non-blank and bounded"
     }
 }

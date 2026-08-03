@@ -80,6 +80,8 @@ enum class DiagnosticOutcomeCategory {
     ProviderFailure,
     SystemFailure,
     UncertainAfterDispatch,
+    CancelledBeforeDispatch,
+    CancelledAfterDispatch,
 }
 
 /** Maps the closed invocation-outcome family without retaining the outcome's unsafe members. */
@@ -90,6 +92,8 @@ fun diagnosticOutcomeCategory(outcome: InvocationOutcome): DiagnosticOutcomeCate
     is InvocationOutcome.ProviderFailure -> DiagnosticOutcomeCategory.ProviderFailure
     is InvocationOutcome.SystemFailure -> DiagnosticOutcomeCategory.SystemFailure
     is InvocationOutcome.UncertainAfterDispatch -> DiagnosticOutcomeCategory.UncertainAfterDispatch
+    is InvocationOutcome.CancelledBeforeDispatch -> DiagnosticOutcomeCategory.CancelledBeforeDispatch
+    is InvocationOutcome.CancelledAfterDispatch -> DiagnosticOutcomeCategory.CancelledAfterDispatch
 }
 
 /** Returns the stable code already assigned by the closed outcome family. */
