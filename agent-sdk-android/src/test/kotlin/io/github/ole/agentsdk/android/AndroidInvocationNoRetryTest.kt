@@ -5,12 +5,17 @@ import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
+import io.github.ole.agentsdk.api.AppFunctionSdkClient
+import io.github.ole.agentsdk.api.DiscoveryOutcome
 import io.github.ole.agentsdk.api.DiscoveryResult
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.PreparedInvocation
+import io.github.ole.agentsdk.api.PreparationOutcome
+import io.github.ole.agentsdk.api.SelectionOutcome
 import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -32,8 +37,7 @@ class AndroidInvocationNoRetryTest {
         ShadowLog.clear()
         val platform = TestInvocationPlatform()
         val client = clientFor(platform)
-        val selection = selected(client)
-        val invocation = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
+        val invocation = async { prepared(client).invoke() }
         yield()
 
         assertEquals(1, platform.calls)
@@ -55,7 +59,7 @@ class AndroidInvocationNoRetryTest {
     @Test fun competingCallbacksKeepFirstTerminalOutcomeAndOneRequest() = runTest {
         val platform = TestInvocationPlatform()
         val client = clientFor(platform)
-        val invocation = async { client.invoke(selected(client), PortableValue.Object(emptyMap())) }
+        val invocation = async { prepared(client).invoke() }
         yield()
 
         platform.succeed(successResponse())
@@ -69,7 +73,7 @@ class AndroidInvocationNoRetryTest {
     @Test fun callbackDecodeFailureAfterDispatchIsUncertainAndDoesNotReplay() = runTest {
         val platform = TestInvocationPlatform().apply { forceDecodeFailure = true }
         val client = clientFor(platform)
-        val invocation = async { client.invoke(selected(client), PortableValue.Object(emptyMap())) }
+        val invocation = async { prepared(client).invoke() }
         yield()
 
         platform.succeed(successResponse())
@@ -84,7 +88,7 @@ class AndroidInvocationNoRetryTest {
         ShadowLog.clear()
         val platform = TestInvocationPlatform()
         val client = clientFor(platform)
-        val invocation = async { client.invoke(selected(client), PortableValue.Object(emptyMap())) }
+        val invocation = async { prepared(client).invoke() }
         yield()
 
         platform.advanceBy(29_999)
@@ -106,8 +110,7 @@ class AndroidInvocationNoRetryTest {
         enumValues<FirstTerminal>().forEach { terminal ->
             val platform = TestInvocationPlatform()
             val client = clientFor(platform)
-            val selection = selected(client)
-            val first = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
+            val first = async { prepared(client).invoke() }
             yield()
             when (terminal) {
                 FirstTerminal.PROVIDER_FAILURE -> platform.fail(AppFunctionException.ERROR_SYSTEM_ERROR)
@@ -122,12 +125,39 @@ class AndroidInvocationNoRetryTest {
             if (terminal != FirstTerminal.CANCELLED_WAITER) first.await()
             assertEquals(1, platform.calls)
 
-            val second = async { client.invoke(selection, PortableValue.Object(emptyMap())) }
+            val second = async { prepared(client).invoke() }
             yield()
             assertEquals(2, platform.calls)
             platform.succeed(successResponse())
             assertTrue(second.await() is InvocationOutcome.Success)
         }
+    }
+
+    @Test fun preparedCallIsConsumedBeforeExactRecheckRejection() = runTest {
+        val platform = TestInvocationPlatform().apply { fresh = ExactRecheck.LocalRejection }
+        val prepared = prepared(clientFor(platform))
+
+        val first = prepared.invoke() as InvocationOutcome.LocalRejection
+        val second = prepared.invoke() as InvocationOutcome.LocalRejection
+
+        assertEquals(InvocationCode.SELECTION_UNAVAILABLE, first.code)
+        assertEquals(InvocationCode.PREPARED_CALL_UNAVAILABLE, second.code)
+        assertEquals(0, platform.calls)
+    }
+
+    @Test fun concurrentPreparedCallsHaveOneCoordinatorPathAndOneUnavailableOutcome() = runTest {
+        val platform = TestInvocationPlatform()
+        val prepared = prepared(clientFor(platform))
+
+        val first = async { prepared.invoke() }
+        yield()
+        val second = async { prepared.invoke() }
+
+        assertEquals(InvocationCode.PREPARED_CALL_UNAVAILABLE, (second.await() as InvocationOutcome.LocalRejection).code)
+        assertEquals(1, platform.calls)
+        platform.succeed(successResponse())
+        assertTrue(first.await() is InvocationOutcome.Success)
+        assertEquals(1, platform.calls)
     }
 
     @Test fun unknownProviderErrorIsClosedAndDoesNotReuseProviderMessage() {
@@ -138,13 +168,13 @@ class AndroidInvocationNoRetryTest {
         assertEquals(InvocationCode.POST_DISPATCH_EXCEPTION, AndroidInvocationBridge.postDispatchException().code)
     }
 
-    private suspend fun selected(client: LegacyAndroidClient) =
-        (client.select(
-            client.discover("com.example.target") as DiscoveryResult.Success,
-            descriptor,
-        ) as LegacySelection.Selected).selection
+    private suspend fun prepared(client: AppFunctionSdkClient): PreparedInvocation {
+        val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
+        val choice = (session.choose(descriptor) as SelectionOutcome.Chosen).function
+        return (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+    }
 
-    private fun clientFor(platform: TestInvocationPlatform) = AppFunctionSdk.create(
+    private fun clientFor(platform: TestInvocationPlatform) = AppFunctionSdk.createStaged(
         androidx.test.core.app.ApplicationProvider.getApplicationContext(), platform,
     ) { AndroidInvocationTestDiscovery(DiscoveryResult.Success(io.github.ole.agentsdk.api.PackageSnapshot.create("com.example.target", listOf(descriptor), emptyList())), mapOf(descriptor to TestInvocationPlatform.metadata())) }
 
