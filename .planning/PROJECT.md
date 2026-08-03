@@ -26,6 +26,17 @@ An authorized independent application can reliably discover and invoke installed
 - The SDK now provides restart-safe, privacy-safe diagnostic history, explicit prospective payload-capture policy, deterministic filtered cursor viewports, and a public-only future Explorer adoption seam.
 - All seven v2.2 requirements, three phase verifications, and 11 plans passed. Explorer production migration and privileged installed-host validation remain future work.
 
+## Current Milestone: v2.3 SDK Quality & Migration Readiness
+
+**Goal:** Make the App Functions SDK simpler and safer for host developers before Explorer adopts it.
+
+**Target features:**
+- Improve the public API for clear, ergonomic explicit discovery, selection, invocation, and diagnostics use.
+- Harden Android/runtime reliability with focused evidence and regression coverage.
+- Improve internal implementation quality through intentional restructuring and cleanup.
+- Permit intentional public API breaking changes when they materially improve the SDK.
+- Keep Explorer migration out of scope until the SDK is ready.
+
 ## Next Milestone Goals
 
 - Prove privileged Android 16+/AOSP host integration and the SDK release contract.
@@ -68,7 +79,8 @@ An authorized independent application can reliably discover and invoke installed
 
 ### Active
 
-(Define after next-milestone discovery.)
+- [ ] Improve the SDK public API and host ergonomics before Explorer adoption — v2.3.
+- [ ] Harden Android/runtime reliability and internal implementation quality — v2.3.
 
 ### Out of Scope
 
@@ -76,6 +88,7 @@ An authorized independent application can reliably discover and invoke installed
 - Complete rendering of every recursive App Functions schema — v2.0 supports common scalar, enum, and simple-object inputs and reports unsupported complex schemas.
 - Autonomous function selection or natural-language intent matching — callers explicitly select the function after discovery.
 - Migrating Explorer to the SDK — deferred to a subsequent milestone after the SDK contract is established.
+- Explorer production migration — deferred until v2.3 completes SDK quality and migration-readiness work.
 - Accounts, authentication, and cloud synchronization — local end-to-end App Functions verification is the v1 goal.
 - Reminders and notifications — not required to verify the Todo function contract.
 - Recurring Todos — adds scheduling semantics unrelated to the core verification scenario.
@@ -156,4 +169,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-31 after shipping milestone v2.2*
+*Last updated: 2026-08-03 after starting milestone v2.3*

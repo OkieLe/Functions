@@ -1,19 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.2
-milestone_name: SDK Diagnostics & Explorer Adoption Seams
-status: Awaiting next milestone
-stopped_at: Completed 17-03-PLAN.md
-last_updated: "2026-07-31T09:37:31.997Z"
-last_activity: 2026-07-31
-last_activity_desc: Milestone v2.2 completed and archived
+milestone: v2.3
+milestone_name: SDK Quality & Migration Readiness
+status: planning
+last_updated: "2026-08-03T01:53:24.908Z"
+last_activity: 2026-08-03
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 11
-  completed_plans: 11
-current_phase: 17
-current_phase_name: Explorer Adoption Seam & Release Validation
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -27,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-07-31)
 
 ## Current Position
 
-Phase: Milestone v2.2 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-31 — Milestone v2.2 completed and archived
+Status: Defining requirements
+Last activity: 2026-08-03 — Milestone v2.3 started
 
 ## Performance Metrics
 
