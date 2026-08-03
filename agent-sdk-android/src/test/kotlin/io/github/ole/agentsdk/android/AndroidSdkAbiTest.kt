@@ -42,13 +42,19 @@ class AndroidSdkAbiTest {
                 "TerminalScheduler", "ElapsedClock", "Executor", "CoroutineDispatcher",
                 "CapturePlan", "TerminalObserver",
             )
-            val leaks = releaseClassNames(classesJar).flatMap { className ->
+            val archiveClasses = releaseClassNames(classesJar)
+            assertTrue("Release AAR must contain classes.jar entries", archiveClasses.isNotEmpty())
+            val leaks = archiveClasses
+                // R8 repackages implementation classes. Only retained package names form the
+                // consumer-callable ABI; the kept facade below is asserted positively.
+                .filter { it.startsWith("io.github.ole.agentsdk.") }
+                .flatMap { className ->
                 javap(classesJar, className).lineSequence()
                     .filter { it.trim().startsWith("public ") || it.trim().startsWith("protected ") }
                     .filter { declaration -> forbidden.any(declaration::contains) }
                     .map { declaration -> "$className: ${declaration.trim()}" }
                     .toList()
-            }
+                }
             assertTrue(
                 "Release AAR exports invocation-control declarations:\n${leaks.joinToString("\n")}",
                 leaks.isEmpty(),
