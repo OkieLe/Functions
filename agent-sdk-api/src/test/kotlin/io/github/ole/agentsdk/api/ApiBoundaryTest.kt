@@ -53,6 +53,13 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun testSupportHasOnlyApiAndPortableJvmDependencies() {
+        assertTrue(root.resolve("settings.gradle.kts").readText().contains("include(\":agent-sdk-test-support\")"))
+        assertTestSupportBuildIsIsolated(root.resolve("agent-sdk-test-support"))
+        assertTestSupportSourcesAreIsolated(root.resolve("agent-sdk-test-support"))
+    }
+
+    @Test
     fun hostFixtureHasOnlyPortableUnitTestSources() {
         assertHostFixtureSourcesAreIsolated(root.resolve("agent-sdk-host-fixture"))
     }
@@ -86,6 +93,17 @@ class ApiBoundaryTest {
         writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.api.AppFunctionClient")
         fixtureRoot.resolve("src/androidTest/kotlin").createDirectories()
         assertThrows(AssertionError::class.java) { assertHostFixtureSourcesAreIsolated(fixtureRoot) }
+    }
+
+    @Test
+    fun testSupportBoundaryRejectsAndroidAndProductDependenciesAndImports() {
+        val fixtureRoot = temporaryFolder.newFolder("test-support").toPath()
+        writeBuildFile(fixtureRoot, "implementation(project(\":agent-sdk-android\"))")
+        assertThrows(AssertionError::class.java) { assertTestSupportBuildIsIsolated(fixtureRoot) }
+
+        writeBuildFile(fixtureRoot, "api(project(\":agent-sdk-api\"))")
+        writeSourceFile(fixtureRoot.resolve("src/main/kotlin"), "import android.os.Bundle")
+        assertThrows(AssertionError::class.java) { assertTestSupportSourcesAreIsolated(fixtureRoot) }
     }
 
     @Test
@@ -219,6 +237,20 @@ class ApiBoundaryTest {
         }
     }
 
+    private fun assertTestSupportBuildIsIsolated(moduleRoot: Path) {
+        val buildScript = moduleRoot.resolve("build.gradle.kts").readText()
+        TEST_SUPPORT_PROJECT_DEPENDENCIES.findAll(buildScript).forEach { match ->
+            assertTrue(
+                "$moduleRoot must depend only on the public API project",
+                match.groupValues[2] == "agent-sdk-api",
+            )
+        }
+        assertTrue("$moduleRoot must use Kotlin/JVM", buildScript.contains("libs.plugins.kotlin.jvm"))
+        TEST_SUPPORT_FORBIDDEN_BUILD_TOKENS.forEach { forbidden ->
+            assertTrue("$moduleRoot has forbidden dependency $forbidden", !buildScript.contains(forbidden))
+        }
+    }
+
     private fun assertHostFixtureSourcesAreIsolated(fixtureRoot: Path) {
         listOf("src/main", "src/androidTest").forEach { sourceRoot ->
             assertTrue("$fixtureRoot must not have $sourceRoot", !Files.exists(fixtureRoot.resolve(sourceRoot)))
@@ -242,6 +274,19 @@ class ApiBoundaryTest {
                 .forEach { source ->
                     FORBIDDEN_IMPORTS.forEach { forbidden ->
                         assertTrue("$source contains forbidden import $forbidden", !source.readText().contains(forbidden))
+                    }
+                }
+        }
+    }
+
+    private fun assertTestSupportSourcesAreIsolated(moduleRoot: Path) {
+        val sourceRoot = moduleRoot.resolve("src")
+        if (!Files.exists(sourceRoot)) return
+        Files.walk(sourceRoot).use { paths ->
+            paths.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".kt") }
+                .forEach { source ->
+                    TEST_SUPPORT_FORBIDDEN_IMPORTS.forEach { forbidden ->
+                        assertTrue("$source contains forbidden test-support import $forbidden", !source.readText().contains(forbidden))
                     }
                 }
         }
@@ -290,13 +335,14 @@ class ApiBoundaryTest {
     private companion object {
         val PROJECT_DEPENDENCIES = Regex("""project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)""")
         val HOST_FIXTURE_PROJECT_DEPENDENCIES = Regex(
-            """\b(testImplementation|implementation|api|compileOnly|runtimeOnly)\s*\(\s*project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)\s*\)""",
+            """\b(testImplementation|implementation|api|compileOnly|runtimeOnly)\s*\(\s*project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-test-support|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)\s*\)""",
         )
-        val HOST_FIXTURE_SDK_MODULES = setOf("agent-sdk-api", "agent-sdk-android")
+        val HOST_FIXTURE_SDK_MODULES = setOf("agent-sdk-api", "agent-sdk-test-support")
         val HOST_FIXTURE_FORBIDDEN_BUILD_TOKENS = listOf(
             "project(\":app\")",
             "project(\":explorer\")",
             "project(\":explorer-smoke-provider\")",
+            "project(\":agent-sdk-android\")",
             "androidx.compose",
             "androidx.room",
             "io.github.ole.todo",
@@ -309,6 +355,7 @@ class ApiBoundaryTest {
             "import androidx.compose.",
             "import androidx.room.",
             "import io.github.ole.agentsdk.android.internal.",
+            "import io.github.ole.agentsdk.android.",
             "import io.github.ole.funcexplorer.",
             "import io.github.ole.todo.",
         )
@@ -319,6 +366,26 @@ class ApiBoundaryTest {
             "import io.github.ole.funcexplorer.",
             "import android.os.Bundle",
             "import android.os.Parcelable",
+            "import androidx.room.",
+        )
+        val TEST_SUPPORT_PROJECT_DEPENDENCIES = Regex(
+            """\b(implementation|api|compileOnly|runtimeOnly|testImplementation)\s*\(\s*project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)\s*\)""",
+        )
+        val TEST_SUPPORT_FORBIDDEN_BUILD_TOKENS = listOf(
+            "libs.plugins.android",
+            "project(\":agent-sdk-android\")",
+            "project(\":app\")",
+            "project(\":explorer\")",
+            "project(\":explorer-smoke-provider\")",
+            "androidx.",
+            "room",
+        )
+        val TEST_SUPPORT_FORBIDDEN_IMPORTS = listOf(
+            "import android.",
+            "import androidx.",
+            "import io.github.ole.agentsdk.android.",
+            "import io.github.ole.funcexplorer.",
+            "import io.github.ole.todo.",
             "import androidx.room.",
         )
     }

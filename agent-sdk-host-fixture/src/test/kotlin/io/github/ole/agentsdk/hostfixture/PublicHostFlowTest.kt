@@ -2,11 +2,17 @@ package io.github.ole.agentsdk.hostfixture
 
 import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
 import io.github.ole.agentsdk.api.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.DiscoveryOutcome
+import io.github.ole.agentsdk.api.DiscoverySession
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
+import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.PreparedInvocation
 import io.github.ole.agentsdk.api.PreparationOutcome
+import io.github.ole.agentsdk.api.SelectionOutcome
 import io.github.ole.agentsdk.testsupport.ScriptedAppFunctionSdkClient
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -83,4 +89,38 @@ class PublicHostFlowTest {
         assertTrue(client.configuration.captureEnabled)
         assertEquals(listOf(query), client.historyQueries)
     }
+}
+
+/** Example host-only workflow: rendering precedes the host's explicit approval action. */
+private class PublicHostFlow(private val client: io.github.ole.agentsdk.api.AppFunctionSdkClient) {
+    private lateinit var session: DiscoverySession
+    private var chosen: io.github.ole.agentsdk.api.ChosenFunction? = null
+    private val preparedByConfirmation = mutableMapOf<io.github.ole.agentsdk.api.ConfirmationSnapshot, PreparedInvocation>()
+    private var latestConfirmation: io.github.ole.agentsdk.api.ConfirmationSnapshot? = null
+
+    suspend fun discover(packageName: String) {
+        session = (client.discover(packageName) as DiscoveryOutcome.Discovered).session
+    }
+
+    fun choose(descriptor: FunctionDescriptor) {
+        chosen = (session.choose(descriptor) as SelectionOutcome.Chosen).function
+    }
+
+    fun prepare(arguments: PortableValue.Object): io.github.ole.agentsdk.api.ConfirmationSnapshot {
+        val invocation = (checkNotNull(chosen).prepare(arguments) as PreparationOutcome.Prepared).invocation
+        return invocation.confirmation.also { confirmation ->
+            preparedByConfirmation[confirmation] = invocation
+            latestConfirmation = confirmation
+        }
+    }
+
+    suspend fun approve(
+        confirmation: io.github.ole.agentsdk.api.ConfirmationSnapshot = checkNotNull(latestConfirmation),
+    ): InvocationOutcome = checkNotNull(preparedByConfirmation[confirmation]).invoke()
+
+    fun enableDiagnostics() {
+        client.updateDiagnosticsConfiguration(DiagnosticsConfiguration(captureEnabled = true, sharedPayloadByteLimit = 1024))
+    }
+
+    suspend fun history(query: DiagnosticHistoryQuery): DiagnosticHistoryResult = client.diagnosticHistory(query)
 }
