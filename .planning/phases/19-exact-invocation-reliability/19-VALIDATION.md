@@ -76,11 +76,14 @@ helpers. Closure evidence uses the following replacement tasks:
 |---------|------|------|-------------|-----------|-------------------|--------|
 | 19-10-01 | 10 | 7 | RUN-01, RUN-02, RUN-04 | Kotlin staged tracer/exactness | `./gradlew :agent-sdk-android:compileDebugUnitTestKotlin :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.StagedWorkflowTracerTest' --tests 'io.github.ole.agentsdk.android.AndroidInvocationBridgeTest'` | pending |
 | 19-10-02 | 10 | 7 | RUN-02, RUN-03, RUN-04 | cancellation/no-replay diagnostics | `./gradlew :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.AndroidDiscoveryClientTest' --tests 'io.github.ole.agentsdk.android.AndroidInvocationNoRetryTest' --tests 'io.github.ole.agentsdk.android.StagedWorkflowTracerTest'` | pending |
-| 19-11-01 | 11 | 8 | RUN-04 | facade API/artifact reflection | `./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest' :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.AndroidSdkAbiTest' --tests 'io.github.ole.agentsdk.android.ApiCompatibilityTest'` | pending |
-| 19-11-02 | 11 | 8 | RUN-04 | full local/facade matrix | `./gradlew :agent-sdk-api:test :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest` | pending |
+| 19-11-01 | 11 | 8 | RUN-04 | facade API/artifact reflection | `./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest' :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.AndroidSdkAbiTest' --tests 'io.github.ole.agentsdk.android.ApiCompatibilityTest'` | passing — facade only |
+| 19-11-02 | 11 | 8 | RUN-04 | full local/facade matrix | `./gradlew :agent-sdk-api:test :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-android:bundleReleaseAar :agent-sdk-android:testDebugUnitTest` | passing — API-36+ remains unrun |
 
 The 19-11 contract test must verify only the two documented `AppFunctionSdk.create` overloads
 and their portable client return type. Kotlin-private/internal helper classes may be JVM-visible;
 the validation report must call them unsupported implementation detail and must not classify their
 bytecode visibility as a RUN-04 failure. The API-36+ privileged runtime row remains
 `UNRUN — NOT RUNTIME-PROVEN`.
+
+All-class archive scans remain diagnostic-only under D-18. They can reveal implementation
+packaging, but they do not define the supported host API or prove physical JVM inaccessibility.
