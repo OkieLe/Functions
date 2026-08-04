@@ -47,7 +47,7 @@ class ApiBoundaryTest {
     }
 
     @Test
-    fun hostFixtureUsesOnlyTestScopedSdkDependencies() {
+    fun hostFixtureUsesOnlyGeneratedArtifactSdkDependencies() {
         assertTrue(root.resolve("settings.gradle.kts").readText().contains("include(\":agent-sdk-host-fixture\")"))
         assertHostFixtureBuildIsIsolated(root.resolve("agent-sdk-host-fixture"))
     }
@@ -93,6 +93,54 @@ class ApiBoundaryTest {
         writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.api.AppFunctionClient")
         fixtureRoot.resolve("src/androidTest/kotlin").createDirectories()
         assertThrows(AssertionError::class.java) { assertHostFixtureSourcesAreIsolated(fixtureRoot) }
+    }
+
+    @Test
+    fun artifactOnlyFixtureBoundaryRejectsSdkSourceAndTestSupportLeakage() {
+        val fixtureRoot = temporaryFolder.newFolder("artifact-only-host-fixture").toPath()
+        writeHostFixtureBuild(
+            fixtureRoot,
+            """
+            dependencies {
+                testImplementation(project(\":agent-sdk-test-support\"))
+            }
+            """.trimIndent(),
+        )
+        assertThrows(AssertionError::class.java) { assertHostFixtureBuildIsIsolated(fixtureRoot) }
+
+        writeHostFixtureBuild(
+            fixtureRoot,
+            """
+            dependencies {
+                testImplementation(\"io.github.ole.agentsdk:agent-sdk-android:2.3.0\")
+            }
+            """.trimIndent(),
+        )
+        writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.testsupport.ScriptedAppFunctionSdkClient")
+        assertThrows(AssertionError::class.java) { assertHostFixtureSourcesAreIsolated(fixtureRoot) }
+    }
+
+    @Test
+    fun artifactOnlyFixtureDeclaresProducedArtifactsAndAllPublicScenarios() {
+        val build = root.resolve("agent-sdk-host-fixture/build.gradle.kts").readText()
+        val fixture = root.resolve(
+            "agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt",
+        ).readText()
+
+        listOf(
+            "releasedApiArtifacts",
+            "releasedAndroidArtifacts",
+            "stagePhase21ArtifactRepository",
+            "bundleReleaseAar",
+            "agent-sdk-android:2.3.0",
+        ).forEach { required -> assertTrue("Fixture must declare $required", build.contains(required)) }
+        listOf(
+            "catalogDiscoveryScenario",
+            "confirmationChooseAndPrepareScenario",
+            "invocationOneShotScenario",
+            "diagnosticsConfigurationScenario",
+            "historyQueryScenario",
+        ).forEach { scenario -> assertTrue("Fixture must name $scenario", fixture.contains(scenario)) }
     }
 
     @Test
@@ -280,7 +328,7 @@ class ApiBoundaryTest {
         }
 
         val fixture = root.resolve("agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt").readText()
-        listOf("hostRendersImmutableConfirmationBeforeExplicitApprovalInvokes", "host.discover", "host.choose", "host.prepare", "host.approve").forEach { identifier ->
+        listOf("catalogDiscoveryScenario", "confirmationChooseAndPrepareScenario", "invocationOneShotScenario", "diagnosticsConfigurationScenario", "historyQueryScenario").forEach { identifier ->
             assertTrue("Public fixture must compile the guide flow via $identifier", fixture.contains(identifier))
         }
     }
