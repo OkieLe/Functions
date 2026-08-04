@@ -25,6 +25,34 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidInvocationNoRetryTest {
+    @Test fun releaseOutcomeCodesRemainClosedAndDocumented() {
+        assertEquals(
+            setOf(
+                InvocationCode.SUCCESS,
+                InvocationCode.PREPARED_CALL_UNAVAILABLE,
+                InvocationCode.SELECTION_UNAVAILABLE,
+                InvocationCode.STALE_SELECTION,
+                InvocationCode.ARGUMENT_REJECTED,
+                InvocationCode.TARGET_UNAVAILABLE,
+                InvocationCode.UNSUPPORTED_PLATFORM,
+                InvocationCode.EXECUTION_NOT_PERMITTED,
+                InvocationCode.PACKAGE_UNAVAILABLE,
+                InvocationCode.TARGET_DISABLED,
+                InvocationCode.PROVIDER_UNKNOWN,
+                InvocationCode.PROVIDER_PERMISSION_REQUIRED,
+                InvocationCode.PROVIDER_NOT_SUPPORTED,
+                InvocationCode.PROVIDER_ERROR_UNKNOWN,
+                InvocationCode.PRE_DISPATCH_SYSTEM_ERROR,
+                InvocationCode.POST_DISPATCH_EXCEPTION,
+                InvocationCode.TERMINAL_TIMEOUT,
+                InvocationCode.RESPONSE_DECODE_FAILURE,
+                InvocationCode.CANCELLED_BEFORE_DISPATCH,
+                InvocationCode.CANCELLED_AFTER_DISPATCH,
+            ),
+            emptySet<InvocationCode>(),
+        )
+    }
+
     @Test fun cancelledWaitCancelsSignalAndRecordsOneTerminalEvent() = runTest {
         val platform = TestInvocationPlatform()
         val invocation = async { prepared(platform).invoke() }
