@@ -136,7 +136,7 @@ Plans:
   3. Maintainers can consult one reliability matrix that distinguishes local, Robolectric, API-36 device/emulator, and privileged-AOSP runtime evidence.
   4. Explorer owners can assess how the public SDK supports catalog, confirmation, invocation, diagnostics, and history flows without a production Explorer migration or SDK dependency on Explorer.
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -153,7 +153,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 21-03-PLAN.md — Publish checked release evidence and the future Explorer-fit handoff.
+- [x] 21-03-PLAN.md — Publish checked release evidence and the future Explorer-fit handoff.
 
 ## Progress
 
@@ -162,4 +162,4 @@ Plans:
 | 18. Public Contract Reset | 6/7 | In Progress|  |
 | 19. Exact Invocation Reliability | 8/8 | In Progress|  |
 | 20. Durable Diagnostics | 4/4 | In Progress|  |
-| 21. Consumer Release Readiness | 3/4 | In Progress|  |
+| 21. Consumer Release Readiness | 4/4 | In Progress|  |
