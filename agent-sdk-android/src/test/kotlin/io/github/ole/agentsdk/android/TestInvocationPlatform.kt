@@ -17,11 +17,14 @@ import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PackageSnapshot
 import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 import kotlin.coroutines.Continuation
 import kotlin.jvm.functions.Function2
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Test-source-only driver for private Android invocation internals. It deliberately uses
@@ -52,8 +55,14 @@ internal class TestInvocationPlatform {
     val terminalObservations = mutableListOf<Observation>()
     val scheduler = TestTerminalScheduler()
     val clock = TestElapsedClock()
+    private var diagnosticTerminalIdle = CompletableDeferred<Unit>()
 
-    fun client(context: Context, descriptor: FunctionDescriptor = defaultDescriptor()): AppFunctionSdkClient {
+    fun client(
+        context: Context,
+        descriptor: FunctionDescriptor = defaultDescriptor(),
+        diagnosticsConfiguration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
+        failDiagnosticStoreOpen: Boolean = false,
+    ): AppFunctionSdkClient {
         val dependencyType = privateClass("AndroidInvocationDependencies")
         val dependencies = Proxy.newProxyInstance(dependencyType.classLoader, arrayOf(dependencyType), InvocationHandler { _, method, args ->
             when (method.name) {
@@ -71,9 +80,26 @@ internal class TestInvocationPlatform {
             Context::class.java,
             dependencyType,
             Function2::class.java,
+            DiagnosticsConfiguration::class.java,
+            Function1::class.java,
+            Function0::class.java,
         ).apply { isAccessible = true }
-        return factory.invoke(AppFunctionSdk, context, dependencies, discovery) as AppFunctionSdkClient
+        diagnosticTerminalIdle = CompletableDeferred()
+        val storeFactory: ((Context) -> DiagnosticStore)? = if (failDiagnosticStoreOpen) {
+            { error("test diagnostic store open failure") }
+        } else null
+        return factory.invoke(
+            AppFunctionSdk,
+            context,
+            dependencies,
+            discovery,
+            diagnosticsConfiguration,
+            storeFactory,
+            { diagnosticTerminalIdle.complete(Unit) },
+        ) as AppFunctionSdkClient
     }
+
+    suspend fun awaitDiagnosticsIdle() = diagnosticTerminalIdle.await()
 
     fun succeed(response: ExecuteAppFunctionResponse) = checkNotNull(callback).onResult(response)
     fun fail(errorCode: Int) = checkNotNull(callback).onError(

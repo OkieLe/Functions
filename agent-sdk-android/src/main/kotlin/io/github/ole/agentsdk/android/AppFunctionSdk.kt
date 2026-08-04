@@ -93,6 +93,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
+import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 /** Android-private authority retained only between discovery and the exact recheck. */
 private data class IssuedSelection(
@@ -152,8 +153,18 @@ object AppFunctionSdk {
         context: Context,
         dependencies: AndroidInvocationDependencies,
         testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
+        configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
+        diagnosticStoreFactory: ((Context) -> DiagnosticStore)? = null,
+        diagnosticTerminalDrained: (() -> Unit)? = null,
     ): AppFunctionSdkClient = StagedAndroidClient(
-        AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery),
+        AndroidDiscoveryClient(
+            context.applicationContext,
+            dependencies,
+            testDiscovery,
+            configuration,
+            diagnosticStoreFactory ?: { storeContext -> DiagnosticStore.open(storeContext) },
+            diagnosticTerminalDrained,
+        ),
     )
 
     /**
@@ -165,9 +176,11 @@ object AppFunctionSdk {
         private val invocationDependencies: AndroidInvocationDependencies,
         private val testDiscovery: (suspend (String) -> AndroidInvocationTestDiscovery)? = null,
         configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
+        diagnosticStoreFactory: (Context) -> DiagnosticStore = { storeContext -> DiagnosticStore.open(storeContext) },
+        diagnosticTerminalDrained: (() -> Unit)? = null,
     ) : LegacyAndroidClient {
         private val capabilities = CapabilityRegistry()
-        private val diagnostics = DiagnosticController(context, configuration)
+        private val diagnostics = DiagnosticController(context, configuration, diagnosticStoreFactory, diagnosticTerminalDrained)
 
         override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) {
             diagnostics.reconfigure(configuration)

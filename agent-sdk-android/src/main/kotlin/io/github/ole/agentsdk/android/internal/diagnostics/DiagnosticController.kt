@@ -27,7 +27,8 @@ internal data class TerminalDiagnostic(
 internal class DiagnosticController(
     private val context: Context,
     initialConfiguration: DiagnosticsConfiguration,
-    private val storeFactory: (Context) -> DiagnosticStore = DiagnosticStore::open,
+    private val storeFactory: (Context) -> DiagnosticStore = { storeContext -> DiagnosticStore.open(storeContext) },
+    private val terminalDrainedForTest: (() -> Unit)? = null,
 ) {
     private val lock = Any()
     private var configuration = initialConfiguration
@@ -80,8 +81,11 @@ internal class DiagnosticController(
     private suspend fun drain(records: ReceiveChannel<QueueItem>) {
         for (item in records) when (item) {
             is QueueItem.Barrier -> item.ack.complete(Unit)
-            is QueueItem.Terminal -> try { getStore().append(item.route, item.terminal) }
-            catch (_: Throwable) { unavailable = true }
+            is QueueItem.Terminal -> {
+                try { getStore().append(item.route, item.terminal) }
+                catch (_: Throwable) { unavailable = true }
+                finally { terminalDrainedForTest?.invoke() }
+            }
         }
     }
 

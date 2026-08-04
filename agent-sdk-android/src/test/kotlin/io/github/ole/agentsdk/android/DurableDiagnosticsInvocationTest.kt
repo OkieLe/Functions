@@ -11,6 +11,7 @@ import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.SelectionOutcome
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -47,10 +48,12 @@ class DurableDiagnosticsInvocationTest {
         val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
         val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
         val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
-        val invocation = async { prepared.invoke() }
-        yield()
-        assertEquals(1, calls)
-        succeed(ExecuteAppFunctionResponse(GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build()))
-        return invocation.await().also { assertTrue(it is InvocationOutcome.Success) }
+        return coroutineScope {
+            val invocation = async { prepared.invoke() }
+            yield()
+            assertEquals(1, calls)
+            succeed(ExecuteAppFunctionResponse(GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build()))
+            invocation.await().also { assertTrue(it is InvocationOutcome.Success) }
+        }
     }
 }
