@@ -30,6 +30,12 @@ class AndroidSdkAbiTest {
                 factoryDeclarations.toSet(),
             )
             assertEquals("Each documented factory must occur exactly once", 2, factoryDeclarations.size)
+            factoryDeclarations.forEach { declaration ->
+                assertTrue(
+                    "Supported factories must return the Android-free client contract",
+                    declaration.contains("io.github.ole.agentsdk.api.AppFunctionSdkClient"),
+                )
+            }
         } finally {
             deleteTemporaryExtraction(classesJar)
         }
@@ -55,7 +61,10 @@ class AndroidSdkAbiTest {
         val directory = Files.createTempDirectory("agent-sdk-release-facade")
         val classesJar = directory.resolve("classes.jar")
         ZipFile(aar.toFile()).use { archive ->
-            archive.getInputStream(archive.getEntry("classes.jar")).use { Files.copy(it, classesJar) }
+            val entry = checkNotNull(archive.getEntry("classes.jar")) {
+                "Release AAR must contain classes.jar: $aar"
+            }
+            archive.getInputStream(entry).use { Files.copy(it, classesJar) }
         }
         return classesJar
     }

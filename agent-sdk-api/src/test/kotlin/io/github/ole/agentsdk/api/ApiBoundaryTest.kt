@@ -306,6 +306,21 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun legacyAbiBaselineHasAnExplicitReviewedUpdateProcedure() {
+        val waveRecord = root.resolve(".planning/phases/21-consumer-release-readiness/21-WAVE-0.md")
+        val migrationGuide = root.resolve("docs/sdk-v2.3-migration.md")
+
+        assertTrue("The release record must document the normal ABI gate", Files.isRegularFile(waveRecord))
+        assertTrue("An intentional ABI update must include migration guidance", Files.isRegularFile(migrationGuide))
+
+        val procedure = waveRecord.readText()
+        assertTrue(procedure.contains(":agent-sdk-api:checkLegacyAbi"))
+        assertTrue(procedure.contains(":agent-sdk-api:updateLegacyAbi"))
+        assertTrue(procedure.contains("review the generated API diff"))
+        assertTrue(procedure.contains("docs/sdk-v2.3-migration.md"))
+    }
+
+    @Test
     fun migrationGuideMapsTheRetiredDirectClientToThePublicStagedWorkflow() {
         val guide = root.resolve("docs/sdk-v2.3-migration.md")
         assertTrue("The v2.3 host migration guide must be published", Files.isRegularFile(guide))
