@@ -58,9 +58,11 @@ class DiagnosticHistoryMigrationTest {
 
     @Test fun forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable() = runBlocking {
         seedLegacyDatabase("v1.sql", 1)
-        val controller = DiagnosticController(context, DiagnosticsConfiguration(DiagnosticStore.LEGACY_DIAGNOSTICS_NAMESPACE)) {
-            error("forced Room migration/open failure")
-        }
+        val controller = DiagnosticController(
+            context = context,
+            initialConfiguration = DiagnosticsConfiguration(DiagnosticStore.LEGACY_DIAGNOSTICS_NAMESPACE),
+            storeFactory = { error("forced Room migration/open failure") },
+        )
 
         assertEquals(DiagnosticHistoryResult.Unavailable, controller.history(DiagnosticHistoryQuery()))
         SQLiteDatabase.openDatabase(context.getDatabasePath(databaseName).path, null, SQLiteDatabase.OPEN_READONLY).use { database ->

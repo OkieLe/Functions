@@ -16,7 +16,7 @@ updated: 2026-08-04
 
 ## Current Focus
 
-- hypothesis: TestInvocationPlatform.dispatch drops AndroidInvocationDependencies.dispatch’s terminalObserver argument and supplies only its local recorder to AndroidInvocationBridge; therefore the enabled diagnostics controller never receives the terminal event, never invokes diagnosticTerminalDrained, and awaitDiagnosticsIdle hangs. Separately, DiagnosticControllerTest’s trailing lambda bypasses its intended failing store factory.
+- hypothesis: TestInvocationPlatform.dispatch drops AndroidInvocationDependencies.dispatch’s terminalObserver argument and supplies only its local recorder to AndroidInvocationBridge; therefore the enabled diagnostics controller never receives the terminal event, never invokes diagnosticTerminalDrained, and awaitDiagnosticsIdle hangs. Separately, both DiagnosticControllerTest and DiagnosticHistoryMigrationTest use trailing lambdas that bind terminalDrainedForTest rather than storeFactory, bypassing their forced-open failures.
 - bug_class: bohrbug
 - reasoning_checkpoint:
   hypothesis: "The test dispatch adapter replaces the diagnostic terminal observer and the controller test misbinds its factory; these test seams respectively cause the deterministic drain timeout and leave the direct forced-failure scenario untested. The staged assertion also invokes the viewport overload instead of the typed history overload."
@@ -33,9 +33,9 @@ updated: 2026-08-04
     - "config: no diagnostics configuration defect was observed; the enabled namespace and factory slots are correctly supplied by createStaged."
     - "environment: the failure reproduces deterministically in Robolectric, so runtime timing is not a contributing condition."
   and_gate: "no for the staged timeout: observer dropping alone prevents the drain callback; the misbound direct test is an independent coverage defect."
-- test: Run the existing direct forced-failure test before the patch, then apply the minimal fan-out and named-argument corrections.
-- expecting: The direct test fails before the correction because a default store opens; after the observer, factory, and typed-overload corrections, the staged test drains and both tests pass.
-- next_action: Await parent direction for any broader-suite or human verification; the focused tests pass, while the required revert-and-reconfirm run was intentionally stopped before completion to avoid another one-minute timeout.
+- test: Completed focused compilation, JVM regressions, and API 36 forced-open instrumentation verification.
+- expecting: Confirmed: the explicitly named storeFactory triggers the intended unavailable state while the legacy v1 database remains readable and unchanged.
+- next_action: Await parent review. Do not treat the separate missing Room 4.json test-schema asset in the v1/v2 migration tests as a regression from this injection correction.
 
 ## Evidence
 
@@ -69,18 +69,36 @@ updated: 2026-08-04
   found: DurableDiagnosticsInvocationTest.failingEnabledDiagnosticsDoNotChangeStagedTerminalOutcomeOrDispatch and DiagnosticControllerTest.storageFailureIsUnavailableUntilExplicitReconfiguration both pass.
   implication: The primary timeout is resolved and the direct failure/recovery test now exercises its factory injection.
 
+- timestamp: 2026-08-04
+  checked: DiagnosticHistoryMigrationTest forced-open constructor binding
+  found: Its zero-argument trailing lambda binds DiagnosticController.terminalDrainedForTest, whose type is (() -> Unit)?, rather than storeFactory, whose type is (Context) -> DiagnosticStore.
+  implication: The test's forced-open assertion previously used the default Room store and could not verify its intended failure path.
+
+- timestamp: 2026-08-04
+  checked: corrected Android test compilation and focused JVM regressions
+  found: :agent-sdk-android:compileDebugAndroidTestKotlin and focused DurableDiagnosticsInvocationTest and DiagnosticControllerTest JVM tests completed successfully.
+  implication: The explicit named storeFactory compiles and preserves the previously repaired durable-diagnostics regressions.
+
+- timestamp: 2026-08-04
+  checked: :agent-sdk-android:connectedDebugAndroidTest on connected API 36 emulator
+  found: forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable passed. The unrelated v1/v2 migration cases failed because Room could not find DiagnosticHistoryDatabase/4.json in test assets; the connected-test XML reports the forced-open case with no failure element.
+  implication: The corrected forced-open injection is verified end-to-end on API 36; the existing schema-fixture failures require separate investigation and do not invalidate this targeted regression.
+
 ## Eliminated
 
 ## Resolution
 
-root_cause: TestInvocationPlatform replaced the supplied terminal observer with its own recorder, severing diagnostics from terminal events and leaving awaitDiagnosticsIdle blocked; DiagnosticControllerTest’s trailing lambda bound terminalDrainedForTest rather than storeFactory, so its forced-failure coverage was inactive; DurableDiagnosticsInvocationTest asserted the viewport convenience overload rather than the typed history overload.
-fix: Fan out scripted terminal observations to both the existing test recorder and the supplied diagnostics observer; name the DiagnosticController storeFactory argument in the forced-failure test; call the typed diagnostic history query in the staged test.
+root_cause: TestInvocationPlatform replaced the supplied terminal observer with its own recorder, severing diagnostics from terminal events and leaving awaitDiagnosticsIdle blocked; DiagnosticControllerTest and DiagnosticHistoryMigrationTest trailing lambdas bound terminalDrainedForTest rather than storeFactory, so their forced-failure coverage was inactive; DurableDiagnosticsInvocationTest asserted the viewport convenience overload rather than the typed history overload.
+fix: Fan out scripted terminal observations to both the existing test recorder and the supplied diagnostics observer; name the DiagnosticController storeFactory argument in both forced-failure tests; call the typed diagnostic history query in the staged test.
 files_changed:
   - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt
   - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DiagnosticControllerTest.kt
   - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DurableDiagnosticsInvocationTest.kt
+  - agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryMigrationTest.kt
 verification:
-  target_test: { result: pass, suites_run: ["DurableDiagnosticsInvocationTest.failingEnabledDiagnosticsDoNotChangeStagedTerminalOutcomeOrDispatch", "DiagnosticControllerTest.storageFailureIsUnavailableUntilExplicitReconfiguration"] }
+  target_test: { result: pass, suites_run: ["DurableDiagnosticsInvocationTest.failingEnabledDiagnosticsDoNotChangeStagedTerminalOutcomeOrDispatch", "DiagnosticControllerTest.storageFailureIsUnavailableUntilExplicitReconfiguration", "DiagnosticHistoryMigrationTest.forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable (API 36 emulator)"] }
+  compilation: { result: pass, command: ":agent-sdk-android:compileDebugAndroidTestKotlin" }
+  connected_suite: { result: failed_unrelated, suites_run: ["DiagnosticHistoryMigrationTest"], failure: "v1/v2 migration cases lack Room schema asset DiagnosticHistoryDatabase/4.json; forced-open case passed" }
   mutation_check: { result: skipped, reason_if_skipped: "No Stryker configuration was found." }
   no_op_deletion: { result: pass, deletion_justified_by_rca: false }
   adjacent_tests: { result: pass, suites_run: ["focused diagnostic controller and staged invocation regressions"] }
