@@ -293,22 +293,13 @@ The controller must receive an already-final terminal record and cannot return a
 | A3 | A fixed cap of 500 records per namespace and a 250 ms close flush are appropriate. | Open Questions | Product durability/performance expectation may require different constants. |
 | A4 | Legacy raw SQLite schema versions 1 and 2 should be supported by the initial Room migration range. | Architecture Patterns | If those schemas were never shipped, supporting them adds unnecessary migration work. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Choose the fixed operational constants.**
-   - What we know: page maximum is currently 100, and the phase locks a fixed record cap and bounded close flush. [VERIFIED: codebase grep]
-   - What's unclear: the approved cap, writer capacity, and close deadline.
-   - Recommendation: use 100 records/page, 500 records/namespace, queue capacity 64, and 250 ms best-effort flush as provisional constants; lock them in public docs/tests before release. [ASSUMED]
+1. **Fixed operational constants — resolved.** Use a maximum page size of **100**, retention of **500 records per namespace**, a writer queue capacity of **64**, and a **250 ms** bounded best-effort close flush. These are SDK constants, not host configuration; public normalization and deterministic tests must use the same values. [RESOLVED: phase-20 revision]
 
-2. **Confirm migration range from released data.**
-   - What we know: compiled SQLite code declares versions 1 and 2; the checked-in Room schema assets are also 1 and 2, while their implementation is absent. [VERIFIED: codebase grep]
-   - What's unclear: whether both legacy versions have reached consumers and need retained compatibility.
-   - Recommendation: treat both as supported until release history proves otherwise; test each separately. [ASSUMED]
+2. **Supported migration range and database identity — resolved.** The initial Room migration range supports exactly legacy raw SQLite schema versions **1** and **2** from the Java store. The current Room builder must continue to open the original filename **`agent-sdk-diagnostic-history.db`**. Before the Java store is removed, preserve independent v1/v2 SQL or exported-schema seed fixtures in Android test assets. Migrations assign every valid legacy row to `LEGACY_DIAGNOSTICS_NAMESPACE = "legacy/agent-sdk-diagnostic-history"` and persist only `SHA-256(UTF-8(namespace))`; public history returns those migrated rows only when a client is explicitly configured with that same reserved namespace. This deterministic mapping is the compatibility bridge; other host namespaces remain isolated. [RESOLVED: D-04, D-16 through D-19; VERIFIED: Java store]
 
-3. **Define unavailable diagnostics result.**
-   - What we know: D-03/D-17 require unavailable diagnostics rather than invocation failure; current history silently returns an empty page on storage failure. [VERIFIED: codebase grep]
-   - What's unclear: whether the public sealed result should add `Unavailable` or retain empty pages.
-   - Recommendation: add a typed `DiagnosticHistoryResult.Unavailable` with a fixed safe reason code, so empty history is distinguishable from failed diagnostics without exposing exception details. [ASSUMED]
+3. **Unavailable diagnostics result — resolved.** Public history uses `DiagnosticHistoryResult.Unavailable` with a fixed safe reason code and no exception details. Empty `Page` remains distinct from unavailable diagnostics. Initialization, storage, migration, and query failures transition only the affected controller to this result until explicit reconfiguration. [RESOLVED: D-03, D-17, D-18]
 
 ## Environment Availability
 
