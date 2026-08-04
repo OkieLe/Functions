@@ -17,7 +17,7 @@ v2.3 makes the independent Android App Functions SDK simpler and safer for privi
 - [ ] **Phase 18: Public Contract Reset** - Hosts receive one ergonomic, Android-free capability workflow with an intentional v2.3 API baseline.
 - [ ] **Phase 19: Exact Invocation Reliability** - Confirmed host calls retain exact-target, at-most-once Android execution under staleness and cancellation.
 - [ ] **Phase 20: Durable Diagnostics** - Hosts own privacy-safe diagnostics and can rely on fail-open persisted history across upgrades and reopen.
-- [ ] **Phase 21: Consumer Release Readiness** - Maintainers prove released-SDK consumption and clearly separate local from installed privileged-runtime evidence.
+- [x] **Phase 21: Consumer Release Readiness** - Maintainers prove released-SDK consumption and clearly separate local from installed privileged-runtime evidence. (completed 2026-08-04)
 
 ## Phase Details
 
@@ -162,4 +162,4 @@ Plans:
 | 18. Public Contract Reset | 6/7 | In Progress|  |
 | 19. Exact Invocation Reliability | 8/8 | In Progress|  |
 | 20. Durable Diagnostics | 4/4 | In Progress|  |
-| 21. Consumer Release Readiness | 4/4 | In Progress|  |
+| 21. Consumer Release Readiness | 5/5 | Complete    | 2026-08-04 |
