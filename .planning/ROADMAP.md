@@ -136,11 +136,12 @@ Plans:
   3. Maintainers can consult one reliability matrix that distinguishes local, Robolectric, API-36 device/emulator, and privileged-AOSP runtime evidence.
   4. Explorer owners can assess how the public SDK supports catalog, confirmation, invocation, diagnostics, and history flows without a production Explorer migration or SDK dependency on Explorer.
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
-- [ ] 21-01-PLAN.md — Prove a controlled public workflow through generated release artifacts only.
-- [ ] 21-02-PLAN.md — Lock ABI/facade compatibility and focused release semantics.
+- [ ] 21-00-PLAN.md — Prove the pinned ABI task and artifact-only consumer classpath before implementation.
+- [ ] 21-01-PLAN.md — Prove a controlled public workflow through Wave 0-proven generated release artifacts only.
+- [ ] 21-02-PLAN.md — Lock ABI/facade compatibility and focused release semantics using the proven gate.
 - [ ] 21-03-PLAN.md — Publish checked release evidence and the future Explorer-fit handoff.
 
 ## Progress

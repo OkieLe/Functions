@@ -19,8 +19,8 @@ created: 2026-08-04
 |----------|-------|
 | **Framework** | JUnit 4.13.2, Robolectric 4.16.1, AndroidX tests, and Kotlin ABI validation |
 | **Config file** | `agent-sdk-api/build.gradle.kts`, `agent-sdk-android/build.gradle.kts`, `agent-sdk-host-fixture/build.gradle.kts` |
-| **Quick run command** | `./gradlew :agent-sdk-api:checkLegacyAbi :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest` (confirm exact ABI task names in Wave 0) |
-| **Full suite command** | API compatibility checks, Android/fixture unit tests, then `:agent-sdk-android:connectedDebugAndroidTest` when an API-36 device is available |
+| **Quick run command** | Wave 0 records the exact pinned-build ABI command in `21-WAVE-0.md`; then run `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest` |
+| **Full suite command** | `./gradlew releaseReadinessCheck`, then `:agent-sdk-android:connectedDebugAndroidTest` when an API-36 device is available |
 | **Estimated runtime** | ~2–5 minutes for local checks; device evidence varies |
 
 ---
@@ -28,7 +28,7 @@ created: 2026-08-04
 ## Sampling Rate
 
 - **After every task commit:** Run the narrow affected Gradle task and `git diff --check`.
-- **After every plan wave:** Run `./gradlew :agent-sdk-api:checkLegacyAbi :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest`.
+- **After every plan wave:** Run the exact ABI task recorded in `21-WAVE-0.md` plus `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest`.
 - **Before `$gsd-verify-work`:** Run the full local aggregate; run API-36 connected tests only when an available device is recorded in the evidence matrix.
 - **Max feedback latency:** 5 minutes for local feedback.
 
@@ -38,12 +38,14 @@ created: 2026-08-04
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 21-01-01 | 01 | 1 | REL-01 | T-21-01 | Published API and Android facade changes fail release checks | build contract | ABI/facade check tasks selected in Wave 0 | ✅ / ❌ aggregate gap | ⬜ pending |
-| 21-01-02 | 01 | 1 | REL-02 | T-21-01 | Fixture has no SDK project/internal/test-support classpath | Gradle contract | clean artifact-consumer verification task | ❌ Wave 0 | ⬜ pending |
-| 21-02-01 | 02 | 2 | REL-02 | T-21-02 | Minified artifacts load and complete a controlled public flow at API 36 | Robolectric integration | artifact fixture smoke test | ❌ Wave 0 | ⬜ pending |
-| 21-02-02 | 02 | 2 | REL-01 | T-21-03 | One-shot, no-replay, outcome-code, and diagnostics fail-open behavior stay covered | unit/Robolectric | focused SDK contract tests | ✅ / expanded in phase | ⬜ pending |
-| 21-03-01 | 03 | 3 | REL-03 | T-21-04 | Matrix distinguishes passed, unrun, N/A, and blocked evidence truthfully | document assertion | release-matrix structural check | ❌ Wave 0 | ⬜ pending |
-| 21-03-02 | 03 | 3 | REL-04 | T-21-05 | Guide maps all five Explorer flows without adding Explorer dependency | fixture/docs | public fixture scenario task + documentation check | ❌ Wave 0 | ⬜ pending |
+| 21-00-01 | 00 | 1 | REL-01, REL-02 | T-21-00, T-21-01 | Actual ABI gate and artifact-only classpath route are proven before dependent work | build/consumer probe | `:agent-sdk-api:tasks --all`, `:agent-sdk-api:jar`, `:agent-sdk-android:bundleReleaseAar`, isolated consumer probe | ❌ planned | ⬜ pending |
+| 21-00-02 | 00 | 1 | REL-03, REL-04 | T-21-00 | Validation map tracks the proof dependency and truthful unrun evidence | planning contract | `rg -F '21-WAVE-0.md' 21-VALIDATION.md` | ✅ | ⬜ pending |
+| 21-01-01 | 01 | 2 | REL-02 | T-21-01 | Minified artifacts load and complete a controlled public flow at API 36 | Robolectric integration | `:agent-sdk-host-fixture:testDebugUnitTest --tests '*ReleasedArtifactSmokeTest'` | ❌ planned | ⬜ pending |
+| 21-01-02 | 01 | 2 | REL-02 | T-21-01 | Fixture rejects SDK project, internal, and test-support classpath leakage | repository/Gradle contract | `:agent-sdk-api:test --tests '*ApiBoundaryTest'` | ✅ / expanded in phase | ⬜ pending |
+| 21-02-01 | 02 | 3 | REL-01 | T-21-03 | ABI and two-factory Android facade drift fail release checks | build/artifact contract | exact ABI task from `21-WAVE-0.md` plus `*AndroidSdkAbiTest` | ✅ / expanded in phase | ⬜ pending |
+| 21-02-02 | 02 | 3 | REL-01 | T-21-04, T-21-05 | Outcome-code, no-replay, and diagnostics fail-open behavior stay covered | unit/Robolectric | `*AndroidInvocationNoRetryTest` and `*DurableDiagnosticsInvocationTest` | ✅ / expanded in phase | ⬜ pending |
+| 21-03-01 | 03 | 4 | REL-03, REL-04 | T-21-06, T-21-07 | Discriminating repository-file documentation test rejects incomplete matrix or Explorer fit claims | document assertion | `:agent-sdk-host-fixture:testDebugUnitTest --tests '*ReleaseReadinessDocumentationTest'` | ❌ planned | ⬜ pending |
+| 21-03-02 | 03 | 4 | REL-03, REL-04 | T-21-06, T-21-07 | Checked matrix and five-flow guide make the release record and aggregate green | aggregate/docs | `./gradlew releaseReadinessCheck` | ❌ planned | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -51,11 +53,11 @@ created: 2026-08-04
 
 ## Wave 0 Requirements
 
-- [ ] Confirm Kotlin legacy ABI `check`/`update` task names with `./gradlew :agent-sdk-api:tasks --all` and bind the aggregate to the actual task.
-- [ ] Establish artifact-only fixture Gradle configurations, classpath, and import/dependency guard.
-- [ ] Add the API-36 released-artifact smoke-test harness and its controlled public flow.
-- [ ] Add a structural check for the version-controlled reliability matrix.
-- [ ] Keep unrun API-36 or privileged-AOSP rows visible rather than substituting Robolectric evidence.
+- [ ] Plan 21-00 records the actual Kotlin legacy ABI `check`/`update` task names and binds the aggregate to the discovered check task.
+- [ ] Plan 21-00 proves the artifact-only fixture resolution route before Plan 21-01 implements it.
+- [ ] Plan 21-01 adds the API-36 released-artifact smoke-test harness and controlled public flow.
+- [ ] Plan 21-03 starts with a discriminating structural test for the version-controlled reliability matrix and Explorer guide.
+- [ ] Plans 21-00 and 21-03 keep unrun API-36 or privileged-AOSP rows visible rather than substituting Robolectric evidence.
 
 ---
 
@@ -70,11 +72,11 @@ created: 2026-08-04
 
 ## Validation Sign-Off
 
-- [ ] All tasks have automated verification or Wave 0 dependencies.
+- [ ] All tasks have automated verification and every post-Wave-0 task depends on Plan 21-00.
 - [ ] Sampling continuity: no three consecutive tasks without automated verification.
-- [ ] Wave 0 covers all missing fixture, aggregate, and matrix checks.
+- [ ] Wave 0 has executed its ABI/classpath proof and the recorded commands replace planning assumptions.
 - [ ] No watch-mode flags.
 - [ ] Feedback latency is below 5 minutes for local evidence.
-- [ ] `nyquist_compliant: true` set in frontmatter.
+- [ ] `wave_0_complete: true` and `nyquist_compliant: true` are set in frontmatter only after every automated command is green.
 
 **Approval:** pending
