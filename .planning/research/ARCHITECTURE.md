@@ -1,225 +1,191 @@
 # Architecture Patterns
 
-**Domain:** Kotlin/Android App Functions Agent SDK quality and Explorer-migration readiness
-**Researched:** 2026-08-03
-**Confidence:** MEDIUM
+**Domain:** v2.4 Android App Functions SDK cleanup and Explorer migration
+**Researched:** 2026-08-04
+**Confidence:** MEDIUM — the existing source and v2.3 acceptance tests make the present seams high-confidence; the exact v2.4 public model names remain a roadmap decision.
 
 ## Recommended Architecture
 
-Keep the two published modules, but deliberately replace the current all-purpose `AppFunctionClient` workflow with a small, explicit host facade. The public API must express the only valid path — discover a package, choose an issued function, validate a concrete request, then invoke once — while `:agent-sdk-android` retains AndroidX metadata, raw witnesses, platform policy checks, and Room behind that facade.
+Make the SDK the single execution-and-diagnostics owner and make Explorer a public SDK host. The public API remains Android-free and is organized by the host's staged journey rather than historic implementation categories. Android owns every capability-minting callback, raw metadata witness, exact recheck, one-dispatch bridge, and Room database. Explorer owns only presentation state, package entry, form editing, explicit confirmation, and mapping public outcomes to UI copy.
 
 ```text
-Future Explorer / any privileged host
-  owns UI state, confirmation, navigation, and host policy
-                  │ Android-free SDK API
-                  ▼
-:agent-sdk-api
-  AppFunctionSdkClient (facade) ── discovery → issued selection → prepared call
-  DiagnosticsReader / DiagnosticsPolicy
-  immutable serializable request, outcome, and history values
-                  │ implementation only
-                  ▼
-:agent-sdk-android
-  AndroidSdkClient
-  ├── AndroidDiscoveryAdapter     (AppFunctionManager search/status/version gates)
-  ├── SelectionRegistry           (bounded private raw-metadata witnesses)
-  ├── InvocationCoordinator       (preflight → exact recheck → sole dispatch)
-  └── DiagnosticsSink/Reader      (private Room + cursor codec)
-                  │
-                  ▼
-Android AppFunctionManager / privileged platform boundary
+Explorer Compose/UI
+  package entry -> public AppFunctionSdkClient.discover(package)
+       -> DiscoverySession (render immutable PackageSnapshot)
+       -> ChosenFunction (explicit selected descriptor)
+       -> PreparedInvocation (render immutable ConfirmationSnapshot)
+       -> user confirmation -> invoke() exactly once
+       -> InvocationOutcome + SDK diagnostic history query
+
+:agent-sdk-api (portable public workflow values and handles only)
+       ^
+       | AppFunctionSdkClient
+       |
+:agent-sdk-android (private implementation)
+  Android factory -> discovery adapter -> private issued-capability registry
+                  -> preflight -> exact recheck -> one Android dispatch
+                  -> fail-open diagnostic controller -> private Room store
 ```
 
-The migration seam remains one-way: Explorer consumes only `:agent-sdk-api` and creates the Android implementation through `AppFunctionSdk`. Neither SDK module imports Explorer, Compose, Todo, or Explorer persistence. The host retains explicit confirmation above `invoke`; the SDK never selects autonomously or retries a dispatched action.
+There must be no direct Explorer route to `AppFunctionManager`, AndroidX App Functions metadata/data, `Room`, SDK `internal` packages, raw metadata, registry entries, a dispatch callback, or an authority factory. A copied `FunctionDescriptor` is render data, not a selection key: the Android implementation issues capability objects only while holding its discovery witness.
 
 ### Component Boundaries
 
 | Component | Responsibility | Communicates With |
 |---|---|---|
-| `:agent-sdk-api` workflow facade | Public, Android-free discover/select/preflight/invoke operations and closed outcomes | Hosts and Android implementation |
-| `DiscoverySession` / issued catalog handle | Makes a successful discovery the capability needed to select; owns no Android transport | Facade and private registry token |
-| `PreparedInvocation` | Immutable, selection-bound request after preflight; presents exactly one `invoke()` operation | Host confirmation UI and invocation coordinator |
-| `DiagnosticsReader` and `DiagnosticsPolicy` | Typed bounded pages and explicit prospective capture policy, separate from call execution ergonomics | Host and private diagnostics adapter |
-| `AndroidDiscoveryAdapter` | Package grammar, manager availability, scoped search, API 36/37 capability differences, normalization | `AppFunctionManager`, private witness registry |
-| `SelectionRegistry` | Bounded association of issued public handles with raw metadata; invalidates stale/revoked issuance | Discovery adapter and invocation coordinator |
-| `InvocationCoordinator` | Validates portable values, performs exact original-target recheck, then reaches the sole dispatch bridge | Registry, encoder, bridge |
-| `AndroidInvocationBridge` | The only production `executeAppFunction` call; terminal gate, timeout classification, cancellation semantics, decode | Platform and diagnostic observer |
-| `DiagnosticsSink/Reader` | Fail-open, serialized asynchronous record persistence; Room migration, typed cursor pages | Bridge observation and host history queries |
-| Explorer adapter (future, Explorer-owned) | Maps catalog/form/confirmation/outcome/history view state to public SDK values | SDK public API only |
+| `:agent-sdk-api` workflow packages | Public Android-free staged contract: client, discovery/session, selection/choice, preparation/confirmation, invocation outcomes, diagnostics query/page models, portable values and schema validation. Organize source by those workflow nouns. | Android implementation, `agent-sdk-test-support`, Explorer only through public types. |
+| `:agent-sdk-api` public handles | `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` are non-serializable SDK-issued authority; public snapshots/outcomes remain immutable and serializable. | Host code calls only `choose`, `prepare`, and `invoke`. |
+| `:agent-sdk-android` facade | `AppFunctionSdk.create(applicationContext, configuration)` is the sole supported Android construction point. | Returns `AppFunctionSdkClient` to Explorer/other hosts. |
+| Android discovery/issuance implementation | Performs one package-scoped search, normalizes AndroidX metadata to portable descriptors, retains raw metadata by identity, and mints all three public capability stages with private callbacks. | App Functions manager, private registry, staged workflow adapter. |
+| Android invocation implementation | Runs portable plus Android preflight, exact original-target recheck, atomic one-shot consumption, one platform dispatch, result decoding, and cancellation/uncertainty classification. | Private issued selection/raw witness, diagnostic observer. |
+| Android diagnostics implementation | Owns diagnostic configuration, fixed-redacted durable rows, cursor validation, and fail-open writes/reads. Start with one v2.4 schema: no legacy database upgrades or old namespace translation. | SDK client methods; private Room only. |
+| Explorer host adapter/repository | Holds the currently issued session/choice/prepared call in memory, converts `MetadataNode`/`PortableValue` to its form and UI models, and maps SDK outcome codes to human-facing remediation. | Public API types only. |
+| Explorer UI | Collects explicit package input, renders one package's functions, gathers arguments, shows the SDK confirmation snapshot, requires a human action, and renders SDK history. | Explorer adapter/view models; never AndroidX App Functions or Room. |
 
-### Public Contract Shape
+## Public Workflow and Data Flow
 
-The existing interface forces hosts to retain both a `DiscoveryResult.Success` and a `FunctionDescriptor`, call `select`, separately call `validateArguments`, and then call `invoke`. It also supplies no-op/default implementations for execution and diagnostics, which makes an incomplete fake appear operational. v2.3 permits breaking changes, so use one cohesive replacement rather than layering more default methods onto this interface.
+1. Explorer starts with a manually entered, syntactically valid package name. It creates one configured SDK client from the application context and calls `discover(packageName)`; it does not attempt the old global catalog scan.
+2. Android validates the package and performs exactly one SDK-owned package-scoped lookup. It produces a portable immutable `PackageSnapshot`, keeps raw `AppFunctionMetadata` private, and returns an issued `DiscoverySession` or a closed `DiscoveryOutcome.Problem`.
+3. Explorer renders the snapshot. When a person selects the exact descriptor instance from that session, `session.choose(descriptor)` returns an issued `ChosenFunction`. A copied, deserialized, stale, foreign, disabled, or unsupported descriptor cannot advance the workflow.
+4. Explorer validates/edit forms for the portable metadata and calls `choice.prepare(arguments)`. The SDK performs portable and Android-specific preflight; success returns an independent one-shot `PreparedInvocation` carrying a serializable `ConfirmationSnapshot` for display.
+5. Explorer's review screen renders only that snapshot. On explicit confirmation it calls `prepared.invoke()` once. The Android implementation consumes the authority, rechecks the original private identity/fingerprint, dispatches at most once, and maps all terminal cases into `InvocationOutcome`; it never discovers a replacement or retries.
+6. After the terminal point, the SDK's fail-open diagnostic controller appends its fixed-redacted envelope. Explorer opens History by calling `client.diagnosticHistory(DiagnosticHistoryQuery(packageName = enteredPackage, ...))`; it no longer creates, recovers, clears, retains, or sanitizes a second history database.
 
-```kotlin
-interface AppFunctionSdkClient : AutoCloseable {
-    suspend fun discover(packageName: String): DiscoveryOutcome
-    suspend fun history(query: DiagnosticHistoryQuery): DiagnosticHistoryResult
-    fun updateDiagnostics(policy: DiagnosticsPolicy)
-}
+The session/choice/prepared objects are process-local UI state. Configuration change handling may re-render public snapshots, but process death, client replacement, package change, or an abandoned review requires rediscovery and re-preparation; no capability is serialized into navigation state or durable Explorer data.
 
-interface DiscoverySession {
-    val catalog: PackageSnapshot
-    fun choose(descriptor: FunctionDescriptor): ChooseOutcome
-}
+## Required Refactor Boundaries
 
-interface ChosenFunction {
-    fun prepare(arguments: PortableValue.Object): PrepareOutcome
-}
+### 1. Move authority issuance into Android
 
-interface PreparedInvocation {
-    val summary: InvocationSummary // safe identity + schema-derived display data
-    suspend fun invoke(): InvocationOutcome // exactly one host-confirmed attempt
-}
-```
+`agent-sdk-api/src/main/kotlin/.../api/internal/IssuedCapabilities.kt` currently mints the public capability subclasses and is exposed to Android/test-support through Kotlin friend paths. Remove that friend-minting seam. Keep only public handle contracts in API; move authentic concrete implementations/factories alongside the Android registry, e.g. `android/internal/workflow/AndroidIssuedCapabilities.kt`.
 
-`DiscoveryOutcome`, `ChooseOutcome`, and `PrepareOutcome` stay closed serializable result families analogous to the existing results. A `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` are opaque, non-serializable capability handles issued by one client; their public snapshots remain serializable for rendering. This makes host code read left-to-right, prevents constructed `SelectedFunction` values from being mistaken for authorization, and keeps raw metadata private. `PreparedInvocation` is single-use: consume its local atomic gate before suspension, returning a closed `AlreadyAttempted`/selection-unavailable result on a duplicate press without redispatching.
+The Android-private issuer receives (a) the exact `PackageSnapshot` object, (b) the selected descriptor identity, (c) the raw metadata witness, and (d) the one-shot invocation closure. It creates `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` implementations without exporting constructors or factories. This requires one explicit contract change: Kotlin sealed classes defined in `:agent-sdk-api` cannot have direct subclasses in `:agent-sdk-android`. Convert the public stage declarations to minimal abstract classes or interfaces with no public factory, and treat only Android-issued objects as authentic dispatch authority because only they close over the private registry/witness. A consumer may be able to make a look-alike interface implementation, but it cannot gain platform dispatch capability. The current `agent-sdk-test-support` staged fake cannot remain a friend-based issuance exception; retire it or replace it with presentation-level fixtures, then exercise the real workflow through a public Android AAR plus an installed/Robolectric fixture provider. Do not retain a compiler-friend dependency merely for test support.
 
-Keep data-only values — `PackageSnapshot`, `FunctionDescriptor`, portable values, outcomes, diagnostics query/record/page — Android-free and immutable. Do not make Explorer's ViewModels, Room entities, `Flow`, `PagingSource`, `Context`, AndroidX metadata, exception instances, or callback transports public SDK types.
+### 2. Split `agent-sdk-android/.../AppFunctionSdk.kt`
 
-## Data Flow
+The current file contains facade creation, legacy-to-staged adaptation, discovery, platform API guards, registry, exact recheck, dispatch/callback bridge, argument encoding, metadata normalization, result decoding, and exception mapping. Split by responsibility without changing the one public factory:
+
+| New/modified component | Extract from current file | Contract |
+|---|---|---|
+| `AppFunctionSdk.kt` | public factory only | Application-context construction and configured-client lifecycle. |
+| `internal/workflow/AndroidStagedClient.kt` | `StagedAndroidClient` and Android-private issuer | Adapts discovery/preflight/invoke to public stages; owns issued handles. |
+| `internal/discovery/AndroidDiscoveryAdapter.kt` | `AndroidDiscoverySupport`, `AndroidMetadataNormalizer`, failure mapper | Package-scoped lookup and portable snapshot/raw-witness pair. |
+| `internal/selection/SelectionRegistry.kt` | `CapabilityRegistry`, `IssuedSelection` | Bounded identity-based raw metadata provenance. |
+| `internal/invocation/AndroidInvocationCoordinator.kt` | exact recheck, dependencies, bridge | Original-target recheck and the sole dispatch/terminal gate. |
+| `internal/transport/AndroidArgumentEncoder.kt` | encoder | AndroidX `AppFunctionData` construction/preflight. |
+| `internal/transport/AndroidResultDecoder.kt` | decoder | `GenericDocument` to `ResultEnvelope`. |
+
+Tests should target these package-private/private seams through test-source fixtures or public behavior, not new release-visible constructors. Keep a release-AAR ABI test asserting that the facade is the only supported construction route.
+
+### 3. Organize `agent-sdk-api` around host workflow
+
+Replace the current mixed flat model layout (`CapabilityModels`, `DiscoveryModels`, `SelectionModels`, `WorkflowOutcomes`, and API-internal issuance) with packages or files grouped as:
 
 ```text
-1. Host: client.discover(package)
-   → Android adapter checks supported manager, privilege/visibility, searches only that package
-   → normalizes metadata and issues a bounded session + raw witness registry entry
-   → host renders serializable catalog
-
-2. Host: session.choose(user-chosen descriptor)
-   → registry verifies exact issued catalog member, enabled global scope, and provenance
-   → returns opaque chosen-function handle
-
-3. Host: chosen.prepare(form values)
-   → portable schema validation + private Android encoder preflight
-   → returns explicit renderable rejection or one single-use prepared invocation
-
-4. Host: user confirms → prepared.invoke()
-   → consume prepared handle
-   → exact recheck of original package/function/fingerprint; never search for a replacement
-   → sole bridge dispatch and terminal outcome mapping; no retry after dispatch
-   → terminal observer queues a fail-open diagnostic record
-   → return original closed outcome unchanged
-
-5. Host: client.history(query)
-   → private Room DAO applies exact AND filters and authenticated cursor snapshot
-   → returns bounded public page; host owns pagination and rendering
+api/client/        AppFunctionSdkClient, diagnostics configuration/lifecycle
+api/discovery/     discovery outcome, session, package/function snapshots
+api/selection/     chosen function and selection outcome
+api/preparation/   portable arguments, validation, confirmation, prepared call
+api/invocation/    invocation outcome/result algebra
+api/diagnostics/   diagnostic record, filter/query, cursor page/result
+api/model/         metadata tree, portable values, canonical/fingerprint utilities
 ```
 
-For API 36, treat discovery and execution as the baseline already verified by the repository. Encapsulate API 37+ scope/observer/visibility additions in `AndroidDiscoveryAdapter` capability branches, returning explicit unsupported/availability states rather than leaking build-version checks across client flow code. The platform is still experimental, so that adapter becomes the small replacement point when AndroidX/platform signatures move.
+This is a source organization cleanup, not a second façade. Hosts begin at `AppFunctionSdkClient`, then move monotonically from discovery to choice to preparation to confirmation/invocation. The API must not add compatibility aliases for removed v2.3 types or expose Android, Room, transport, provider exception, registry, or Explorer values.
 
-Diagnostics remain observational: record only after the terminal bridge boundary, never turn storage failures into invocation failures, and never let history write timing create a retry. Give the client explicit application-lifetime ownership (`close()` cancels the diagnostics scope and closes private storage); construct one client per host process/application rather than per Compose recomposition or screen.
+### 4. Clean-slate diagnostics and migration removal
 
-## Patterns to Follow
+Delete `MIGRATION_1_4`, `MIGRATION_2_4`, `MIGRATION_3_4`, `ALL_MIGRATIONS`, legacy namespace constants, schema snapshots for versions 1–3, legacy SQL fixtures, and migration/reopen tests. Define the v2.4 Room database as version 1 with only the v2.4 fixed-redacted record/entity/index schema, constructed without `addMigrations`. Existing unpublished SDK diagnostic data is intentionally discarded by the breaking cleanup; do not add destructive fallback migration, compatibility table, import job, or Explorer history bridge.
 
-### Capability pipeline, not a bag-of-methods client
+Likewise remove Explorer's independent history database, DAOs/entities, sanitizer/recovery/retention code, and all `DISPATCHING`/timeout bookkeeping. The SDK now writes terminal diagnostics after the dispatch boundary, so Explorer must render only the SDK's closed, persisted diagnostic records and make disabled/unavailable history explicit.
 
-**What:** Return opaque issued handles for each advancement of the explicit flow, but retain public immutable snapshots for rendering and durable host state.
+## Explorer Migration Shape
 
-**When:** All host discovery, confirmation, and invocation flows.
+Modify `explorer/build.gradle.kts` to depend on `project(":agent-sdk-android")` (which brings API transitively) and remove direct App Functions, Room, KSP, Room-testing, and App Functions-testing dependencies once no Explorer production/test code imports them. Retain Compose, lifecycle, coroutines, and ordinary Android package-label lookup only if UI uses labels.
 
-**Why:** It removes incidental host bookkeeping and makes the valid execution sequence visible in types. It also preserves the v2.1 identity-witness property without exporting Android metadata.
+Replace these current ownership areas:
 
-### Narrow Android adapter and one dispatch chokepoint
+| Current Explorer area | v2.4 replacement | Removal boundary |
+|---|---|---|
+| `platform/AppFunctionGateway.kt`, `AppFunctionDataResultDecoder.kt`, AndroidX metadata normalizer | Public SDK client plus an Explorer `SdkWorkflowRepository` that maps portable models to display/form state. | No `androidx.appfunctions` or `android.app.appfunctions` imports in Explorer. |
+| `catalog/*` global provider scan and application grouping | Explicit package-entry screen plus one session snapshot catalog. | No global catalog or service-package enumeration. |
+| `forms/AppFunctionArgumentSerializer.kt` and AndroidX schema types | Form mapper against SDK `MetadataNode` and `PortableValue`. | Form output is passed to `ChosenFunction.prepare`. |
+| `invocation/*` gateway dispatch, revalidation, timeout and result decoder | Prepared-call review and SDK `InvocationOutcome` mapper. | Explorer never dispatches, rechecks, retries, or generates dispatch tokens. |
+| `history/*` Room rows/DAO/recovery/sanitization | SDK `DiagnosticHistoryQuery` / `DiagnosticHistoryResult` view model. | Explorer has no Room dependency/database. |
+| readiness smoke dispatch that uses Explorer gateway | Keep AOSP/permission readiness checks only if needed; normal discovery/invocation proof travels through SDK. | No second general execution route. |
 
-**What:** Move manager access, platform-version branching, recheck, raw-metadata ownership, and direct framework calls behind dedicated internal adapters. Preserve exactly one production `executeAppFunction` call site.
+## Build Order
 
-**When:** Android/App Functions alpha evolution and reliability work.
+1. **Lock the target public workflow.** Define final API source layout, delete public/compatibility retirement artifacts, update the API ABI baseline and public host fixture. Do not start Explorer migration against an unstable handle model.
+2. **Refactor Android behind the locked API.** Extract discovery, issuance, registry, invocation transport, and diagnostics classes; move all minting from API to Android; preserve package-scoped lookup, exact recheck, at-most-once dispatch, cancellation, and fail-open diagnostics behavior.
+3. **Reset SDK diagnostics.** Introduce the new version-1 private schema and remove every old migration asset/test; prove fresh persistence/query/reopen and disabled-history behavior.
+4. **Migrate Explorer in one vertical flow.** Add its Android-SDK dependency; replace global catalog with package entry; bind session → choice → prepare → review → outcome; replace Explorer Room History with SDK diagnostic pages; delete obsolete gateway/database code and dependencies.
+5. **Prove public-only consumption.** Run compilation/source boundary tests, API/Android release artifact checks, Explorer unit/UI tests, then stage the AOSP package and execute a privileged API-36/Android-16 package-scoped discovery-to-history UAT.
 
-**Why:** It localizes preview API churn and makes one-attempt/no-retry proof mechanically auditable.
+This order avoids two dangerous half-states: an Explorer adapted to internal capability factories, and a public SDK whose Android refactor is obscured by UI migration noise.
 
-### Explicit lifecycle and structured diagnostic work
+## Boundary Tests That Must Exist
 
-**What:** Make the factory return an `AutoCloseable` SDK client (or an explicit owner object); give its `SupervisorJob`, database, and observers a documented application scope. Serialize diagnostic writes through one sink/actor or transaction queue and expose a test drain hook only internally.
-
-**When:** Factory, diagnostics, and host migration preparation.
-
-**Why:** The current private background scope is unowned by the public client contract, so close/recreate and immediate-history ordering are otherwise ambiguous.
-
-### Contract-first public API migration
-
-**What:** Define the replacement API and one host-fixture flow first; delete obsolete default-method compatibility shims in the intentional v2.3 break, then add API dump/check validation and a concise migration guide.
-
-**When:** Before changing Android implementation internals.
-
-**Why:** A clean pre-Explorer break is cheaper than propagating today’s ergonomics into Explorer. Kotlin distinguishes source, binary, and behavioral compatibility; even when binary compatibility is intentionally broken, the new public surface needs a checked baseline.
-
-### Private Room storage with migration proof
-
-**What:** Keep Room entities/DAO/cursor codec internal, version schemas in source control, and test all historical migrations plus reopen/query behavior on API 36+.
-
-**When:** Any diagnostics schema/index/cursor evolution.
-
-**Why:** This keeps host APIs portable and follows Room’s migration model; device-side verification matters because host SQLite behavior can differ from Android devices.
+| Test level | Assertion | Failure prevented |
+|---|---|---|
+| API compiled ABI/source test | No public or `internal` issuance factory usable by consumer code; API has no Android/Room/Explorer imports or friend-path minting contract. | Host forging authority or API depending on Android. |
+| Android release-AAR test | Only `AppFunctionSdk.create(Context[, DiagnosticsConfiguration])` is the supported construction facade; no externally callable raw-metadata/registry/gateway injection route. | Alternate production client or raw witness minting. |
+| Android behavior tests | Descriptor identity—not structural equality—gates choice; multiple prepares are independent; a prepared call is consumed on every invocation attempt; exact target is rechecked once and dispatch occurs at most once. | Copied descriptor selection, stale substitution, duplicate mutation. |
+| Android diagnostics tests | Fresh v2.4 database persists fixed-redacted terminal records and cursor pages; diagnostic failure does not change invocation result; no legacy migration/schema fixture remains. | Accidental compatibility baggage or diagnostic-induced call failure. |
+| Explorer Gradle/source guard | Explorer declares only `:agent-sdk-android` among SDK/platform-function dependencies; production and unit-test sources reject `androidx.appfunctions`, `android.app.appfunctions`, `androidx.room`, `io.github.ole.agentsdk.android.internal`, `IssuedCapabilities`, `RoomDatabase`, and old Explorer gateway/history classes. | SDK-internal, platform, or database backdoor. |
+| Explorer public-host integration test | A real public Android SDK client, backed by the smoke/provider fixture, drives package input → session rendering → choice → prepare → review → invoke → diagnostic-history mapping. Presentation-only fixtures may test reducer copy, but they must not mint SDK handles. | UI quietly relying on Android transport, an internal fake, or implementation types. |
+| Artifact consumer test | A separate Android consumer compiles the Explorer-style workflow against the minified release AAR/API JAR, with no project-source or test-support dependency. | Passing only because of composite-build/internal visibility. |
+| Privileged AOSP UAT | The system-image Explorer enters the Todo package, discovers it, confirms exactly one call, sees the typed outcome and an SDK-owned persisted history record after relaunch. | Unproven permission/visibility/system-image integration. |
 
 ## Anti-Patterns to Avoid
 
-### Default execution/diagnostic methods on a fakeable interface
+### Compatibility façade or bridge database
 
-**What:** A public interface where unsupported implementations silently return `SystemFailure`, empty pages, or no-op configuration updates.
+**What:** Preserve retired direct SDK methods, the API `IssuedCapabilities` friend seam, old diagnostic migrations, or Explorer history import/dual-write code.
 
-**Why bad:** It conflates “not implemented” with real platform failure and permits partial fakes to pass through production-looking host flows.
+**Why bad:** v2.4 explicitly permits breaking cleanup. These bridges preserve ambiguous authority paths and force every future implementation to retain untested historical data shapes.
 
-**Instead:** Require the cohesive facade for production capability; provide a deliberate `FakeAppFunctionSdkClient` test utility or explicit unsupported result only where a feature is truly optional.
+**Instead:** Make one documented break, use one new diagnostic schema, and delete old paths/fixtures/tests as part of the same change.
 
-### Passing `SelectedFunction` as the host’s long-lived execution authority
+### Explorer “public API” that still knows Android details
 
-**What:** Treating a serializable selected value as sufficient to execute after arbitrary time or client lifecycle changes.
+**What:** Explorer calls the SDK for discovery but imports AndroidX metadata, constructs `AppFunctionData`, or invokes a parallel gateway for execution/history.
 
-**Why bad:** It obscures witness ownership, makes stale selection handling indirect, and exposes a multi-step protocol as loosely connected calls.
+**Why bad:** This yields two sources of truth for schema, dispatch and persistence, and makes the public-only migration claim false.
 
-**Instead:** Use opaque session/chosen/prepared handles while allowing serializable identity snapshots only for display/persistence. Require fresh discovery after process recreation.
+**Instead:** Map public metadata/portable values in Explorer and let the staged capability own validation, recheck, dispatch and diagnostics.
 
-### UI-dependent or SDK-owned confirmation
+### Persisting authority in navigation or history
 
-**What:** Add Explorer forms, ViewModels, navigation, or automatic confirmation into the SDK.
+**What:** Serialize a `DiscoverySession`, `ChosenFunction`, `PreparedInvocation`, descriptor copy, or raw selection key across recreation/relaunch.
 
-**Why bad:** It couples a generic privileged caller to one UI and weakens the established host-owned human confirmation boundary.
+**Why bad:** Authority is contextual and bound to Android-private witnesses; persistence permits stale/forgeable execution paths.
 
-**Instead:** Return schema/summary values needed for UI; Explorer applies confirmation and calls the single-use prepared invocation.
+**Instead:** Persist only ordinary UI input if useful; rediscover and re-prepare after process loss.
 
-### “Best effort” rediscovery or retry after dispatch
+### Test-only capability minting exception
 
-**What:** On stale target, timeout, callback anomaly, or cancellation, search again or invoke again automatically.
+**What:** Keep `agent-sdk-test-support` as a Kotlin-friend consumer of `IssuedCapabilities`, or add public test constructors/factories after moving production minting to Android.
 
-**Why bad:** A provider might already have performed a consequential mutation.
+**Why bad:** It contradicts the all-Android issuance boundary and gives non-Android artifacts a second route to create authentic invocable capabilities. The current sealed handle types also cannot be implemented by Android, so the public contract change must be intentional rather than hidden behind Kotlin friend compilation.
 
-**Instead:** Recheck only the original target before dispatch; after dispatch return a closed uncertain terminal outcome and leave a new explicit host confirmation to create any future attempt.
-
-### Public Room/history implementation details
-
-**What:** Expose database names, rows, Room DAO/Flow/Paging APIs, raw cursor payload, or a host clearing operation.
-
-**Why bad:** It fixes implementation choices in the SDK contract, makes privacy boundaries harder to maintain, and blocks storage redesign.
-
-**Instead:** Public immutable filtered pages and opaque cursors only; private migration and retention policy remain implementation details.
+**Instead:** Retire the staged fake or keep testing at presentation/reducer level; use a real Android client plus fixture provider for workflow integration.
 
 ## Scalability Considerations
 
-| Concern | At 100 users / calls | At 10K calls | At 1M calls |
+| Concern | At 100 users | At 10K users | At 1M users |
 |---|---|---|---|
-| Metadata discovery | Per-explicit-package search, small bounded witness registry | Evict sessions by age/count; never retain raw metadata in UI state | Keep only scoped discovery; consider manager observation as invalidation signal on supported API levels, not broad polling |
-| Invocation correctness | One prepared handle and terminal atomic gate | Per-invocation state isolated; no global locks around platform callback | Keep bridge stateless except terminal gate; emit metrics/envelopes asynchronously |
-| Diagnostics | Small Room rows, bounded public pages | Indexed filter + cursor queries; serialized writes; explicit client close | Retention/rotation policy requires a separate product decision; do not add silent data loss in v2.3 |
-| Explorer migration | Public fixture proves workflow | Adapter maps public snapshots only | SDK remains UI-neutral; batch/observer behavior needs a dedicated later phase |
-
-## Advisable Build Order
-
-1. **Freeze behavioral invariants and public replacement contract.** Write API-level tests for issued-session provenance, explicit selection, single-use prepared invocation, closed failures, public-boundary isolation, and source/binary API baseline. Decide the intentional breaking package/type names before refactoring internals.
-2. **Introduce the facade over current tested internals.** Implement discovery session, chosen-function, and prepared-invocation adapters atop the existing witness registry and coordinator; prove the exact old end-to-end flow still maps to one platform dispatch.
-3. **Extract Android reliability seams.** Separate manager/version/permission discovery, selection registry, recheck coordinator, and bridge. Inject clock/scheduler/manager dependencies only internally; add API 36 and API 37 capability-branch regression suites.
-4. **Own lifecycle and diagnostics delivery.** Return the closeable client/owner, cancel background work deterministically, define query-after-terminal ordering, and run Room schema/migration/reopen tests on qualifying API 36+ hardware or emulator.
-5. **Publish host migration evidence.** Update the public-only fixture and adoption guide to the new linear flow, build a thin Explorer adapter prototype in test/fixture code only, and add release-AAR/API-dump gates. Do not migrate Explorer production screens in this milestone.
+| Per-host discovery | One entered package and bounded snapshot in memory. | Same; no global app catalog. | Same; package scoping deliberately bounds work. |
+| Capability retention | Keep a small bounded registry per client. | Evict old snapshots deterministically. | Keep registry private and bounded; do not add cross-process tokens. |
+| Diagnostic rows | Fixed local cap and cursor page. | Same per device/app namespace. | Same; this is local SDK evidence, not a cloud telemetry system. |
+| Explorer UI | One session/form/review in memory. | Same. | Same; scale is provider metadata complexity, not user count. |
 
 ## Sources
 
-- [AppFunctions overview](https://developer.android.com/ai/appfunctions) — caller permission, Android 16 availability, discovery/execution through `AppFunctionManager`, and experimental status. **LOW** (official page retrieved via WebSearch; provider classification was LOW).
-- [AppFunctionManager API reference](https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager) — API 37 observer and cross-package visibility surface. **LOW** (official page retrieved via WebSearch; provider classification was LOW).
-- [Room testing guidance](https://developer.android.com/training/data-storage/room/testing-db) and [Room migration guidance](https://developer.android.com/training/data-storage/room/migrating-db-versions) — device-side DAO/migration testing and schema history. **LOW** (official pages retrieved via WebSearch; provider classification was LOW).
-- [Kotlin backward-compatibility guidance](https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html) — source/binary/behavioral compatibility and API validation. **LOW** (official page retrieved via WebSearch; provider classification was LOW).
-
-## Research Flags
-
-- The platform’s API 37 observer/permission details are evolving; verify exact AndroidX/platform signatures during the implementation phase against the target SDK, rather than exporting them through the SDK facade.
-- Decide whether a prepared invocation may survive configuration change only or must be invalidated by all new discovery; preserve the no-replacement/no-retry rule either way.
-- A connected API 36+ Room migration/reopen test is still an evidence gap in project records and must become a v2.3 reliability gate.
-- Before Explorer migration, validate that the new host flow can represent Explorer’s current schema-form, confirmation, and history state without leaking Explorer types back into SDK.
+- [Project v2.4 requirements and decisions](../PROJECT.md) — authoritative scope: breaking cleanup, Android-private minting, package-scoped Explorer, public-only boundary.
+- [v2.3 roadmap](../milestones/v2.3-ROADMAP.md) — staged capability, diagnostics, and release-consumer invariants inherited by the cleanup.
+- `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt` — current oversized Android implementation and its private witness/dispatch seams.
+- `agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api/{AppFunctionSdkClient.kt,CapabilityModels.kt,internal/IssuedCapabilities.kt}` — current public staged contract and cross-module minting seam.
+- `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/{DiagnosticHistoryDatabase.kt,DiagnosticStore.kt}` — current legacy migration debt.
+- `explorer/src/main/java/io/github/ole/funcexplorer/{MainActivity.kt,platform,catalog,invocation,history}` and `explorer/build.gradle.kts` — current direct platform/Room ownership to remove.
+- `agent-sdk-api/src/test/.../ApiBoundaryTest.kt`, `agent-sdk-android/src/test/.../AndroidSdkAbiTest.kt`, and `explorer/src/test/.../ExplorerIndependenceTest.kt` — existing boundary-test patterns to strengthen.

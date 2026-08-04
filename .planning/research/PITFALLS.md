@@ -1,183 +1,190 @@
-# Domain Pitfalls: v2.2 SDK Diagnostics & Explorer Adoption Seams
+# Domain Pitfalls
 
-**Domain:** Privacy-controlled local invocation diagnostics for a UI-neutral Kotlin/Android App Functions SDK
-**Researched:** 2026-07-30
-**Confidence:** MEDIUM — Android's logging and Room migration guidance is official; cursor and concurrent-retention behavior must be fixed by this SDK's public contract and proven in its tests.
+**Domain:** Functions Todo v2.4 — SDK cleanup and public-SDK-only privileged Explorer migration
+**Researched:** 2026-08-04
+**Overall confidence:** MEDIUM — the risks and required behavior are corroborated by the current source tree and official Android/AOSP documentation. The clean-slate cutover is an intentional unpublished-product decision that must be verified in this repository.
 
 ## Critical Pitfalls
 
-### Pitfall 1: “Diagnostics” silently become a sensitive cross-app payload archive
+### Pitfall 1: A public-looking capability remains mintable from the API module
 
-**What goes wrong:** Default rows contain serialized requests/results, provider messages, `Throwable.toString()`, platform extras, or `PortableValue` text. A privileged host accumulates data from arbitrary providers even though it never explicitly enabled forensic capture.
+**What goes wrong:** `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` remain public sealed types but their issuance helper (`IssuedCapabilities`) stays in `:agent-sdk-api`. The Android implementation then depends on an API-internal friend seam to create the values that authorize platform dispatch. A refactor can accidentally expose that helper, make it callable by an ordinary host, or make Explorer rely on it to recreate a choice/prepared call.
 
-**Why it happens:** A single history entity or UI model is reused for the safe summary and full detail; developers assume internal app storage makes arbitrary logging safe.
+**Why it happens:** The present API uses protected sealed constructors and an API-side issuing helper; that was a practical pre-release bridge. Moving files without moving minting ownership leaves the trust boundary in the wrong module even though the surface names look staged.
 
-**Consequences:** Sensitive data leaks through database inspection, backups, screenshots, support exports, or logcat; a later privacy fix requires data migration/removal.
+**Consequences:** A host could manufacture/replay authority, bypass the intended discover → choose → prepare → immutable confirmation sequence, or bind a public descriptor to different raw metadata. The cleanup would retain an Android/test/friend dependency that cannot be supported from an artifact consumer.
 
-**Prevention:** Define the default envelope as a strict allowlist (record ID, package, function ID, timestamps/duration, dispatch state, outcome code/category, and capture mode). Default code paths must never serialize values or arbitrary messages. Gate bounded canonical request/result serialization behind explicit configuration, mark each record `NONE` or `FULL`, never use `toString()` as fallback, and keep diagnostic values out of logcat. Treat provider-supplied strings as untrusted plain text if full capture is shown later.
+**Prevention:** Keep public capability bases non-instantiable and move the concrete issuing registry/factories into `:agent-sdk-android` private implementation. Issue capabilities only while the Android client holds the raw metadata witness and opaque selection identity. A prepared call must atomically consume before exact recheck/dispatch; no public constructor, serializable token, stable selection ID, test factory, or raw descriptor witness is a substitute. Treat a portable `FunctionDescriptor` as presentation data, never as dispatch authority.
 
-**Detection:** A fresh-client test inserts a secret in request/result/provider text and finds it in a default database row, query projection, exception, or `Log` output.
+**Detection:** Add tests that an external Kotlin/JVM and Android AAR consumer can compile the supported staged workflow but cannot import/create issuer types, Android-private selection types, or raw metadata. Verify copied descriptors, a descriptor from another package/session, and a second `invoke()` produce closed local outcomes and zero extra platform dispatches. Scan public ABI/API dumps for `IssuedCapabilities`, `IssuedSelection`, AppFunctions transport, `android.*`, Room, Explorer, and test-support packages.
 
-**Phase placement:** Diagnostic model and persistence foundation; make this an exit-gate privacy test before adding full capture.
+**Phase placement:** First: public-contract and capability-minting cleanup, before any Explorer production migration.
 
-### Pitfall 2: Retention is declared but not enforced everywhere
+### Pitfall 2: File splitting changes the one-dispatch state machine
 
-**What goes wrong:** Count/age limits run only on insertion, only on query, or only after restart. Old rows remain indefinitely in a quiet app; runtime policy reductions do not trim existing data; envelope and optional payload rows are pruned separately.
+**What goes wrong:** Decomposing the roughly 1,400-line `AppFunctionSdk.kt` separates discovery, recheck, conversion, cancellation, diagnostics, and dispatch, but changes when a prepared capability is consumed or when diagnostics observe an outcome. Common regressions are dispatching twice after timeout/decode trouble, retrying from Explorer, losing cancellation propagation, treating stale metadata as a success, or recording an attempt before dispatch in a way that resurrects it after restart.
 
-**Why it happens:** Retention is treated as presentation filtering rather than lifecycle enforcement, and deletion logic is not transactional with writes/configuration updates.
+**Why it happens:** The monolith currently contains implicit ordering: identity registry lookup, portable validation, raw conversion, exact platform recheck, one execution, and a fail-open terminal observer. Extracted helpers make it easy to duplicate a boundary or turn a diagnostic record into a work queue.
 
-**Consequences:** The stated privacy/storage contract is false, database growth is unbounded, and summaries can point to missing or orphaned payload detail.
+**Consequences:** A consequential provider operation can run twice, a user sees an inaccurate success/failure label, cancellation no longer reaches the platform request, or an invocation is retried despite a possibly committed provider-side side effect.
 
-**Prevention:** Specify enforcement points—at minimum successful record persistence, configuration update, and history query—and make pruning transactional against a single record ID. Apply age and count together, using the exact documented total order for “oldest.” Delete dependent payload rows with the envelope (foreign key/cascade or explicit transaction). Test zero/small limits, boundary timestamps, reduced policy, idle/restart, and capture-mode mixtures. Do not expose `clearHistory()` or a public destructive purge as an escape hatch.
+**Prevention:** Write the closed transition table first: local preparation failure → no dispatch; unavailable/stale at recheck → no dispatch; accepted prepared call → consume → exactly one dispatch; timeout/cancellation/post-dispatch decode failure → terminal uncertain/cancelled outcome and no retry. Keep exactly one production call site for `executeAppFunction`, one coroutine-to-`CancellationSignal` bridge, and one terminal observation path after the dispatch boundary. Diagnostics are strictly observational/fail-open and must never alter the returned invocation outcome.
 
-**Detection:** Seed over-limit/expired rows, execute each enforcement point, then assert no stale record or dependent payload remains and that a new process sees the same result.
+**Detection:** Preserve and extend dispatch-count tests for double tap, concurrent invoke, timeout, cancellation, provider failure, result-decoding failure, observer/database failure, stale selection, and process recreation. Assert both dispatch count and the exact typed public outcome, not merely UI state. Use a source guard that `executeAppFunction` is reachable only from the Android invocation package.
 
-**Phase placement:** Retention/configuration phase, before public history query documentation is frozen.
+**Phase placement:** Capability cleanup and Android decomposition; this is a non-negotiable exit gate before UI work.
 
-### Pitfall 3: Cursor continuation duplicates, skips, or changes meaning under writes and filters
+### Pitfall 3: Removing pre-release migrations accidentally touches the shipped Todo database or leaves old diagnostics active
 
-**What goes wrong:** Rows sharing a timestamp reorder, a new invocation shifts an offset page, or page two uses filters different from page one. Results duplicate, skip entries, or leak rows outside the original package/function/outcome/time window.
+**What goes wrong:** Developers delete `MIGRATION_1_4`, `MIGRATION_2_4`, `MIGRATION_3_4`, schemas, and fixtures but reuse the old SDK diagnostic database name, enable destructive fallback, or broadly delete database files. An existing old SDK database then fails to open or is silently recreated; worse, cleanup patterns touch the provider's independent Room database. Alternatively the Explorer's `explorer-history.db` remains live, so the UI shows two sources of truth.
 
-**Why it happens:** Timestamp-only ordering and `LIMIT/OFFSET` are exposed as the canonical API; a cursor contains only a timestamp; filters are reapplied from mutable caller state instead of cursor/query state.
+**Why it happens:** “No compatibility needed” is mistaken for “all local persistence can be removed.” Room keys data by database name and version, while this repository deliberately has separate provider, SDK, and Explorer stores.
 
-**Consequences:** Diagnostics cannot be trusted in UI or host tooling, and an investigator may make decisions from incomplete history.
+**Consequences:** Data loss outside the authorized pre-release diagnostic reset, first-run crashes for development installs, stale history being displayed as current SDK evidence, or a migration burden that was supposedly removed continuing through forgotten test/schema files.
 
-**Prevention:** Define a fully unique descending order such as `(completedAt, recordId) DESC`; use a bounded seek cursor containing the entire ordering key plus a normalized query/filter version or bind the cursor to the exact query. Reject mismatched/invalid cursors predictably. Put the same predicate and total ordering in every continuation query, index the common predicate/order, and document snapshot behavior when new rows arrive. The required product guarantee should be no duplicate/skip among retained rows for one immutable query traversal—not a false global snapshot promise across expiry or concurrent inserts.
+**Prevention:** Make the reset surgical: choose a new SDK diagnostics database name and a version-1 schema; never open, migrate, or delete the legacy namespace in production. Remove only SDK diagnostic migration code/schema exports/fixtures and Explorer history code after Explorer renders SDK records. Do not call `fallbackToDestructiveMigration()` for the new v1 database—it would hide an accidental name/version collision. Do not change the Todo provider database or its migration policy.
 
-**Detection:** Tests create equal-clock records, insert newer rows between pages, combine every filter, change a filter mid-continuation, and force retention during traversal.
+**Detection:** On a device/emulator preseed old SDK and Explorer database names plus a representative Todo database, install v2.4, and assert: (1) the new SDK history starts empty, (2) the old files are untouched and undisplayed, (3) Todo data remains intact, (4) one v2.4 record survives client/database close and reopen, and (5) no legacy migration/class/schema reference remains in production source or release APK. Test fresh installs separately from upgrade-shaped local state.
 
-**Phase placement:** Viewport-query phase; require DAO/integration tests rather than only unit-testing cursor encoding.
+**Phase placement:** Diagnostics clean-slate phase, before deleting Explorer history and before release packaging.
 
-### Pitfall 4: Runtime policy update races with invocation completion
+### Pitfall 4: Explorer retains a parallel privileged gateway or local history under an SDK-shaped UI
 
-**What goes wrong:** `updateConfiguration()` returns but an immediately later invocation uses the old capture policy; an in-flight call half-captures a request under old policy and result under new; cleanup observes a partially written row.
+**What goes wrong:** Explorer adds `AppFunctionSdk.create()` but continues using `AppFunctionGateway`, raw platform metadata/forms, `executeAndRecordInvocation`, or `explorer-history.db` for one or more paths. It may translate a public failure into a direct retry or write a second history row to preserve old UI behavior.
 
-**Why it happens:** Capture configuration lives in mutable fields without synchronization/snapshot semantics, and persistence is split across pre-dispatch and completion callbacks.
+**Why it happens:** The existing Explorer already has mature catalog, direct platform gateway, reviewed invocation, sanitization, and Room history code. Incrementally adapting screen-by-screen makes the shadow route appear harmless.
 
-**Consequences:** Per-record provenance is false; privacy mode becomes nondeterministic and concurrency defects are intermittent.
+**Consequences:** The migration does not prove that an external consumer can use the SDK. The two state machines diverge in metadata freshness, authorization, timeout semantics, privacy capture, ordering, and restart behavior; users can see duplicate/conflicting history records.
 
-**Prevention:** Make configuration immutable and atomically replace a whole snapshot. At a documented point per attempt (normally before recording/dispatch), bind one configuration generation to that record; both request and result follow it. Persist the record and any optional body in one database transaction, then prune using the effective policy. Define whether policy changes affect in-flight attempts and test that rule with barriers/concurrent coroutines. Persist the effective configuration only if v2.2 promises restart continuity; otherwise clearly scope update lifetime.
+**Prevention:** Assign one-way ownership: SDK owns package-scoped discovery, issued selection, portable preparation, immutable confirmation snapshot, exact recheck/dispatch, outcomes, and diagnostics persistence. Explorer owns package entry, editable form state, rendering, navigation, accessible wording, and explicit human confirmation. Each Explorer action must consume a public SDK outcome/capability; remove direct `androidx.appfunctions`, platform-manager, raw metadata, Explorer history DAO/Room, and invocation-gateway production dependencies once replacement tests exist. Do not solve a missing public API with an Explorer adapter to SDK internals.
 
-**Detection:** Deterministic race tests pause an invocation on either side of policy update and prove each row is wholly `NONE` or `FULL`, never mixed or missing.
+**Detection:** Add a production-source/import gate: Explorer may depend on `:agent-sdk-android` and public `io.github.ole.agentsdk.api` types only; it may not import SDK `internal`, AppFunctions manager/request/response types, Room history APIs, `AppFunctionGateway`, or `HistoryRepository`. Add a dependency report/packaged-class check showing Explorer no longer contains its history database and no longer declares AppFunctions/Room implementation dependencies. Run public-AAR consumer tests without friend paths.
 
-**Phase placement:** Configuration/capture phase, jointly tested with persistence and retention.
+**Phase placement:** Explorer workflow migration, after public boundary and clean-slate diagnostics have passed.
 
-### Pitfall 5: Diagnostics accidentally change at-most-once invocation behavior
+### Pitfall 5: Confirmation no longer represents the exact call
 
-**What goes wrong:** A failed record write triggers a retry, process restoration dispatches a “pending” call, or wrapping invocation in a transaction delays/catches cancellation and changes an existing terminal result.
+**What goes wrong:** Explorer lets a user edit arguments or change package/function after `prepare`, keeps a `PreparedInvocation` through process/view-model restoration, refreshes metadata behind the confirmation screen, or reconstructs an invocation from the displayed snapshot. The Confirm button then executes something other than the package, descriptor, and canonical portable arguments the user reviewed.
 
-**Why it happens:** Persistence is wrongly coupled to dispatch success and history rows are treated as a work queue rather than evidence.
+**Why it happens:** The old Explorer owns `ReviewedInvocation`/authorization-token UI state; Compose restoration favors serializable screen models, while an issued SDK capability is intentionally in-memory and non-serializable.
 
-**Consequences:** Side effects can duplicate; the SDK violates its established explicit-selection/no-retry contract.
+**Consequences:** The user-consent guarantee is broken; an apparently harmless package-scoped test can execute a changed target. A rotation/process death can also turn an unrepeatable prepared call into a confusing hidden failure or accidental replay.
 
-**Prevention:** Record one attempt/result without creating any replay path. Keep dispatch ownership in the existing invocation bridge; diagnostics observe its closed outcome and must never substitute a target, revalidate differently, or retry. If local persistence fails, return the existing invocation outcome unchanged and expose storage failure through a bounded diagnostic-health signal only if needed—never replay. Test cancellation, timeout, provider failure, and process recreation for exactly one dispatch.
+**Prevention:** Treat `ConfirmationSnapshot` as immutable evidence and the associated prepared capability as transient authority. Any edit, package/function change, refresh, Back-to-form change, configuration reconstruction, or process death discards it and routes the user through a fresh prepare/review. Confirm invokes only the exact prepared object once; it never calls `discover`, chooses again, or retries automatically. Clearly distinguish pre-dispatch local rejection from dispatched uncertainty, and for the latter instruct the user to inspect the target before starting a new action.
 
-**Detection:** Count bridge dispatches while forcing database failures, cancellation, and recreation; count stays one per explicit host invocation.
+**Detection:** UI/state tests cover edits after review, package switches, descriptor refresh/staleness, back navigation, rotation, process recreation, double tap, cancellation, and an uncertain terminal outcome. For every test, assert whether dispatch is zero or one and that the target shown at confirmation matches SDK’s snapshot.
 
-**Phase placement:** Persistence integration phase; retain existing no-retry tests as non-regression coverage.
+**Phase placement:** Explorer confirmation/invocation slice, with the at-most-once SDK regression suite required beneath it.
 
-### Pitfall 6: Room schema evolution loses evidence or retains data the policy says expired
+### Pitfall 6: Privileged-AOSP proof is replaced by host tests or a locally installed APK
 
-**What goes wrong:** Introducing envelopes, payload tables, indices, or persisted configuration relies on destructive migration; upgrades crash or erase diagnostic history. A later privacy remediation cannot remove full bodies cleanly.
+**What goes wrong:** Gradle, Robolectric, local JVM fixtures, `adb install`, or the AOSP bundle validator is treated as proof that the migrated Explorer can discover and execute another package. The actual product misses the `/product` placement, same-partition allowlist, platform signing policy, manifest permission, user, service/flag, or package-visibility condition.
 
-**Why it happens:** The database is viewed as an internal implementation detail and schemas/migrations are not tested from a released predecessor.
+**Why it happens:** Most SDK behavior is testable without the restricted system-service authorization. The existing bundle intentionally distinguishes structural validation from a clean-image acceptance sequence.
 
-**Consequences:** Upgrade data loss, install failures, old payload exposure, and unreliable Explorer adoption later.
+**Consequences:** v2.4 may ship with a public-only UI that always reports unavailable/missing privilege on the only supported deployment path. Incorrect privileged allowlisting can block a product boot on Android 9+ enforcement; broadening package visibility as a silent fallback would create an unreviewed security expansion.
 
-**Prevention:** Export schemas and add `MigrationTestHelper` coverage for every predecessor-to-current path. Migrate safe envelope data deliberately; separate optional payload storage from envelope storage so it can be deleted without corrupting history. Do not use destructive fallback in production. Test an old database containing `NONE` and `FULL` records plus configuration, then validate migration, retention, viewport queries, and cascade deletion.
+**Prevention:** Keep the AOSP bundle aligned with Explorer's final package name and manifest. Build it as a privileged `android_app_import` on the same partition as the `privapp-permissions` XML, grant only `android.permission.EXECUTE_APP_FUNCTIONS`, preserve the scoped `<queries>` policy, and require product-owner approval for any broader visibility. Freeze exact source/APK/bundle hashes and run the repository’s clean-image verifier only after a full selected-product build and boot.
 
-**Detection:** CI migration test opens the prior schema, inserts representative rows, migrates, validates schema/data, and runs retention/query assertions.
+**Detection:** The acceptance record must include Android 16 branch/revision, lunch target, build fingerprint, current user, actual installed partition paths, `pm check-permission`, App Functions service/flag state, scoped visibility result, indexed provider metadata, one human confirmation, exactly one dispatch, expected Todo correlation, SDK history after Explorer reopen, and duplicate-dispatch refusal/fresh-review proof. A successful host bundle check is labelled preparatory evidence only.
 
-**Phase placement:** First persistence phase, before shipping an SDK database version.
-
-### Pitfall 7: Public diagnostics API leaks Android, Room, or mutable implementation details
-
-**What goes wrong:** Hosts receive Room entities, `Flow<List<...>>`, SQLite offsets, Android `Context`, or platform exceptions. A future storage change or Explorer adapter then depends on SDK internals.
-
-**Why it happens:** Exposing the repository is faster than defining serializable, immutable diagnostics contracts.
-
-**Consequences:** ABI instability, UI/threading coupling, inability to enforce bounded reads, and circular dependencies in the future Explorer adoption.
-
-**Prevention:** Publish SDK-owned immutable models (`DiagnosticRecord`, `HistoryQuery`, `HistoryViewport`, `DiagnosticsConfiguration`) and hide Room/Android behind internal modules. Validate public bounds and filters at the API boundary. Keep constructor/runtime-update APIs explicit and make a compatibility/ABI test cover their Java/Kotlin surface.
-
-**Detection:** Public API/ABI scan finds `androidx.room`, `android.*`, Explorer, Todo, Compose, DAO, or database entity types in diagnostics signatures.
-
-**Phase placement:** Public-contract phase, before Android storage wiring.
-
-### Pitfall 8: The Explorer seam becomes an undocumented fork or reversed dependency
-
-**What goes wrong:** Explorer copies SDK history code, SDK imports Explorer models/resources, or “adapter” means callbacks into Explorer UI and lifecycle state. Later migration requires a rewrite or creates a module cycle.
-
-**Why it happens:** The current Explorer has its own history database/UI, so an implementation-first migration appears easier than defining responsibility boundaries.
-
-**Consequences:** v2.2 exceeds scope, reuse is lost, and the SDK is no longer an independent privileged-host library.
-
-**Prevention:** Publish an adoption guide that names ownership: SDK owns discovery/invocation/diagnostics contract and local persistence; Explorer owns confirmation, screen state, formatting, navigation, and its eventual migration decision. Define a one-way adapter from public SDK result/history records to Explorer view models, located outside the SDK. Add a module-dependency test and a compile-only/example adapter if needed; do not change production Explorer behavior in this milestone.
-
-**Detection:** `agent-sdk-*` imports Explorer/Todo/Compose packages, Explorer production source changes to use SDK in v2.2, or documentation lacks a concrete mapping for history queries/results/configuration.
-
-**Phase placement:** Final seam/documentation phase after public contracts are stable.
+**Phase placement:** Final privileged integration/acceptance phase; do not close the milestone from emulator-only tests.
 
 ## Moderate Pitfalls
 
-### Pitfall 1: Time semantics are underspecified
+### Pitfall 1: Package-scoped discovery is silently widened or collapses distinct empty/error states
 
-**What goes wrong:** “Age” uses local wall-clock inconsistently, clock shifts expire records early/late, or time filters use inclusive endpoints in one path and exclusive in another.
+**What goes wrong:** Explorer restores its global catalog or treats an invalid name, package-not-found, visibility restriction, missing privilege, unsupported platform, and a valid package with no functions as the same empty screen.
 
-**Prevention:** Inject a clock, store a documented instant, define age comparator and start/end inclusivity, and use a record ID tie-breaker rather than time as a unique sequence. Test exact cutoffs, ties, and clock movement. Do not claim a globally causal ordering from timestamps.
+**Prevention:** Validate/retain one explicit package input through the workflow; show the queried package on every screen and history filter. Render every closed `DiscoveryOutcome` problem distinctly from a successful empty `DiscoverySession`. Switching package starts a new SDK discovery/session and drops prior choice/prepared authority. Do not add global discovery to the SDK as a convenience.
 
-**Phase placement:** Query/retention phase.
+**Detection:** Table-driven UI tests for invalid syntax, unavailable/not-found package, visibility restriction, missing permission, unsupported device, empty discoverable package, and package switch. Assert no old functions can be selected after a new package request.
 
-### Pitfall 2: Payload serialization failures expose content or block safe history
+**Phase placement:** Explorer entry/discovery slice.
 
-**What goes wrong:** An unsupported or oversize full payload throws after a call completes; the complete safe record disappears or the exception embeds raw values.
+### Pitfall 2: Android, Room, and test dependencies leak through public or Explorer boundaries
 
-**Prevention:** Preserve the safe envelope regardless; record an allowlisted `payloadCaptureFailure`/truncation reason without data, enforce byte/depth limits, and do not turn a diagnostic serialization failure into a new invocation outcome.
+**What goes wrong:** Split files are mechanically moved but public API signatures mention `Context`, `CancellationSignal`, `AppFunctionMetadata`, `AppFunctionData`, `Bundle`, callbacks, Room entities/Flow/DAO, or a test-only scripted client. Explorer makes tests pass through `friendPaths` or `internal` access.
 
-**Phase placement:** Capture implementation phase.
+**Prevention:** Keep `:agent-sdk-api` Android-free and serializable/immutable. Expose only the documented Android factory from `:agent-sdk-android`, returning `AppFunctionSdkClient`; hide transport and storage implementation with package/file-private/internal visibility. Test Explorer as an ordinary binary AAR consumer with no source-set friendship. Prefer package/file decomposition inside the existing Android module over new public implementation modules.
 
-### Pitfall 3: Retention cleanup makes continuation cursors invalid without a contract
+**Detection:** Kotlin ABI validation plus a clean consumer fixture that compiles against only the API JAR/AAR; `jdeps`/source scans for forbidden packages; Gradle dependency checks that Explorer has no direct AppFunctions/Room/KSP dependency after migration.
 
-**What goes wrong:** A next-page cursor points behind a deleted row and returns surprising results or duplicates.
+**Phase placement:** Public boundary cleanup and final release-consumer verification.
 
-**Prevention:** Version cursors and specify the response to deleted cursor anchors (seek strictly after tuple, return remaining rows, or reject as stale). Test expiry/count pruning between pages and document that finite retention prevents an indefinitely stable snapshot.
+### Pitfall 3: SDK history migration changes privacy and user expectations
 
-**Phase placement:** Viewport/retention integration phase.
+**What goes wrong:** Explorer replaces its sanitized local history with SDK-owned diagnostics but assumes every dispatched attempt is available, renders missing values as failure, exposes optional payload capture, or loses the visible correlation ID/status semantics users relied on.
 
-### Pitfall 4: Missing observability for diagnostics subsystem failures
+**Prevention:** Use only public `DiagnosticHistoryQuery`/result models and handle `Page`, `InvalidCursor`, and `Unavailable` as history states independent of invocation outcome. Default to the SDK’s safe envelope/capture policy; never enable full payload capture merely to reproduce Explorer detail. Keep bounded newest-first viewport handling and label the store as SDK diagnostic history. Do not synchronize/migrate Explorer records to the new database.
 
-**What goes wrong:** Hosts assume every attempt has a record even when storage is unavailable, corrupted, or migration fails.
+**Detection:** Insert secrets/provider messages under default configuration and assert they are absent from SDK history UI/database/logs; test unavailable store, invalid cursor, reopen persistence, filters, equal timestamps, and one invocation yielding exactly one SDK record or an explicitly shown unavailable health state.
 
-**Prevention:** Decide and document fail-open behavior (invocation semantics win), provide bounded non-payload health/status reporting, and test storage faults. Do not log raw invocation data as a fallback.
+**Phase placement:** Diagnostics adoption and Explorer History UI slice.
 
-**Phase placement:** Persistence reliability phase.
+### Pitfall 4: Removing compatibility artifacts erases useful regression coverage
+
+**What goes wrong:** Deleting legacy classes and migration tests also deletes the only tests for package normalization, stale recheck, conversion limits, cancellation, outcome mapping, or durable reopen. The clean source tree passes because behavior is no longer exercised.
+
+**Prevention:** Classify every removed file as obsolete compatibility-only versus behavior evidence. Before deletion, relocate lasting assertions to tests named for the v2.4 public contract and Android-private implementation. Preserve API/ABI baseline reset deliberately: v2.4 may break unpublished source, but only after the new public-only Explorer and independent consumer compile against the new baseline.
+
+**Detection:** Require a deletion manifest in review mapping each deleted migration/compatibility test to “obsolete” or its successor. Run coverage matrix rows for public staged workflow, one dispatch, stale/cancellation, diagnostics close/reopen, package scope, and AOSP assets before and after cleanup.
+
+**Phase placement:** Throughout cleanup; enforce during code review before deleting suites.
+
+### Pitfall 5: UI recovery language invites unsafe retry
+
+**What goes wrong:** Timeout, cancellation, provider/system failure, decode failure, and stale selection are flattened into “Try again.” A user may resend an operation that completed remotely, or cannot tell whether re-discovery is required.
+
+**Prevention:** Map each sealed SDK outcome exhaustively. For local rejection/stale-before-dispatch, offer the correct fresh discovery/preparation path. For cancellation or `UncertainAfterDispatch`, explain that execution may have occurred, direct the user to inspect the provider/SDK history, and require a new explicit action rather than providing a retry control. Make accessibility text communicate status as well as color/icon.
+
+**Detection:** Screenshot/Compose semantics tests cover each outcome category and ensure uncertain outcomes have no direct retry action; manually include the scenario in the privileged human evidence script.
+
+**Phase placement:** Explorer outcome/recovery slice and privileged UAT.
 
 ## Minor Pitfalls
 
-### Pitfall 1: Test defaults mask release defaults
+### Pitfall 1: Constructor configuration uses an Activity context or causes duplicate SDK clients
 
-**What goes wrong:** Test fixtures enable full capture or in-memory storage globally and a release regression re-enables them.
+**What goes wrong:** Explorer constructs a new client per recomposition/screen, passes an Activity context, or loses diagnostics configuration on navigation. History becomes fragmented and close/reopen behavior is mistaken for data loss.
 
-**Prevention:** Assert default configuration in production-style construction and in restart tests; make any full-capture test configuration local and explicit.
+**Prevention:** Create one configured SDK client from `applicationContext` at an application/retained composition boundary, close it predictably, and keep UI models separate from its transient issued capabilities.
 
-### Pitfall 2: Filter vocabulary drifts from outcome taxonomy
+**Detection:** Lifecycle test asserts a single factory call per intended host lifetime and history continuity across destination changes/recreation.
 
-**What goes wrong:** UI/adapter filters use display labels while SDK uses different or newly added outcome codes.
+**Phase placement:** Explorer composition/root wiring.
 
-**Prevention:** Filter on the existing closed SDK code/category; make display text an adapter concern and exhaustively test mapping.
+### Pitfall 2: Dead AOSP documentation and validation assumptions survive the migration
+
+**What goes wrong:** AOSP README, product fragment, human review template, package names, build tasks, or validator expectations describe the old Explorer behavior/history rather than the SDK-driven flow.
+
+**Prevention:** Update code, assets, README, host validator, and installed evidence checklist as one scoped change. Retain the distinction between host structural validation and installed-product authority.
+
+**Detection:** Run all AOSP bundle validators and review docs against a final Explorer build; have acceptance evidence use the actual visible screens/outcome/history names.
+
+**Phase placement:** Final integration documentation/verification.
 
 ## Phase-Specific Warnings
 
-| Suggested phase topic | Likely pitfall | Mitigation |
+| Suggested phase topic | Likely pitfall | Mitigation / required exit evidence |
 |---|---|---|
-| Public diagnostics contracts and persistence foundation | Default payload leakage; public Room/Android leakage; migrations omitted; diagnostics alter invocation semantics | Allowlisted immutable SDK models; internal storage bridge; exported schemas/migration tests; exactly-one-dispatch regression tests |
-| Runtime configuration, capture, retention, and viewport | Policy races; partial full records; incorrect expiry; duplicate/skip/mismatched-filter pages; time ambiguity | Atomic immutable policy snapshots; transactional envelope/body/prune; unique seek cursor; exact time/filter rules; concurrency and clock-boundary tests |
-| Explorer adoption seam and release validation | SDK/Explorer dependency inversion; undocumented mapping; test configuration escapes | One-way documented adapter outside SDK; dependency/ABI scans; no production Explorer migration; release-default and persistence/migration test matrix |
+| Public API + Android capability ownership | API-side minting, forgeable/replayable selections, internal transport leakage | Move issuer/registry Android-private; external-consumer negative compile tests; public ABI scan; copied/stale/double-invoke = zero/one dispatch as specified. |
+| Android SDK file decomposition | Changed ordering, lost cancellation, duplicate dispatch, diagnostics influencing calls | Transition table; one production dispatch call site; dispatch-count fault injection for stale, timeout, cancellation, decode/store failure. |
+| Diagnostics clean-slate reset | Legacy DB collision/destructive fallback, accidental Todo data impact, forgotten migration baggage | New DB name/version 1; legacy/preseed + Todo preservation test; fresh/reopen test; no legacy migrations/schemas in release source. |
+| Explorer public-only migration | Shadow gateway/history, direct platform imports, confirmation drift, widened catalog | Dependency/import gate; binary AAR fixture; state tests for edit/switch/rotation/double tap; typed package-scoped UX. |
+| SDK diagnostics History UI | Duplicate histories, payload leakage, unavailable history changing call outcome | Remove Explorer Room ownership; public query/result mapping; default-safe secret test; cursor/unavailable/reopen tests. |
+| Privileged AOSP proof | Host evidence mistaken for authorization; partition/allowlist/visibility mismatch | Full clean AOSP image acceptance with partition paths, permission result, package visibility/indexing, one confirmation/dispatch, Todo correlation, reopened SDK history. |
 
 ## Sources
 
-- [Android log information disclosure guidance](https://developer.android.com/privacy-and-security/risks/log-info-disclosure) — official guidance to avoid sensitive data in logs and use sanitized/predictable data; supports default-safe envelopes.
-- [Android privacy checklist](https://developer.android.com/privacy-and-security/about) — official guidance not to include sensitive data in log files.
-- [Migrate your Room database](https://developer.android.com/training/data-storage/room/migrating-db-versions) — official Room schema export and migration-test guidance, including `MigrationTestHelper`.
-- [MigrationTestHelper API](https://developer.android.com/reference/androidx/room/testing/MigrationTestHelper) — validates schema changes and data preservation across database versions.
-- Repository evidence: existing `agent-sdk-api` owns serializable `InvocationOutcome`/`InvocationCode`, while `agent-sdk-android` owns explicit selection witnesses and no-retry dispatch. v2.2 diagnostics must decorate, not replace, this boundary.
+- [AndroidX AppFunctionManager API](https://developer.android.com/reference/androidx/appfunctions/AppFunctionManager) — cross-package discovery/execution permission requirements and current API surface. **MEDIUM** (official source retrieved through web search; corroborated by local adapter usage).
+- [Android AppFunctionObserver API](https://developer.android.com/reference/android/app/appfunctions/AppFunctionObserver) — metadata/package changes require refreshed discovery/state checks. **MEDIUM** (official source retrieved through web search).
+- [AOSP privileged permission allowlist](https://source.android.com/docs/core/permissions/perms-allowlist?hl=en) — same-partition privileged allowlisting, placement, and Android 9+ enforcement. **MEDIUM** (official source retrieved through web search).
+- [Migrate your Room database](https://developer.android.com/training/data-storage/room/migrating-db-versions) — database name/version behavior, migration testing, and destructive-recreation implications. **MEDIUM** (official source retrieved through web search).
+- [Kotlin visibility modifiers](https://kotlinlang.org/docs/visibility-modifiers.html) — `internal` is bounded to a Kotlin module. **MEDIUM** (official source retrieved through web search).
+- Repository evidence: `agent-sdk-api/.../CapabilityModels.kt`, `agent-sdk-android/.../AppFunctionSdk.kt`, Explorer `invocation/InvocationIntegration.kt` and `history/HistoryDatabase.kt`, plus `aosp/packages/apps/funcexplorer/`. **HIGH** (current local implementation and acceptance assets).
+
+## Research Limits
+
+- Cache persistence was attempted through the required research seam but sandbox policy denied writes to the user-level research cache; the findings are documented here with source confidence instead.
+- A full privileged Android 16 product build/boot was not available during research. The AOSP section therefore specifies the required acceptance proof rather than asserting that v2.4 passes it.
