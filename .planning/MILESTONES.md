@@ -1,5 +1,33 @@
 # Project Milestones: Functions Todo
 
+## v2.3 SDK Quality & Migration Readiness (Shipped: 2026-08-04)
+
+**Phases completed:** 4 phases, 24 plans, 19 tasks
+
+**Key accomplishments:**
+
+- A proven built-in Kotlin 2.2.10 ABI baseline workflow for `:agent-sdk-api`, including its exact v2.3 reference path.
+- A staged Android-free SDK facade now issues opaque discovery, choice, and one-shot prepared-invocation authority while preserving serializable host confirmation and diagnostics.
+- 1. [Rule 3 - Blocking issue] Expanded to directly coupled Android implementation and test files.
+- Non-forgeable Kotlin staged authority with identity-safe scripted selection, an external hostile-consumer compile proof, and an updated ABI contract.
+- Observed API-37 current enabled-state surface with no per-function revision token, selecting the private stable-field-only fingerprint branch.
+- Host cancellation now cancels the private Android signal while diagnostics retain one correlated first-terminal outcome without exposing Android transport controls.
+- Confirmed Android calls now dispatch only after fresh proof of the originally issued target, with all ambiguity closed as stale and consumed.
+- Portable SDK boundary checks, release-AAR facade inspection, and an honest API-36+ runtime evidence window for exact invocation reliability.
+- R8-minified Android release AAR with only the two documented portable factories retained as stable consumer ABI.
+- The Android SDK now protects only the two supported `AppFunctionSdk.create` factories, while keeping Kotlin helper bytecode visibility explicitly outside the supported contract.
+- An opt-in, client-owned Room history now records one fixed-redacted terminal envelope without affecting invocation completion.
+- Room-backed diagnostics now retain a fixed-redacted, namespace-isolated 500-record history with deterministic filtered paging and authenticated cursors.
+- Legacy diagnostic databases now migrate directly from v1 or v2 into the current fixed-redacted Room envelope, with public reopen and fail-open failure evidence ready for API-36+ execution.
+- Staged Android invocation regressions now prove that failed diagnostics and client close remain observational, while obsolete SQLite payload history code is gone.
+- A checked independent Gradle consumer now compiles and runs against only the generated API JAR and minified Android AAR, with release ABI task evidence recorded for later readiness gates.
+- An API-36 Robolectric host fixture now runs only from staged release artifacts and rejects any regression back to SDK source or test-support classpaths.
+- The v2.3 API baseline, minified AAR facade, and no-replay/privacy semantics are now mechanically locked for release verification.
+- A checked four-environment SDK evidence matrix, fixture-backed public Explorer fit guide, and one aggregate Gradle gate now make v2.3 consumer-release claims auditable without overstating privileged runtime proof.
+- Direct staged API serialization consumption is now metadata-complete, while Explorer confirmation and invocation claims are explicitly deferred until a real public descriptor source exists.
+
+---
+
 ## v2.2 SDK Diagnostics & Explorer Adoption Seams (Shipped: 2026-07-31)
 
 **Phases completed:** 3 phases, 11 plans, 20 tasks

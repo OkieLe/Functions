@@ -128,6 +128,43 @@
 
 ---
 
+## Milestone: v2.3 — SDK Quality & Migration Readiness
+
+**Shipped:** 2026-08-04
+**Phases:** 4 | **Plans:** 24 | **Tasks:** 19
+
+### What Was Built
+
+- An intentional Android-free staged SDK contract for discovery, explicit selection, immutable confirmation, and one-shot prepared invocation.
+- Exact-target Android invocation with cancellation propagation, at-most-once dispatch, private evidence, and no replay.
+- Client-owned, fail-open Room diagnostics with privacy-safe envelopes, authenticated cursors, and direct v1/v2 migration coverage.
+- An independent artifact-only consumer fixture, ABI/facade checks, a four-environment evidence matrix, and a public Explorer-fit handoff.
+
+### What Worked
+
+- Separating portable contracts, Android adapter behavior, diagnostics, and consumer release evidence let each claim be verified at its proper boundary.
+- Direct staged-artifact testing caught metadata and consumer-classpath assumptions that source-based tests could not prove.
+- The counterfactual durable-diagnostics investigation demonstrated both the timeout failure mode and the focused regression after restoration.
+
+### What Was Inefficient
+
+- Phase 21 required a gap-closure plan after initial readiness language exceeded its direct artifact evidence.
+- The privileged AOSP runtime and a public provider descriptor source were unavailable in this repository, requiring explicit deferrals rather than complete end-to-end proof.
+
+### Key Lessons
+
+1. Release documentation must map each claim to an executed environment or name its deferment and disposition.
+2. Publishable artifacts need direct consumer tests for both metadata and runtime classpaths.
+3. Diagnostic observability must remain terminal and fail-open: persistence failures cannot alter the host-visible invocation outcome.
+
+### Deferred Items
+
+- Privileged Android 16+/AOSP host integration proof remains unrun and unassigned.
+- Explorer confirmation and invocation evidence awaits an authorized public descriptor source; Explorer production migration remains a future milestone choice.
+- The staged POM version guard remains a nonblocking hardening candidate.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -137,6 +174,7 @@
 | v1.0 | Not recorded | 6 | Established evidence-bound vertical phases and explicit residual proof boundaries |
 | v2.0 | Not recorded | 6 | Delivered an independent authorized Explorer with bounded execution and sanitized evidence |
 | v2.2 | Not recorded | 3 | Added privacy-controlled SDK diagnostics and a public-only Explorer adoption seam |
+| v2.3 | Not recorded | 4 | Locked staged SDK authority, exact invocation, durable diagnostics, and artifact-only readiness evidence |
 
 ### Cumulative Quality
 
@@ -145,6 +183,7 @@
 | v1.0 | 28/28 | 52/52 | 2 |
 | v2.0 | 43/43 | 30/30 | 1 minor evidence-capture note |
 | v2.2 | 11/11 | 7/7 | Privileged installed-host validation deferred |
+| v2.3 | 24/24 | 15/15 | Privileged AOSP proof and public-descriptor-dependent Explorer flows deferred |
 
 ### Top Lessons (Verified Across Milestones)
 

@@ -2,13 +2,11 @@
 gsd_state_version: 1.0
 milestone: v2.3
 milestone_name: SDK Quality & Migration Readiness
-current_phase: 18
-current_phase_name: Public Contract Reset
-status: planning
-stopped_at: Completed 21-04-PLAN.md
-last_updated: "2026-08-04T07:58:25.696Z"
+status: Awaiting next milestone
+stopped_at: v2.3 archived; ready to define the next milestone
+last_updated: "2026-08-04T08:32:17.825Z"
 last_activity: 2026-08-04
-last_activity_desc: Phase 21 complete, transitioned to Phase 18
+last_activity_desc: Milestone v2.3 completed and archived
 progress:
   total_phases: 4
   completed_phases: 4
@@ -20,19 +18,17 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-08-03)
+See: .planning/PROJECT.md (updated 2026-08-04)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 18 — Public Contract Reset
+**Current focus:** Define the next milestone
 
 ## Current Position
 
-Phase: 18 — Public Contract Reset
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-08-04 — Phase 21 complete, transitioned to Phase 18
-
-Progress: ░░░░░░░░░░ [██████████] 100%
+Phase: Milestone v2.3 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-08-04 — Milestone v2.3 completed and archived
 
 ## Performance Metrics
 
@@ -50,7 +46,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 | 06–11 | 43 | Shipped in v2.0 |
 | 12–14 | 21 | Shipped in v2.1 |
 | 15–17 | 11 | Shipped in v2.2 |
-| 18–21 | 0 | Planned in v2.3 |
+| 18–21 | 24 | Shipped in v2.3 |
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -120,8 +116,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- Phase 20 planning accepted by developer override on 2026-08-04 with unresolved plan-checker findings: migration proof ordering, an optional D-16 checkpoint branch, a missing forced-failure injection seam, normal client-recreation coverage for D-04, and decision-coverage gap D-17. Re-surface before/during execution and verification.
-- Confirm App Functions alpha10 API 36/37 runtime behavior and select a Kotlin-2.2-compatible Binary Compatibility Validator version during Phase 19 planning.
+None. The next milestone should explicitly decide whether to own privileged AOSP proof and/or Explorer production migration.
 
 ## Deferred Items
 
@@ -135,3 +130,7 @@ None yet.
 Last session: 2026-08-04T07:21:49.491Z
 Stopped at: Completed 21-03-PLAN.md
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
