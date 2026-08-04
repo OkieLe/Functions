@@ -71,7 +71,7 @@ class ReleaseReadinessDocumentationTest {
             "Diagnostics" to "diagnosticsConfigurationScenario",
             "History" to "historyQueryScenario",
         )
-        val rows = Regex("(?m)^\\| (Catalog|Confirmation|Invocation|Diagnostics|History) \\| ([^|]+) \\| .*?(PublicHostFlowTest#\\w+) .*?\\|$")
+        val rows = Regex("(?m)^\\| (Catalog|Confirmation|Invocation|Diagnostics|History) \\| ([^|]+) \\| .*?(PublicHostFlowTest#\\w+).*?\\|$")
             .findAll(guide)
             .toList()
 
