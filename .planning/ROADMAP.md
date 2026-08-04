@@ -106,7 +106,7 @@ Plans:
   2. After terminal invocations, a host can retrieve bounded privacy-safe diagnostic history, and an unavailable or failed diagnostic store leaves invocation behavior intact.
   3. A host reopening upgraded application data can query preserved diagnostic history after supported Room schema migrations, without accessing storage internals.
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
@@ -115,7 +115,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 20-02-PLAN.md — Add bounded namespace history, privacy enforcement, filters, and cursor integrity.
+- [x] 20-02-PLAN.md — Add bounded namespace history, privacy enforcement, filters, and cursor integrity.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -141,5 +141,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 18. Public Contract Reset | 6/7 | In Progress|  |
 | 19. Exact Invocation Reliability | 8/8 | In Progress|  |
-| 20. Durable Diagnostics | 1/3 | In Progress|  |
+| 20. Durable Diagnostics | 2/3 | In Progress|  |
 | 21. Consumer Release Readiness | 0/TBD | Not started | - |

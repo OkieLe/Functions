@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 20
 current_phase_name: Durable Diagnostics
 status: executing
-stopped_at: Completed 20-01-PLAN.md
-last_updated: "2026-08-04T02:34:29.086Z"
+stopped_at: Completed 20-02-PLAN.md
+last_updated: "2026-08-04T02:43:52.866Z"
 last_activity: 2026-08-04
 last_activity_desc: Phase 20 execution started
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 18
-  completed_plans: 16
+  completed_plans: 17
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-03)
 ## Current Position
 
 Phase: 20 (Durable Diagnostics) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-08-04 — Phase 20 execution started
 
-Progress: ░░░░░░░░░░ [█████████░] 89%
+Progress: ░░░░░░░░░░ [█████████░] 94%
 
 ## Performance Metrics
 
@@ -67,6 +67,7 @@ Progress: ░░░░░░░░░░ [█████████░] 89%
 | Phase 19 P10 | 15m | 2 tasks | 15 files |
 | Phase 19-exact-invocation-reliability P11 | 18m | 2 tasks | 5 files |
 | Phase 20-durable-diagnostics P01 | 24min | 2 tasks | 15 files |
+| Phase 20-durable-diagnostics P02 | 18min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,8 @@ Progress: ░░░░░░░░░░ [█████████░] 89%
 - [Phase ?]: RUN-04 protects only the two documented AppFunctionSdk.create facade overloads; JVM-visible Kotlin helpers are unsupported internals.
 - [Phase ?]: Diagnostics are disabled without a client namespace and store only its SHA-256 digest.
 - [Phase ?]: Terminal observation admits a fixed-redacted envelope without awaiting persistence.
+- [Phase ?]: Cursor HMAC binds namespace digest, normalized selectors, page size, snapshot, and stable seek key.
+- [Phase ?]: Reconfiguration is the sole diagnostics recovery boundary; invocation never retries or changes outcome.
 
 ### Pending Todos
 
@@ -113,6 +116,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-04T02:34:29.081Z
-Stopped at: Completed 20-01-PLAN.md
+Last session: 2026-08-04T02:43:52.860Z
+Stopped at: Completed 20-02-PLAN.md
 Resume file: None
