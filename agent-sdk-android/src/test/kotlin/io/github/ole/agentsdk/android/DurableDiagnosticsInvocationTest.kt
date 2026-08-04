@@ -12,6 +12,7 @@ import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.SelectionOutcome
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -44,6 +45,33 @@ class DurableDiagnosticsInvocationTest {
         assertEquals(DiagnosticHistoryResult.Unavailable, enabledClient.diagnosticHistory())
     }
 
+    @Test fun closingEnabledClientDuringStagedInvocationDoesNotChangeItsTerminalOutcomeOrDispatch() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val control = TestInvocationPlatform()
+        val controlOutcome = control.invokePrepared(control.client(context))
+
+        val enabled = TestInvocationPlatform()
+        val client = enabled.client(
+            context = context,
+            diagnosticsConfiguration = DiagnosticsConfiguration(namespace = "durable/close-race"),
+        )
+        val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
+        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
+        val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+
+        coroutineScope {
+            val invocation = async { prepared.invoke() }
+            yield()
+            assertEquals(1, enabled.calls)
+            withTimeout(300) { client.close() }
+            enabled.succeed(successResponse())
+            val enabledOutcome = invocation.await()
+
+            assertEquals(controlOutcome::class, enabledOutcome::class)
+            assertEquals(1, enabled.calls)
+        }
+    }
+
     private suspend fun TestInvocationPlatform.invokePrepared(client: io.github.ole.agentsdk.api.AppFunctionSdkClient): InvocationOutcome {
         val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
         val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
@@ -52,8 +80,12 @@ class DurableDiagnosticsInvocationTest {
             val invocation = async { prepared.invoke() }
             yield()
             assertEquals(1, calls)
-            succeed(ExecuteAppFunctionResponse(GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build()))
+            succeed(successResponse())
             invocation.await().also { assertTrue(it is InvocationOutcome.Success) }
         }
     }
+
+    private fun successResponse() = ExecuteAppFunctionResponse(
+        GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build(),
+    )
 }
