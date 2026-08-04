@@ -50,7 +50,7 @@ internal class DiagnosticStore private constructor(
 
         fun open(context: Context, databaseName: String = DATABASE_NAME): DiagnosticStore = DiagnosticStore(
             database = Room.databaseBuilder(context.applicationContext, DiagnosticHistoryDatabase::class.java, databaseName)
-                .addMigrations(DiagnosticHistoryDatabase.MIGRATION_1_3, DiagnosticHistoryDatabase.MIGRATION_2_3, DiagnosticHistoryDatabase.MIGRATION_3_4)
+                .addMigrations(*DiagnosticHistoryDatabase.ALL_MIGRATIONS)
                 .build(),
             cursorCodec = DiagnosticCursorCodec.open(context),
         )
