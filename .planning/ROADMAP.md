@@ -106,7 +106,7 @@ Plans:
   2. After terminal invocations, a host can retrieve bounded privacy-safe diagnostic history, and an unavailable or failed diagnostic store leaves invocation behavior intact.
   3. A host reopening upgraded application data can query preserved diagnostic history after supported Room schema migrations, without accessing storage internals.
 
-**Plans**: 4/4 plans executed
+**Plans**: 5/5 plans executed
 
 Plans:
 
@@ -154,6 +154,10 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [x] 21-03-PLAN.md — Publish checked release evidence and the future Explorer-fit handoff.
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [x] 21-04-PLAN.md — Close direct API-artifact metadata and truthful Explorer workflow-evidence gaps.
 
 ## Progress
 

@@ -5,7 +5,7 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
 status: planning
-stopped_at: Completed 21-03-PLAN.md
+stopped_at: Completed 21-04-PLAN.md
 last_updated: "2026-08-04T07:58:25.696Z"
 last_activity: 2026-08-04
 last_activity_desc: Phase 21 complete, transitioned to Phase 18
@@ -23,7 +23,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 21 — Consumer Release Readiness
+**Current focus:** Phase 18 — Public Contract Reset
 
 ## Current Position
 
