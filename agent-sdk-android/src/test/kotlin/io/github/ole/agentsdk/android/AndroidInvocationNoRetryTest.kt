@@ -49,7 +49,7 @@ class AndroidInvocationNoRetryTest {
                 InvocationCode.CANCELLED_BEFORE_DISPATCH,
                 InvocationCode.CANCELLED_AFTER_DISPATCH,
             ),
-            emptySet<InvocationCode>(),
+            InvocationCode.entries.toSet(),
         )
     }
 

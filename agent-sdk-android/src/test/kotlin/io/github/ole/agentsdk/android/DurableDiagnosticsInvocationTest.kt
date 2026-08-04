@@ -26,6 +26,27 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class DurableDiagnosticsInvocationTest {
+    @Test fun terminalDiagnosticsAreFixedRedactedAndFailOpen() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val platform = TestInvocationPlatform()
+        val client = platform.client(
+            context = context,
+            diagnosticsConfiguration = DiagnosticsConfiguration(namespace = "durable/release-redaction"),
+        )
+
+        val outcome = platform.invokePrepared(client)
+        platform.awaitDiagnosticsIdle()
+        val record = (client.diagnosticHistory(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.single()
+
+        assertTrue(outcome is InvocationOutcome.Success)
+        assertEquals(1, platform.calls)
+        assertEquals("SUCCESS", record.diagnosticCode)
+        assertEquals("Terminal invocation recorded: SUCCESS", record.diagnosticMessage)
+        assertTrue(!record.diagnosticMessage.contains("test provider failure", ignoreCase = true))
+        assertTrue(record.correlationId.isNotBlank())
+        client.close()
+    }
+
     @Test fun failingEnabledDiagnosticsDoNotChangeStagedTerminalOutcomeOrDispatch() = runTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val control = TestInvocationPlatform()
