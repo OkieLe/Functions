@@ -90,7 +90,7 @@ class ApiBoundaryTest {
         writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.android.internal.AndroidClient")
         assertThrows(AssertionError::class.java) { assertHostFixtureSourcesAreIsolated(fixtureRoot) }
 
-        writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.api.AppFunctionClient")
+        writeHostFixtureSource(fixtureRoot, "import io.github.ole.agentsdk.testsupport.ScriptedAppFunctionSdkClient")
         fixtureRoot.resolve("src/androidTest/kotlin").createDirectories()
         assertThrows(AssertionError::class.java) { assertHostFixtureSourcesAreIsolated(fixtureRoot) }
     }
@@ -140,7 +140,9 @@ class ApiBoundaryTest {
             "invocationOneShotScenario",
             "diagnosticsConfigurationScenario",
             "historyQueryScenario",
-        ).forEach { scenario -> assertTrue("Fixture must name $scenario", fixture.contains(scenario)) }
+        ).forEach { scenario ->
+            assertTrue("Fixture must declare exactly one $scenario method", Regex("fun\\s+$scenario\\s*\\(").findAll(fixture).count() == 1)
+        }
     }
 
     @Test
@@ -355,17 +357,14 @@ class ApiBoundaryTest {
     private fun assertHostFixtureBuildIsIsolated(fixtureRoot: Path) {
         val buildScript = fixtureRoot.resolve("build.gradle.kts").readText()
         HOST_FIXTURE_PROJECT_DEPENDENCIES.findAll(buildScript).forEach { match ->
-            val configuration = match.groupValues[1]
-            val dependency = match.groupValues[2]
             assertTrue(
-                "$fixtureRoot must declare only test-scoped SDK project dependencies",
-                configuration == "testImplementation" && dependency in HOST_FIXTURE_SDK_MODULES,
+                "$fixtureRoot must not declare SDK source-project dependencies",
+                false,
             )
         }
         assertTrue(
-            "$fixtureRoot must not use unrecognized project dependency syntax",
-            !Regex("""project\s*\(""").containsMatchIn(buildScript) ||
-                HOST_FIXTURE_PROJECT_DEPENDENCIES.findAll(buildScript).count() == Regex("""project\s*\(""").findAll(buildScript).count(),
+            "$fixtureRoot must not use direct project dependency syntax",
+            !DIRECT_PROJECT_DEPENDENCY.containsMatchIn(buildScript),
         )
         HOST_FIXTURE_FORBIDDEN_BUILD_TOKENS.forEach { forbidden ->
             assertTrue("$fixtureRoot has forbidden product/UI/persistence dependency $forbidden", !buildScript.contains(forbidden))
@@ -472,14 +471,9 @@ class ApiBoundaryTest {
         val HOST_FIXTURE_PROJECT_DEPENDENCIES = Regex(
             """\b(testImplementation|implementation|api|compileOnly|runtimeOnly)\s*\(\s*project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-test-support|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)\s*\)""",
         )
-        val HOST_FIXTURE_SDK_MODULES = setOf("agent-sdk-api", "agent-sdk-test-support")
+        val DIRECT_PROJECT_DEPENDENCY = Regex("""(?<!\.)\bproject\s*\(""")
         val HOST_FIXTURE_FORBIDDEN_BUILD_TOKENS = listOf(
-            "project(\":app\")",
-            "project(\":explorer\")",
-            "project(\":explorer-smoke-provider\")",
-            "project(\":agent-sdk-android\")",
             "androidx.compose",
-            "androidx.room",
             "io.github.ole.todo",
             "io.github.ole.funcexplorer",
         )
@@ -490,7 +484,7 @@ class ApiBoundaryTest {
             "import androidx.compose.",
             "import androidx.room.",
             "import io.github.ole.agentsdk.android.internal.",
-            "import io.github.ole.agentsdk.android.",
+            "import io.github.ole.agentsdk.testsupport.",
             "import io.github.ole.funcexplorer.",
             "import io.github.ole.todo.",
         )
