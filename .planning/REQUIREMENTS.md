@@ -28,10 +28,10 @@
 
 ### Consumer Release Readiness
 
-- [ ] **REL-01**: SDK maintainers can detect unintended public API or ABI changes after the intentional v2.3 redesign baseline.
-- [ ] **REL-02**: A standalone host fixture can compile and run using only the released, minified SDK artifact and public APIs.
-- [ ] **REL-03**: Maintainers can distinguish local, Robolectric, API-36 device/emulator, and privileged-AOSP runtime evidence in a release reliability matrix.
-- [ ] **REL-04**: Explorer owners can assess the revised SDK's fit for catalog, confirmation, invocation, diagnostics, and history flows without any production Explorer migration.
+- [x] **REL-01**: SDK maintainers can detect unintended public API or ABI changes after the intentional v2.3 redesign baseline.
+- [x] **REL-02**: A standalone host fixture can compile and run using only the released, minified SDK artifact and public APIs.
+- [x] **REL-03**: Maintainers can distinguish local, Robolectric, API-36 device/emulator, and privileged-AOSP runtime evidence in a release reliability matrix.
+- [x] **REL-04**: Explorer owners can assess the revised SDK's fit for catalog, confirmation, invocation, diagnostics, and history flows without any production Explorer migration.
 
 ## Future Requirements
 
@@ -62,10 +62,10 @@
 | DIA-01 | Phase 20 | Complete |
 | DIA-02 | Phase 20 | Complete |
 | DIA-03 | Phase 20 | Complete |
-| REL-01 | Phase 21 | Pending |
-| REL-02 | Phase 21 | Pending |
-| REL-03 | Phase 21 | Pending |
-| REL-04 | Phase 21 | Pending |
+| REL-01 | Phase 21 | Complete |
+| REL-02 | Phase 21 | Complete |
+| REL-03 | Phase 21 | Complete |
+| REL-04 | Phase 21 | Complete |
 
 **Coverage:**
 

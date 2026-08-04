@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v2.3
 milestone_name: SDK Quality & Migration Readiness
-current_phase: 20
-current_phase_name: Durable Diagnostics
+current_phase: 21
+current_phase_name: Consumer Release Readiness
 status: executing
-stopped_at: Phase 21 context gathered
-last_updated: "2026-08-04T06:53:13.550Z"
+stopped_at: Completed 21-00-PLAN.md
+last_updated: "2026-08-04T07:01:25.597Z"
 last_activity: 2026-08-04
-last_activity_desc: Phase 20 execution started
+last_activity_desc: Phase 21 execution started
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 23
-  completed_plans: 19
+  completed_plans: 20
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 20 — Durable Diagnostics
+**Current focus:** Phase 21 — Consumer Release Readiness
 
 ## Current Position
 
-Phase: 20 (Durable Diagnostics) — EXECUTING
-Plan: 3 of 3
+Phase: 21 (Consumer Release Readiness) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-08-04 — Phase 20 execution started
+Last activity: 2026-08-04 — Phase 21 execution started
 
-Progress: ░░░░░░░░░░ [██████████] 100%
+Progress: ░░░░░░░░░░ [█████████░] 87%
 
 ## Performance Metrics
 
@@ -70,6 +70,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 | Phase 20-durable-diagnostics P02 | 18min | 2 tasks | 6 files |
 | Phase 20 P03 | 6min | 2 tasks | 4 files |
 | Phase 20 P04 | 18min | 2 tasks | 4 files |
+| Phase 21 P00 | 2min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -101,6 +102,8 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 - [Phase ?]: Reconfiguration is the sole diagnostics recovery boundary; invocation never retries or changes outcome.
 - [Phase ?]: Preserve v1 and v2 diagnostic history with direct explicit migrations into the current safe envelope.
 - [Phase ?]: Keep failing-store injection and terminal drain hooks private to the reflection-only Android tracer path.
+- [Phase ?]: Use :agent-sdk-api:checkLegacyAbi for normal release verification; reserve updateLegacyAbi for reviewed baseline updates with migration guidance.
+- [Phase ?]: Prove artifact-only SDK consumption with a fixture-owned Maven staging repository and independent API-36 Robolectric consumer.
 
 ### Pending Todos
 
@@ -120,6 +123,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-04T06:04:27.120Z
-Stopped at: Phase 21 context gathered
-Resume file: .planning/phases/21-consumer-release-readiness/21-CONTEXT.md
+Last session: 2026-08-04T07:01:25.592Z
+Stopped at: Completed 21-00-PLAN.md
+Resume file: None
