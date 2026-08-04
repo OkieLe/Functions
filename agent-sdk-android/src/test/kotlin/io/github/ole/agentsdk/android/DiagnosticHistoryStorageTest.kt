@@ -8,6 +8,11 @@ import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 import java.util.UUID
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -68,6 +73,34 @@ class DiagnosticHistoryStorageTest {
         store.close()
     }
 
+    @Test fun concurrentSameNamespaceWritersKeepOnlyNewestFiveHundred() = runTest {
+        val first = DiagnosticStore.open(context, databaseName)
+        val second = DiagnosticStore.open(context, databaseName)
+        coroutineScope {
+            listOf(
+                async { repeat(300) { first.append("shared", terminal("first-$it", it.toLong())) } },
+                async { repeat(300) { second.append("shared", terminal("second-$it", (it + 300).toLong())) } },
+            ).awaitAll()
+        }
+        assertEquals(500, first.retainedCountForTest("shared"))
+        assertEquals("second-299", page(first.history("shared", DiagnosticHistoryQuery())).records.first().correlationId)
+        first.close(); second.close()
+    }
+
+    @Test fun everyCursorRejectionCategoryIsTyped() = runTest {
+        val store = DiagnosticStore.open(context, databaseName)
+        store.append("scope", terminal("first", 1)); store.append("scope", terminal("second", 2))
+        val query = DiagnosticHistoryQuery(limit = 1)
+        val valid = requireNotNull(page(store.history("scope", query)).nextCursor)
+        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = "not.a.cursor")))
+        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = valid + "x")))
+        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = rewriteCursor(valid) { it[3] = 2 })))
+        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = rewriteCursor(valid) { java.util.Arrays.fill(it, 4, 12, 0) })))
+        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("other", query.copy(cursor = valid)))
+        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(functionId = "changed", cursor = valid)))
+        store.close()
+    }
+
     private fun terminal(
         correlationId: String,
         timestamp: Long,
@@ -76,4 +109,15 @@ class DiagnosticHistoryStorageTest {
     ) = TerminalDiagnostic(correlationId, "pkg", functionId, InvocationCode.SUCCESS, timestamp, category)
 
     private fun page(result: DiagnosticHistoryResult): DiagnosticHistoryResult.Page = result as DiagnosticHistoryResult.Page
+
+    private fun rewriteCursor(cursor: String, mutate: (ByteArray) -> Unit): String {
+        val payload = android.util.Base64.decode(cursor.substringBefore('.'), android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
+        mutate(payload)
+        val encodedKey = requireNotNull(context.getSharedPreferences("agent-sdk-diagnostics", android.content.Context.MODE_PRIVATE)
+            .getString("diagnostic.cursor.hmac.key", null))
+        val key = android.util.Base64.decode(encodedKey, android.util.Base64.NO_WRAP)
+        val signature = Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(key, "HmacSHA256")); doFinal(payload) }
+        return android.util.Base64.encodeToString(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP) + "." +
+            android.util.Base64.encodeToString(signature, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
+    }
 }
