@@ -15,8 +15,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class JavaBoundaryTest {
-    @Test fun javaDiagnosticStoreAndHelpersAreNeverPublicOrProtected() {
-        val store = Class.forName("io.github.ole.agentsdk.android.JavaDiagnosticHistoryStore")
+    @Test fun roomDiagnosticStoreAndHelpersAreNeverPublicOrProtected() {
+        val store = Class.forName("io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore")
         assertFalse(Modifier.isPublic(store.modifiers)); assertFalse(Modifier.isProtected(store.modifiers))
         store.declaredClasses.forEach { helper -> assertFalse(Modifier.isPublic(helper.modifiers)); assertFalse(Modifier.isProtected(helper.modifiers)) }
     }

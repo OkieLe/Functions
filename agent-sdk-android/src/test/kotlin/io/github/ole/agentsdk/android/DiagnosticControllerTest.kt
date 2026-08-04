@@ -10,6 +10,7 @@ import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -48,5 +49,18 @@ class DiagnosticControllerTest {
         assertEquals(listOf("correlation-1"), page.records.map { it.correlationId })
         assertTrue(page.records.single().diagnosticMessage.isNotBlank())
         controller.close()
+    }
+
+    @Test fun reconfigurationRoutesOnlyFutureRecordsAndCloseIsBounded() = runTest {
+        val controller = DiagnosticController(ApplicationProvider.getApplicationContext(), DiagnosticsConfiguration("test/first"))
+        val firstRoute = controller.routeSnapshot()
+        controller.reconfigure(DiagnosticsConfiguration("test/second"))
+        controller.observeTerminal(firstRoute, TerminalDiagnostic("old", "pkg", "first", InvocationCode.SUCCESS, 1L))
+        controller.observeTerminal(controller.routeSnapshot(), TerminalDiagnostic("new", "pkg", "second", InvocationCode.SUCCESS, 2L))
+        controller.awaitIdleForTest()
+
+        assertEquals(listOf("new"), (controller.history(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.map { it.correlationId })
+        val started = System.nanoTime(); controller.close()
+        assertTrue((System.nanoTime() - started) / 1_000_000L <= 250L)
     }
 }

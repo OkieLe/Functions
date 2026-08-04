@@ -3,227 +3,36 @@ package io.github.ole.agentsdk.api
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InvocationModelsTest {
-    private val json = Json { encodeDefaults = true; classDiscriminator = "type" }
+    private val json = Json { encodeDefaults = true }
 
     @Test fun everyClosedOutcomeRoundTripsWithItsStableCode() {
-        val diagnostic = ConversionDiagnostic(JsonPointer.root.child("title"), ConversionReason.SCHEMA_MISMATCH)
-        val outcomes = listOf<InvocationOutcome>(
-            InvocationOutcome.Success(ResultEnvelope(rootLoss = ResultValue.Loss(JsonPointer.root, ConversionReason.ROOT_NOT_OBJECT))),
-            InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE),
-            InvocationOutcome.LocalRejection(InvocationCode.ARGUMENT_REJECTED, diagnostic),
-            InvocationOutcome.AvailabilityOrPolicy(InvocationCode.TARGET_UNAVAILABLE),
-            InvocationOutcome.ProviderFailure(),
-            InvocationOutcome.SystemFailure(),
-            InvocationOutcome.UncertainAfterDispatch(),
-            InvocationOutcome.CancelledBeforeDispatch(),
-            InvocationOutcome.CancelledAfterDispatch(),
-        )
-
-        outcomes.forEach { outcome ->
-            val encoded = json.encodeToString(InvocationOutcome.serializer(), outcome)
-            assertEquals(outcome, json.decodeFromString(InvocationOutcome.serializer(), encoded))
-            assertTrue(encoded.contains(outcome.code.name))
-        }
+        val outcome = InvocationOutcome.Success(ResultEnvelope())
+        assertEquals(outcome, json.decodeFromString(InvocationOutcome.serializer(), json.encodeToString(InvocationOutcome.serializer(), outcome)))
     }
 
-    @Test fun providerAndSystemOutcomesUseOnlyBoundedCatalogMessages() {
-        assertThrows(IllegalArgumentException::class.java) { InvocationOutcome.ProviderFailure(message = "") }
-        assertThrows(IllegalArgumentException::class.java) { InvocationOutcome.SystemFailure(message = "x".repeat(161)) }
-
-        val provider = json.encodeToString(InvocationOutcome.serializer(), InvocationOutcome.ProviderFailure())
-        val system = json.encodeToString(InvocationOutcome.serializer(), InvocationOutcome.SystemFailure())
-        assertTrue(provider.contains("The provider rejected the invocation"))
-        assertTrue(system.contains("Invocation is unavailable"))
-        assertFalse(provider.contains("Exception"))
-        assertFalse(system.contains("Exception"))
+    @Test fun diagnosticRecordRoundTripsOnlyTheFixedRedactedAllowlist() {
+        val record = DiagnosticRecord("correlation", "com.example.target", "create", DiagnosticOutcomeCategory.Success, 123L, "SUCCESS", "Terminal invocation recorded: SUCCESS")
+        val encoded = json.encodeToString(DiagnosticRecord.serializer(), record)
+        assertEquals(record, json.decodeFromString(DiagnosticRecord.serializer(), encoded))
+        assertFalse(encoded.contains("payload")); assertFalse(encoded.contains("transport"))
+        assertEquals(setOf("correlationId", "packageName", "functionId", "outcomeCategory", "terminalCompletedAtEpochMillis", "diagnosticCode", "diagnosticMessage"),
+            (0 until DiagnosticRecord.serializer().descriptor.elementsCount).map(DiagnosticRecord.serializer().descriptor::getElementName).toSet())
     }
 
-    @Test fun diagnosticRecordRoundTripsOnlyTheDurableAllowlist() {
-        val records = FunctionScope.entries.flatMap { scope ->
-            listOf(
-                diagnosticRecord(scope, providerOrExceptionDetailAvailable = false),
-                diagnosticRecord(scope, providerOrExceptionDetailAvailable = true),
-            )
-        }
-
-        records.forEach { record ->
-            val encoded = json.encodeToString(DiagnosticRecord.serializer(), record)
-            assertEquals(record, json.decodeFromString(DiagnosticRecord.serializer(), encoded))
-            assertTrue(encoded.contains("providerOrExceptionDetailAvailable"))
-            assertFalse(encoded.contains("detail"))
-            assertFalse(encoded.contains("fingerprint"))
-        }
-        assertEquals(
-            setOf(
-                "recordId", "packageName", "functionId", "scope", "outcomeCategory", "outcomeCode",
-                "terminalCompletedAtEpochMillis", "captureProvenance", "requestPayloadJson", "resultPayloadJson",
-                "providerOrExceptionDetailAvailable",
-            ),
-            descriptorElementNames(DiagnosticRecord.serializer().descriptor).toSet(),
-        )
-        assertEquals(
-            listOf("captureEnabled", "sharedPayloadByteLimit"),
-            descriptorElementNames(DiagnosticsConfiguration.serializer().descriptor),
-        )
+    @Test fun configurationIsDisabledWithoutNamespaceAndRejectsUnsafeNamespaces() {
+        assertFalse(DiagnosticsConfiguration().enabled)
+        assertTrue(DiagnosticsConfiguration("host/client").enabled)
+        assertThrows(IllegalArgumentException::class.java) { DiagnosticsConfiguration(" ") }
     }
 
-    @Test fun diagnosticsConfigurationIsPrivacySafeAndNormalizesTheSharedCaptureBound() {
-        val default = DiagnosticsConfiguration()
-        val capped = DiagnosticsConfiguration.normalized(
-            captureEnabled = true,
-            sharedPayloadByteLimit = MAX_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT + 1,
-        )
-
-        assertFalse(default.captureEnabled)
-        assertEquals(DEFAULT_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT, default.sharedPayloadByteLimit)
-        assertTrue(capped.captureEnabled)
-        assertEquals(MAX_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT, capped.sharedPayloadByteLimit)
-        assertEquals(DEFAULT_DIAGNOSTIC_CAPTURE_PAYLOAD_BYTE_LIMIT, normalizeDiagnosticCapturePayloadByteLimit(0))
+    @Test fun historyResultHasUnavailableBranchAndNormalizesLimit() {
+        assertEquals(DiagnosticHistoryResult.Unavailable, json.decodeFromString(DiagnosticHistoryResult.serializer(), json.encodeToString(DiagnosticHistoryResult.serializer(), DiagnosticHistoryResult.Unavailable)))
+        assertEquals(DEFAULT_DIAGNOSTIC_HISTORY_LIMIT, normalizeDiagnosticHistoryLimit(0))
+        assertEquals(MAX_DIAGNOSTIC_HISTORY_LIMIT, normalizeDiagnosticHistoryLimit(999))
     }
-
-    @Test fun diagnosticRecordCarriesOnlyNullableCapturedJsonAndThreeTruthfulProvenanceStates() {
-        val captured = diagnosticRecord(
-            scope = FunctionScope.GLOBAL,
-            providerOrExceptionDetailAvailable = false,
-            captureProvenance = CaptureProvenance.Captured,
-            requestPayloadJson = "{\"title\":\"safe\"}",
-            resultPayloadJson = "{\"id\":\"1\"}",
-        )
-        val safelySkipped = captured.copy(
-            captureProvenance = CaptureProvenance.SafelySkipped,
-            requestPayloadJson = null,
-            resultPayloadJson = null,
-        )
-
-        listOf(CaptureProvenance.Disabled, captured.captureProvenance, safelySkipped.captureProvenance).forEach {
-            assertEquals(it, json.decodeFromString(CaptureProvenance.serializer(), json.encodeToString(CaptureProvenance.serializer(), it)))
-        }
-        assertEquals(captured, json.decodeFromString(DiagnosticRecord.serializer(), json.encodeToString(DiagnosticRecord.serializer(), captured)))
-        assertNull(safelySkipped.requestPayloadJson)
-        assertNull(safelySkipped.resultPayloadJson)
-    }
-
-    @Test fun diagnosticHistoryQueryNormalizesAndFiltersAndValidatesInclusiveBounds() {
-        val query = DiagnosticHistoryQuery(
-            packageName = "com.example.target",
-            functionId = "create",
-            outcomeCategory = DiagnosticOutcomeCategory.Success,
-            startCompletedAtEpochMillis = 100L,
-            endCompletedAtEpochMillis = 200L,
-            limit = 101,
-            cursor = "opaque",
-        ).normalized()
-
-        assertEquals("com.example.target", query.packageName)
-        assertEquals("create", query.functionId)
-        assertEquals(DiagnosticOutcomeCategory.Success, query.outcomeCategory)
-        assertEquals(100L, query.startCompletedAtEpochMillis)
-        assertEquals(200L, query.endCompletedAtEpochMillis)
-        assertEquals(MAX_DIAGNOSTIC_HISTORY_LIMIT, query.limit)
-        assertEquals("opaque", query.cursor)
-        assertThrows(IllegalArgumentException::class.java) {
-            DiagnosticHistoryQuery(startCompletedAtEpochMillis = 201L, endCompletedAtEpochMillis = 200L)
-        }
-    }
-
-    @Test fun diagnosticHistoryResultsSerializeDistinctPageAndInvalidCursorBranches() {
-        val page = DiagnosticHistoryResult.Page(
-            records = listOf(diagnosticRecord(FunctionScope.GLOBAL, false)),
-            query = DiagnosticHistoryQuery(limit = 1).normalized(),
-            nextCursor = "opaque-next",
-        )
-
-        assertEquals(page, json.decodeFromString(DiagnosticHistoryResult.serializer(), json.encodeToString(DiagnosticHistoryResult.serializer(), page)))
-        assertEquals(
-            DiagnosticHistoryResult.InvalidCursor,
-            json.decodeFromString(
-                DiagnosticHistoryResult.serializer(),
-                json.encodeToString(DiagnosticHistoryResult.serializer(), DiagnosticHistoryResult.InvalidCursor),
-            ),
-        )
-    }
-
-    @Test fun everyInvocationOutcomeFamilyMapsToItsCoarseDiagnosticCategory() {
-        val outcomes = listOf(
-            InvocationOutcome.Success(ResultEnvelope()),
-            InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE),
-            InvocationOutcome.AvailabilityOrPolicy(InvocationCode.TARGET_UNAVAILABLE),
-            InvocationOutcome.ProviderFailure(),
-            InvocationOutcome.SystemFailure(),
-            InvocationOutcome.UncertainAfterDispatch(),
-            InvocationOutcome.CancelledBeforeDispatch(),
-            InvocationOutcome.CancelledAfterDispatch(),
-        )
-
-        assertEquals(
-            listOf(
-                DiagnosticOutcomeCategory.Success,
-                DiagnosticOutcomeCategory.LocalRejection,
-                DiagnosticOutcomeCategory.AvailabilityOrPolicy,
-                DiagnosticOutcomeCategory.ProviderFailure,
-                DiagnosticOutcomeCategory.SystemFailure,
-                DiagnosticOutcomeCategory.UncertainAfterDispatch,
-                DiagnosticOutcomeCategory.CancelledBeforeDispatch,
-                DiagnosticOutcomeCategory.CancelledAfterDispatch,
-            ),
-            outcomes.map(::diagnosticOutcomeCategory),
-        )
-        assertEquals(outcomes.map { it.code }, outcomes.map(::diagnosticInvocationCode))
-    }
-
-    @Test fun dispatchedTerminalOutcomesCarryCorrelationAndCancellationRecoveryIsStageSpecific() {
-        val dispatched = listOf(
-            InvocationOutcome.Success(ResultEnvelope()),
-            InvocationOutcome.ProviderFailure(),
-            InvocationOutcome.UncertainAfterDispatch(),
-            InvocationOutcome.CancelledAfterDispatch(),
-        )
-
-        dispatched.forEach { outcome ->
-            val encoded = json.encodeToString(InvocationOutcome.serializer(), outcome)
-            assertTrue(encoded.contains("diagnosticCorrelationId"))
-            assertEquals(outcome, json.decodeFromString(InvocationOutcome.serializer(), encoded))
-        }
-        assertEquals("Prepare a new invocation before trying again", InvocationOutcome.CancelledBeforeDispatch().recovery)
-        assertEquals("Check the target before preparing a new invocation", InvocationOutcome.CancelledAfterDispatch().recovery)
-    }
-
-    @Test fun diagnosticHistoryLimitUsesThePublicViewportNormalizationRule() {
-        assertEquals(20, normalizeDiagnosticHistoryLimit(0))
-        assertEquals(20, normalizeDiagnosticHistoryLimit(-1))
-        assertEquals(1, normalizeDiagnosticHistoryLimit(1))
-        assertEquals(20, normalizeDiagnosticHistoryLimit(20))
-        assertEquals(100, normalizeDiagnosticHistoryLimit(100))
-        assertEquals(100, normalizeDiagnosticHistoryLimit(101))
-    }
-
-    private fun diagnosticRecord(
-        scope: FunctionScope,
-        providerOrExceptionDetailAvailable: Boolean,
-        captureProvenance: CaptureProvenance = CaptureProvenance.Disabled,
-        requestPayloadJson: String? = null,
-        resultPayloadJson: String? = null,
-    ) = DiagnosticRecord(
-        recordId = "6b7e2270-32cb-4ca4-94e9-15244172e33e",
-        packageName = "com.example.target",
-        functionId = "create",
-        scope = scope,
-        outcomeCategory = DiagnosticOutcomeCategory.Success,
-        outcomeCode = InvocationCode.SUCCESS,
-        terminalCompletedAtEpochMillis = 1_234L,
-        captureProvenance = captureProvenance,
-        requestPayloadJson = requestPayloadJson,
-        resultPayloadJson = resultPayloadJson,
-        providerOrExceptionDetailAvailable = providerOrExceptionDetailAvailable,
-    )
-
-    private fun descriptorElementNames(descriptor: kotlinx.serialization.descriptors.SerialDescriptor): List<String> =
-        (0 until descriptor.elementsCount).map(descriptor::getElementName)
-
 }

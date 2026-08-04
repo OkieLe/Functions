@@ -35,8 +35,8 @@ import io.github.ole.agentsdk.api.AppFunctionSdkClient
 import io.github.ole.agentsdk.api.ArgumentPreflightResult
 import io.github.ole.agentsdk.api.CallableContract
 import io.github.ole.agentsdk.api.CallableMetadata
-import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.ChosenFunction
+import io.github.ole.agentsdk.api.CaptureProvenance
 import io.github.ole.agentsdk.api.CollectionBudgetKind
 import io.github.ole.agentsdk.api.CollectionTruncation
 import io.github.ole.agentsdk.api.ConfirmationSnapshot
@@ -48,7 +48,6 @@ import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
 import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticHistoryViewport
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
-import io.github.ole.agentsdk.api.DiagnosticRecord
 import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.DiscoveryOutcome
 import io.github.ole.agentsdk.api.DiscoveryOutcomeCode
@@ -84,30 +83,17 @@ import io.github.ole.agentsdk.api.ValueSchemaValidator
 import io.github.ole.agentsdk.api.isValidPackageName
 import io.github.ole.agentsdk.api.normalizeDiagnosticHistoryLimit
 import io.github.ole.agentsdk.api.utf8ByteCount
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.DataInputStream
-import java.io.DataOutputStream
-import java.security.MessageDigest
-import java.security.SecureRandom
-import java.util.ArrayDeque
-import java.util.Base64
 import java.util.IdentityHashMap
 import java.util.PriorityQueue
+import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
+import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 /** Android-private authority retained only between discovery and the exact recheck. */
 private data class IssuedSelection(
     val packageName: String,
@@ -138,7 +124,8 @@ private interface LegacyAndroidClient {
     fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit
     suspend fun diagnosticHistory(limit: Int): DiagnosticHistoryViewport = DiagnosticHistoryViewport.empty(limit)
     suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult =
-        DiagnosticHistoryResult.Page(emptyList(), query.normalized())
+        DiagnosticHistoryResult.Unavailable
+    suspend fun close() = Unit
 }
 
 /** Supported Android factory for the portable host-facing client. */
@@ -169,25 +156,6 @@ object AppFunctionSdk {
         AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery),
     )
 
-    /** Extended internal test factory for deterministic diagnostics integration coverage. */
-    private fun createForDiagnostics(
-        context: Context,
-        dependencies: AndroidInvocationDependencies,
-        testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
-        configuration: DiagnosticsConfiguration,
-        diagnosticStorage: () -> JavaDiagnosticHistoryStore,
-        diagnosticDispatcher: CoroutineDispatcher = Dispatchers.IO,
-        onDiagnosticWorkSettled: () -> Unit = {},
-    ): LegacyAndroidClient = AndroidDiscoveryClient(
-        context.applicationContext,
-        dependencies,
-        testDiscovery,
-        configuration,
-        diagnosticStorage,
-        diagnosticDispatcher,
-        onDiagnosticWorkSettled,
-    )
-
     /**
      * The issuing client retains identity-only discovery and selection witnesses. Public
      * descriptors stay portable, while raw Android metadata never leaves this registry.
@@ -197,28 +165,24 @@ object AppFunctionSdk {
         private val invocationDependencies: AndroidInvocationDependencies,
         private val testDiscovery: (suspend (String) -> AndroidInvocationTestDiscovery)? = null,
         configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
-        diagnosticStorage: (() -> JavaDiagnosticHistoryStore)? = null,
-        diagnosticDispatcher: CoroutineDispatcher = Dispatchers.IO,
-        private val onDiagnosticWorkSettled: () -> Unit = {},
     ) : LegacyAndroidClient {
         private val capabilities = CapabilityRegistry()
-        private val configurationLock = Any()
-        private var diagnosticsConfiguration = configuration
-        private val historyStorage: JavaDiagnosticHistoryStore by lazy {
-            diagnosticStorage?.invoke() ?: JavaDiagnosticHistoryStore.open(context)
-        }
-        private val diagnosticScope = CoroutineScope(SupervisorJob() + diagnosticDispatcher)
+        private val diagnostics = DiagnosticController(context, configuration)
 
         override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) {
-            synchronized(configurationLock) {
-                if (diagnosticsConfiguration == configuration) return
-                diagnosticsConfiguration = configuration
-            }
+            diagnostics.reconfigure(configuration)
         }
 
-        override suspend fun diagnosticHistory(limit: Int): DiagnosticHistoryViewport = historyStorage.history(limit)
+        override suspend fun diagnosticHistory(limit: Int): DiagnosticHistoryViewport = when (
+            val result = diagnostics.history(DiagnosticHistoryQuery(limit = limit))
+        ) {
+            is DiagnosticHistoryResult.Page -> DiagnosticHistoryViewport(result.records, result.query.limit)
+            DiagnosticHistoryResult.InvalidCursor, DiagnosticHistoryResult.Unavailable -> DiagnosticHistoryViewport.empty(limit)
+        }
 
-        override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult = historyStorage.history(query)
+        override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult = diagnostics.history(query)
+
+        override suspend fun close() = diagnostics.close()
 
         override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection {
             if (!descriptor.enabledAtDiscovery) return LegacySelection.Disabled
@@ -238,9 +202,8 @@ object AppFunctionSdk {
         }
 
         override suspend fun invoke(selection: IssuedSelection, arguments: PortableValue.Object): InvocationOutcome {
-            // A later update must not revise the provenance of an invocation already underway.
-            val invocationConfiguration = synchronized(configurationLock) { diagnosticsConfiguration }
-            val capturePlan = capturePlan(invocationConfiguration, arguments)
+            // A later update must not revise the route of an invocation already underway.
+            val diagnosticRoute = diagnostics.routeSnapshot()
             val descriptor = capabilities.descriptorFor(selection)
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
             val issuedRawMetadata = capabilities.rawMetadataFor(selection)
@@ -254,8 +217,8 @@ object AppFunctionSdk {
                     issuedRawMetadata,
                     arguments,
                     invocationDependencies,
-                    capturePlan,
-                    terminalObserver(),
+                    AndroidInvocationBridge.CapturePlan.disabled(),
+                    terminalObserver(diagnosticRoute),
                 )
                 else -> InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable")
             }
@@ -267,53 +230,22 @@ object AppFunctionSdk {
             return AndroidDiscoverySupport.discover(context, packageName).also(::record)
         }
 
-        private fun terminalObserver(): AndroidInvocationBridge.TerminalObserver =
+        private fun terminalObserver(route: String?): AndroidInvocationBridge.TerminalObserver =
             AndroidInvocationBridge.TerminalObserver { terminal ->
                 try {
-                    diagnosticScope.launch {
-                        historyStorage.enqueue(
-                            io.github.ole.agentsdk.api.DiagnosticRecord(
-                                recordId = terminal.recordId,
-                                packageName = terminal.packageName,
-                                functionId = terminal.functionId,
-                                scope = terminal.scope,
-                                outcomeCategory = terminal.outcomeCategory,
-                                outcomeCode = terminal.outcomeCode,
-                                terminalCompletedAtEpochMillis = terminal.terminalCompletedAtEpochMillis,
-                                captureProvenance = terminal.captureProvenance,
-                                requestPayloadJson = terminal.requestPayloadJson,
-                                resultPayloadJson = terminal.resultPayloadJson,
-                                providerOrExceptionDetailAvailable = terminal.providerOrExceptionDetailAvailable,
-                            ),
-                        )
-                        onDiagnosticWorkSettled()
-                    }
+                    diagnostics.observeTerminal(route, TerminalDiagnostic(
+                        correlationId = terminal.recordId,
+                        packageName = terminal.packageName,
+                        functionId = terminal.functionId,
+                        outcomeCode = terminal.outcomeCode,
+                        completedAtEpochMillis = terminal.terminalCompletedAtEpochMillis,
+                        outcomeCategory = terminal.outcomeCategory,
+                    ))
                 } catch (_: Throwable) {
                     // Queueing diagnostics is strictly fail-open.
                 }
             }
 
-        private fun capturePlan(
-            configuration: DiagnosticsConfiguration,
-            arguments: PortableValue.Object,
-        ): AndroidInvocationBridge.CapturePlan {
-            if (!configuration.captureEnabled) return AndroidInvocationBridge.CapturePlan.disabled()
-            return try {
-                AndroidInvocationBridge.CapturePlan(
-                    captureEnabled = true,
-                    sharedPayloadByteLimit = configuration.sharedPayloadByteLimit,
-                    requestPayloadJson = captureJson.encodeToString(arguments),
-                    requestSerializationFailed = false,
-                )
-            } catch (_: Throwable) {
-                AndroidInvocationBridge.CapturePlan(
-                    captureEnabled = true,
-                    sharedPayloadByteLimit = configuration.sharedPayloadByteLimit,
-                    requestPayloadJson = null,
-                    requestSerializationFailed = true,
-                )
-            }
-        }
 
         private fun record(result: DiscoveryResult, suppliedMetadata: Map<FunctionDescriptor, AppFunctionMetadata>? = null) {
             val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return
@@ -321,9 +253,6 @@ object AppFunctionSdk {
             capabilities.record(snapshot, rawMetadata)
         }
 
-        private companion object {
-            val captureJson = Json { encodeDefaults = true; explicitNulls = false }
-        }
     }
 }
 
@@ -347,6 +276,8 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
 
     override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult =
         legacy.diagnosticHistory(query)
+
+    override suspend fun close() = legacy.close()
 
     private fun issuedSession(issued: DiscoveryResult.Success): DiscoverySession =
         IssuedCapabilities.session(issued.snapshot) { descriptor ->

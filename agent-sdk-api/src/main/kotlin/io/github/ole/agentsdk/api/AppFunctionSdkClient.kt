@@ -11,10 +11,14 @@ interface AppFunctionSdkClient {
 
     suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult
 
+    /** Performs bounded best-effort diagnostic shutdown; it never changes an invocation outcome. */
+    suspend fun close()
+
     suspend fun diagnosticHistory(
         limit: Int = DEFAULT_DIAGNOSTIC_HISTORY_LIMIT,
     ): DiagnosticHistoryViewport = when (val result = diagnosticHistory(DiagnosticHistoryQuery(limit = limit))) {
         is DiagnosticHistoryResult.Page -> DiagnosticHistoryViewport(result.records, result.query.limit)
         DiagnosticHistoryResult.InvalidCursor -> DiagnosticHistoryViewport.empty(limit)
+        DiagnosticHistoryResult.Unavailable -> DiagnosticHistoryViewport.empty(limit)
     }
 }
