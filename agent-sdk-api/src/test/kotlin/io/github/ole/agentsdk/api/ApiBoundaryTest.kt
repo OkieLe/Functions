@@ -158,8 +158,6 @@ class ApiBoundaryTest {
         ).forEach { required -> assertTrue("Fixture must declare $required", build.contains(required)) }
         listOf(
             "catalogDiscoveryScenario",
-            "confirmationChooseAndPrepareScenario",
-            "invocationOneShotScenario",
             "diagnosticsConfigurationScenario",
             "historyQueryScenario",
         ).forEach { scenario ->
@@ -367,7 +365,7 @@ class ApiBoundaryTest {
         }
 
         val fixture = root.resolve("agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt").readText()
-        listOf("catalogDiscoveryScenario", "confirmationChooseAndPrepareScenario", "invocationOneShotScenario", "diagnosticsConfigurationScenario", "historyQueryScenario").forEach { identifier ->
+        listOf("catalogDiscoveryScenario", "diagnosticsConfigurationScenario", "historyQueryScenario").forEach { identifier ->
             assertTrue("Public fixture must compile the guide flow via $identifier", fixture.contains(identifier))
         }
     }

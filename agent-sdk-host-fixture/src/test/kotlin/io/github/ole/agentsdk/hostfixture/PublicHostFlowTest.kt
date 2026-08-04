@@ -29,20 +29,6 @@ class PublicHostFlowTest {
     }
 
     @Test
-    fun confirmationChooseAndPrepareScenario() = runTest {
-        client().useInvalidPackage { outcome ->
-            assertTrue("A closed discovery outcome prevents forged confirmation authority", outcome.summary.isNotBlank())
-        }
-    }
-
-    @Test
-    fun invocationOneShotScenario() = runTest {
-        client().useInvalidPackage { outcome ->
-            assertEquals(DiscoveryOutcomeCode.INVALID_PACKAGE, outcome.code)
-        }
-    }
-
-    @Test
     fun diagnosticsConfigurationScenario() = runTest {
         val client = client()
         client.updateDiagnosticsConfiguration(DiagnosticsConfiguration(namespace = "release-fixture"))

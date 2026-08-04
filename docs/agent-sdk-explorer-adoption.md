@@ -7,8 +7,8 @@ This is a public-only fit assessment, not an Explorer migration plan or an SDK d
 | Flow | Disposition | Checked public fixture scenario | Future host responsibility |
 | --- | --- | --- | --- |
 | Catalog | directly supported | [`PublicHostFlowTest#catalogDiscoveryScenario`](../agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt) | Discover with the configured client and render closed discovery outcomes or issued descriptors. |
-| Confirmation | host adaptation required | [`PublicHostFlowTest#confirmationChooseAndPrepareScenario`](../agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt) | Present the host-owned confirmation UI from immutable prepared data after an explicit descriptor choice. |
-| Invocation | directly supported | [`PublicHostFlowTest#invocationOneShotScenario`](../agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt) | Invoke one prepared call only after explicit approval and render the closed outcome. |
+| Confirmation | deferred/out of scope | No artifact-only public workflow is executable. | Requires a publicly discoverable descriptor from an authorized provider runtime before a fixture can prove `Discovered → choose → prepare → immutable confirmation → invoke` with closed outcomes. |
+| Invocation | deferred/out of scope | No artifact-only public workflow is executable. | Requires a publicly discoverable descriptor from an authorized provider runtime before a fixture can prove exactly one prepared invocation after explicit approval and its closed outcome. |
 | Diagnostics | directly supported | [`PublicHostFlowTest#diagnosticsConfigurationScenario`](../agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt) | Configure the same client explicitly; payload capture remains opt-in and bounded. |
 | History | host adaptation required | [`PublicHostFlowTest#historyQueryScenario`](../agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt) | Own filters, pagination presentation, and rendering of fixed-redacted public diagnostic records. |
 
@@ -26,4 +26,4 @@ Diagnostics configuration and bounded history remain on the same configured clie
 
 ## Deferred scope
 
-Production Explorer migration, an Explorer-module dependency, a compatibility adapter, and privileged AOSP host integration are all deferred. This guide records only the five checked public fixture flows so future owners can assess fit without treating the assessment as a migration commitment.
+Production Explorer migration, an Explorer-module dependency, a compatibility adapter, and privileged AOSP host integration are all deferred. This guide does not migrate Explorer. Privileged-AOSP evidence remains **unrun**, **non-blocking**, and **unassigned** until an authorized privileged AOSP product image plus privileged host integration environment is available. This guide records five assessed public flows: Catalog, Diagnostics, and History have artifact-only fixture evidence; Confirmation and Invocation are deliberately deferred until the stated public-descriptor prerequisite exists.

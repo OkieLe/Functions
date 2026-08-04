@@ -80,13 +80,16 @@ class ReleaseReadinessDocumentationTest {
                 assertTrue("$flow must name the public-descriptor prerequisite", row.groupValues[4].contains("publicly discoverable descriptor from an authorized provider runtime"))
                 assertTrue("$flow must not represent invalid-package rejection as workflow coverage", !row.groupValues[3].contains("PublicHostFlowTest#"))
             } else {
-                val scenario = row.groupValues[3].substringAfter('#')
+                val scenario = Regex("PublicHostFlowTest#(\\w+)").find(row.groupValues[3])?.groupValues?.get(1)
                 assertTrue("$flow must link a fixture scenario", row.groupValues[3].contains("PublicHostFlowTest#"))
-                assertTrue("Fixture must contain scenario $scenario", Regex("fun\\s+$scenario\\s*\\(").containsMatchIn(fixture))
+                assertTrue("Fixture must contain scenario $scenario", scenario != null && Regex("fun\\s+$scenario\\s*\\(").containsMatchIn(fixture))
             }
         }
         assertTrue("Public fixture must not name invalid-package rejection as confirmation evidence", !fixture.contains("confirmationChooseAndPrepareScenario"))
         assertTrue("Public fixture must not name invalid-package rejection as invocation evidence", !fixture.contains("invocationOneShotScenario"))
+        listOf("unrun", "non-blocking", "unassigned", "does not migrate Explorer").forEach { wording ->
+            assertTrue("Guide must retain the privileged-AOSP and no-migration fence: $wording", guide.contains(wording))
+        }
     }
 
     private fun requiredDocument(path: String): String {
