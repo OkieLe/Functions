@@ -64,27 +64,29 @@ class ReleaseReadinessDocumentationTest {
         val fixture = requiredDocument(
             "agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt",
         )
-        val expected = mapOf(
-            "Catalog" to "catalogDiscoveryScenario",
-            "Confirmation" to "confirmationChooseAndPrepareScenario",
-            "Invocation" to "invocationOneShotScenario",
-            "Diagnostics" to "diagnosticsConfigurationScenario",
-            "History" to "historyQueryScenario",
-        )
-        val rows = Regex("(?m)^\\| (Catalog|Confirmation|Invocation|Diagnostics|History) \\| ([^|]+) \\| .*?(PublicHostFlowTest#\\w+).*?\\|$")
+        val expectedFlows = setOf("Catalog", "Confirmation", "Invocation", "Diagnostics", "History")
+        val rows = Regex("(?m)^\\| (Catalog|Confirmation|Invocation|Diagnostics|History) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\|$")
             .findAll(guide)
             .toList()
 
-        assertTrue("Guide must have exactly five assessed flow rows", rows.size == expected.size)
-        assertTrue("Guide must assess each D-14 flow exactly once", rows.map { it.groupValues[1] }.toSet() == expected.keys)
+        assertTrue("Guide must have exactly five assessed flow rows", rows.size == expectedFlows.size)
+        assertTrue("Guide must assess each D-14 flow exactly once", rows.map { it.groupValues[1] }.toSet() == expectedFlows)
         rows.forEach { row ->
             val flow = row.groupValues[1]
             val disposition = row.groupValues[2].trim()
-            val scenario = row.groupValues[3].substringAfter('#')
             assertTrue("$flow must use a D-14 disposition", disposition in validDispositions)
-            assertTrue("$flow must link its exact fixture scenario", scenario == expected.getValue(flow))
-            assertTrue("Fixture must contain scenario $scenario", Regex("fun\\s+$scenario\\s*\\(").containsMatchIn(fixture))
+            if (flow in setOf("Confirmation", "Invocation")) {
+                assertTrue("$flow needs a public successful workflow or a qualified deferral", disposition == "deferred/out of scope")
+                assertTrue("$flow must name the public-descriptor prerequisite", row.groupValues[4].contains("publicly discoverable descriptor from an authorized provider runtime"))
+                assertTrue("$flow must not represent invalid-package rejection as workflow coverage", !row.groupValues[3].contains("PublicHostFlowTest#"))
+            } else {
+                val scenario = row.groupValues[3].substringAfter('#')
+                assertTrue("$flow must link a fixture scenario", row.groupValues[3].contains("PublicHostFlowTest#"))
+                assertTrue("Fixture must contain scenario $scenario", Regex("fun\\s+$scenario\\s*\\(").containsMatchIn(fixture))
+            }
         }
+        assertTrue("Public fixture must not name invalid-package rejection as confirmation evidence", !fixture.contains("confirmationChooseAndPrepareScenario"))
+        assertTrue("Public fixture must not name invalid-package rejection as invocation evidence", !fixture.contains("invocationOneShotScenario"))
     }
 
     private fun requiredDocument(path: String): String {
