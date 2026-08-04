@@ -2,6 +2,8 @@ plugins {
     id("com.android.library") version "9.3.0"
 }
 
+val directApiArtifacts by configurations.creating
+
 android {
     namespace = "io.github.ole.agentsdk.isolatedconsumer"
     compileSdk = 37
@@ -15,11 +17,14 @@ android {
 }
 
 dependencies {
+    implementation("io.github.ole.agentsdk:agent-sdk-api:2.3.0")
+    directApiArtifacts("io.github.ole.agentsdk:agent-sdk-api:2.3.0")
     implementation("io.github.ole.agentsdk:agent-sdk-android:2.3.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.test:core-ktx:1.7.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
 }
 
 tasks.register("assertArtifactOnlyResolution") {
@@ -30,6 +35,14 @@ tasks.register("assertArtifactOnlyResolution") {
             .map { "${it.moduleVersion.id.group}:${it.name}:${it.moduleVersion.id.version}" }
             .toSet()
         check(resolved == expected) { "SDK dependencies must resolve only from staged artifacts: $resolved" }
+        val serializationCore = directApiArtifacts.resolvedConfiguration.firstLevelModuleDependencies
+            .flatMap { dependency -> dependency.allModuleArtifacts.toList() }
+            .any { artifact ->
+                artifact.moduleVersion.id.group == "org.jetbrains.kotlinx" &&
+                    artifact.name == "kotlinx-serialization-core-jvm" &&
+                    artifact.moduleVersion.id.version == "1.8.1"
+            }
+        check(serializationCore) { "Direct staged API dependency must resolve kotlinx-serialization-core:1.8.1" }
     }
 }
 

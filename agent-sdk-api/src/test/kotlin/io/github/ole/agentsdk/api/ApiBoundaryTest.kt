@@ -121,6 +121,28 @@ class ApiBoundaryTest {
     }
 
     @Test
+    fun directApiArtifactConsumerRequiresPublishedCoordinatesAndSerializationMetadata() {
+        val fixtureBuild = root.resolve("agent-sdk-host-fixture/isolated-artifact-consumer/build.gradle.kts").readText()
+        val stagingBuild = root.resolve("agent-sdk-host-fixture/build.gradle.kts").readText()
+
+        assertTrue(fixtureBuild.contains("implementation(\"io.github.ole.agentsdk:agent-sdk-api:2.3.0\")"))
+        assertTrue(fixtureBuild.contains("kotlinx-serialization-core-jvm"))
+        assertTrue(stagingBuild.contains("<artifactId>kotlinx-serialization-core</artifactId><version>1.8.1</version>"))
+
+        val fixtureRoot = temporaryFolder.newFolder("direct-api-leakage").toPath()
+        writeHostFixtureBuild(
+            fixtureRoot,
+            "testImplementation(project(\":agent-sdk-api\"))",
+        )
+        assertThrows(AssertionError::class.java) { assertHostFixtureBuildIsIsolated(fixtureRoot) }
+        writeHostFixtureBuild(
+            fixtureRoot,
+            "testImplementation(\"io.github.ole.agentsdk:agent-sdk-api:2.3.0\")",
+        )
+        assertHostFixtureBuildIsIsolated(fixtureRoot)
+    }
+
+    @Test
     fun artifactOnlyFixtureDeclaresProducedArtifactsAndAllPublicScenarios() {
         val build = root.resolve("agent-sdk-host-fixture/build.gradle.kts").readText()
         val fixture = root.resolve(
