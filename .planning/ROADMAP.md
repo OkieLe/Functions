@@ -7,7 +7,83 @@
 - ✅ **v2.1 App Functions Agent SDK** — Phases 12–14; 21/21 plans shipped on 2026-07-30. [Archived roadmap](./milestones/v2.1-ROADMAP.md)
 - ✅ **v2.2 SDK Diagnostics & Explorer Adoption Seams** — Phases 15–17; 11/11 plans shipped on 2026-07-31. [Archived roadmap](./milestones/v2.2-ROADMAP.md)
 - ✅ **v2.3 SDK Quality & Migration Readiness** — Phases 18–21; 24/24 plans shipped on 2026-08-04. [Archived roadmap](./milestones/v2.3-ROADMAP.md)
+- 📋 **v2.4 SDK Cleanup & Explorer Migration** — Phases 22–26; planned.
 
-## Next Milestone
+## Overview
 
-Define requirements and a roadmap with `$gsd-new-milestone`. Candidate directions are privileged Android 16+/AOSP host proof and a deliberate Explorer SDK adoption.
+v2.4 intentionally breaks the unpublished SDK into one public, staged host workflow, moves all capability issuance into the Android-private adapter, and removes legacy diagnostic baggage. Explorer then becomes an ordinary public-SDK consumer for an explicit package-scoped verification journey, which is proven through release artifacts and the authorized Android 16+/AOSP deployment path.
+
+## Phases
+
+- [ ] **Phase 22: Public Workflow & Authority Reset** - Establish the sole public SDK host workflow and remove pre-release authority/compatibility seams.
+- [ ] **Phase 23: Private Android Reliability** - Decompose the Android adapter while preserving exact, at-most-once staged invocation behavior.
+- [ ] **Phase 24: Clean-Slate SDK Diagnostics** - Replace legacy diagnostic persistence with a new private, safe, restart-stable SDK history.
+- [ ] **Phase 25: Public-SDK Explorer Migration** - Deliver the complete package-scoped Explorer journey using only supported SDK APIs.
+- [ ] **Phase 26: Release & Privileged Acceptance** - Prove the migrated boundary from binary consumption through authorized AOSP verification.
+
+## Phase Details
+
+### Phase 22: Public Workflow & Authority Reset
+**Goal**: SDK hosts have one public staged workflow whose authority cannot be minted or exercised outside Android-private implementation.
+**Depends on**: Nothing (first v2.4 phase)
+**Requirements**: SDK-01, SDK-02, SDK-05
+**Success Criteria** (what must be TRUE):
+  1. A host can complete discovery, selection, preparation, confirmation, invocation, and diagnostics through one documented public SDK workflow.
+  2. A host receives public contracts arranged around that workflow without compatibility adapters, direct-operation APIs, or migration-only guidance.
+  3. An ordinary API/AAR consumer cannot mint invocation authority, call Android implementation internals, or rely on unsupported implementation visibility.
+**Plans**: TBD
+
+### Phase 23: Private Android Reliability
+**Goal**: The Android adapter privately owns authentic staged authority and retains its exact invocation guarantees after decomposition.
+**Depends on**: Phase 22
+**Requirements**: SDK-03, SDK-04
+**Success Criteria** (what must be TRUE):
+  1. Only the Android-private SDK implementation can issue usable staged authority; Explorer and ordinary hosts cannot access raw metadata, target witnesses, transport, Room, or test controls.
+  2. A selected package function is freshly rechecked before dispatch and never substituted for a different target.
+  3. One approved prepared invocation makes at most one platform dispatch, propagates cancellation, and returns the appropriate closed typed outcome.
+  4. A diagnostic-store failure remains observational and does not change the invocation result or cause a retry.
+**Plans**: TBD
+
+### Phase 24: Clean-Slate SDK Diagnostics
+**Goal**: Hosts can inspect fresh SDK-owned diagnostic history without legacy migration baggage or impact on Todo persistence.
+**Depends on**: Phase 23
+**Requirements**: DIA-01, DIA-02
+**Success Criteria** (what must be TRUE):
+  1. A fresh SDK installation records diagnostics in a new private Room version-1 store without importing or migrating unpublished SDK or Explorer history.
+  2. A host can reopen the SDK and query bounded, newest-first, privacy-safe diagnostic records.
+  3. Removing obsolete SDK and Explorer diagnostic stores leaves the persisted Todo data unchanged.
+**Plans**: TBD
+
+### Phase 25: Public-SDK Explorer Migration
+**Goal**: A verifier can safely complete a package-scoped discovery-to-history workflow in Explorer using only the public SDK.
+**Depends on**: Phase 24
+**Requirements**: EXP-01, EXP-02, EXP-03, EXP-04, EXP-05
+**Success Criteria** (what must be TRUE):
+  1. A verifier enters an exact package name and sees that package's discoverable functions, an empty result, or a typed discovery failure as distinct states.
+  2. A verifier can enter supported arguments, prepare them through the SDK, and review an immutable SDK confirmation snapshot before invocation.
+  3. One explicit approval consumes exactly one prepared call; every terminal SDK outcome has accessible recovery guidance with no automatic retry, replay, fallback target, or reconstructed authority.
+  4. A verifier can inspect SDK-owned diagnostic history after reopening Explorer, with no Explorer-side Room history or parallel dispatch path.
+  5. Explorer's build and source boundary uses only supported public SDK APIs and excludes SDK internals, App Functions transport, Room, and raw metadata.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 26: Release & Privileged Acceptance
+**Goal**: The migrated Explorer workflow is verifiably consumable as a release artifact and works on its authorized Android 16+/AOSP path.
+**Depends on**: Phase 25
+**Requirements**: REL-01, AOSP-01, AOSP-02
+**Success Criteria** (what must be TRUE):
+  1. An artifact-style consumer can build and exercise the final public API/AAR boundary for the migrated Explorer workflow without source or internal SDK dependencies.
+  2. AOSP integration assets and validation instructions identify the migrated Explorer package, dependencies, privileged permissions, and package-scoped discovery configuration.
+  3. On an authorized Android 16+/AOSP image, a verifier completes package entry, discovery, review, exactly one Todo invocation, visible result correlation, and reopened SDK history.
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 22. Public Workflow & Authority Reset | 0/TBD | Not started | - |
+| 23. Private Android Reliability | 0/TBD | Not started | - |
+| 24. Clean-Slate SDK Diagnostics | 0/TBD | Not started | - |
+| 25. Public-SDK Explorer Migration | 0/TBD | Not started | - |
+| 26. Release & Privileged Acceptance | 0/TBD | Not started | - |

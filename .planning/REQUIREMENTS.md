@@ -54,27 +54,27 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SDK-01 | Unmapped | Pending |
-| SDK-02 | Unmapped | Pending |
-| SDK-03 | Unmapped | Pending |
-| SDK-04 | Unmapped | Pending |
-| SDK-05 | Unmapped | Pending |
-| DIA-01 | Unmapped | Pending |
-| DIA-02 | Unmapped | Pending |
-| EXP-01 | Unmapped | Pending |
-| EXP-02 | Unmapped | Pending |
-| EXP-03 | Unmapped | Pending |
-| EXP-04 | Unmapped | Pending |
-| EXP-05 | Unmapped | Pending |
-| REL-01 | Unmapped | Pending |
-| AOSP-01 | Unmapped | Pending |
-| AOSP-02 | Unmapped | Pending |
+| SDK-01 | Phase 22 | Pending |
+| SDK-02 | Phase 22 | Pending |
+| SDK-03 | Phase 23 | Pending |
+| SDK-04 | Phase 23 | Pending |
+| SDK-05 | Phase 22 | Pending |
+| DIA-01 | Phase 24 | Pending |
+| DIA-02 | Phase 24 | Pending |
+| EXP-01 | Phase 25 | Pending |
+| EXP-02 | Phase 25 | Pending |
+| EXP-03 | Phase 25 | Pending |
+| EXP-04 | Phase 25 | Pending |
+| EXP-05 | Phase 25 | Pending |
+| REL-01 | Phase 26 | Pending |
+| AOSP-01 | Phase 26 | Pending |
+| AOSP-02 | Phase 26 | Pending |
 
 **Coverage:**
 - v2.4 requirements: 15 total
-- Mapped to phases: 0
-- Unmapped: 15 (roadmap pending)
+- Mapped to phases: 15
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-08-04*
-*Last updated: 2026-08-04 after initial v2.4 definition*
+*Last updated: 2026-08-04 after v2.4 roadmap creation*
