@@ -139,9 +139,20 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 21-00-PLAN.md — Prove the pinned ABI task and artifact-only consumer classpath before implementation.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 21-01-PLAN.md — Prove a controlled public workflow through Wave 0-proven generated release artifacts only.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 21-02-PLAN.md — Lock ABI/facade compatibility and focused release semantics using the proven gate.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 21-03-PLAN.md — Publish checked release evidence and the future Explorer-fit handoff.
 
 ## Progress
