@@ -69,10 +69,14 @@ class DiagnosticControllerTest {
         var failStoreOpen = true
         val databaseName = "diagnostic-recovery-${java.util.UUID.randomUUID()}.db"
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val controller = DiagnosticController(context, DiagnosticsConfiguration("test/failure")) {
-            if (failStoreOpen) error("sensitive write detail must not escape")
-            DiagnosticStore.open(context, databaseName)
-        }
+        val controller = DiagnosticController(
+            context,
+            DiagnosticsConfiguration("test/failure"),
+            storeFactory = {
+                if (failStoreOpen) error("sensitive write detail must not escape")
+                DiagnosticStore.open(context, databaseName)
+            },
+        )
 
         assertEquals(DiagnosticHistoryResult.Unavailable, controller.history(DiagnosticHistoryQuery()))
         controller.observeTerminal(controller.routeSnapshot(), TerminalDiagnostic("ignored", "pkg", "create", InvocationCode.SUCCESS, 1L))

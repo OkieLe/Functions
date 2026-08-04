@@ -135,6 +135,7 @@ internal class TestInvocationPlatform {
             }; null
         })
         val clockProxy = Proxy.newProxyInstance(clockType.classLoader, arrayOf(clockType), InvocationHandler { _, _, _ -> clock.elapsedRealtime() })
+        val diagnosticsObserver = args[5]
         val observer = Proxy.newProxyInstance(observerType.classLoader, arrayOf(observerType), InvocationHandler { _, _, values ->
             val value = values!![0]
             terminalObservations += Observation(
@@ -145,7 +146,13 @@ internal class TestInvocationPlatform {
                 captureProvenance = value.read("captureProvenance"),
                 requestPayloadJson = value.read("requestPayloadJson") as String?,
                 resultPayloadJson = value.read("resultPayloadJson") as String?,
-            ); null
+            )
+            if (diagnosticsObserver != null) {
+                observerType.declaredMethods.single { it.name == "observe" && it.parameterCount == 1 }
+                    .apply { isAccessible = true }
+                    .invoke(diagnosticsObserver, value)
+            }
+            null
         })
         val capturePlan = capturePlanType.getDeclaredConstructor(Boolean::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java, Boolean::class.javaPrimitiveType)
             .apply { isAccessible = true }.newInstance(false, 0, null, false)

@@ -3,6 +3,7 @@ package io.github.ole.agentsdk.android
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import androidx.test.core.app.ApplicationProvider
+import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
 import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.DiscoveryOutcome
@@ -42,7 +43,7 @@ class DurableDiagnosticsInvocationTest {
         assertEquals(1, control.calls)
         assertEquals(1, enabled.calls)
         enabled.awaitDiagnosticsIdle()
-        assertEquals(DiagnosticHistoryResult.Unavailable, enabledClient.diagnosticHistory())
+        assertEquals(DiagnosticHistoryResult.Unavailable, enabledClient.diagnosticHistory(DiagnosticHistoryQuery()))
     }
 
     @Test fun closingEnabledClientDuringStagedInvocationDoesNotChangeItsTerminalOutcomeOrDispatch() = runTest {
