@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 21
 current_phase_name: Consumer Release Readiness
 status: executing
-stopped_at: Completed 21-00-PLAN.md
-last_updated: "2026-08-04T07:01:25.597Z"
+stopped_at: Completed 21-01-PLAN.md
+last_updated: "2026-08-04T07:09:58.498Z"
 last_activity: 2026-08-04
 last_activity_desc: Phase 21 execution started
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 23
-  completed_plans: 20
+  completed_plans: 21
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-03)
 ## Current Position
 
 Phase: 21 (Consumer Release Readiness) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-08-04 — Phase 21 execution started
 
-Progress: ░░░░░░░░░░ [█████████░] 87%
+Progress: ░░░░░░░░░░ [█████████░] 91%
 
 ## Performance Metrics
 
@@ -71,6 +71,7 @@ Progress: ░░░░░░░░░░ [█████████░] 87%
 | Phase 20 P03 | 6min | 2 tasks | 4 files |
 | Phase 20 P04 | 18min | 2 tasks | 4 files |
 | Phase 21 P00 | 2min | 2 tasks | 6 files |
+| Phase 21 P01 | 6min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,8 @@ Progress: ░░░░░░░░░░ [█████████░] 87%
 - [Phase ?]: Keep failing-store injection and terminal drain hooks private to the reflection-only Android tracer path.
 - [Phase ?]: Use :agent-sdk-api:checkLegacyAbi for normal release verification; reserve updateLegacyAbi for reviewed baseline updates with migration guidance.
 - [Phase ?]: Prove artifact-only SDK consumption with a fixture-owned Maven staging repository and independent API-36 Robolectric consumer.
+- [Phase ?]: Host fixture tests resolve staged release artifacts through settings-owned dependency resolution.
+- [Phase ?]: Artifact-only API-36 smoke checks documented public outcomes and does not claim privileged dispatch proof.
 
 ### Pending Todos
 
@@ -123,6 +126,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-04T07:01:25.592Z
-Stopped at: Completed 21-00-PLAN.md
+Last session: 2026-08-04T07:09:58.493Z
+Stopped at: Completed 21-01-PLAN.md
 Resume file: None
