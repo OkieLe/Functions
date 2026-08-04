@@ -34,13 +34,20 @@ internal class DiagnosticController(
     private val queue = Channel<QueueItem>(capacity = 64)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var store: DiagnosticStore? = null
-    private var unavailable = false
+    @Volatile private var unavailable = false
     internal var storeOpenCountForTest = 0; private set
 
     private val writer = scope.launch { drain(queue) }
 
     fun routeSnapshot(): String? = synchronized(lock) { configuration.namespace?.let(::digest) }
-    fun reconfigure(next: DiagnosticsConfiguration) { synchronized(lock) { configuration = next } }
+    fun reconfigure(next: DiagnosticsConfiguration) {
+        synchronized(lock) {
+            configuration = next
+            // Diagnostics failures are client-local and observational. A host's explicit
+            // reconfiguration is the only recovery boundary, never an invocation retry.
+            unavailable = false
+        }
+    }
 
     /** Non-suspending fail-open admission invoked only after the terminal winner is selected. */
     fun observeTerminal(route: String?, terminal: TerminalDiagnostic) {
