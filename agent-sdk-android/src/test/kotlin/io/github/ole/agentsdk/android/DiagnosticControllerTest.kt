@@ -6,6 +6,7 @@ import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
+import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -62,5 +63,37 @@ class DiagnosticControllerTest {
         assertEquals(listOf("new"), (controller.history(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.map { it.correlationId })
         val started = System.nanoTime(); controller.close()
         assertTrue((System.nanoTime() - started) / 1_000_000L <= 250L)
+    }
+
+    @Test fun storageFailureIsUnavailableUntilExplicitReconfiguration() = runTest {
+        var failStoreOpen = true
+        val databaseName = "diagnostic-recovery-${java.util.UUID.randomUUID()}.db"
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val controller = DiagnosticController(context, DiagnosticsConfiguration("test/failure")) {
+            if (failStoreOpen) error("sensitive write detail must not escape")
+            DiagnosticStore.open(context, databaseName)
+        }
+
+        assertEquals(DiagnosticHistoryResult.Unavailable, controller.history(DiagnosticHistoryQuery()))
+        controller.observeTerminal(controller.routeSnapshot(), TerminalDiagnostic("ignored", "pkg", "create", InvocationCode.SUCCESS, 1L))
+        controller.awaitIdleForTest()
+        failStoreOpen = false
+        controller.reconfigure(DiagnosticsConfiguration("test/recovered"))
+        controller.observeTerminal(controller.routeSnapshot(), TerminalDiagnostic("saved", "pkg", "create", InvocationCode.SUCCESS, 2L))
+        controller.awaitIdleForTest()
+
+        assertEquals(listOf("saved"), (controller.history(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.map { it.correlationId })
+        controller.close(); context.deleteDatabase(databaseName)
+    }
+
+    @Test fun persistedRecordUsesOnlyFixedRedaction() = runTest {
+        val controller = DiagnosticController(ApplicationProvider.getApplicationContext(), DiagnosticsConfiguration("test/redaction"))
+        controller.observeTerminal(controller.routeSnapshot(), TerminalDiagnostic("correlation", "pkg", "create", InvocationCode.SUCCESS, 1L))
+        controller.awaitIdleForTest()
+        val record = (controller.history(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.single()
+        assertEquals("SUCCESS", record.diagnosticCode)
+        assertEquals("Terminal invocation recorded: SUCCESS", record.diagnosticMessage)
+        assertTrue(!record.diagnosticMessage.contains("sensitive", ignoreCase = true))
+        controller.close()
     }
 }
