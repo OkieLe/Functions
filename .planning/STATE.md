@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.3
-milestone_name: SDK Quality & Migration Readiness
-status: Awaiting next milestone
-stopped_at: v2.3 archived; ready to define the next milestone
-last_updated: "2026-08-04T08:32:17.825Z"
+milestone: v2.4
+milestone_name: SDK Cleanup & Explorer Migration
+status: planning
+last_updated: "2026-08-04T09:17:54.137Z"
 last_activity: 2026-08-04
-last_activity_desc: Milestone v2.3 completed and archived
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 24
-  completed_plans: 24
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -25,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 ## Current Position
 
-Phase: Milestone v2.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-08-04 — Milestone v2.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-08-04 — Milestone v2.4 started
 
 ## Performance Metrics
 
