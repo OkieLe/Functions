@@ -1,0 +1,56 @@
+package io.github.ole.agentsdk.android
+
+import android.app.appfunctions.ExecuteAppFunctionResponse
+import android.app.appsearch.GenericDocument
+import androidx.test.core.app.ApplicationProvider
+import io.github.ole.agentsdk.api.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.DiscoveryOutcome
+import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.PreparationOutcome
+import io.github.ole.agentsdk.api.SelectionOutcome
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class DurableDiagnosticsInvocationTest {
+    @Test fun failingEnabledDiagnosticsDoNotChangeStagedTerminalOutcomeOrDispatch() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val control = TestInvocationPlatform()
+        val controlOutcome = control.invokePrepared(control.client(context))
+
+        val enabled = TestInvocationPlatform()
+        val enabledClient = enabled.client(
+            context = context,
+            diagnosticsConfiguration = DiagnosticsConfiguration(namespace = "durable/failing-store"),
+            failDiagnosticStoreOpen = true,
+        )
+        val enabledOutcome = enabled.invokePrepared(enabledClient)
+
+        assertEquals(controlOutcome::class, enabledOutcome::class)
+        assertEquals(1, control.calls)
+        assertEquals(1, enabled.calls)
+        enabled.awaitDiagnosticsIdle()
+        assertEquals(DiagnosticHistoryResult.Unavailable, enabledClient.diagnosticHistory())
+    }
+
+    private suspend fun TestInvocationPlatform.invokePrepared(client: io.github.ole.agentsdk.api.AppFunctionSdkClient): InvocationOutcome {
+        val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
+        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
+        val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+        val invocation = async { prepared.invoke() }
+        yield()
+        assertEquals(1, calls)
+        succeed(ExecuteAppFunctionResponse(GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build()))
+        return invocation.await().also { assertTrue(it is InvocationOutcome.Success) }
+    }
+}
