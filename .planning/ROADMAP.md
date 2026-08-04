@@ -106,7 +106,7 @@ Plans:
   2. After terminal invocations, a host can retrieve bounded privacy-safe diagnostic history, and an unavailable or failed diagnostic store leaves invocation behavior intact.
   3. A host reopening upgraded application data can query preserved diagnostic history after supported Room schema migrations, without accessing storage internals.
 
-**Plans**: 5/5 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 
@@ -136,7 +136,7 @@ Plans:
   3. Maintainers can consult one reliability matrix that distinguishes local, Robolectric, API-36 device/emulator, and privileged-AOSP runtime evidence.
   4. Explorer owners can assess how the public SDK supports catalog, confirmation, invocation, diagnostics, and history flows without a production Explorer migration or SDK dependency on Explorer.
 
-**Plans**: 4/4 plans executed
+**Plans**: 5/5 plans executed
 
 Plans:
 **Wave 1**
