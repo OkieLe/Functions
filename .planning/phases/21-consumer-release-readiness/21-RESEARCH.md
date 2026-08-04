@@ -215,23 +215,21 @@ Use only the four D-09 statuses. [VERIFIED: 21-CONTEXT.md]
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | Direct JAR/AAR file dependencies can reach needed Android fixture compile/runtime classpaths. | Architecture | Use local Maven staging if AGP rejects it. |
-| A2 | Temporary local Maven staging still satisfies produced-output-only boundary. | Alternatives | Could violate D-05/D-06; require review checkpoint. |
-| A3 | Exact ABI/aggregate task names need confirmation under pinned Kotlin. | Validation | Wrong names create unused gate. |
+| A1 | Direct JAR/AAR file dependencies can reach needed Android fixture compile/runtime classpaths. | Architecture | RESOLVED: do not use direct files; a fixture-owned local Maven repository supplies generated POM metadata for the generated outputs. |
+| A2 | Temporary local Maven staging still satisfies produced-output-only boundary. | Alternatives | RESOLVED: staging copies only the generated JAR/AAR and generated POM metadata under the host-fixture build directory; the nested consumer has no SDK `project(...)`, internal-package, or SDK test-support edge. |
+| A3 | Exact ABI/aggregate task names need confirmation under pinned Kotlin. | Validation | RESOLVED: the pinned Kotlin plugin exposes `checkLegacyAbi`, `dumpLegacyAbi`, and `updateLegacyAbi`; the release aggregate uses `:agent-sdk-api:checkLegacyAbi`. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Exact ABI task names**
-   - Kotlin 2.2 documents checkLegacyAbi/updateLegacyAbi and the repository enables legacy ABI validation. [CITED: https://kotlinlang.org/docs/whatsnew22.html] [VERIFIED: codebase]
-   - Wave 0 should run ./gradlew :agent-sdk-api:tasks --all, bind exact check/update names, and document review. [ASSUMED]
+1. **Exact ABI task names — resolved**
+   - The pinned repository toolchain reports `checkLegacyAbi`, `dumpLegacyAbi`, and `updateLegacyAbi` for `:agent-sdk-api`; normal release verification uses `:agent-sdk-api:checkLegacyAbi`, while an intentional baseline update uses `:agent-sdk-api:updateLegacyAbi` only after the reviewed API diff and migration-guide change required by D-01 through D-03. [VERIFIED: pinned Gradle task listing]
 
-2. **AAR runtime dependencies**
-   - Current fixture has no Android SDK dependency; direct file artifacts carry no Maven metadata. [VERIFIED: codebase]
-   - Attach ordinary non-SDK runtime dependencies explicitly or stage only generated artifacts locally after boundary review. [ASSUMED]
+2. **AAR runtime dependencies — resolved**
+   - Direct AAR file dependencies do not carry the Android runtime metadata needed by an independent Android/Robolectric consumer. The selected route is a host-fixture task that depends on `:agent-sdk-api:jar` and `:agent-sdk-android:bundleReleaseAar`, stages `agent-sdk-api/build/libs/agent-sdk-api.jar` and `agent-sdk-android/build/outputs/aar/agent-sdk-android-release.aar` plus generated POM metadata in `agent-sdk-host-fixture/build/phase21-artifact-repository`, and passes that repository path to the independent nested Android build. [VERIFIED: codebase outputs and pinned Gradle/AGP route]
+   - The generated Android POM declares only the published API artifact and the Android runtime dependencies used by the AAR (`androidx.appfunctions:appfunctions`, coroutines Android, Kotlin serialization JSON, Room runtime, and Room KTX). The independent consumer declares ordinary test runtime dependencies (JUnit, Robolectric, AndroidX test core, and coroutines test) itself. It declares neither an SDK `project(...)` edge nor `agent-sdk-test-support`, and it imports no SDK internal package. This satisfies D-05 and D-06 while preserving an actual packaged-artifact boundary. [VERIFIED: module dependency graph]
 
-3. **Privileged AOSP owner/image**
-   - It is deferred, unrun, and non-blocking. [VERIFIED: 21-CONTEXT.md]
-   - Record owner/prerequisite in each relevant row; never fabricate a pass. [VERIFIED: 21-CONTEXT.md]
+3. **Privileged AOSP owner/image — resolved as deferred evidence**
+   - Privileged-AOSP dispatch is not a current release gate or current pass. The matrix records it as `unrun`, non-blocking, with the generic prerequisite “authorized privileged AOSP product image plus privileged host integration environment”; it remains deferred privileged-host integration work. Do not invent a present owner, host, image, command result, or pass. [VERIFIED: D-12]
 
 ## Environment Availability
 
@@ -251,8 +249,8 @@ Use only the four D-09 statuses. [VERIFIED: 21-CONTEXT.md]
 |----------|-------|
 | Framework | JUnit 4.13.2 + Robolectric 4.16.1 + AndroidX tests. [VERIFIED: gradle/libs.versions.toml] |
 | Config file | Per-module build.gradle.kts. [VERIFIED: codebase] |
-| Quick run | ./gradlew :agent-sdk-api:checkLegacyAbi :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest; confirm ABI task in Wave 0. [ASSUMED] |
-| Full suite | API check, Android and fixture unit tests, plus connectedDebugAndroidTest when API-36 device exists. [ASSUMED] |
+| Quick run | ./gradlew :agent-sdk-api:checkLegacyAbi :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest. [VERIFIED: pinned Gradle task listing and module task wiring] |
+| Full suite | ./gradlew releaseReadinessCheck, plus :agent-sdk-android:connectedDebugAndroidTest when an API-36 device exists. [VERIFIED: selected aggregate route; device evidence remains environment-specific] |
 
 ### Phase Requirements → Test Map
 
@@ -323,9 +321,8 @@ Use only the four D-09 statuses. [VERIFIED: 21-CONTEXT.md]
 
 **Confidence breakdown:**
 - Standard stack: HIGH — pinned, already used, and cross-checked with official docs. [VERIFIED: codebase]
-- Architecture: MEDIUM — exact Android AAR classpath wiring needs Wave 0 task-graph confirmation. [CITED: docs.gradle.org]
+- Architecture: HIGH — the selected fixture-owned Maven staging route uses the known generated JAR/AAR output paths and explicit ordinary runtime metadata; Wave 0 is regression proof of this route, not execution-time discovery. [VERIFIED: codebase outputs and module dependency graph]
 - Pitfalls: HIGH — locked decisions and observed source/guide state. [VERIFIED: 21-CONTEXT.md]
 
 **Research date:** 2026-08-04
 **Valid until:** 2026-09-03; re-check experimental Kotlin ABI task names before implementation. [CITED: kotlinlang.org]
-
