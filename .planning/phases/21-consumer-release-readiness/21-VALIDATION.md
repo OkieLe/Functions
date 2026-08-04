@@ -19,7 +19,7 @@ created: 2026-08-04
 |----------|-------|
 | **Framework** | JUnit 4.13.2, Robolectric 4.16.1, AndroidX tests, and Kotlin ABI validation |
 | **Config file** | `agent-sdk-api/build.gradle.kts`, `agent-sdk-android/build.gradle.kts`, `agent-sdk-host-fixture/build.gradle.kts` |
-| **Quick run command** | Wave 0 records the exact pinned-build ABI command in `21-WAVE-0.md`; then run `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest` |
+| **Quick run command** | Run `./gradlew :agent-sdk-host-fixture:phase21IsolatedArtifactConsumerProbe`; Wave 0 then records the exact pinned-build ABI command in `21-WAVE-0.md`, followed by `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest` |
 | **Full suite command** | `./gradlew releaseReadinessCheck`, then `:agent-sdk-android:connectedDebugAndroidTest` when an API-36 device is available |
 | **Estimated runtime** | ~2–5 minutes for local checks; device evidence varies |
 
@@ -38,7 +38,7 @@ created: 2026-08-04
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 21-00-01 | 00 | 1 | REL-01, REL-02 | T-21-00, T-21-01 | Actual ABI gate and artifact-only classpath route are proven before dependent work | build/consumer probe | `:agent-sdk-api:tasks --all`, `:agent-sdk-api:jar`, `:agent-sdk-android:bundleReleaseAar`, isolated consumer probe | ❌ planned | ⬜ pending |
+| 21-00-01 | 00 | 1 | REL-01, REL-02 | T-21-00, T-21-01 | Actual ABI gate and generated-artifact-only compile/run route are proven before dependent work | isolated Gradle consumer probe | `./gradlew :agent-sdk-host-fixture:phase21IsolatedArtifactConsumerProbe` | ❌ planned | ⬜ pending |
 | 21-00-02 | 00 | 1 | REL-03, REL-04 | T-21-00 | Validation map tracks the proof dependency and truthful unrun evidence | planning contract | `rg -F '21-WAVE-0.md' 21-VALIDATION.md` | ✅ | ⬜ pending |
 | 21-01-01 | 01 | 2 | REL-02 | T-21-01 | Minified artifacts load and complete a controlled public flow at API 36 | Robolectric integration | `:agent-sdk-host-fixture:testDebugUnitTest --tests '*ReleasedArtifactSmokeTest'` | ❌ planned | ⬜ pending |
 | 21-01-02 | 01 | 2 | REL-02 | T-21-01 | Fixture rejects SDK project, internal, and test-support classpath leakage | repository/Gradle contract | `:agent-sdk-api:test --tests '*ApiBoundaryTest'` | ✅ / expanded in phase | ⬜ pending |
@@ -55,6 +55,7 @@ created: 2026-08-04
 
 - [ ] Plan 21-00 records the actual Kotlin legacy ABI `check`/`update` task names and binds the aggregate to the discovered check task.
 - [ ] Plan 21-00 proves the artifact-only fixture resolution route before Plan 21-01 implements it.
+- [ ] `phase21IsolatedArtifactConsumerProbe` compiles and runs the checked-in independent consumer against only the generated API JAR and minified AAR, and `21-WAVE-0.md` records its PASS result.
 - [ ] Plan 21-01 adds the API-36 released-artifact smoke-test harness and controlled public flow.
 - [ ] Plan 21-03 starts with a discriminating structural test for the version-controlled reliability matrix and Explorer guide.
 - [ ] Plans 21-00 and 21-03 keep unrun API-36 or privileged-AOSP rows visible rather than substituting Robolectric evidence.
