@@ -22,7 +22,7 @@
 
 ### Diagnostics and Internal Quality
 
-- [ ] **DIA-01**: A host can own SDK diagnostics for its lifecycle without diagnostics changing invocation outcomes or leaking Android or Room implementation types.
+- [x] **DIA-01**: A host can own SDK diagnostics for its lifecycle without diagnostics changing invocation outcomes or leaking Android or Room implementation types.
 - [ ] **DIA-02**: A host can query bounded, privacy-safe diagnostic history after terminal invocation outcomes; storage failures remain fail-open.
 - [ ] **DIA-03**: The SDK proves supported Room history migrations and reopen behavior without exposing storage internals.
 
@@ -59,7 +59,7 @@
 | RUN-02 | Phase 19 | Complete |
 | RUN-03 | Phase 19 | Complete |
 | RUN-04 | Phase 19 | Complete |
-| DIA-01 | Phase 20 | Pending |
+| DIA-01 | Phase 20 | Complete |
 | DIA-02 | Phase 20 | Pending |
 | DIA-03 | Phase 20 | Pending |
 | REL-01 | Phase 21 | Pending |

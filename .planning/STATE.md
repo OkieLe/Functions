@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v2.3
 milestone_name: SDK Quality & Migration Readiness
-current_phase: 18
-current_phase_name: Public Contract Reset
+current_phase: 20
+current_phase_name: Durable Diagnostics
 status: executing
-stopped_at: Completed 19-11-PLAN.md
-last_updated: "2026-08-04T02:21:09.301Z"
-last_activity: 2026-08-03
-last_activity_desc: Phase 18 execution started
+stopped_at: Completed 20-01-PLAN.md
+last_updated: "2026-08-04T02:34:29.086Z"
+last_activity: 2026-08-04
+last_activity_desc: Phase 20 execution started
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 18
-  completed_plans: 15
+  completed_plans: 16
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 18 — Public Contract Reset
+**Current focus:** Phase 20 — Durable Diagnostics
 
 ## Current Position
 
-Phase: 18 (Public Contract Reset) — EXECUTING
-Plan: 6 of 6
+Phase: 20 (Durable Diagnostics) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-08-03 — Phase 18 execution started
+Last activity: 2026-08-04 — Phase 20 execution started
 
-Progress: ░░░░░░░░░░ [██████████] 100%
+Progress: ░░░░░░░░░░ [█████████░] 89%
 
 ## Performance Metrics
 
@@ -66,6 +66,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 | Phase 19 P06 | 18m | 2 tasks | 4 files |
 | Phase 19 P10 | 15m | 2 tasks | 15 files |
 | Phase 19-exact-invocation-reliability P11 | 18m | 2 tasks | 5 files |
+| Phase 20-durable-diagnostics P01 | 24min | 2 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,8 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 - [Phase ?]: D-18 facade-only public contract is checked at source/API level; Kotlin-private helper JVM visibility is unsupported.
 - [Phase ?]: Retained Kotlin bridge preserves exact issued-target recheck, cancellation signal delivery, one terminal diagnostic, and no replay.
 - [Phase ?]: RUN-04 protects only the two documented AppFunctionSdk.create facade overloads; JVM-visible Kotlin helpers are unsupported internals.
+- [Phase ?]: Diagnostics are disabled without a client namespace and store only its SHA-256 digest.
+- [Phase ?]: Terminal observation admits a fixed-redacted envelope without awaiting persistence.
 
 ### Pending Todos
 
@@ -110,6 +113,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-04T01:22:24.709Z
-Stopped at: Completed 19-11-PLAN.md
+Last session: 2026-08-04T02:34:29.081Z
+Stopped at: Completed 20-01-PLAN.md
 Resume file: None
