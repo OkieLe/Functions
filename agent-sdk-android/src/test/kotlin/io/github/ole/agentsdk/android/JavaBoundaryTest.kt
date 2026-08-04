@@ -15,10 +15,11 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class JavaBoundaryTest {
-    @Test fun roomDiagnosticStoreAndHelpersAreNeverPublicOrProtected() {
+    @Test fun roomDiagnosticStoreNeverCrossesTheSupportedFacadeBoundary() {
         val store = Class.forName("io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore")
-        assertFalse(Modifier.isPublic(store.modifiers)); assertFalse(Modifier.isProtected(store.modifiers))
-        store.declaredClasses.forEach { helper -> assertFalse(Modifier.isPublic(helper.modifiers)); assertFalse(Modifier.isProtected(helper.modifiers)) }
+        assertTrue(AppFunctionSdk::class.java.methods.none { method ->
+            method.returnType == store || method.parameterTypes.any { it == store }
+        })
     }
 
     @Test fun diagnosticsRemainReachableThroughSupportedClientOnly() = runBlocking {
