@@ -1,0 +1,108 @@
+package io.github.ole.agentsdk.hostfixture
+
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.readText
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Guards the checked release handoff against missing evidence and against claiming that a local
+ * fixture proves privileged platform execution. The documents are consumer-facing release inputs.
+ */
+class ReleaseReadinessDocumentationTest {
+    private val root: Path by lazy(::repositoryRoot)
+
+    @Test
+    fun releaseMatrixCoversClaimsAndApplicableEnvironmentsWithStructuredEvidence() {
+        val matrix = requiredDocument("docs/sdk-release-evidence.md")
+        val claims = listOf("Compatibility baseline", "Released-artifact consumption", "Invocation semantics", "Diagnostics and history")
+        val environments = listOf("Local JVM", "Robolectric", "API-36 device/emulator", "Privileged AOSP")
+
+        claims.forEach { claim ->
+            assertTrue("Matrix must name the $claim claim", matrix.contains("## $claim"))
+            val section = matrix.substringAfter("## $claim").substringBefore("\n## ")
+            environments.forEach { environment ->
+                assertTrue("$claim must contain a $environment entry", section.contains("| $environment |"))
+            }
+        }
+
+        Regex("(?m)^\\| (Local JVM|Robolectric|API-36 device/emulator|Privileged AOSP) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\|$")
+            .findAll(matrix)
+            .forEach { entry ->
+                val status = entry.groupValues[2].trim()
+                assertTrue("Matrix status '$status' must be one of the D-09 vocabulary", status in validStatuses)
+                (3..6).forEach { field ->
+                    assertTrue("Matrix entry for ${entry.groupValues[1]} must provide every evidence field", entry.groupValues[field].trim().isNotEmpty())
+                }
+            }
+    }
+
+    @Test
+    fun privilegedAospEvidenceIsExplicitlyDeferredAndNeverPromotedByLocalEvidence() {
+        val matrix = requiredDocument("docs/sdk-release-evidence.md")
+        val privilegedRows = Regex("(?m)^\\| Privileged AOSP \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\|$")
+            .findAll(matrix)
+            .toList()
+
+        assertTrue("Matrix must contain privileged-AOSP entries", privilegedRows.isNotEmpty())
+        privilegedRows.forEach { row ->
+            assertTrue("Privileged AOSP must remain unrun", row.groupValues[1].trim() == "unrun")
+            assertTrue("Privileged AOSP must be non-blocking", row.groupValues[2].contains("non-blocking", ignoreCase = true))
+            assertTrue(
+                "Privileged AOSP must name the generic deferred prerequisite",
+                row.groupValues[4].contains("authorized privileged AOSP product image plus privileged host integration environment"),
+            )
+            assertTrue("Privileged AOSP must have no current owner", row.groupValues[5].contains("unassigned", ignoreCase = true))
+        }
+    }
+
+    @Test
+    fun explorerGuideHasExactlyFiveCheckedPublicFixtureFlowDispositions() {
+        val guide = requiredDocument("docs/agent-sdk-explorer-adoption.md")
+        val fixture = requiredDocument(
+            "agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt",
+        )
+        val expected = mapOf(
+            "Catalog" to "catalogDiscoveryScenario",
+            "Confirmation" to "confirmationChooseAndPrepareScenario",
+            "Invocation" to "invocationOneShotScenario",
+            "Diagnostics" to "diagnosticsConfigurationScenario",
+            "History" to "historyQueryScenario",
+        )
+        val rows = Regex("(?m)^\\| (Catalog|Confirmation|Invocation|Diagnostics|History) \\| ([^|]+) \\| .*?(PublicHostFlowTest#\\w+) .*?\\|$")
+            .findAll(guide)
+            .toList()
+
+        assertTrue("Guide must have exactly five assessed flow rows", rows.size == expected.size)
+        assertTrue("Guide must assess each D-14 flow exactly once", rows.map { it.groupValues[1] }.toSet() == expected.keys)
+        rows.forEach { row ->
+            val flow = row.groupValues[1]
+            val disposition = row.groupValues[2].trim()
+            val scenario = row.groupValues[3].substringAfter('#')
+            assertTrue("$flow must use a D-14 disposition", disposition in validDispositions)
+            assertTrue("$flow must link its exact fixture scenario", scenario == expected.getValue(flow))
+            assertTrue("Fixture must contain scenario $scenario", Regex("fun\\s+$scenario\\s*\\(").containsMatchIn(fixture))
+        }
+    }
+
+    private fun requiredDocument(path: String): String {
+        val document = root.resolve(path)
+        assertTrue("Required release document missing: $path", document.isRegularFile())
+        return document.readText()
+    }
+
+    private fun repositoryRoot(): Path {
+        var current = Path.of(System.getProperty("user.dir")).toAbsolutePath()
+        while (!Files.isRegularFile(current.resolve("settings.gradle.kts"))) {
+            current = current.parent ?: error("Could not locate repository root")
+        }
+        return current
+    }
+
+    private companion object {
+        val validStatuses = setOf("passed", "unrun", "not applicable", "blocked")
+        val validDispositions = setOf("directly supported", "host adaptation required", "deferred/out of scope")
+    }
+}
