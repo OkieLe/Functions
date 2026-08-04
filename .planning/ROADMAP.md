@@ -106,7 +106,7 @@ Plans:
   2. After terminal invocations, a host can retrieve bounded privacy-safe diagnostic history, and an unavailable or failed diagnostic store leaves invocation behavior intact.
   3. A host reopening upgraded application data can query preserved diagnostic history after supported Room schema migrations, without accessing storage internals.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -119,7 +119,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 20-03-PLAN.md — Prove explicit legacy migration, reopen preservation, and failure isolation.
+- [x] 20-03-PLAN.md — Prove explicit legacy migration, reopen preservation, and failure isolation.
 
 ### Phase 21: Consumer Release Readiness
 
@@ -141,5 +141,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 18. Public Contract Reset | 6/7 | In Progress|  |
 | 19. Exact Invocation Reliability | 8/8 | In Progress|  |
-| 20. Durable Diagnostics | 2/3 | In Progress|  |
+| 20. Durable Diagnostics | 3/3 | In Progress|  |
 | 21. Consumer Release Readiness | 0/TBD | Not started | - |

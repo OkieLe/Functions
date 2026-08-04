@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 4
+open_count: 5
 waived_count: 0
 fixed_count: 1
-total_count: 5
-last_updated: 2026-08-03T07:31:50.474Z
+total_count: 6
+last_updated: 2026-08-04T02:54:09.737Z
 ---
 
 # Broken Windows Ledger
@@ -20,6 +20,7 @@ last_updated: 2026-08-03T07:31:50.474Z
 | 3 | 16 | unrun-verify | agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryPersistenceTest.kt |  | Connected API-36+ migration/reopen verification was not run because no qualifying emulator or device is attached. | open |  | 2026-07-31T06:18:09.534Z |  |
 | 4 | 19 | unrun-verify | .planning/phases/19-exact-invocation-reliability/19-API37-PROBE.md |  | API-37 probe compile command is unrun because the executor sandbox denied Gradle shared-cache/native-library access | open |  | 2026-08-03T06:57:21.586Z |  |
 | 5 | 19 | unrun-verify | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationBridgeTest.kt |  | Full Phase 19 Gradle gate was unrun because concurrent uncommitted AndroidInvocationBridgeTest changes do not compile. | fixed |  | 2026-08-03T07:30:33.912Z | 2026-08-03T07:31:50.474Z |
+| 6 | 20 | unrun-verify | agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryMigrationTest.kt |  | Connected API-36+ migration instrumentation was unrun because no device or emulator was attached. | open |  | 2026-08-04T02:54:09.737Z |  |
 
 ````json
 [
@@ -82,6 +83,18 @@ last_updated: 2026-08-03T07:31:50.474Z
     "reason": "",
     "recorded_at": "2026-08-03T07:30:33.912Z",
     "resolved_at": "2026-08-03T07:31:50.474Z"
+  },
+  {
+    "id": 6,
+    "kind": "unrun-verify",
+    "phase": "20",
+    "file": "agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryMigrationTest.kt",
+    "line": null,
+    "description": "Connected API-36+ migration instrumentation was unrun because no device or emulator was attached.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-04T02:54:09.737Z",
+    "resolved_at": null
   }
 ]
 ````
