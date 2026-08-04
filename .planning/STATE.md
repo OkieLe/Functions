@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 20
 current_phase_name: Durable Diagnostics
 status: verifying
-stopped_at: Completed 20-03-PLAN.md
-last_updated: "2026-08-04T02:54:28.631Z"
+stopped_at: Completed 20-04-PLAN.md
+last_updated: "2026-08-04T03:16:52.731Z"
 last_activity: 2026-08-04
 last_activity_desc: Phase 20 execution started
 progress:
   total_phases: 3
   completed_phases: 3
-  total_plans: 18
-  completed_plans: 18
+  total_plans: 19
+  completed_plans: 19
 ---
 
 # Project State
@@ -69,6 +69,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 | Phase 20-durable-diagnostics P01 | 24min | 2 tasks | 15 files |
 | Phase 20-durable-diagnostics P02 | 18min | 2 tasks | 6 files |
 | Phase 20 P03 | 6min | 2 tasks | 4 files |
+| Phase 20 P04 | 18min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,7 @@ Progress: ░░░░░░░░░░ [██████████] 100%
 - [Phase ?]: Cursor HMAC binds namespace digest, normalized selectors, page size, snapshot, and stable seek key.
 - [Phase ?]: Reconfiguration is the sole diagnostics recovery boundary; invocation never retries or changes outcome.
 - [Phase ?]: Preserve v1 and v2 diagnostic history with direct explicit migrations into the current safe envelope.
+- [Phase ?]: Keep failing-store injection and terminal drain hooks private to the reflection-only Android tracer path.
 
 ### Pending Todos
 
@@ -118,6 +120,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-04T02:54:28.625Z
-Stopped at: Completed 20-03-PLAN.md
+Last session: 2026-08-04T03:16:52.726Z
+Stopped at: Completed 20-04-PLAN.md
 Resume file: None

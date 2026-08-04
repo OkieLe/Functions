@@ -106,9 +106,12 @@ Plans:
   2. After terminal invocations, a host can retrieve bounded privacy-safe diagnostic history, and an unavailable or failed diagnostic store leaves invocation behavior intact.
   3. A host reopening upgraded application data can query preserved diagnostic history after supported Room schema migrations, without accessing storage internals.
 
-**Plans**: 3/3 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
+
+- [x] 20-04-PLAN.md
+
 **Wave 1**
 
 - [x] 20-01-PLAN.md — Prove the opt-in, client-owned, fail-open durable diagnostics tracer.
@@ -141,5 +144,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 18. Public Contract Reset | 6/7 | In Progress|  |
 | 19. Exact Invocation Reliability | 8/8 | In Progress|  |
-| 20. Durable Diagnostics | 3/3 | In Progress|  |
+| 20. Durable Diagnostics | 4/4 | In Progress|  |
 | 21. Consumer Release Readiness | 0/TBD | Not started | - |
