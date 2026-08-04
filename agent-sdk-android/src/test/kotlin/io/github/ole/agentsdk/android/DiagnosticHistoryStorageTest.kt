@@ -31,9 +31,10 @@ class DiagnosticHistoryStorageTest {
         store.append("second", terminal("second", 1_000L))
 
         val first = page(store.history("first", DiagnosticHistoryQuery(limit = 500)))
-        assertEquals(500, first.records.size)
+        assertEquals(100, first.records.size)
         assertEquals("first-500", first.records.first().correlationId)
-        assertEquals("first-1", first.records.last().correlationId)
+        assertEquals("first-401", first.records.last().correlationId)
+        assertEquals(500, store.retainedCountForTest("first"))
         assertTrue(page(store.history("second", DiagnosticHistoryQuery())).records.map { it.correlationId } == listOf("second"))
         store.close()
     }
