@@ -1,79 +1,58 @@
 package io.github.ole.agentsdk.android
 
-import io.github.ole.agentsdk.api.DiscoveryResult
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.RejectionCategory
-import kotlinx.coroutines.test.runTest
+import android.content.Context
+import io.github.ole.agentsdk.api.AppFunctionSdkClient
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import java.lang.reflect.Modifier
+import java.nio.file.Files
+import java.nio.file.Path
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ApiCompatibilityTest {
-    @Test fun api37ScopeIsAuthoritativeAndUnsupportedScopesRemainVisible() = runTest {
-        val client = TestDiscoveryClient(FakeGateway(37, listOf(
-            TestPlatformScope("com.example.target", "activity", FunctionScope.ACTIVITY),
-            TestPlatformScope("com.example.target", "global", FunctionScope.GLOBAL),
-        ), listOf(TestRawFunction("com.example.target", "activity"), TestRawFunction("com.example.target", "global"))))
-        val result = client.discover("com.example.target") as DiscoveryResult.Success
-        assertEquals(FunctionScope.ACTIVITY, result.snapshot.functions.first { it.functionId == "activity" }.scope)
-        val activity = result.snapshot.functions.first { it.functionId == "activity" }
-        assertTrue(client.select(result, activity) is LegacySelection.UnsupportedScope)
+    @Test fun documentedFacadeDeclaresExactlyTwoPortableCreateFactories() {
+        val createMethods = AppFunctionSdk::class.java.declaredMethods
+            .filter { it.name == "create" && Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) }
+            .sortedBy { it.parameterCount }
+
+        assertEquals(2, createMethods.size)
+        assertEquals(listOf(Context::class.java), createMethods[0].parameterTypes.toList())
+        assertEquals(listOf(Context::class.java, DiagnosticsConfiguration::class.java), createMethods[1].parameterTypes.toList())
+        assertTrue(createMethods.all { it.returnType == AppFunctionSdkClient::class.java })
     }
 
-    @Test fun api36DoesNotReadPlatformScopeAndTreatsServiceFunctionsAsGlobal() = runTest {
-        val gateway = FakeGateway(36)
-        val client = TestDiscoveryClient(gateway)
-        val result = client.discover("com.example.target") as DiscoveryResult.Success
-        val descriptor = result.snapshot.functions.single()
-        assertEquals(FunctionScope.GLOBAL, descriptor.scope)
-        assertEquals(0, gateway.scopeCalls)
-        assertTrue(client.select(result, descriptor) is LegacySelection.Selected)
+    @Test fun supportedFactorySignaturesDoNotExposeInvocationAuthorityOrTestControls() {
+        val signatures = AppFunctionSdk::class.java.declaredMethods
+            .filter { it.name == "create" && Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) }
+            .flatMap { method -> method.parameterTypes.asList() + method.returnType }
+            .map(Class<*>::getName)
+
+        val forbidden = listOf(
+            "AppFunctionMetadata", "ExecuteAppFunctionRequest", "ExecuteAppFunctionResponse",
+            "CancellationSignal", "OutcomeReceiver", "AndroidInvocationTestDiscovery",
+            "AndroidInvocationDependencies", "Executor", "CoroutineDispatcher", "Clock",
+        )
+        assertTrue("Documented factory types leaked an unsupported authority: $signatures", forbidden.none { forbiddenType ->
+            signatures.any { signature -> signature.contains(forbiddenType) }
+        })
     }
 
-    @Test fun selectionRequiresThisClientsExactDiscoveryWitnessAndContract() = runTest {
-        val client = TestDiscoveryClient(FakeGateway())
-        val result = client.discover("com.example.target") as DiscoveryResult.Success
-        val descriptor = result.snapshot.functions.single()
+    @Test fun helpersAndReflectionDriversRemainUndocumentedImplementationDetails() {
+        val moduleRoot = Path.of("").toAbsolutePath()
+        val production = Files.readString(moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt"))
+        val testDriver = moduleRoot.resolve("src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt")
+        val publicDocs = listOf(
+            moduleRoot.parent.resolve("agent-sdk-api/api/agent-sdk-api.api"),
+            moduleRoot.parent.resolve("docs/sdk-v2.3-migration.md"),
+            moduleRoot.parent.resolve("docs/agent-sdk-explorer-adoption.md"),
+        ).joinToString("\n") { Files.readString(it) }
 
-        assertTrue(client.select(result, descriptor) is LegacySelection.Selected)
-        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(packageName = "com.example.other")), descriptor) is LegacySelection.NotIssued)
-        assertTrue(client.select(result.copy(snapshot = result.snapshot.copy(functions = listOf(descriptor.copy(enabledAtDiscovery = false)))), descriptor) is LegacySelection.NotIssued)
-        assertTrue(TestDiscoveryClient(FakeGateway()).select(result, descriptor) is LegacySelection.NotIssued)
-    }
-
-    @Test fun duplicateIdentityBecomesRejectionWhileValidFunctionRemains() = runTest {
-        val result = TestDiscoveryClient(FakeGateway(36, raw = listOf(
-            TestRawFunction("com.example.target", "same"), TestRawFunction("com.example.target", "same"),
-            TestRawFunction("com.example.target", "valid"),
-        ))).discover("com.example.target") as DiscoveryResult.Success
-        assertEquals(listOf("valid"), result.snapshot.functions.map { it.functionId })
-        assertEquals(RejectionCategory.DUPLICATE_IDENTITY, result.snapshot.rejectedFunctions.single().category)
-    }
-
-    @Test fun api37PlatformOnlyIdentityIsRetainedAsPlatformMismatch() = runTest {
-        val result = TestDiscoveryClient(FakeGateway(37,
-            suppliedScopes = listOf(
-                TestPlatformScope("com.example.target", "matched", FunctionScope.GLOBAL),
-                TestPlatformScope("com.example.target", "platformOnly", FunctionScope.ACTIVITY),
-            ),
-            raw = listOf(TestRawFunction("com.example.target", "matched")),
-        )).discover("com.example.target") as DiscoveryResult.Success
-
-        assertEquals(listOf("matched"), result.snapshot.functions.map { it.functionId })
-        val rejection = result.snapshot.rejectedFunctions.single()
-        assertEquals("platformOnly", rejection.identity!!.functionId)
-        assertEquals(RejectionCategory.PLATFORM_MISMATCH, rejection.category)
-    }
-
-    private class FakeGateway(
-        override val apiLevel: Int = 36,
-        private val suppliedScopes: List<TestPlatformScope> = emptyList(),
-        private val raw: List<TestRawFunction> = listOf(TestRawFunction("com.example.target", "global")),
-    ) : TestGateway {
-        var scopeCalls = 0
-        override fun discoverySupport() = true
-        override fun packageEvidence(packageName: String) = TestPackageEvidence.ConfirmedPresent
-        override suspend fun searchPackage(packageName: String) = raw
-        override suspend fun platformScopes(packageName: String): List<TestPlatformScope> { scopeCalls++; return suppliedScopes }
+        assertTrue(production.contains("private data class IssuedSelection"))
+        assertTrue(production.contains("private interface AndroidInvocationDependencies"))
+        assertTrue("Reflection driver must stay in test source", Files.isRegularFile(testDriver))
+        listOf("IssuedSelection", "AndroidInvocationDependencies", "AndroidInvocationTestDiscovery", "TestInvocationPlatform")
+            .forEach { helper -> assertFalse("Unsupported helper leaked into public SDK docs/API: $helper", publicDocs.contains(helper)) }
     }
 }

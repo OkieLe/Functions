@@ -285,12 +285,11 @@ class ApiBoundaryTest {
     }
 
     @Test
-    fun androidResultDecoderStaysInternalAndBuildDoesNotRewriteReleasedArtifacts() {
-        val decoder = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidResultDecoder.kt")
+    fun androidResultConversionStaysPrivateAndBuildDoesNotRewriteReleasedArtifacts() {
         val factory = root.resolve("agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt")
         val buildScript = root.resolve("agent-sdk-android/build.gradle.kts").readText()
 
-        assertTrue("Result transport decoder must remain internal", decoder.readText().contains("internal object AndroidResultDecoder"))
+        assertTrue("Result transport conversion must remain implementation-private", factory.readText().contains("private object AndroidResultDecoder"))
         assertTrue("Android factory must keep the portable staged return type", factory.readText().contains("fun create(context: Context): AppFunctionSdkClient"))
         assertTrue("Release AAR must be verified as assembled, never rewritten", !buildScript.contains("zipTree(") && !buildScript.contains("rewriteAar"))
     }
