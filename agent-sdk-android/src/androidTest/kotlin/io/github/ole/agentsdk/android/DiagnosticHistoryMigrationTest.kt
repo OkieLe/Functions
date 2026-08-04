@@ -10,11 +10,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
 import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,11 +48,28 @@ class DiagnosticHistoryMigrationTest {
         val page = legacy.diagnosticHistory(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page
         assertEquals(listOf("legacy-$version"), page.records.map { it.correlationId })
         assertEquals("Legacy diagnostic record", page.records.single().diagnosticMessage)
+        assertFalse(page.records.single().diagnosticMessage.contains("payload", ignoreCase = true))
         legacy.close()
 
         val other = AppFunctionSdk.create(context, DiagnosticsConfiguration("different-namespace"))
         assertTrue((other.diagnosticHistory(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.isEmpty())
         other.close()
+    }
+
+    @Test fun forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable() = runBlocking {
+        seedLegacyDatabase("v1.sql", 1)
+        val controller = DiagnosticController(context, DiagnosticsConfiguration(DiagnosticStore.LEGACY_DIAGNOSTICS_NAMESPACE)) {
+            error("forced Room migration/open failure")
+        }
+
+        assertEquals(DiagnosticHistoryResult.Unavailable, controller.history(DiagnosticHistoryQuery()))
+        SQLiteDatabase.openDatabase(context.getDatabasePath(databaseName).path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
+            database.rawQuery("SELECT recordId FROM diagnostic_records", null).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("legacy-1", cursor.getString(0))
+            }
+        }
+        controller.close()
     }
 
     private fun seedLegacyDatabase(asset: String, version: Int) {
