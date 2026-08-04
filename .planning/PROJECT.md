@@ -25,6 +25,7 @@ An authorized independent application can reliably discover and invoke installed
 - All 11 v2.1 requirements, three phase verifications, and 21 plans passed. Installed privileged-host proof is deferred because this repository does not yet contain a privileged Android 16+ SDK host application.
 - The SDK now provides restart-safe, privacy-safe diagnostic history, explicit prospective payload-capture policy, deterministic filtered cursor viewports, and a public-only future Explorer adoption seam.
 - All seven v2.2 requirements, three phase verifications, and 11 plans passed. Explorer production migration and privileged installed-host validation remain future work.
+- Phase 21 validated the v2.3 consumer release boundary: checked ABI/facade contracts, direct API-JAR and minified-AAR artifact-only consumption, and a claim-by-environment evidence matrix. Confirmation and invocation remain explicitly deferred until an authorized provider runtime exposes a public discoverable descriptor; Explorer migration and privileged-AOSP proof remain future work.
 
 ## Current Milestone: v2.3 SDK Quality & Migration Readiness
 
@@ -76,6 +77,7 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ A host can configure and update SDK diagnostics at runtime, including payload-capture behavior — v2.2.
 - ✓ The SDK captures full serialized request/result values only when payload capture is explicitly enabled and retains a safe envelope by default — v2.2.
 - ✓ A future Explorer adopter has a documented, stable SDK adapter seam while the SDK remains independent of Explorer and Functions Todo — v2.2.
+- ✓ SDK maintainers can protect the v2.3 public ABI/facade, independently consume the released API JAR and Android AAR, and assess the five Explorer flows through behavior-backed or explicitly deferred public evidence — Phase 21.
 
 ### Active
 
@@ -169,4 +171,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-08-03 after starting milestone v2.3*
+*Last updated: 2026-08-04 after Phase 21 consumer release readiness verification*
