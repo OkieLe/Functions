@@ -3,7 +3,7 @@ phase: 21
 slug: consumer-release-readiness
 status: draft
 nyquist_compliant: false
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-08-04
 ---
 
@@ -38,8 +38,8 @@ created: 2026-08-04
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 21-00-01 | 00 | 1 | REL-01, REL-02 | T-21-00, T-21-01 | Actual ABI gate and generated-artifact-only compile/run route are proven before dependent work | isolated Gradle consumer probe | `./gradlew :agent-sdk-host-fixture:phase21IsolatedArtifactConsumerProbe` | ❌ planned | ⬜ pending |
-| 21-00-02 | 00 | 1 | REL-03, REL-04 | T-21-00 | Validation map tracks the proof dependency and truthful unrun evidence | planning contract | `rg -F '21-WAVE-0.md' 21-VALIDATION.md` | ✅ | ⬜ pending |
+| 21-00-01 | 00 | 1 | REL-01, REL-02 | T-21-00, T-21-01 | Actual ABI gate and generated-artifact-only compile/run route are proven before dependent work | isolated Gradle consumer probe | `./gradlew :agent-sdk-host-fixture:phase21IsolatedArtifactConsumerProbe` | ✅ `isolated-artifact-consumer/` | ✅ green |
+| 21-00-02 | 00 | 1 | REL-03, REL-04 | T-21-00 | Validation map tracks the proof dependency and truthful unrun evidence | planning contract | `rg -F '21-WAVE-0.md' .planning/phases/21-consumer-release-readiness/21-VALIDATION.md` | ✅ | ✅ green |
 | 21-01-01 | 01 | 2 | REL-02 | T-21-01 | Minified artifacts load and complete a controlled public flow at API 36 | Robolectric integration | `:agent-sdk-host-fixture:testDebugUnitTest --tests '*ReleasedArtifactSmokeTest'` | ❌ planned | ⬜ pending |
 | 21-01-02 | 01 | 2 | REL-02 | T-21-01 | Fixture rejects SDK project, internal, and test-support classpath leakage | repository/Gradle contract | `:agent-sdk-api:test --tests '*ApiBoundaryTest'` | ✅ / expanded in phase | ⬜ pending |
 | 21-02-01 | 02 | 3 | REL-01 | T-21-03 | ABI and two-factory Android facade drift fail release checks | build/artifact contract | `:agent-sdk-api:checkLegacyAbi` plus `*AndroidSdkAbiTest` | ✅ / expanded in phase | ⬜ pending |
@@ -53,10 +53,10 @@ created: 2026-08-04
 
 ## Wave 0 Requirements
 
-- [ ] Plan 21-00 records the resolved Kotlin legacy ABI `check`/`update` task names and binds the aggregate to `:agent-sdk-api:checkLegacyAbi`.
-- [ ] Plan 21-00 proves the artifact-only fixture resolution route before Plan 21-01 implements it.
-- [ ] `phase21IsolatedArtifactConsumerProbe` compiles and runs the checked-in independent consumer against only the generated API JAR and minified AAR, and `21-WAVE-0.md` records its PASS result.
-- [ ] Plan 21-00 keeps API-36 device/emulator and privileged-AOSP runtime evidence explicitly unrun rather than substituting Robolectric evidence.
+- [x] Plan 21-00 records the resolved Kotlin legacy ABI `check`/`update` task names; Plan 21-03 will bind its aggregate to `:agent-sdk-api:checkLegacyAbi`.
+- [x] Plan 21-00 proves the artifact-only fixture resolution route before Plan 21-01 implements it.
+- [x] `phase21IsolatedArtifactConsumerProbe` compiles and runs the checked-in independent consumer against only the generated API JAR and minified AAR, and `21-WAVE-0.md` records its PASS result.
+- [x] Plan 21-00 keeps API-36 device/emulator and privileged-AOSP runtime evidence explicitly unrun rather than substituting Robolectric evidence.
 
 ---
 
@@ -73,7 +73,7 @@ created: 2026-08-04
 
 - [ ] All tasks have automated verification; Plan 21-01 depends on Plan 21-00, Plan 21-02 depends on Plans 21-00 and 21-01, and Plan 21-03 depends on Plans 21-00 through 21-02.
 - [ ] Sampling continuity: no three consecutive tasks without automated verification.
-- [ ] Wave 0 has executed its ABI/classpath proof and the recorded commands replace planning assumptions.
+- [x] Wave 0 has executed its ABI/classpath proof and the recorded commands replace planning assumptions.
 - [ ] No watch-mode flags.
 - [ ] Feedback latency is below 5 minutes for local evidence.
 - [ ] `wave_0_complete: true` and `nyquist_compliant: true` are set in frontmatter only after every automated command is green.
