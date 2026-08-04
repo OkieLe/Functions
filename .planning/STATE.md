@@ -5,15 +5,15 @@ milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
 status: verifying
-stopped_at: Completed 19-10-PLAN.md
-last_updated: "2026-08-03T13:21:10.505Z"
+stopped_at: Completed 19-11-PLAN.md
+last_updated: "2026-08-04T01:22:24.714Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 15
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # Project State
@@ -32,7 +32,7 @@ Plan: 6 of 6
 Status: Phase complete — ready for verification
 Last activity: 2026-08-03 — Phase 18 execution started
 
-Progress: ░░░░░░░░░░ [█████████░] 93%
+Progress: ░░░░░░░░░░ [██████████] 100%
 
 ## Performance Metrics
 
@@ -65,6 +65,7 @@ Progress: ░░░░░░░░░░ [█████████░] 93%
 | Phase 19-exact-invocation-reliability P04 | 25min | 2 tasks | 4 files |
 | Phase 19 P06 | 18m | 2 tasks | 4 files |
 | Phase 19 P10 | 15m | 2 tasks | 15 files |
+| Phase 19-exact-invocation-reliability P11 | 18m | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,7 @@ Progress: ░░░░░░░░░░ [█████████░] 93%
 - [Phase ?]: Use a Java package-private SQLite store so diagnostics controls cannot become host API.
 - [Phase ?]: D-18 facade-only public contract is checked at source/API level; Kotlin-private helper JVM visibility is unsupported.
 - [Phase ?]: Retained Kotlin bridge preserves exact issued-target recheck, cancellation signal delivery, one terminal diagnostic, and no replay.
+- [Phase ?]: RUN-04 protects only the two documented AppFunctionSdk.create facade overloads; JVM-visible Kotlin helpers are unsupported internals.
 
 ### Pending Todos
 
@@ -107,6 +109,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-03T13:21:10.500Z
-Stopped at: Completed 19-10-PLAN.md
+Last session: 2026-08-04T01:22:24.709Z
+Stopped at: Completed 19-11-PLAN.md
 Resume file: None

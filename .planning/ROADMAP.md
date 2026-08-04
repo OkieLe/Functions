@@ -57,7 +57,7 @@ Plans:
   3. When a host cancels its coroutine, the Android invocation boundary receives cancellation, the SDK records one deterministic terminal result, and the cancelled caller observes `CancellationException`.
   4. SDK consumers use only the public host contract; Android permissions, raw metadata witnesses, callbacks, and transport details remain private behind testable implementation seams.
 
-**Plans**: 7/8 plans executed
+**Plans**: 8/8 plans executed
 
 Plans:
 **Wave 1**
@@ -93,7 +93,7 @@ Plans:
 
 **Wave 8** *(blocked on Wave 7 completion)*
 
-- [ ] 19-11-PLAN.md — Protect the documented two-overload facade and align artifact evidence without claiming JVM-private helpers.
+- [x] 19-11-PLAN.md — Protect the documented two-overload facade and align artifact evidence without claiming JVM-private helpers.
 
 ### Phase 20: Durable Diagnostics
 
@@ -127,6 +127,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 18. Public Contract Reset | 6/7 | In Progress|  |
-| 19. Exact Invocation Reliability | 7/8 | In Progress|  |
+| 19. Exact Invocation Reliability | 8/8 | In Progress|  |
 | 20. Durable Diagnostics | 0/TBD | Not started | - |
 | 21. Consumer Release Readiness | 0/TBD | Not started | - |
