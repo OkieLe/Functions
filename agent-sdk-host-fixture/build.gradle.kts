@@ -28,7 +28,9 @@ android {
 
 val authorityForgeryCompiler by configurations.creating
 val authorityForgeryClasspath by configurations.creating
-val releasedApiArtifacts by configurations.creating
+val releasedApiArtifacts by configurations.creating {
+    isTransitive = false
+}
 val releasedAndroidArtifacts by configurations.creating
 // Kept outside Android's default variants so the fixture is compiled only by its negative check.
 val authorityForgerySourceSet = layout.projectDirectory.dir("src/authority-forgery/kotlin")
@@ -79,7 +81,12 @@ val stagePhase21ArtifactRepository by tasks.registering(Sync::class) {
             parentFile.mkdirs()
             writeText("""<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>io.github.ole.agentsdk</groupId><artifactId>${name.substringBeforeLast('-')}</artifactId><version>2.3.0</version><packaging>$packaging</packaging>$body</project>""")
         }
-        pom("io/github/ole/agentsdk/agent-sdk-api/2.3.0/agent-sdk-api-2.3.0.pom", body = "")
+        pom("io/github/ole/agentsdk/agent-sdk-api/2.3.0/agent-sdk-api-2.3.0.pom", body = """
+            <dependencies>
+              <dependency><groupId>org.jetbrains.kotlinx</groupId><artifactId>kotlinx-serialization-core</artifactId><version>1.8.1</version></dependency>
+              <dependency><groupId>org.jetbrains.kotlinx</groupId><artifactId>kotlinx-coroutines-core</artifactId><version>1.10.2</version></dependency>
+            </dependencies>
+        """.trimIndent())
         pom("io/github/ole/agentsdk/agent-sdk-android/2.3.0/agent-sdk-android-2.3.0.pom", "aar", """
             <dependencies>
               <dependency><groupId>io.github.ole.agentsdk</groupId><artifactId>agent-sdk-api</artifactId><version>2.3.0</version></dependency>
