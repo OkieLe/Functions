@@ -16,26 +16,25 @@ updated: 2026-08-04
 
 ## Current Focus
 
-- hypothesis: TestInvocationPlatform.dispatch drops AndroidInvocationDependencies.dispatch’s terminalObserver argument and supplies only its local recorder to AndroidInvocationBridge; therefore the enabled diagnostics controller never receives the terminal event, never invokes diagnosticTerminalDrained, and awaitDiagnosticsIdle hangs. Separately, both DiagnosticControllerTest and DiagnosticHistoryMigrationTest use trailing lambdas that bind terminalDrainedForTest rather than storeFactory, bypassing their forced-open failures.
+- hypothesis: The v1/v2 migration cases fail because agent-sdk-android does not package its Room schema export directory as androidTest assets. MigrationTestHelper requests the generated v4 schema at io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase/4.json, which exists in the configured export directory but is absent from test assets.
 - bug_class: bohrbug
 - reasoning_checkpoint:
-  hypothesis: "The test dispatch adapter replaces the diagnostic terminal observer and the controller test misbinds its factory; these test seams respectively cause the deterministic drain timeout and leave the direct forced-failure scenario untested. The staged assertion also invokes the viewport overload instead of the typed history overload."
+  hypothesis: "MigrationTestHelper cannot find the v4 validation schema because the Room-generated export is not included in agent-sdk-android's androidTest assets; its requested package-qualified path already exists under the configured room.schemaLocation export directory."
   confirming_evidence:
-    - "The focused staged test waits for one minute at awaitDiagnosticsIdle."
-    - "TestInvocationPlatform passes a private recorder instead of AndroidInvocationDependencies.dispatch argument 5, while the dependency contract defines that argument as terminalObserver."
-    - "DiagnosticController's final constructor parameter is terminalDrainedForTest, so the direct test's trailing lambda cannot be storeFactory."
-  falsification_test: "After forwarding argument 5 through a fan-out observer, the staged test still times out; or an explicitly named failing store factory and typed query do not make the direct and staged histories unavailable."
-  fix_rationale: "Fan-out preserves the existing test recorder and the production diagnostics observer; a named storeFactory targets the intended constructor parameter; the typed query overload exposes the typed result the test claims to verify."
-  blind_spots: "The reflective proxy can have an access issue when invoking the supplied observer, and full-suite behavior has not yet been run."
+    - "The connected API 36 test reports a missing DiagnosticHistoryDatabase/4.json asset."
+    - "agent-sdk-android/build.gradle.kts exports Room schemas to $projectDir/schemas, and the exact generated file exists at schemas/io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase/4.json."
+    - "Unlike app/build.gradle.kts, the agent-sdk-android android block has no androidTest assets source-set entry for its schemas directory."
+  falsification_test: "After adding the schemas directory as androidTest assets and rebuilding the test APK, MigrationTestHelper still reports the exact v4 schema asset missing."
+  fix_rationale: "Adding the existing Room export directory to the androidTest asset source set packages the real generated JSON at the path MigrationTestHelper resolves, without altering the schema, migration, or test fixture."
+  blind_spots: "The Android Gradle asset merge could place the directory differently than the application module's proven configuration; connected execution must verify both v1 and v2 tests."
   candidate_causes:
-    - "code: TestInvocationPlatform discards the dispatch terminalObserver instead of forwarding it."
-    - "code: DiagnosticControllerTest uses a trailing lambda that binds the wrong constructor parameter, and DurableDiagnosticsInvocationTest selects a flattening overload instead of the typed history API."
-    - "config: no diagnostics configuration defect was observed; the enabled namespace and factory slots are correctly supplied by createStaged."
-    - "environment: the failure reproduces deterministically in Robolectric, so runtime timing is not a contributing condition."
-  and_gate: "no for the staged timeout: observer dropping alone prevents the drain callback; the misbound direct test is an independent coverage defect."
-- test: Completed focused compilation, JVM regressions, and API 36 forced-open instrumentation verification.
-- expecting: Confirmed: the explicitly named storeFactory triggers the intended unavailable state while the legacy v1 database remains readable and unchanged.
-- next_action: Await parent review. Do not treat the separate missing Room 4.json test-schema asset in the v1/v2 migration tests as a regression from this injection correction.
+    - "config: agent-sdk-android does not declare its Room schema export directory as androidTest assets."
+    - "data: the generated v4 export could have a mismatched Room package path or stale content."
+    - "environment: the connected emulator could be running a stale test APK."
+  and_gate: "no: absent test assets alone causes the reported missing-file failure; the generated path and test APK freshness are independently verifiable conditions, not contributing root causes."
+- test: Completed isolated connected migration/reopen suite and compared the packaged v4 JSON against Room's configured schema export.
+- expecting: Confirmed: all v1, v2, and forced-open cases pass and the packaged asset hash equals the generated export hash.
+- next_action: Await manager review; do not commit this work in this subtask.
 
 ## Evidence
 
@@ -84,21 +83,42 @@ updated: 2026-08-04
   found: forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable passed. The unrelated v1/v2 migration cases failed because Room could not find DiagnosticHistoryDatabase/4.json in test assets; the connected-test XML reports the forced-open case with no failure element.
   implication: The corrected forced-open injection is verified end-to-end on API 36; the existing schema-fixture failures require separate investigation and do not invalidate this targeted regression.
 
+- timestamp: 2026-08-04
+  checked: agent-sdk-android Room KSP configuration, generated schema export, Android test source set, and the application module's migration-test configuration
+  found: The configured `room.schemaLocation` is `agent-sdk-android/schemas`; the actual generated v4 export is `schemas/io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase/4.json` (version 4, identity hash `505e2c24dda3695b9f646397b02c4783`). The agent module lacks an androidTest asset entry, whereas the application module packages its `$projectDir/schemas` via `getByName("androidTest").assets.directories.add(...)`.
+  implication: The requested asset is already a real Room export at the expected package-qualified path; adding that directory to the agent module's androidTest assets is the minimal, falsifiable correction.
+
+- timestamp: 2026-08-04
+  checked: :agent-sdk-android:compileDebugAndroidTestKotlin after the androidTest asset source-set correction
+  found: Gradle completed successfully; its task graph included the configured `kspDebugKotlin` Room generation task and instrumentation-test compilation.
+  implication: The change is syntactically valid and retains the configured Room export pipeline; connected execution remains the falsification test for asset packaging.
+
+- timestamp: 2026-08-04
+  checked: connected Android device before rerunning the migration/reopen suite
+  found: adb reports emulator-5554 online with `ro.build.version.sdk=36` and `ro.build.version.release=16`.
+  implication: The required Android 16/API 36 connected-test target is available for the final falsification run.
+
+- timestamp: 2026-08-04
+  checked: :agent-sdk-android:connectedDebugAndroidTest filtered to DiagnosticHistoryMigrationTest on emulator-5554 (Android 16/API 36), plus the merged instrumentation asset
+  found: All three cases passed (`v1MigrationPreservesSafeRecordAfterCloseAndPublicReopen`, `v2MigrationPreservesSafeRecordAfterCloseAndPublicReopen`, and `forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable`). The result XML reports 3 tests, 0 failures, and 0 errors. The merged test APK asset is at `build/intermediates/assets/debugAndroidTest/mergeDebugAndroidTestAssets/io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase/4.json`; its SHA-256 equals the configured Room export (`48a240c473e13dcb5cff638ce739ed01aa9dddc00a8d7773e27fac184d93d030`).
+  implication: The assets source-set correction packages the actual generated v4 schema at the exact path MigrationTestHelper needs and resolves both migration/reopen failures on the required connected emulator.
+
 ## Eliminated
 
 ## Resolution
 
-root_cause: TestInvocationPlatform replaced the supplied terminal observer with its own recorder, severing diagnostics from terminal events and leaving awaitDiagnosticsIdle blocked; DiagnosticControllerTest and DiagnosticHistoryMigrationTest trailing lambdas bound terminalDrainedForTest rather than storeFactory, so their forced-failure coverage was inactive; DurableDiagnosticsInvocationTest asserted the viewport convenience overload rather than the typed history overload.
-fix: Fan out scripted terminal observations to both the existing test recorder and the supplied diagnostics observer; name the DiagnosticController storeFactory argument in both forced-failure tests; call the typed diagnostic history query in the staged test.
+root_cause: TestInvocationPlatform replaced the supplied terminal observer with its own recorder, severing diagnostics from terminal events and leaving awaitDiagnosticsIdle blocked; DiagnosticControllerTest and DiagnosticHistoryMigrationTest trailing lambdas bound terminalDrainedForTest rather than storeFactory, so their forced-failure coverage was inactive; DurableDiagnosticsInvocationTest asserted the viewport convenience overload rather than the typed history overload; agent-sdk-android did not include its configured Room schema export directory in androidTest assets, so MigrationTestHelper could not load the real v4 validation schema for v1/v2 migration tests.
+fix: Fan out scripted terminal observations to both the existing test recorder and the supplied diagnostics observer; name the DiagnosticController storeFactory argument in both forced-failure tests; call the typed diagnostic history query in the staged test; add the existing Room schema export directory to agent-sdk-android's androidTest assets.
 files_changed:
   - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt
   - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DiagnosticControllerTest.kt
   - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DurableDiagnosticsInvocationTest.kt
   - agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryMigrationTest.kt
+  - agent-sdk-android/build.gradle.kts
 verification:
   target_test: { result: pass, suites_run: ["DurableDiagnosticsInvocationTest.failingEnabledDiagnosticsDoNotChangeStagedTerminalOutcomeOrDispatch", "DiagnosticControllerTest.storageFailureIsUnavailableUntilExplicitReconfiguration", "DiagnosticHistoryMigrationTest.forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable (API 36 emulator)"] }
   compilation: { result: pass, command: ":agent-sdk-android:compileDebugAndroidTestKotlin" }
-  connected_suite: { result: failed_unrelated, suites_run: ["DiagnosticHistoryMigrationTest"], failure: "v1/v2 migration cases lack Room schema asset DiagnosticHistoryDatabase/4.json; forced-open case passed" }
+  connected_suite: { result: pass, target: "emulator-5554 (Android 16/API 36)", suites_run: ["DiagnosticHistoryMigrationTest.v1MigrationPreservesSafeRecordAfterCloseAndPublicReopen", "DiagnosticHistoryMigrationTest.v2MigrationPreservesSafeRecordAfterCloseAndPublicReopen", "DiagnosticHistoryMigrationTest.forcedOpenFailureLeavesV1DatabaseUntouchedAndDiagnosticsUnavailable"], asset_verification: "Merged androidTest asset has the same SHA-256 as the configured generated Room v4 export" }
   mutation_check: { result: skipped, reason_if_skipped: "No Stryker configuration was found." }
   no_op_deletion: { result: pass, deletion_justified_by_rca: false }
   adjacent_tests: { result: pass, suites_run: ["focused diagnostic controller and staged invocation regressions"] }
