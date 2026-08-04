@@ -4,15 +4,15 @@ milestone: v2.3
 milestone_name: SDK Quality & Migration Readiness
 current_phase: 18
 current_phase_name: Public Contract Reset
-status: verifying
+status: executing
 stopped_at: Completed 19-11-PLAN.md
-last_updated: "2026-08-04T01:22:24.714Z"
+last_updated: "2026-08-04T02:21:09.301Z"
 last_activity: 2026-08-03
 last_activity_desc: Phase 18 execution started
 progress:
-  total_phases: 2
+  total_phases: 3
   completed_phases: 2
-  total_plans: 15
+  total_plans: 18
   completed_plans: 15
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-03)
 
 Phase: 18 (Public Contract Reset) — EXECUTING
 Plan: 6 of 6
-Status: Phase complete — ready for verification
+Status: Ready to execute
 Last activity: 2026-08-03 — Phase 18 execution started
 
 Progress: ░░░░░░░░░░ [██████████] 100%
@@ -98,6 +98,7 @@ None yet.
 
 ### Blockers/Concerns
 
+- Phase 20 planning accepted by developer override on 2026-08-04 with unresolved plan-checker findings: migration proof ordering, an optional D-16 checkpoint branch, a missing forced-failure injection seam, normal client-recreation coverage for D-04, and decision-coverage gap D-17. Re-surface before/during execution and verification.
 - Confirm App Functions alpha10 API 36/37 runtime behavior and select a Kotlin-2.2-compatible Binary Compatibility Validator version during Phase 19 planning.
 
 ## Deferred Items

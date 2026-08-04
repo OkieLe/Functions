@@ -109,9 +109,16 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
+**Wave 1**
 
 - [ ] 20-01-PLAN.md — Prove the opt-in, client-owned, fail-open durable diagnostics tracer.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 20-02-PLAN.md — Add bounded namespace history, privacy enforcement, filters, and cursor integrity.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 20-03-PLAN.md — Prove explicit legacy migration, reopen preservation, and failure isolation.
 
 ### Phase 21: Consumer Release Readiness
