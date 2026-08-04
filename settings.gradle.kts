@@ -9,6 +9,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        maven { url = uri("agent-sdk-host-fixture/build/phase21-artifact-repository") }
         google()
         mavenCentral()
     }

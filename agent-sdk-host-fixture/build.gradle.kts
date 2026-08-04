@@ -28,7 +28,8 @@ android {
 
 val authorityForgeryCompiler by configurations.creating
 val authorityForgeryClasspath by configurations.creating
-val apiProject = checkNotNull(rootProject.findProject(":agent-sdk-api"))
+val releasedApiArtifacts by configurations.creating
+val releasedAndroidArtifacts by configurations.creating
 // Kept outside Android's default variants so the fixture is compiled only by its negative check.
 val authorityForgerySourceSet = layout.projectDirectory.dir("src/authority-forgery/kotlin")
 val verifyAuthorityForgery by tasks.registering(JavaExec::class) {
@@ -47,7 +48,7 @@ val verifyAuthorityForgery by tasks.registering(JavaExec::class) {
     doFirst {
         args(
             "-classpath", listOf(
-                apiProject.layout.buildDirectory.file("libs/agent-sdk-api.jar").get().asFile.absolutePath,
+                releasedApiArtifacts.singleFile.absolutePath,
                 authorityForgeryClasspath.asPath,
             ).joinToString(File.pathSeparator),
         )
@@ -57,10 +58,6 @@ val verifyAuthorityForgery by tasks.registering(JavaExec::class) {
             "Hostile consumer unexpectedly compiled staged authority implementations"
         }
     }
-}
-
-tasks.matching { it.name == "test" || it.name == "testDebugUnitTest" }.configureEach {
-    dependsOn(verifyAuthorityForgery)
 }
 
 // Wave 0 proves a future host consumes the packaged outputs, not this build's SDK projects.
@@ -102,11 +99,18 @@ val phase21IsolatedArtifactConsumerProbe by tasks.registering(Exec::class) {
     commandLine(rootProject.file("gradlew").absolutePath, "testDebugUnitTest", "--no-daemon", "--stacktrace", "-PartifactRepository=${phase21ArtifactRepository.get().asFile.absolutePath}")
 }
 
+tasks.matching { it.name == "test" || it.name == "testDebugUnitTest" }.configureEach {
+    dependsOn(verifyAuthorityForgery, stagePhase21ArtifactRepository)
+}
+
 dependencies {
     authorityForgeryCompiler("org.jetbrains.kotlin:kotlin-compiler-embeddable:2.2.10")
     authorityForgeryClasspath("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
-    testImplementation(project(":agent-sdk-api"))
-    testImplementation(project(":agent-sdk-test-support"))
+    releasedApiArtifacts("io.github.ole.agentsdk:agent-sdk-api:2.3.0")
+    releasedAndroidArtifacts("io.github.ole.agentsdk:agent-sdk-android:2.3.0")
+    testImplementation("io.github.ole.agentsdk:agent-sdk-android:2.3.0")
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.coroutines.test)
 }
