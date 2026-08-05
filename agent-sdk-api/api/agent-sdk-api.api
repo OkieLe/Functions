@@ -160,9 +160,8 @@ public final class io/github/ole/agentsdk/api/CaptureProvenance$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public abstract class io/github/ole/agentsdk/api/ChosenFunction {
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/FunctionDescriptor;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getDescriptor ()Lio/github/ole/agentsdk/api/FunctionDescriptor;
+public abstract interface class io/github/ole/agentsdk/api/ChosenFunction {
+	public abstract fun getDescriptor ()Lio/github/ole/agentsdk/api/FunctionDescriptor;
 	public abstract fun prepare (Lio/github/ole/agentsdk/api/PortableValue$Object;)Lio/github/ole/agentsdk/api/PreparationOutcome;
 }
 
@@ -856,10 +855,9 @@ public final class io/github/ole/agentsdk/api/DiscoveryResult$VisibilityRestrict
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public abstract class io/github/ole/agentsdk/api/DiscoverySession {
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/PackageSnapshot;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+public abstract interface class io/github/ole/agentsdk/api/DiscoverySession {
 	public abstract fun choose (Lio/github/ole/agentsdk/api/FunctionDescriptor;)Lio/github/ole/agentsdk/api/SelectionOutcome;
-	public final fun getSnapshot ()Lio/github/ole/agentsdk/api/PackageSnapshot;
+	public abstract fun getSnapshot ()Lio/github/ole/agentsdk/api/PackageSnapshot;
 }
 
 public abstract interface class io/github/ole/agentsdk/api/EnumValue {
@@ -2101,9 +2099,8 @@ public final class io/github/ole/agentsdk/api/PreparationOutcomeCode$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public abstract class io/github/ole/agentsdk/api/PreparedInvocation {
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/ConfirmationSnapshot;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getConfirmation ()Lio/github/ole/agentsdk/api/ConfirmationSnapshot;
+public abstract interface class io/github/ole/agentsdk/api/PreparedInvocation {
+	public abstract fun getConfirmation ()Lio/github/ole/agentsdk/api/ConfirmationSnapshot;
 	public abstract fun invoke (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
