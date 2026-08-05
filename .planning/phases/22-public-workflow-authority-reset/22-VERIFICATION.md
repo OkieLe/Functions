@@ -1,35 +1,37 @@
 ---
 phase: 22-public-workflow-authority-reset
-verified: 2026-08-05T02:10:56Z
+verified: 2026-08-05T02:37:04Z
 status: gaps_found
-score: 5/8 must-haves verified
+score: 7/8 must-haves verified
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 5/8
+  gaps_closed:
+    - "Android-issued handles retain exact issued-descriptor identity through selection, preparation, and one-shot delegation."
+    - "Scripted test-support staged invocations preserve one-shot behavior under concurrent use."
+    - "Packaged API issuer and Android minter denials name their independently forbidden symbols while legal public fakes compile."
+  gaps_remaining:
+    - "The v2.4 release aggregate cannot complete because live API boundary tests still assert retired v2.3/Phase-21 fixture identifiers."
+  regressions: []
 gaps:
-  - truth: "Android-issued handles retain exact issued-descriptor identity through selection, preparation, and one-shot delegation."
+  - truth: "The v2.4 release readiness gate checks ABI, API/Android tests, and the artifact-only consumer probe."
     status: failed
-    reason: "CapabilityRegistry uses a value-keyed HashMap for descriptor metadata, so an equal FunctionDescriptor.copy() is accepted as authentic authority."
+    reason: "The gate depends on :agent-sdk-api:test, which currently fails two live ApiBoundaryTest cases that require retired 2.3.0 and stagePhase21ArtifactRepository strings rather than the Phase 22 sdkArtifactVersion/staging names."
     artifacts:
-      - path: "agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt"
-        issue: "record() copies descriptor metadata into HashMap and issue() looks it up by equality rather than identity."
+      - path: "agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt"
+        issue: "Lines 129, 141, 156, and 158 still encode v2.3/Phase-21 expectations; focused execution reports failures at lines 129 and 159."
     missing:
-      - "Use an identity-keyed descriptor witness map and add an Android-path copied-descriptor rejection test."
-  - truth: "Scripted test-support staged invocations preserve one-shot behavior."
-    status: failed
-    reason: "The private PreparedInvocation uses a non-atomic mutable Boolean and unsynchronized mutable collections; simultaneous invocations can both return the scripted success outcome."
-    artifacts:
-      - path: "agent-sdk-test-support/src/main/kotlin/io/github/ole/agentsdk/testsupport/ScriptedAppFunctionSdkClient.kt"
-        issue: "consumed is a plain Boolean; attempts and calls are also unsynchronized."
-    missing:
-      - "Use AtomicBoolean/concurrency-safe accounting and add a concurrent-invocation regression test."
+      - "Update the stale fixture assertions to validate the single sdkArtifactVersion=2.4.0 property and stagePhase22ArtifactRepository, then run :agent-sdk-api:test and releaseReadinessCheck."
 ---
 
 # Phase 22: Public Workflow & Authority Reset Verification Report
 
 **Phase Goal:** SDK hosts have one public staged workflow whose authority cannot be minted or exercised outside Android-private implementation.
-**Verified:** 2026-08-05T02:10:56Z
+**Verified:** 2026-08-05T02:37:04Z
 **Status:** gaps_found
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — after gap closure
 
 ## Goal Achievement
 
@@ -37,74 +39,71 @@ gaps:
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | A host can complete discovery, selection, preparation, confirmation, invocation, and diagnostics through one documented public SDK workflow. | ✓ VERIFIED | `AppFunctionSdkClient` exposes discovery and diagnostics; `DiscoverySession → ChosenFunction → PreparedInvocation` is public, and `StagedWorkflowTracerTest` exercises discovery through one dispatch. Docs describe the same route. |
-| 2 | Public host contracts are workflow-oriented with no compatibility adapters, direct-operation APIs, or migration-only guidance. | ✓ VERIFIED | Root-package interfaces exist in `DiscoveryModels.kt`, `SelectionModels.kt`, and `PreparationModels.kt`; `AppFunctionClient.kt` and `docs/sdk-v2.3-migration.md` are absent; ABI contains abstract interfaces with no staged-handle constructors. |
-| 3 | An ordinary API/AAR consumer cannot mint or exercise authentic invocation authority outside Android-private implementation. | ✗ FAILED | A copied public `FunctionDescriptor` is accepted by Android-private `CapabilityRegistry.issue`, creating authentic `IssuedSelection` and a dispatch-capable prepared call. This breaks the exact-issued-descriptor authority boundary required by D-22-01. |
-| 4 | Android-issued staged handles retain identity-based selection, preparation validation, stale rejection, and atomic one-shot legacy delegation. | ✗ FAILED | Preparation validation, stale rejection, and `AtomicBoolean` dispatch consumption exist, but identity selection fails: `HashMap<FunctionDescriptor, AppFunctionMetadata>` authorizes equal copied descriptors. |
-| 5 | API-only public fakes, empty snapshots, and deterministic snapshot ordering are covered without an API issuer. | ✓ VERIFIED | `StagedWorkflowTest` implements local interfaces, asserts `NotIssued` for a copied descriptor in its fake, and tests empty snapshots/order; API production sources contain no issuer. |
-| 6 | Consumer-facing docs keep Android helpers unsupported and explicitly fence Explorer migration to Phase 25. | ✓ VERIFIED | `sdk-release-evidence.md` and `agent-sdk-explorer-adoption.md` state the staged route, private-helper boundary, and Phase 25 scope fence; documentation test guards those terms. |
-| 7 | The v2.4 API/AAR artifacts use one `sdkArtifactVersion=2.4.0` coordinate and the release aggregate executes ABI/API/Android/artifact checks. | ✓ VERIFIED | `gradle.properties`, fixture staging/POMs, nested consumer, and `releaseReadinessCheck` all use the property; the aggregate completed successfully on 2026-08-05. |
-| 8 | Test-support retains scripted one-shot staged behavior. | ✗ FAILED | `ScriptedAppFunctionSdkClient` uses `var consumed = false` in `PreparedInvocation.invoke()` without an atomic compare-and-set, so concurrent callers may both pass the guard. |
+| 1 | A host can complete discovery, selection, preparation, confirmation, invocation, and diagnostics through one documented public SDK workflow. | ✓ VERIFIED | `AppFunctionSdkClient` exposes discovery and diagnostics only; `DiscoverySession → ChosenFunction → PreparedInvocation` exposes each next stage. `StagedWorkflowTracerTest` exercises discovery through one dispatch, and both release documents describe the same ordered workflow. |
+| 2 | Public contracts are organized around the staged workflow with no compatibility adapters, direct-operation API, or migration-only guidance. | ✓ VERIFIED | Root-package interface declarations are substantive in `DiscoveryModels.kt`, `SelectionModels.kt`, and `PreparationModels.kt`; `AppFunctionClient.kt` and `docs/sdk-v2.3-migration.md` are absent. `ApiBoundaryTest.publicFacadeExposesOnlyTheStagedDiscoveryToDiagnosticsRoute` guards the removals. |
+| 3 | An ordinary API/AAR consumer cannot mint invocation authority, invoke Android implementation internals, or depend on unsupported implementation visibility. | ✓ VERIFIED | Public API has interfaces, not an issuer. The legal fake compiles from the staged API JAR; separate packaged probes reject `StagedWorkflowIssuer` and `StagedAndroidClient`, each requiring the corresponding diagnostic symbol. The isolated artifact consumer resolves only the staged API JAR and Android AAR. |
+| 4 | Android selection accepts only the exact descriptor issued in its snapshot; an equal copy is rejected before legacy selection or dispatch. | ✓ VERIFIED | `StagedAndroidClient.choose` first checks `===`; `CapabilityRegistry` stores descriptor witnesses in `IdentityHashMap`. Fresh named regression `copiedSnapshotDescriptorIsRejectedBeforeLegacySelectionOrDispatch` passed. |
+| 5 | A scripted prepared invocation yields exactly one configured concurrent success and `PREPARED_CALL_UNAVAILABLE` for every remaining contender, with accurate final accounting. | ✓ VERIFIED | `AtomicBoolean.compareAndSet(false, true)` gates invocation; attempts/call writes use `observationLock`. Fresh named contention regression passed with one success, eleven unavailable outcomes, and twelve final attempts/calls. |
+| 6 | Consumer-facing release documents preserve the Android-private boundary and keep Explorer migration in Phase 25. | ✓ VERIFIED | `sdk-release-evidence.md` and `agent-sdk-explorer-adoption.md` name the staged route, unsupported Android helpers, same-client diagnostics, and the Phase 25 fence. Documentation guard covers the required/forbidden wording. |
+| 7 | The v2.4 release readiness gate checks ABI, API/Android tests, and artifact-only consumer validation. | ✗ FAILED | `releaseReadinessCheck` correctly depends on all required gates, but its mandatory `:agent-sdk-api:test` fails two stale Phase-21 fixture assertions. Therefore the aggregate cannot currently complete. |
+| 8 | Packaged probes independently deny the removed API issuer and Android-private minter while legal public fakes compile. | ✓ VERIFIED | `phase22VerifyLegalPublicFakes`, `phase22VerifyUnauthorizedApiIssuerAccess`, and `phase22VerifyUnauthorizedAndroidMinterAccess` all completed successfully. The two negative tasks separately require nonzero compiler exit and diagnostics containing their intended symbol. |
 
-**Score:** 5/8 truths verified (0 present, behavior-unverified)
+**Score:** 7/8 truths verified (0 present, behavior-unverified)
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 | --- | --- | --- | --- |
-| `agent-sdk-api/.../DiscoveryModels.kt` | `PackageSnapshot`, `DiscoveryOutcome`, `DiscoverySession` | ✓ VERIFIED | Substantive public models; `DiscoverySession` is wired from Android and test-support issuers. |
-| `agent-sdk-api/.../SelectionModels.kt` | `SelectionOutcome`, `ChosenFunction` | ✓ VERIFIED | Interface is substantive and used in Android/test-support workflows. |
-| `agent-sdk-api/.../PreparationModels.kt` | `PreparationOutcome`, `PreparedInvocation` | ✓ VERIFIED | Interface is substantive and used by private issuers. |
-| `agent-sdk-api/.../InvocationModels.kt` | closed invocation transport | ✓ VERIFIED | Closed `InvocationOutcome` transport is used by prepared invocation implementations. |
-| `agent-sdk-api/api/agent-sdk-api.api` | v2.4 abstract-interface ABI | ✓ VERIFIED | ABI lists `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` as public abstract interfaces, with no constructors. |
-| `agent-sdk-android/.../AppFunctionSdk.kt` | Android-private authentic issuer | ✗ HOLLOW | Private issuer is wired to legacy selection/preflight/invoke, but the descriptor witness map is value-keyed, making reconstructed public data authentic. |
-| `agent-sdk-test-support/.../ScriptedAppFunctionSdkClient.kt` | private scripted one-shot issuer | ✗ STUB FOR CONCURRENCY | Sequential behavior is implemented, but its plain Boolean is not a valid one-shot gate under concurrent invocation. |
-| `agent-sdk-host-fixture/build.gradle.kts` | negative packaged-artifact authority proof | ⚠️ PARTIAL | Stages API JAR/AAR and runs a legal-fake plus unauthorized source, but accepts any compiler failure without asserting a separate denial for each forbidden symbol. |
+| `agent-sdk-api/.../{Discovery,Selection,Preparation,Invocation}Models.kt` | Public staged contracts | ✓ VERIFIED | Substantive root-package interfaces and closed transport; Android-free and no public constructors/issuers. |
+| `agent-sdk-android/.../AppFunctionSdk.kt` | Private authentic issuer with identity witnesses | ✓ VERIFIED | Identity checks occur at both session selection and registry metadata lookup; private legacy delegation remains wired. |
+| `agent-sdk-test-support/.../ScriptedAppFunctionSdkClient.kt` | Atomic scripted one-shot model | ✓ VERIFIED | CAS gate and lock-protected final attempt/call accounting; named concurrency test passes. |
+| `agent-sdk-host-fixture/build.gradle.kts` | Separate artifact compiler proofs | ✓ VERIFIED | Legal fake is a prerequisite; API-issuer and Android-minter compiler tasks have separate source/classpaths/diagnostic assertions. |
+| `agent-sdk-api/.../ApiBoundaryTest.kt` | v2.4 fixture boundary guards | ✗ STUB/STALE | Two active assertions still require `2.3.0` and `stagePhase21ArtifactRepository`, contradicting actual Phase-22 property-driven staging. |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 | --- | --- | --- | --- | --- |
-| `StagedAndroidClient` | `LegacyAndroidClient.select/validateArguments/invoke` | private interface implementations | ✗ PARTIAL | Calls are wired and invoke uses `AtomicBoolean`, but `legacy.select` accepts copied descriptors due to registry equality lookup. |
-| `ScriptedAppFunctionSdkClient` | public staged outcomes | private local interface implementations | ✗ PARTIAL | Discovery/choice/preparation transitions are wired; invocation consumption is not atomic. |
-| `sdkArtifactVersion` | staged JAR/AAR → fixture Maven repository → nested consumer | Gradle property and staging tasks | ✓ WIRED | All inspected paths derive `2.4.0` from the property; nested probe ran successfully. |
-| legal fake + unauthorized compilation | authority-boundary proof | fixture Gradle tasks | ⚠️ PARTIAL | Legal fake compiles; unauthorized source currently emits both unresolved names, but the task asserts only nonzero exit, not both denials. |
+| Snapshot descriptor instance | `CapabilityRegistry` → `StagedAndroidClient.choose` → `LegacyAndroidClient.select` | Reference identity | ✓ WIRED | Equal copies fail before `legacy.select`; issued instance proceeds to preflight/dispatch. |
+| Scripted `PreparedInvocation` | Terminal outcome and observations | CAS plus `observationLock` | ✓ WIRED | Exactly one contender owns configured outcome; every contender produces final invocation accounting. |
+| Staged API JAR / Android AAR | Two unauthorized compiler probes | Separate sources and named diagnostics | ✓ WIRED | Both probes execute successfully from packaged artifacts only. |
+| `releaseReadinessCheck` | ABI/API/Android/artifact gates | Gradle `dependsOn` | ✗ BLOCKED | API suite gate is live but failing due to stale v2.3 assertions. |
 
 ### Data-Flow Trace (Level 4)
 
-The staged path preserves real Android selection state: `discover` returns `DiscoveryResult.Success`, `StagedAndroidClient` delegates selection/preflight/invoke to `LegacyAndroidClient`, and invocation reaches the platform test double. The authority witness flow is nevertheless hollow for identity enforcement: `CapabilityRegistry.record()` stores metadata in a normal `HashMap`, then `issue()` retrieves it by equality.
+The Android discovery client records raw metadata against the exact snapshot descriptor instances. The public session returns that snapshot, `choose` rejects any non-identical descriptor, and an authentic choice retains the private selection through preflight to `legacy.invoke`. The scripted fake has no Android data source or dispatch path; it returns only configured closed outcomes.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 | --- | --- | --- | --- |
-| Aggregate ABI/API/Android/artifact release gate | `./gradlew releaseReadinessCheck` | BUILD SUCCESSFUL; unauthorized source emitted both expected unresolved references | ✓ PASS, with probe-quality warning |
-| Exact issued-descriptor enforcement | Static trace of `CapabilityRegistry.record/issue` | `FunctionDescriptor.copy()` compares equal and is authorized by `HashMap` lookup | ✗ FAIL |
-| Scripted one-shot under concurrent use | Static trace of `PreparedInvocation.invoke` | plain `Boolean` check/set has no atomicity or synchronization | ✗ FAIL |
+| Exact descriptor authority | `./gradlew :agent-sdk-android:testDebugUnitTest --tests '...StagedWorkflowTracerTest.copiedSnapshotDescriptorIsRejectedBeforeLegacySelectionOrDispatch' --rerun-tasks` | BUILD SUCCESSFUL | ✓ PASS |
+| Concurrent scripted one-shot | `./gradlew :agent-sdk-test-support:test --tests '...ScriptedAppFunctionSdkClientTest.preparedInvocationIsAtomicAndAccurateUnderConcurrentContention' --rerun-tasks` | BUILD SUCCESSFUL | ✓ PASS |
+| Legal fake and independent artifact denials | `./gradlew :agent-sdk-host-fixture:phase22VerifyLegalPublicFakes :agent-sdk-host-fixture:phase22VerifyUnauthorizedArtifactAccess :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe` | BUILD SUCCESSFUL | ✓ PASS |
+| API release gate component | `./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest'` | 17 tests; 2 failed | ✗ FAIL |
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| SDK-01 | 22-01, 22-02 | One staged public workflow; compatibility material removed. | ✓ SATISFIED | Public workflow interfaces, tests, docs, and deletion guards are present. |
-| SDK-02 | 22-01, 22-02, 22-03 | Workflow-organized public contracts with no API minting seam. | ✓ SATISFIED | API root-package interfaces/ABI have no issuer; artifact consumer compiles public fakes. |
-| SDK-05 | 22-03 | Boundary checks prove consumers cannot mint authority/access internals. | ✗ BLOCKED | Copied descriptor can become authentic Android selection; the negative compiler probe is additionally too weak to prove two distinct denials. |
+| SDK-01 | 22-01, 22-02 | One staged public workflow; compatibility material removed. | ✓ SATISFIED | Interface-only stage transitions, removal guards, docs, and Android tracer evidence. |
+| SDK-02 | 22-01, 22-03, 22-04 | Workflow-organized contracts with no API-side minting seam. | ✓ SATISFIED | No API issuer; identity-held Android authority; legal fake and artifact-only flows succeed. |
+| SDK-05 | 22-03, 22-04 | Release/API boundary tests prove consumer isolation. | ✗ BLOCKED | Core artifact probes pass, but the mandated API test suite is red, so the release gate cannot certify the boundary. |
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 | --- | --- | --- | --- | --- |
-| `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt` | 863–880 | `HashMap` equality witness lookup | 🛑 Blocker | Reconstructed portable descriptor gains authentic authority. |
-| `agent-sdk-test-support/src/main/kotlin/io/github/ole/agentsdk/testsupport/ScriptedAppFunctionSdkClient.kt` | 69–79 | plain mutable one-shot Boolean | 🛑 Blocker | Concurrent calls can produce more than one successful scripted invocation. |
-| `agent-sdk-host-fixture/build.gradle.kts` | 108–123 | any nonzero compiler exit accepted | ⚠️ Warning | Regression gate can pass on unrelated compiler errors or only one intended denial. |
+| `agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt` | 129, 141, 156, 158 | Retired `2.3.0` / `stagePhase21ArtifactRepository` assertions | 🛑 Blocker | Fails `:agent-sdk-api:test`, which blocks `releaseReadinessCheck`. |
+| `agent-sdk-test-support/src/main/kotlin/io/github/ole/agentsdk/testsupport/ScriptedAppFunctionSdkClient.kt` | 44–45 | Mutable observation lists are exposed directly | ⚠️ Warning | A caller iterating `calls` or `historyQueries` during a concurrent write can race. Final-accounting behavior required by Phase 22 is proven; return lock-protected immutable snapshots before promising safe live observation. |
 
 ### Gaps Summary
 
-The phase is not ready to proceed. Its public surface and compatibility cleanup are substantive, and the aggregate task passes, but the primary authority contract is not preserved: Android authenticates descriptor equality rather than the exact object issued by the session. This is not deferred to Phase 23: Phase 23 depends on this phase and may decompose the adapter, but Phase 22 explicitly promised to retain its existing identity/one-shot behavior while relocating the issuer.
+The original authority and concurrency blockers are closed: copied descriptors cannot acquire Android authority, concurrent scripted invocation has exactly one success, and each artifact denial is symbol-specific with a legal fake control. However, Phase 22 cannot pass because its own release aggregate necessarily runs a failing API test suite. The stale Phase-21 assertions must be converted to the Phase-22 `sdkArtifactVersion` and staging contract, then the API suite and `releaseReadinessCheck` must pass.
 
-The artifact negative probe should also be strengthened after the authority fix: compile two otherwise-valid unauthorized sources (or inspect diagnostics) and require each to fail for its corresponding forbidden API/Android-private symbol.
+The code-review warning is retained as a proportional warning rather than a second phase blocker: the verified requirement is final concurrent invocation accounting, which the named test proves. It does not make externally iterated live observation lists safe.
 
 ---
 
-_Verified: 2026-08-05T02:10:56Z_
+_Verified: 2026-08-05T02:37:04Z_
 _Verifier: the agent (gsd-verifier)_
