@@ -154,7 +154,7 @@ class AndroidAarConsumerCompileTest {
 
     private companion object {
         private val PACKAGE_DECLARATION = Regex("(?m)^package\\s+([\\w.]+)")
-        private val TYPE_DECLARATION = Regex("^\\s*(?:internal|private)\\s+(?:data\\s+|sealed\\s+|abstract\\s+)?(?:class|interface|object)\\s+(\\w+)")
+        private val TYPE_DECLARATION = Regex("^\\s*(?:internal|private)\\s+(?:data\\s+|sealed\\s+|abstract\\s+)?(?:fun\\s+)?(?:class|interface|object)\\s+(\\w+)")
         private val JAVA_PACKAGE_PRIVATE_TYPE = Regex("^\\s*(?:abstract\\s+)?class\\s+(\\w+)")
         private const val ACC_PUBLIC = 0x0001
         private const val ACC_SYNTHETIC = 0x1000
@@ -171,6 +171,7 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARCapturePlan
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARTerminalObservation
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARTerminalObserver
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARExecutor
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARTerminalScheduler
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARElapsedClock
