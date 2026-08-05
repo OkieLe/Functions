@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 7
+open_count: 8
 waived_count: 0
 fixed_count: 1
-total_count: 8
-last_updated: 2026-08-05T06:21:13.346Z
+total_count: 9
+last_updated: 2026-08-05T07:28:06.963Z
 ---
 
 # Broken Windows Ledger
@@ -23,6 +23,7 @@ last_updated: 2026-08-05T06:21:13.346Z
 | 6 | 20 | unrun-verify | agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryMigrationTest.kt |  | Connected API-36+ migration instrumentation was unrun because no device or emulator was attached. | open |  | 2026-08-04T02:54:09.737Z |  |
 | 7 | 22 | deviation | agent-sdk-host-fixture/build.gradle.kts |  | Stage artifacts before Android unit-test metadata resolution | open |  | 2026-08-05T02:03:27.617Z |  |
 | 8 | 23 | unrun-verify | agent-sdk-host-fixture/isolated-artifact-consumer/src/test/kotlin/io/github/ole/agentsdk/isolatedconsumer/IsolatedReleaseDiagnosticsRuntimeTest.kt |  | Real Android provider discovery→choose→prepare→invoke diagnostic-append/readback proof is deferred to Phase 26 authorized Android 16+/AOSP acceptance; it was not passed by the isolated Robolectric consumer. | open |  | 2026-08-05T06:21:13.346Z |  |
+| 9 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Escaped the Kotlin dollar sign in the RED assertion so the intentional inventory failure could compile. | open |  | 2026-08-05T07:28:06.963Z |  |
 
 ````json
 [
@@ -120,6 +121,18 @@ last_updated: 2026-08-05T06:21:13.346Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-05T06:21:13.346Z",
+    "resolved_at": null
+  },
+  {
+    "id": 9,
+    "kind": "deviation",
+    "phase": "23",
+    "file": "agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt",
+    "line": null,
+    "description": "Escaped the Kotlin dollar sign in the RED assertion so the intentional inventory failure could compile.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-05T07:28:06.963Z",
     "resolved_at": null
   }
 ]
