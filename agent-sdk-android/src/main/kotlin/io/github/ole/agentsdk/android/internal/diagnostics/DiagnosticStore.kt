@@ -44,13 +44,11 @@ internal class DiagnosticStore private constructor(
     internal suspend fun retainedCountForTest(namespaceDigest: String): Int = database.records().count(namespaceDigest)
 
     companion object {
-        const val DATABASE_NAME = "agent-sdk-diagnostic-history.db"
-        const val LEGACY_DIAGNOSTICS_NAMESPACE = "legacy/agent-sdk-diagnostic-history"
+        const val DATABASE_NAME = "agent-sdk-diagnostic-history-v1.db"
         internal const val RECORD_CAP = 500
 
         fun open(context: Context, databaseName: String = DATABASE_NAME): DiagnosticStore = DiagnosticStore(
             database = Room.databaseBuilder(context.applicationContext, DiagnosticHistoryDatabase::class.java, databaseName)
-                .addMigrations(*DiagnosticHistoryDatabase.ALL_MIGRATIONS)
                 .build(),
             cursorCodec = DiagnosticCursorCodec.open(context),
         )

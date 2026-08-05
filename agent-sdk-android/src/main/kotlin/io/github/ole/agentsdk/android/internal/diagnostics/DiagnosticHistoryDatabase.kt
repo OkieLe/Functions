@@ -9,8 +9,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Entity(tableName = "diagnostic_records", indices = [Index(value = ["namespaceDigest", "terminalCompletedAtEpochMillis", "correlationId"])])
 internal data class DiagnosticEntity(
@@ -29,34 +27,7 @@ internal interface DiagnosticDao {
     @Query("DELETE FROM diagnostic_records WHERE namespaceDigest = :namespaceDigest AND recordSequence NOT IN (SELECT recordSequence FROM diagnostic_records WHERE namespaceDigest = :namespaceDigest ORDER BY terminalCompletedAtEpochMillis DESC, recordSequence DESC LIMIT :cap)") suspend fun trim(namespaceDigest: String, cap: Int)
 }
 
-@Database(entities = [DiagnosticEntity::class], version = 4, exportSchema = true)
+@Database(entities = [DiagnosticEntity::class], version = 1, exportSchema = true)
 internal abstract class DiagnosticHistoryDatabase : RoomDatabase() {
     abstract fun records(): DiagnosticDao
-
-    companion object {
-        const val LEGACY_NAMESPACE_DIGEST = "4e89ad14a20eb9ce3d303a21a3b11d3a68911e4d8a3a04271fd98a5c8a0a008d"
-        val MIGRATION_1_4 = object : Migration(1, 4) { override fun migrate(db: SupportSQLiteDatabase) = migrateLegacy(db) }
-        val MIGRATION_2_4 = object : Migration(2, 4) { override fun migrate(db: SupportSQLiteDatabase) = migrateLegacy(db) }
-        val MIGRATION_3_4 = object : Migration(3, 4) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE diagnostic_records RENAME TO diagnostic_records_v3")
-                createSafeTable(db)
-                db.execSQL("INSERT INTO diagnostic_records (recordSequence, correlationId, namespaceDigest, packageName, functionId, outcomeCategory, terminalCompletedAtEpochMillis, diagnosticCode, diagnosticMessage) SELECT rowid, correlationId, namespaceDigest, packageName, functionId, outcomeCategory, terminalCompletedAtEpochMillis, diagnosticCode, diagnosticMessage FROM diagnostic_records_v3")
-                db.execSQL("DROP TABLE diagnostic_records_v3")
-                createIndex(db)
-            }
-        }
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_4, MIGRATION_2_4, MIGRATION_3_4)
-
-        private fun migrateLegacy(db: SupportSQLiteDatabase) {
-            db.execSQL("ALTER TABLE diagnostic_records RENAME TO diagnostic_records_legacy")
-            createSafeTable(db)
-            db.execSQL("INSERT INTO diagnostic_records (correlationId, namespaceDigest, packageName, functionId, outcomeCategory, terminalCompletedAtEpochMillis, diagnosticCode, diagnosticMessage) SELECT recordId, '$LEGACY_NAMESPACE_DIGEST', packageName, functionId, outcomeCategory, terminalCompletedAtEpochMillis, outcomeCode, 'Legacy diagnostic record' FROM diagnostic_records_legacy")
-            db.execSQL("DROP TABLE diagnostic_records_legacy")
-            createIndex(db)
-        }
-
-        private fun createSafeTable(db: SupportSQLiteDatabase) = db.execSQL("CREATE TABLE IF NOT EXISTS diagnostic_records (recordSequence INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, correlationId TEXT NOT NULL, namespaceDigest TEXT NOT NULL, packageName TEXT NOT NULL, functionId TEXT NOT NULL, outcomeCategory TEXT NOT NULL, terminalCompletedAtEpochMillis INTEGER NOT NULL, diagnosticCode TEXT NOT NULL, diagnosticMessage TEXT NOT NULL)")
-        private fun createIndex(db: SupportSQLiteDatabase) = db.execSQL("CREATE INDEX IF NOT EXISTS index_diagnostic_records_namespaceDigest_terminalCompletedAtEpochMillis_correlationId ON diagnostic_records(namespaceDigest, terminalCompletedAtEpochMillis, correlationId)")
-    }
 }

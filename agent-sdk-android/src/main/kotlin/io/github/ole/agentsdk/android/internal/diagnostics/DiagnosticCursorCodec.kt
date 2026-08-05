@@ -60,11 +60,11 @@ internal class DiagnosticCursorCodec private constructor(private val key: ByteAr
     private fun writeNullableLong(out: DataOutputStream, value: Long?) { out.writeBoolean(value != null); if (value != null) out.writeLong(value) }
 
     companion object {
-        private const val VERSION = 1
+        private const val VERSION = 2
         private const val MAX_AGE_MILLIS = 24 * 60 * 60 * 1000L
-        private const val KEY_PREFERENCE = "diagnostic.cursor.hmac.key"
+        private const val KEY_PREFERENCE = "diagnostic.cursor.hmac.key.v1"
         fun open(context: Context): DiagnosticCursorCodec {
-            val preferences = context.applicationContext.getSharedPreferences("agent-sdk-diagnostics", Context.MODE_PRIVATE)
+            val preferences = context.applicationContext.getSharedPreferences("agent-sdk-diagnostics-v1", Context.MODE_PRIVATE)
             val encoded = preferences.getString(KEY_PREFERENCE, null) ?: ByteArray(32).also(SecureRandom()::nextBytes)
                 .let { Base64.encodeToString(it, Base64.NO_WRAP) }.also { preferences.edit().putString(KEY_PREFERENCE, it).commit() }
             return DiagnosticCursorCodec(Base64.decode(encoded, Base64.NO_WRAP))
