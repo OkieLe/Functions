@@ -2,36 +2,23 @@
 phase: 22-public-workflow-authority-reset
 reviewed: 2026-08-05T00:00:00Z
 depth: standard
-files_reviewed: 23
+files_reviewed: 10
 files_reviewed_list:
   - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt
-  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/ApiCompatibilityTest.kt
-  - agent-sdk-api/api/agent-sdk-api.api
-  - agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api/DiscoveryModels.kt
-  - agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api/PreparationModels.kt
-  - agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api/SelectionModels.kt
-  - agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/ApiBoundaryTest.kt
-  - agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/DiscoveryModelsTest.kt
-  - agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/DiscoveryWitnessAbiTest.kt
-  - agent-sdk-api/src/test/kotlin/io/github/ole/agentsdk/api/StagedWorkflowTest.kt
-  - agent-sdk-host-fixture/build.gradle.kts
-  - agent-sdk-host-fixture/isolated-artifact-consumer/build.gradle.kts
-  - agent-sdk-host-fixture/isolated-artifact-consumer/settings.gradle.kts
-  - agent-sdk-host-fixture/src/authority-forgery/kotlin/io/github/ole/agentsdk/hostfixture/ForgedAuthorityConsumer.kt
-  - agent-sdk-host-fixture/src/authority-forgery/kotlin/io/github/ole/agentsdk/hostfixture/UnauthorizedArtifactAccessConsumer.kt
-  - agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/ReleaseReadinessDocumentationTest.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/StagedWorkflowTracerTest.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DurableDiagnosticsInvocationTest.kt
   - agent-sdk-test-support/src/main/kotlin/io/github/ole/agentsdk/testsupport/ScriptedAppFunctionSdkClient.kt
   - agent-sdk-test-support/src/test/kotlin/io/github/ole/agentsdk/testsupport/ScriptedAppFunctionSdkClientTest.kt
-  - build.gradle.kts
-  - docs/agent-sdk-explorer-adoption.md
-  - docs/sdk-release-evidence.md
-  - gradle.properties
-  - settings.gradle.kts
+  - agent-sdk-host-fixture/build.gradle.kts
+  - agent-sdk-host-fixture/src/authority-forgery/kotlin/io/github/ole/agentsdk/hostfixture/UnauthorizedApiIssuerAccessConsumer.kt
+  - agent-sdk-host-fixture/src/authority-forgery/kotlin/io/github/ole/agentsdk/hostfixture/UnauthorizedAndroidMinterAccessConsumer.kt
+  - agent-sdk-host-fixture/src/authority-forgery/kotlin/io/github/ole/agentsdk/hostfixture/UnauthorizedArtifactAccessConsumer.kt
 findings:
-  critical: 2
+  critical: 0
   warning: 1
   info: 0
-  total: 3
+  total: 1
 status: issues_found
 ---
 
@@ -39,42 +26,36 @@ status: issues_found
 
 **Reviewed:** 2026-08-05T00:00:00Z
 **Depth:** standard
-**Files Reviewed:** 23
+**Files Reviewed:** 10
 **Status:** issues_found
 
 ## Summary
 
-The public-interface/ABI reset and artifact-only wiring compile, and the focused Gradle suite completed successfully. However, the Android issuer no longer enforces the required descriptor *instance* identity, and the scripted issuer can issue more than one successful invocation under concurrent calls. The negative artifact probe also accepts any compiler failure, so it can pass without proving both intended denials.
+The gap-closure implementation fixes the prior authority and artifact-evidence blockers. `StagedAndroidClient` rejects an equal copied descriptor before it can call legacy selection, and `CapabilityRegistry` preserves the same identity rule for its raw-metadata witness. Scripted prepared invocations use an atomic one-shot gate; the contention regression verifies one success, all remaining unavailable outcomes, and complete final accounting. The packaged-artifact probes now compile separate sources, require failure, and assert the intended inaccessible symbol for each denial; the legal public fake remains a prerequisite.
+
+Focused Android, scripted-client, legal-fake, negative-probe, and isolated-artifact verification tasks passed. One robustness defect remains in the concurrent test-observation surface.
 
 ## Narrative Findings (AI reviewer)
 
-## Critical Issues
-
-### CR-01: Android session accepts copied descriptors as authentic selections
-
-**File:** `agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt:870-881`
-
-**Issue:** `CapabilityRegistry.record` copies metadata into a value-keyed `HashMap`, and `issue` retrieves it with `witness.metadata[descriptor]`. `FunctionDescriptor` is a data class, so a caller can pass `session.snapshot.functions.first().copy()` and receive the same raw metadata and an `IssuedSelection`. This contradicts Phase 22's opaque, exact-issued-descriptor selection contract; the public session can no longer distinguish its issued object from a reconstructed portable value.
-
-**Fix:** Retain descriptor witnesses in an `IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>` and populate it only from the exact descriptor instances in `snapshot.functions` (matching raw entries by identity). Use that identity map in `issue`, and add an Android-path regression asserting that a copied descriptor returns `SelectionOutcome.NotIssued` and never reaches `legacy.select`/dispatch.
-
-### CR-02: Scripted prepared invocations are not one-shot under concurrent use
-
-**File:** `agent-sdk-test-support/src/main/kotlin/io/github/ole/agentsdk/testsupport/ScriptedAppFunctionSdkClient.kt:69-79`
-
-**Issue:** The private issuer uses a plain mutable `Boolean` for `consumed`. Concurrent callers can both observe `false`, then both set it to `true` and return the scripted success outcome. This violates the phase's promised one-shot staged behavior and makes test-support unable to safely model the Android authority boundary. `attempts` and `calls` are also mutated concurrently without synchronization.
-
-**Fix:** Replace `consumed` with `AtomicBoolean` and gate the successful path with `compareAndSet(false, true)`. Make recorded calls/attempt counts concurrency-safe (for example, synchronize their update/read paths or use concurrent collections), then add a multi-threaded/coroutine test proving exactly one success and one or more `PREPARED_CALL_UNAVAILABLE` outcomes.
-
 ## Warnings
 
-### WR-01: Unauthorized-artifact probe passes for unrelated compilation failures
+### WR-01: Concurrent observation lists remain unsafe for external readers
 
-**File:** `agent-sdk-host-fixture/build.gradle.kts:108-123`
+**Classification:** WARNING
 
-**Issue:** The task is successful whenever the compiler returns any non-zero exit code. It neither verifies that diagnostics name both `StagedWorkflowIssuer` and `StagedAndroidClient` nor isolates the two attempted access paths. A broken Kotlin compiler/classpath, syntax error, or only one missing symbol would therefore be reported as proof that both authority boundaries are inaccessible.
+**File:** `agent-sdk-test-support/src/main/kotlin/io/github/ole/agentsdk/testsupport/ScriptedAppFunctionSdkClient.kt:44-45,111`
 
-**Fix:** Compile separate otherwise-valid sources for the API issuer and Android minter (or inspect compiler output), require each compilation to fail, and assert its diagnostic references the corresponding symbol. Keep the legal fake compilation as a control in the same task chain.
+**Issue:** Writers append to `calls` and `historyQueries` under `observationLock`, but both public properties expose their backing mutable `ArrayList`s directly. A host test that inspects or iterates either list while a concurrent invocation is recording can race with `ArrayList` mutation (including inconsistent observations or `ConcurrentModificationException`). This falls short of the phase's concurrency-safe observation-accounting contract even though the current regression reads only after every contender finishes.
+
+**Fix:** Do not expose the mutable backing lists. Keep private synchronized state and expose lock-protected immutable snapshots, or use a concurrency-safe collection together with snapshot accessors. For example:
+
+```kotlin
+private val recordedCalls = mutableListOf<Call>()
+val calls: List<Call>
+    get() = synchronized(observationLock) { recordedCalls.toList() }
+```
+
+Apply the same pattern to `historyQueries` and add a regression that reads observations while contenders invoke the prepared call.
 
 ---
 
