@@ -63,6 +63,7 @@ internal class TestInvocationPlatform {
         descriptor: FunctionDescriptor = defaultDescriptor(),
         diagnosticsConfiguration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
         failDiagnosticStoreOpen: Boolean = false,
+        failDiagnosticStoreAppend: Boolean = false,
     ): AppFunctionSdkClient {
         val dependencyType = privateClass("AndroidInvocationDependencies")
         val dependencies = Proxy.newProxyInstance(dependencyType.classLoader, arrayOf(dependencyType), InvocationHandler { _, method, args ->
@@ -86,9 +87,18 @@ internal class TestInvocationPlatform {
             Function0::class.java,
         ).apply { isAccessible = true }
         diagnosticTerminalIdle = CompletableDeferred()
-        val storeFactory: ((Context) -> DiagnosticStore)? = if (failDiagnosticStoreOpen) {
-            { error("test diagnostic store open failure") }
-        } else null
+        val storeFactory: ((Context) -> DiagnosticStore)? = when {
+            failDiagnosticStoreOpen -> ({ _: Context -> error("test diagnostic store open failure") })
+            failDiagnosticStoreAppend -> {
+                // A closed Room-backed store fails only when the private writer appends its
+                // post-terminal observation. The factory itself still succeeds, keeping this
+                // test-only failure mode distinct from an open failure.
+                val closedStore = DiagnosticStore.open(context, "test-closed-diagnostic-${System.nanoTime()}.db")
+                closedStore.close()
+                ({ _: Context -> closedStore })
+            }
+            else -> null
+        }
         return factory.invoke(
             AppFunctionSdk,
             context,
@@ -160,7 +170,8 @@ internal class TestInvocationPlatform {
         val decoder = object : Function2<ExecuteAppFunctionResponse, FunctionDescriptor, InvocationOutcome.Success> {
             override fun invoke(response: ExecuteAppFunctionResponse, descriptor: FunctionDescriptor): InvocationOutcome.Success {
                 if (forceDecodeFailure) error("test decode failure")
-                return invokeBridgeHelper("decodeSuccess", response, descriptor) as InvocationOutcome.Success
+                return (invokeBridgeHelper("decodeSuccess", response, descriptor) as InvocationOutcome.Success)
+                    .copy(diagnosticCorrelationId = "test-diagnostic-correlation")
             }
         }
         val method = bridge.declaredMethods.single { it.name.startsWith("invoke") && !it.name.contains("default") && it.parameterCount == 11 }.apply { isAccessible = true }

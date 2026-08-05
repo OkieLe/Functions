@@ -47,24 +47,48 @@ class DurableDiagnosticsInvocationTest {
         client.close()
     }
 
-    @Test fun failingEnabledDiagnosticsDoNotChangeStagedTerminalOutcomeOrDispatch() = runTest {
+    @Test fun failingDiagnosticStoreOpenDoesNotChangeFullTerminalOutcomeOrDispatch() = runTest {
+        assertFailingDiagnosticsPreserveOutcome { platform, context ->
+            platform.client(
+                context = context,
+                diagnosticsConfiguration = DiagnosticsConfiguration(namespace = "durable/failing-store-open"),
+                failDiagnosticStoreOpen = true,
+            )
+        }
+    }
+
+    @Test fun failingDiagnosticStoreAppendDoesNotChangeFullTerminalOutcomeOrDispatch() = runTest {
+        assertFailingDiagnosticsPreserveOutcome { platform, context ->
+            platform.client(
+                context = context,
+                diagnosticsConfiguration = DiagnosticsConfiguration(namespace = "durable/failing-store-append"),
+                failDiagnosticStoreAppend = true,
+            )
+        }
+    }
+
+    private suspend fun assertFailingDiagnosticsPreserveOutcome(
+        createFailingClient: (TestInvocationPlatform, android.content.Context) -> io.github.ole.agentsdk.api.AppFunctionSdkClient,
+    ) {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val control = TestInvocationPlatform()
-        val controlOutcome = control.invokePrepared(control.client(context))
+        val controlClient = control.client(context)
+        val controlOutcome = control.invokePrepared(controlClient)
 
         val enabled = TestInvocationPlatform()
-        val enabledClient = enabled.client(
-            context = context,
-            diagnosticsConfiguration = DiagnosticsConfiguration(namespace = "durable/failing-store"),
-            failDiagnosticStoreOpen = true,
-        )
+        val enabledClient = createFailingClient(enabled, context)
         val enabledOutcome = enabled.invokePrepared(enabledClient)
 
-        assertEquals(controlOutcome::class, enabledOutcome::class)
+        // InvocationOutcome is a closed set of data classes. Structural equality therefore
+        // covers the subtype, code, nested payload, and any diagnostic correlation ID.
+        assertEquals(controlOutcome, enabledOutcome)
+        assertEquals(controlOutcome.code, enabledOutcome.code)
         assertEquals(1, control.calls)
         assertEquals(1, enabled.calls)
         enabled.awaitDiagnosticsIdle()
         assertEquals(DiagnosticHistoryResult.Unavailable, enabledClient.diagnosticHistory(DiagnosticHistoryQuery()))
+        controlClient.close()
+        enabledClient.close()
     }
 
     @Test fun closingEnabledClientDuringStagedInvocationDoesNotChangeItsTerminalOutcomeOrDispatch() = runTest {
