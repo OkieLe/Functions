@@ -12,7 +12,7 @@
 - [x] **SDK-02**: SDK consumers receive only public host contracts organized by discovery, selection, preparation, invocation, and diagnostics; the API artifact exposes no capability-minting seam.
 - [ ] **SDK-03**: Android-private code alone mints authentic staged authority and keeps raw metadata, exact-target witnesses, transport, Room, and test-only controls inaccessible to Explorer and ordinary consumers.
 - [ ] **SDK-04**: The oversized Android SDK implementation is decomposed into focused private components without changing exact recheck, cancellation, at-most-once dispatch, typed outcome, or fail-open diagnostic behavior.
-- [ ] **SDK-05**: Release/API boundary tests prove public consumers cannot mint authority, invoke Android internals, or depend on unsupported implementation visibility.
+- [x] **SDK-05**: Release/API boundary tests prove public consumers cannot mint authority, invoke Android internals, or depend on unsupported implementation visibility.
 
 ### Clean-Slate Diagnostics
 
@@ -58,7 +58,7 @@
 | SDK-02 | Phase 22 | Complete |
 | SDK-03 | Phase 23 | Pending |
 | SDK-04 | Phase 23 | Pending |
-| SDK-05 | Phase 22 | Pending |
+| SDK-05 | Phase 22 | Complete |
 | DIA-01 | Phase 24 | Pending |
 | DIA-02 | Phase 24 | Pending |
 | EXP-01 | Phase 25 | Pending |

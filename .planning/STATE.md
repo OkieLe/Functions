@@ -4,16 +4,16 @@ milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 22
 current_phase_name: Public Workflow & Authority Reset
-status: executing
-stopped_at: Completed 22-02-PLAN.md
-last_updated: "2026-08-05T01:55:41.404Z"
+status: verifying
+stopped_at: Completed 22-03-PLAN.md
+last_updated: "2026-08-05T02:03:00.525Z"
 last_activity: 2026-08-05
 last_activity_desc: Phase 22 execution started
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 Phase: 22 (Public Workflow & Authority Reset) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-05 — Phase 22 execution started
 
-Progress: [███████░░░] 67%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -58,6 +58,7 @@ Progress: [███████░░░] 67%
 |------|----------|-------|-------|
 | Phase 22-public-workflow-authority-reset P01 | 6m | 2 tasks | 12 files |
 | Phase 22-public-workflow-authority-reset P02 | 4min | 2 tasks | 7 files |
+| Phase 22-public-workflow-authority-reset P03 | 18min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,8 @@ Progress: [███████░░░] 67%
 - [Phase ?]: [Phase 22]: Public staged handles are root-package interfaces; authentic authority is issued only by private Android/test-support implementations.
 - [Phase ?]: [Phase 22]: The checked v2.4 ABI intentionally records abstract staged interfaces without constructors.
 - [Phase ?]: D-22-03: v2.3 compatibility markers and migration guidance are deleted rather than adapted.
+- [Phase ?]: D-22-03: sdkArtifactVersion=2.4.0 is the sole coordinate for staged API/AAR artifacts and nested consumer resolution.
+- [Phase ?]: D-22-01: legal public staged fakes do not obtain Android dispatch authority; packaged issuer and minting access must fail compilation.
 
 ### Pending Todos
 
@@ -90,8 +93,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-05T01:55:41.399Z
-Stopped at: Completed 22-02-PLAN.md
+Last session: 2026-08-05T02:03:00.521Z
+Stopped at: Completed 22-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
