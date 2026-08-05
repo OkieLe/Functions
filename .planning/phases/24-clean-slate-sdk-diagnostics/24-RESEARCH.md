@@ -257,19 +257,13 @@ val nextCursor = page.lastOrNull()?.takeIf { rows.size > limit }?.let(::encodeCu
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | A clean-store-specific SharedPreferences cursor key/version is desirable even though a new database filename already prevents legacy records from being read. | Runtime State Inventory | Low; the planner can retain the key if tests prove no legacy cursor compatibility behavior. [ASSUMED] |
-| A2 | The Todo-independence regression is best housed as a narrow instrumentation test that exercises both database names in one application context. | Common Pitfalls | Medium; module test ownership may need adjustment to preserve build boundaries. [ASSUMED] |
+| A1 | A clean-store-specific SharedPreferences cursor key/version is desirable even though a new database filename already prevents legacy records from being read. | Runtime State Inventory | Resolved: use `agent-sdk-diagnostics-v1`, `diagnostic.cursor.hmac.key.v1`, and cursor payload version 2; old cursors are intentionally incompatible with the new v1 store. [VERIFIED: codebase private cursor seam] |
+| A2 | The Todo-independence regression is best housed as a narrow instrumentation test that exercises both database names in one application context. | Common Pitfalls | Resolved: place it in `app/src/androidTest` and add only `androidTestImplementation(project(\":agent-sdk-android\"))`; production app and SDK modules remain uncoupled. [VERIFIED: app owns TodoDatabase and Gradle test-source-set boundary] |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What exact clean database filename and cursor-key namespace should be used?**
-   - What we know: The old filename cannot represent a clean v1 database after an update, and the public API does not expose either identifier. [VERIFIED: codebase grep]
-   - What's unclear: Whether the project prefers a versioned filename or a new neutral name, and whether cursor preferences should rotate too.
-   - Recommendation: Pick a clearly SDK-private versioned filename and reject old cursor payloads by separate key/version; document neither as public API. [ASSUMED]
-2. **Where should the Todo-independence test live?**
-   - What we know: `app` owns `TodoDatabase`, while the SDK module already owns diagnostic instrumentation tests. [VERIFIED: codebase grep]
-   - What's unclear: Which module can exercise both without adding an undesirable runtime dependency.
-   - Recommendation: Keep production modules uncoupled; use the narrowest existing instrumentation test source set that can create private files and reopen `TodoDatabase`, or a dedicated test-only fixture. [ASSUMED]
+1. **Clean database and cursor isolation:** Set `DiagnosticStore.DATABASE_NAME` to `agent-sdk-diagnostic-history-v1.db`. Rotate the private cursor state to SharedPreferences `agent-sdk-diagnostics-v1`, key `diagnostic.cursor.hmac.key.v1`, and payload version 2. This intentionally makes old cursor payloads invalid; none is a public API or a supported legacy-data contract. [VERIFIED: current identifiers are private implementation constants]
+2. **Todo-isolation test placement:** Create `TodoDiagnosticStoreIsolationTest` in `app/src/androidTest/java/io/github/ole/todo/data/` and add only `androidTestImplementation(project(\":agent-sdk-android\"))` in `app/build.gradle.kts`. The test uses public SDK APIs while app production code keeps no SDK dependency. [VERIFIED: TodoDatabase ownership and Android test dependency boundary]
 
 ## Environment Availability
 
