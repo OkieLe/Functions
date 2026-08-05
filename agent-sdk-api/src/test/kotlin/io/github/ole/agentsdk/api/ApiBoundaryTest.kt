@@ -275,19 +275,17 @@ class ApiBoundaryTest {
     }
 
     @Test
-    fun publicFacadeRetiresDirectSelectionValidationAndInvocationChoreography() {
+    fun publicFacadeExposesOnlyTheStagedDiscoveryToDiagnosticsRoute() {
         val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
         val stagedClient = apiRoot.resolve("AppFunctionSdkClient.kt").readText()
-        val retiredClient = apiRoot.resolve("AppFunctionClient.kt").readText()
-        val retiredSelection = apiRoot.resolve("SelectionModels.kt").readText()
 
+        assertFalse("The retired direct-operation marker must not remain", Files.exists(apiRoot.resolve("AppFunctionClient.kt")))
+        assertFalse("The v2.3 migration guide must not remain", Files.exists(root.resolve("docs/sdk-v2.3-migration.md")))
         listOf("fun select(", "fun validateArguments(", "fun revalidate(", "suspend fun invoke(").forEach { directOperation ->
             assertTrue("Staged client must not publish $directOperation", !stagedClient.contains(directOperation))
-            assertTrue("Retired v2.2 client must not publish $directOperation", !retiredClient.contains(directOperation))
         }
-        listOf("data class SelectedFunction", "sealed interface SelectionResult", "sealed interface RevalidationResult").forEach { structuralAuthority ->
-            assertTrue("Public API must not publish $structuralAuthority", !retiredSelection.contains(structuralAuthority))
-        }
+        assertTrue(stagedClient.contains("suspend fun discover(packageName: String): DiscoveryOutcome"))
+        assertTrue(stagedClient.contains("suspend fun diagnosticHistory("))
     }
 
     @Test

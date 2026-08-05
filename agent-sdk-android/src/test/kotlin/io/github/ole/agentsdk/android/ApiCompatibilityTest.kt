@@ -45,10 +45,11 @@ class ApiCompatibilityTest {
         val testDriver = moduleRoot.resolve("src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt")
         val publicDocs = listOf(
             moduleRoot.parent.resolve("agent-sdk-api/api/agent-sdk-api.api"),
-            moduleRoot.parent.resolve("docs/sdk-v2.3-migration.md"),
+            moduleRoot.parent.resolve("docs/sdk-release-evidence.md"),
             moduleRoot.parent.resolve("docs/agent-sdk-explorer-adoption.md"),
         ).joinToString("\n") { Files.readString(it) }
 
+        assertFalse("Retired v2.3 migration guidance must not remain", Files.exists(moduleRoot.parent.resolve("docs/sdk-v2.3-migration.md")))
         assertTrue(production.contains("private data class IssuedSelection"))
         assertTrue(production.contains("private interface AndroidInvocationDependencies"))
         assertTrue("Reflection driver must stay in test source", Files.isRegularFile(testDriver))
