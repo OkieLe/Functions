@@ -119,11 +119,11 @@ AppFunctionSdk facade (two supported factories only)
    │       exact descriptor object ──► opaque private IssuedSelection
    │
    └──► Staged workflow adapter
-            prepared-call CAS (one approval)
+            coordinator creates one private prepared-call admission
                │
                ▼
          InvocationCoordinator
-            exact recheck of IssuedSelection
+            owns prepared-call CAS, then exact recheck of IssuedSelection
                ├─ stale/policy ──► existing typed closed outcome (no dispatch)
                └─ confirmed ──► InvocationBridge (sole transport)
                                   │ CancellationSignal + terminal CAS
@@ -176,13 +176,13 @@ return when (val fresh = authority.recheckExact(context, issued)) {
 
 ### Pattern 3: One-shot dispatch with terminal-race arbitration
 
-**What:** [VERIFIED: codebase grep] A prepared invocation has a dedicated `AtomicBoolean` consumed before coordinator entry. The bridge has a separate terminal `AtomicBoolean` so callback success/error, cancellation, watchdog, decode failure, and synchronous exception elect one terminal outcome without a retry.
+**What:** Per D-23-05, the private invocation coordinator creates and owns one dedicated `AtomicBoolean` for each prepared invocation, consumes it before exact recheck and bridge admission, and never shares it with another prepared call. The bridge has a separate terminal `AtomicBoolean` so callback success/error, cancellation, watchdog, decode failure, and synchronous exception elect one terminal outcome without a retry.
 
 **When to use:** [VERIFIED: codebase tests] Every `PreparedInvocation.invoke()`; do not share consumption state across independently prepared calls.
 
 ```kotlin
 // Source: existing staged and bridge behavior
-if (!consumed.compareAndSet(false, true)) {
+if (!coordinatorPreparedGuard.compareAndSet(false, true)) {
     return InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
 }
 return coordinator.invoke(issued, arguments)
@@ -238,7 +238,7 @@ continuation.invokeOnCancellation {
 
 **What goes wrong:** [VERIFIED: codebase tests] A stale issued target is not rejected at invocation time, or a replacement target is dispatched.
 
-**How to avoid:** [VERIFIED: codebase grep] Make coordinator admission call `recheckExact` after the per-prepared-call CAS and immediately before the bridge; transport must accept an already rechecked issued witness, not perform discovery/fallback.
+**How to avoid:** Per D-23-05, make coordinator admission consume its own per-prepared-call CAS, then call `recheckExact` immediately before the bridge; the bridge is a private implementation invoked only by the coordinator and must accept an already rechecked issued witness, not perform discovery/fallback.
 
 **Warning signs:** [VERIFIED: AndroidInvocationNoRetryTest] Stale calls show `calls > 0`, `rechecks != 1`, or produce anything other than `STALE_SELECTION`.
 
@@ -319,17 +319,11 @@ private fun finish(factory: () -> InvocationOutcome) {
 |---|---|---|---|
 | — | No unverified implementation claim is required; recommended file names are explicitly discretionary rather than factual commitments. | Architecture Patterns | Low — planner may choose another non-public layout. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Should Android test fakes remain reflection-driven after extraction, or use Kotlin-`internal` seams?**
-   - What we know: [VERIFIED: TestInvocationPlatform.kt] The existing test-only driver reflects on `createStaged`, dependency interfaces, bridge nested interfaces, and raw metadata builders; diagnostics unit tests already access `internal` diagnostics classes directly.
-   - What's unclear: [VERIFIED: codebase inspection] The precise Kotlin friend-path behavior for new internal Android-main types has not been exercised in this phase.
-   - Recommendation: [VERIFIED: CONTEXT] Prefer the smallest test-only seam that does not appear in the facade, public docs, public API artifact, or consumer compile path. Add/retain a boundary regression for whichever mechanism is selected.
+1. **Android test seam:** Keep production dependency interfaces, factories, raw-metadata witnesses, coordinator/bridge controls, and diagnostics controls Kotlin-`private` in their owning production files. `TestInvocationPlatform` remains in `src/test` and reaches only the smallest required construction seams through test-source reflection/proxies; its fakes, builders, counters, failing stores, and hooks never move into `src/main`. This avoids relying on unproven friend-path access and, per D-23-10/D-23-11, requires no production visibility widening. The staged release-AAR compiler-denial test will prove that every extracted private type remains inaccessible to an artifact-only consumer.
 
-2. **Where should non-invocation codecs live?**
-   - What we know: [VERIFIED: codebase grep] Argument encoder, metadata normalizer, result decoder, and failure mapper remain in the same monolith but already have focused tests.
-   - What's unclear: [VERIFIED: CONTEXT] Phase scope locks responsibility areas but not every utility file destination.
-   - Recommendation: [VERIFIED: codebase architecture] Move each codec with its owning authority/discovery or transport component, without changing conversion behavior; keep code-only moves separate from the invariant tests.
+2. **Codec ownership:** `AndroidDiscoveryAuthority` owns metadata normalization, discovery response mapping, and raw-metadata-to-issued-witness conversion. `AndroidInvocationBridge` owns argument encoding, request construction, response decoding, and provider/platform failure mapping because those conversions terminate at the sole transport call. `AndroidInvocationCoordinator` owns only prepared-call admission, exact recheck, and the stale/availability branch; it does not duplicate codecs or transport mapping. Move code with this ownership and preserve all existing conversion outcomes.
 
 ## Environment Availability
 
