@@ -45,7 +45,7 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 dependencies {
-    implementation(project(":agent-sdk-api"))
+    api(project(":agent-sdk-api"))
     implementation(libs.appfunctions)
     implementation(libs.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
