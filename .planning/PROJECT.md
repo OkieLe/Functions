@@ -27,6 +27,7 @@ An authorized independent application can reliably discover and invoke installed
 - All seven v2.2 requirements, three phase verifications, and 11 plans passed. Explorer production migration and privileged installed-host validation remain future work.
 - Phase 21 validated the v2.3 consumer release boundary: checked ABI/facade contracts, direct API-JAR and minified-AAR artifact-only consumption, and a claim-by-environment evidence matrix. Confirmation and invocation remain explicitly deferred until an authorized provider runtime exposes a public discoverable descriptor; Explorer migration and privileged-AOSP proof remain future work.
 - All 15 v2.3 requirements, four phase verifications, 24 plans, and the cross-phase integration audit passed. The durable-diagnostics failure-injection investigation was resolved with API-36 migration/reopen coverage.
+- Phase 22 completed the v2.4 public-workflow authority reset: the SDK now exposes interface-only staged handles, Android privately issues authentic authority by descriptor identity, scripted one-shot behavior is concurrency-safe, and staged v2.4 artifacts prove legal fakes versus separately denied private issuers/minters.
 
 ## Current Milestone: v2.4 SDK Cleanup & Explorer Migration
 
@@ -170,4 +171,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-08-04 after starting v2.4 SDK Cleanup & Explorer Migration*
+*Last updated: 2026-08-05 after completing Phase 22 Public Workflow & Authority Reset*
