@@ -66,7 +66,15 @@ Plans:
   3. One approved prepared invocation makes at most one platform dispatch, propagates cancellation, and returns the appropriate closed typed outcome.
   4. A diagnostic-store failure remains observational and does not change the invocation result or cause a retry.
 
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+
+- [x] 23-01-PLAN.md — Extract private authority and discovery issuance.
+- [x] 23-02-PLAN.md — Extract coordinator admission and Android transport behavior.
+- [x] 23-03-PLAN.md — Prove fail-open diagnostics and initial AAR boundary.
+- [ ] 23-04-PLAN.md — Move the live Android bridge/discovery mechanics behind the thin facade.
+- [ ] 23-05-PLAN.md — Certify exhaustive AAR denial and unchanged staged behavior.
 
 ### Phase 24: Clean-Slate SDK Diagnostics
 
