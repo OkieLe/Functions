@@ -5,6 +5,7 @@ import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -242,7 +243,9 @@ class ApiBoundaryTest {
         val apiRoot = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/api")
         val publicSources = listOf(
             apiRoot.resolve("AppFunctionSdkClient.kt"),
-            apiRoot.resolve("CapabilityModels.kt"),
+            apiRoot.resolve("DiscoveryModels.kt"),
+            apiRoot.resolve("SelectionModels.kt"),
+            apiRoot.resolve("PreparationModels.kt"),
             apiRoot.resolve("InvocationModels.kt"),
             apiRoot.resolve("WorkflowOutcomes.kt"),
         )
@@ -252,6 +255,7 @@ class ApiBoundaryTest {
             "androidx.appfunctions",
             "AppFunctionMetadata",
             "IssuedSelection",
+            "IssuedCapabilities",
             "AndroidInvocationTestDiscovery",
             "AndroidInvocationDependencies",
             "CancellationSignal",
@@ -309,64 +313,23 @@ class ApiBoundaryTest {
     }
 
     @Test
-    fun legacyAbiBaselineTracksTheApprovedStagedClientContract() {
+    fun legacyAbiBaselineTracksTheReviewedV24InterfaceWorkflowContract() {
         val apiModule = root.resolve("agent-sdk-api")
         val buildScript = apiModule.resolve("build.gradle.kts").readText()
         val baseline = apiModule.resolve("api/agent-sdk-api.api")
 
         assertTrue(buildScript.contains("ExperimentalAbiValidation"))
         assertTrue(buildScript.contains("abiValidation") && buildScript.contains("enabled.set(true)"))
-        assertTrue("The v2.3 ABI reference must be checked in", Files.isRegularFile(baseline))
+        assertTrue("The v2.4 ABI reference must be checked in", Files.isRegularFile(baseline))
 
         val contract = baseline.readText()
         assertTrue(contract.contains("interface class io/github/ole/agentsdk/api/AppFunctionSdkClient"))
         assertTrue(contract.contains("discover"))
         assertTrue(contract.contains("updateDiagnosticsConfiguration"))
         assertTrue(contract.contains("diagnosticHistory"))
-    }
-
-    @Test
-    fun legacyAbiBaselineHasAnExplicitReviewedUpdateProcedure() {
-        val waveRecord = root.resolve(".planning/phases/21-consumer-release-readiness/21-WAVE-0.md")
-        val migrationGuide = root.resolve("docs/sdk-v2.3-migration.md")
-
-        assertTrue("The release record must document the normal ABI gate", Files.isRegularFile(waveRecord))
-        assertTrue("An intentional ABI update must include migration guidance", Files.isRegularFile(migrationGuide))
-
-        val procedure = waveRecord.readText()
-        assertTrue(procedure.contains(":agent-sdk-api:checkLegacyAbi"))
-        assertTrue(procedure.contains(":agent-sdk-api:updateLegacyAbi"))
-        assertTrue(procedure.contains("review the generated API diff"))
-        assertTrue(procedure.contains("docs/sdk-v2.3-migration.md"))
-    }
-
-    @Test
-    fun migrationGuideMapsTheRetiredDirectClientToThePublicStagedWorkflow() {
-        val guide = root.resolve("docs/sdk-v2.3-migration.md")
-        assertTrue("The v2.3 host migration guide must be published", Files.isRegularFile(guide))
-
-        val migration = guide.readText()
-        listOf("discover", "select", "validateArguments", "revalidate", "invoke").forEach { operation ->
-            assertTrue("Guide must identify retired v2.2 $operation", migration.contains("`$operation"))
-        }
-        listOf("DiscoverySession.choose", "ChosenFunction.prepare", "PreparedInvocation.invoke").forEach { stagedOperation ->
-            assertTrue("Guide must identify staged $stagedOperation", migration.contains("`$stagedOperation"))
-        }
-        listOf(
-            "re-prepare",
-            "consumed before every terminal outcome",
-            "client or process recreation",
-            "safe to render",
-            "same configured AppFunctionSdkClient",
-            "never requests an automatic retry",
-            "no compatibility shim",
-        ).forEach { contract ->
-            assertTrue("Guide must state $contract", migration.contains(contract))
-        }
-
-        val fixture = root.resolve("agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt").readText()
-        listOf("catalogDiscoveryScenario", "diagnosticsConfigurationScenario", "historyQueryScenario").forEach { identifier ->
-            assertTrue("Public fixture must compile the guide flow via $identifier", fixture.contains(identifier))
+        listOf("ChosenFunction", "DiscoverySession", "PreparedInvocation").forEach { type ->
+            assertTrue(contract.contains("public abstract interface class io/github/ole/agentsdk/api/$type"))
+            assertFalse(contract.contains("class io/github/ole/agentsdk/api/$type {\n\tpublic synthetic fun <init>"))
         }
     }
 

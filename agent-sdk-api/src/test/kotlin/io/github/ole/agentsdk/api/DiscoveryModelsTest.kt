@@ -37,7 +37,7 @@ class DiscoveryModelsTest {
 
         assertEquals(descriptor, descriptor.copy())
         assertEquals(descriptor, snapshot.functions.single())
-        assertTrue(SelectionModelsMarker::class.java.name.endsWith("SelectionModelsMarker"))
+        assertTrue(ChosenFunction::class.java.isInterface)
     }
 
     private fun descriptor(functionId: String) = FunctionDescriptor(
