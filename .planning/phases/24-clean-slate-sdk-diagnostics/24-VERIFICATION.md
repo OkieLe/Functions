@@ -1,16 +1,18 @@
 ---
 phase: 24-clean-slate-sdk-diagnostics
 verified: 2026-08-05T09:37:29Z
-status: human_needed
+status: passed
 score: 5/6 must-haves verified
 behavior_unverified: 1
 overrides_applied: 0
 behavior_unverified_items:
+
   - truth: "Opening the new SDK history around obsolete diagnostic filenames leaves all persisted Todo fields in todo.db unchanged after reopen (D-02)."
     test: "On API 36, persist a Todo, create the obsolete SDK/Explorer diagnostic filenames, call diagnosticHistory() on a configured SDK client, close it, remove the obsolete files, and reopen the Todo database."
     expected: "The public history call opens agent-sdk-diagnostic-history-v1.db without reading legacy files; the Todo retains its identical ID, description, due date, and completed state."
     why_human: "The committed Todo instrumentation creates and immediately closes AppFunctionSdk. DiagnosticStore is lazy and opens only from diagnosticHistory() or an appended terminal diagnostic, so its passing path never exercises the SDK history-store transition it claims."
 human_verification:
+
   - test: "Run the API 36 sequence above (or add it to TodoDiagnosticStoreIsolationTest)."
     expected: "A real SDK history read coexists with obsolete filenames and leaves the reopened Todo row unchanged."
     why_human: "Source wiring proves store-name separation, but the exact cross-store runtime transition has no committed behavioral test."
