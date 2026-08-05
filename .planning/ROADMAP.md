@@ -17,7 +17,7 @@ v2.4 intentionally breaks the unpublished SDK into one public, staged host workf
 
 - [x] **Phase 22: Public Workflow & Authority Reset** - Establish the sole public SDK host workflow and remove pre-release authority/compatibility seams. (completed 2026-08-05)
 - [x] **Phase 23: Private Android Reliability** - Decompose the Android adapter while preserving exact, at-most-once staged invocation behavior. (completed 2026-08-05)
-- [ ] **Phase 24: Clean-Slate SDK Diagnostics** - Replace legacy diagnostic persistence with a new private, safe, restart-stable SDK history.
+- [x] **Phase 24: Clean-Slate SDK Diagnostics** - Replace legacy diagnostic persistence with a new private, safe, restart-stable SDK history. (completed 2026-08-05)
 - [ ] **Phase 25: Public-SDK Explorer Migration** - Deliver the complete package-scoped Explorer journey using only supported SDK APIs.
 - [ ] **Phase 26: Release & Privileged Acceptance** - Prove the migrated boundary from binary consumption through authorized AOSP verification.
 
@@ -161,6 +161,6 @@ Plans:
 |-------|----------------|--------|-----------|
 | 22. Public Workflow & Authority Reset | 5/5 | Complete    | 2026-08-05 |
 | 23. Private Android Reliability | 10/10 | Complete    | 2026-08-05 |
-| 24. Clean-Slate SDK Diagnostics | 2/2 | In Progress|  |
+| 24. Clean-Slate SDK Diagnostics | 2/2 | Complete    | 2026-08-05 |
 | 25. Public-SDK Explorer Migration | 0/TBD | Not started | - |
 | 26. Release & Privileged Acceptance | 0/TBD | Not started | - |

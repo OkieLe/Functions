@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
-current_phase: 24
-current_phase_name: Clean-Slate SDK Diagnostics
-status: executing
+current_phase: 25
+current_phase_name: Public-SDK Explorer Migration
+status: planning
 stopped_at: Completed 24-02-PLAN.md
-last_updated: "2026-08-05T09:33:44.455Z"
+last_updated: "2026-08-05T09:45:26.280Z"
 last_activity: 2026-08-05
-last_activity_desc: Phase 24 execution started
+last_activity_desc: Phase 24 complete, transitioned to Phase 25
 progress:
   total_phases: 3
   completed_phases: 3
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 ## Current Position
 
-Phase: 24 (Clean-Slate SDK Diagnostics) — EXECUTING
-Plan: 2 of 2
-Status: Ready to execute
-Last activity: 2026-08-05 — Phase 24 execution started
+Phase: 25 — Public-SDK Explorer Migration
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-08-05 — Phase 24 complete, transitioned to Phase 25
 
 Progress: [██████████] 100%
 
