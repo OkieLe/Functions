@@ -4,15 +4,15 @@ milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 22
 current_phase_name: Public Workflow & Authority Reset
-status: verifying
+status: executing
 stopped_at: Completed 22-03-PLAN.md
-last_updated: "2026-08-05T02:03:00.525Z"
+last_updated: "2026-08-05T02:20:02.657Z"
 last_activity: 2026-08-05
 last_activity_desc: Phase 22 execution started
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 3
+  total_plans: 4
   completed_plans: 3
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 Phase: 22 (Public Workflow & Authority Reset) — EXECUTING
 Plan: 3 of 3
-Status: Phase complete — ready for verification
+Status: Ready to execute
 Last activity: 2026-08-05 — Phase 22 execution started
 
 Progress: [██████████] 100%
