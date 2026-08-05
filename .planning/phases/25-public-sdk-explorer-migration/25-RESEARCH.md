@@ -316,17 +316,15 @@ when (val result = client.diagnosticHistory(DiagnosticHistoryQuery(limit = 20, c
 | A1 | `explorer-smoke-provider` can remain untouched because it is not Explorer production transport and Phase 26 owns acceptance assets. | Recommended Project Structure | If it is coupled to deleted Explorer source, its module must be separated/replanned before deletion. |
 | A2 | Existing simple scalar/nested-object form controls can be adapted to public `MetadataNode` without a new SDK API. | Architecture Patterns | If needed metadata constraints do not fit safely, mark more functions unavailable rather than expanding schema scope. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Which public metadata subset is currently needed by the Todo provider for manual Explorer verification?**
    - What we know: `MetadataNode` exposes the scalar/object model needed for an allow-list, while it also exposes arrays, references, unions, truncation, and unsupported shapes. [VERIFIED: codebase grep]
-   - What's unclear: whether current Todo functions require nested/array forms beyond the old simple form UI.
-   - Recommendation: inventory the Todo provider metadata in the first implementation task; support only the narrow safe subset and show unavailable otherwise.
+   - Resolution: the current Todo provider arguments are required/optional string scalars (description, ISO date, opaque Todo ID, and query) with no array, union, reference, parcelable, recursive, or custom-object input requirement. Explorer will project exactly public string scalar fields and finite objects composed solely of those fields; every other MetadataNode shape is unavailable.
 
 2. **Should Explorer enable diagnostics with a fixed local namespace at SDK creation?**
    - What we know: diagnostics are disabled when `DiagnosticsConfiguration.namespace` is null and history can report `Unavailable`; Phase 25 requires a distinct unavailable UI. [VERIFIED: codebase grep]
-   - What's unclear: the intended stable Explorer namespace wording/configuration.
-   - Recommendation: use one fixed opaque Explorer namespace during normal app composition and retain the unavailable state for SDK failure/disabled test doubles; do not expose namespace configuration in UI.
+   - Resolution: MainActivity creates the client with `DiagnosticsConfiguration(namespace = "io.github.ole.funcexplorer.sdk-history.v1")`. It is a stable opaque public host identifier, never editable in UI. Explorer retains an unavailable screen for disabled/failing public fakes, and an API-36 close/recreate regression proves the normal composition does not silently disable history.
 
 ## Environment Availability
 

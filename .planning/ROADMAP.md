@@ -138,8 +138,16 @@ Plans:
   4. A verifier can inspect SDK-owned diagnostic history after reopening Explorer, with no Explorer-side Room history or parallel dispatch path.
   5. Explorer's build and source boundary uses only supported public SDK APIs and excludes SDK internals, App Functions transport, Room, and raw metadata.
 
-**Plans**: TBD
+**Plans**: 5 plans
 **UI hint**: yes
+
+Plans:
+
+- [ ] 25-01-PLAN.md — Prove the public-SDK package-to-terminal tracer.
+- [ ] 25-02-PLAN.md — Expand scoped discovery, safe forms, and terminal recovery.
+- [ ] 25-03-PLAN.md — Add public SDK history and extract ExplorerTheme.
+- [ ] 25-04-PLAN.md — Retire legacy Explorer owners through an exact deletion manifest.
+- [ ] 25-05-PLAN.md — Remove legacy dependencies and enforce the public source/build boundary.
 
 ### Phase 26: Release & Privileged Acceptance
 
