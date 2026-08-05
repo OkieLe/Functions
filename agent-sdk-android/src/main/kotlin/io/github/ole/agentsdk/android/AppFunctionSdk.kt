@@ -96,6 +96,8 @@ import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 import io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
 import io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery
 import io.github.ole.agentsdk.android.internal.authority.IssuedSelection
+import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationCoordinator
+import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationPlatformBridge
 
 private sealed interface LegacySelection {
     data class Selected(val selection: IssuedSelection) : LegacySelection
@@ -114,6 +116,7 @@ private interface LegacyAndroidClient {
     suspend fun discover(packageName: String): DiscoveryResult
     fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection
     fun validateArguments(selection: IssuedSelection, arguments: PortableValue.Object): ArgumentPreflightResult = ArgumentPreflightResult.Unavailable
+    fun prepareInvocation(selection: IssuedSelection, arguments: PortableValue.Object): PreparedInvocation? = null
     suspend fun invoke(selection: IssuedSelection, arguments: PortableValue.Object): InvocationOutcome = InvocationOutcome.SystemFailure()
     fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit
     suspend fun diagnosticHistory(limit: Int): DiagnosticHistoryViewport = DiagnosticHistoryViewport.empty(limit)
@@ -212,6 +215,24 @@ object AppFunctionSdk {
             return diagnostic?.let(ArgumentPreflightResult::Rejected) ?: ArgumentPreflightResult.Accepted
         }
 
+        override fun prepareInvocation(selection: IssuedSelection, arguments: PortableValue.Object): PreparedInvocation? {
+            val descriptor = authority.descriptorFor(selection) ?: return null
+            val issuedRawMetadata = authority.rawMetadataFor(selection) ?: return null
+            // The route is captured at preparation, so a later configuration update cannot
+            // retroactively change a prepared invocation's diagnostic policy.
+            val diagnosticRoute = diagnostics.routeSnapshot()
+            return AndroidInvocationCoordinator.prepare(
+                context = context,
+                selection = selection,
+                descriptor = descriptor,
+                issuedRawMetadata = issuedRawMetadata,
+                arguments = arguments,
+                dependencies = invocationDependencies,
+                capturePlan = AndroidInvocationBridge.CapturePlan.disabled(),
+                terminalObserver = terminalObserver(diagnosticRoute),
+            )
+        }
+
         override suspend fun invoke(selection: IssuedSelection, arguments: PortableValue.Object): InvocationOutcome {
             // A later update must not revise the route of an invocation already underway.
             val diagnosticRoute = diagnostics.routeSnapshot()
@@ -221,15 +242,9 @@ object AppFunctionSdk {
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
             return when (val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)) {
                 is ArgumentPreflightResult.Rejected -> InvocationOutcome.LocalRejection(InvocationCode.ARGUMENT_REJECTED, portable.diagnostic)
-                ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.invoke(
-                    context,
-                    selection,
-                    descriptor,
-                    issuedRawMetadata,
-                    arguments,
-                    invocationDependencies,
-                    AndroidInvocationBridge.CapturePlan.disabled(),
-                    terminalObserver(diagnosticRoute),
+                ArgumentPreflightResult.Accepted -> AndroidInvocationCoordinator.dispatch(
+                    context, selection, descriptor, issuedRawMetadata, arguments, invocationDependencies,
+                    AndroidInvocationBridge.CapturePlan.disabled(), terminalObserver(diagnosticRoute),
                 )
                 else -> InvocationOutcome.SystemFailure(InvocationCode.PRE_DISPATCH_SYSTEM_ERROR, "Invocation is unavailable")
             }
@@ -301,7 +316,11 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
 
             override fun prepare(arguments: PortableValue.Object): PreparationOutcome =
             when (val preflight = legacy.validateArguments(selection, arguments)) {
-                ArgumentPreflightResult.Accepted -> PreparationOutcome.Prepared(issuedPrepared(descriptor, selection, arguments))
+                ArgumentPreflightResult.Accepted -> legacy.prepareInvocation(selection, arguments)?.let(PreparationOutcome::Prepared)
+                    ?: PreparationOutcome.Problem(
+                        PreparationOutcomeCode.CHOICE_UNAVAILABLE,
+                        "The selected function is no longer available",
+                    )
                 is ArgumentPreflightResult.Rejected -> PreparationOutcome.Problem(
                     PreparationOutcomeCode.ARGUMENT_REJECTED,
                     "The arguments do not match the selected function",
@@ -314,29 +333,12 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
             }
         }
 
-    private fun issuedPrepared(
-        descriptor: FunctionDescriptor,
-        selection: IssuedSelection,
-        arguments: PortableValue.Object,
-    ): PreparedInvocation {
-        val consumed = AtomicBoolean(false)
-        return object : PreparedInvocation {
-            override val confirmation = ConfirmationSnapshot(descriptor, arguments)
-
-            override suspend fun invoke(): InvocationOutcome = if (!consumed.compareAndSet(false, true)) {
-                InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
-            } else {
-                legacy.invoke(selection, arguments)
-            }
-        }
-    }
-
     private fun discoveryProblem(code: DiscoveryOutcomeCode, summary: String): DiscoveryOutcome =
         DiscoveryOutcome.Problem(code, summary)
 }
 
 /** Internal invocation boundary; only the production singleton reaches Android system services. */
-private interface AndroidInvocationDependencies {
+internal interface AndroidInvocationDependencies {
     suspend fun recheckExact(context: Context, selection: IssuedSelection): ExactRecheck
     suspend fun dispatch(
         context: Context,
@@ -349,7 +351,7 @@ private interface AndroidInvocationDependencies {
     ): InvocationOutcome
 }
 
-private object ProductionAndroidInvocationDependencies : AndroidInvocationDependencies {
+internal object ProductionAndroidInvocationDependencies : AndroidInvocationDependencies {
     override suspend fun recheckExact(context: Context, selection: IssuedSelection): ExactRecheck =
         AndroidDiscoverySupport.recheckExact(context, selection)
 
@@ -513,40 +515,15 @@ private object AndroidDiscoverySupport {
 
 }
 
-private sealed interface ExactRecheck {
+internal sealed interface ExactRecheck {
     data object Confirmed : ExactRecheck
     data class Availability(val code: InvocationCode) : ExactRecheck
     /** Fresh evidence is not exact enough to authorize the issued target. */
     data object Stale : ExactRecheck
 }
 
-/** Keeps the Java-private factory client asynchronous without publishing a transport seam. */
-private object AndroidInvocationCoordinator {
-    suspend fun invoke(
-        context: Context,
-        selection: IssuedSelection,
-        descriptor: FunctionDescriptor,
-        issuedRawMetadata: AppFunctionMetadata,
-        arguments: PortableValue.Object,
-        dependencies: AndroidInvocationDependencies = ProductionAndroidInvocationDependencies,
-        capturePlan: AndroidInvocationBridge.CapturePlan = AndroidInvocationBridge.CapturePlan.disabled(),
-        terminalObserver: AndroidInvocationBridge.TerminalObserver? = null,
-    ): InvocationOutcome = when (val fresh = dependencies.recheckExact(context, selection)) {
-        ExactRecheck.Stale -> InvocationOutcome.LocalRejection(InvocationCode.STALE_SELECTION)
-        is ExactRecheck.Availability -> InvocationOutcome.AvailabilityOrPolicy(fresh.code)
-        ExactRecheck.Confirmed -> dependencies.dispatch(
-            context,
-            selection,
-            issuedRawMetadata,
-            descriptor,
-            arguments,
-            terminalObserver,
-            capturePlan,
-        )
-    }
-}
 /** The sole production direct platform execution route. */
-private object AndroidInvocationBridge {
+internal object AndroidInvocationBridge {
     private const val TERMINAL_TIMEOUT_MILLIS = 30_000L
     private const val TAG = "AgentSdkInvocation"
 
@@ -596,7 +573,7 @@ private object AndroidInvocationBridge {
             rawMetadata = rawMetadata,
             descriptor = descriptor,
             arguments = arguments,
-            executor = ContextExecutor(manager),
+            executor = AndroidInvocationPlatformBridge(manager),
             scheduler = HandlerTerminalScheduler,
             terminalObserver = terminalObserver,
             capturePlan = capturePlan,
@@ -728,17 +705,6 @@ private object AndroidInvocationBridge {
 
     private object SystemElapsedClock : ElapsedClock {
         override fun elapsedRealtime(): Long = android.os.SystemClock.elapsedRealtime()
-    }
-
-    /** The only production location that directly calls AppFunctionManager.executeAppFunction. */
-    private class ContextExecutor(private val manager: PlatformAppFunctionManager) : Executor {
-        override fun execute(
-            request: android.app.appfunctions.ExecuteAppFunctionRequest,
-            cancellationSignal: CancellationSignal,
-            receiver: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>,
-        ) {
-            manager.executeAppFunction(request, Runnable::run, cancellationSignal, receiver)
-        }
     }
 
     private object HandlerTerminalScheduler : TerminalScheduler {
