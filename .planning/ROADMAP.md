@@ -34,9 +34,12 @@ v2.4 intentionally breaks the unpublished SDK into one public, staged host workf
   2. A host receives public contracts arranged around that workflow without compatibility adapters, direct-operation APIs, or migration-only guidance.
   3. An ordinary API/AAR consumer cannot mint invocation authority, call Android implementation internals, or rely on unsupported implementation visibility.
 
-**Plans**: 3/3 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
+
+- [x] 22-04-PLAN.md
+
 **Wave 1**
 
 - [x] 22-01-PLAN.md — Deliver the public staged-workflow tracer, private issuance relocation, and v2.4 ABI reset.
@@ -110,7 +113,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 22. Public Workflow & Authority Reset | 3/3 | In Progress|  |
+| 22. Public Workflow & Authority Reset | 4/4 | In Progress|  |
 | 23. Private Android Reliability | 0/TBD | Not started | - |
 | 24. Clean-Slate SDK Diagnostics | 0/TBD | Not started | - |
 | 25. Public-SDK Explorer Migration | 0/TBD | Not started | - |
