@@ -94,11 +94,30 @@ class DiagnosticHistoryStorageTest {
         val valid = requireNotNull(page(store.history("scope", query)).nextCursor)
         assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = "not.a.cursor")))
         assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = valid + "x")))
-        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = rewriteCursor(valid) { it[3] = 2 })))
+        assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = rewriteCursor(valid) { it[3] = 1 })))
         assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(cursor = rewriteCursor(valid) { java.util.Arrays.fill(it, 4, 12, 0) })))
         assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("other", query.copy(cursor = valid)))
         assertEquals(DiagnosticHistoryResult.InvalidCursor, store.history("scope", query.copy(functionId = "changed", cursor = valid)))
         store.close()
+    }
+
+    @Test fun cleanV1StoreReopensWithRetainedRedactedHistory() = runTest {
+        assertEquals("agent-sdk-diagnostic-history-v1.db", DiagnosticStore.DATABASE_NAME)
+        val store = DiagnosticStore.open(context, databaseName)
+        try {
+            store.append("scope", terminal("retained", 42))
+        } finally {
+            store.close()
+        }
+
+        val reopened = DiagnosticStore.open(context, databaseName)
+        try {
+            val record = page(reopened.history("scope", DiagnosticHistoryQuery())).records.single()
+            assertEquals("retained", record.correlationId)
+            assertEquals("Terminal invocation recorded: SUCCESS", record.diagnosticMessage)
+        } finally {
+            reopened.close()
+        }
     }
 
     private fun terminal(
@@ -113,8 +132,8 @@ class DiagnosticHistoryStorageTest {
     private fun rewriteCursor(cursor: String, mutate: (ByteArray) -> Unit): String {
         val payload = android.util.Base64.decode(cursor.substringBefore('.'), android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
         mutate(payload)
-        val encodedKey = requireNotNull(context.getSharedPreferences("agent-sdk-diagnostics", android.content.Context.MODE_PRIVATE)
-            .getString("diagnostic.cursor.hmac.key", null))
+        val encodedKey = requireNotNull(context.getSharedPreferences("agent-sdk-diagnostics-v1", android.content.Context.MODE_PRIVATE)
+            .getString("diagnostic.cursor.hmac.key.v1", null))
         val key = android.util.Base64.decode(encodedKey, android.util.Base64.NO_WRAP)
         val signature = Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(key, "HmacSHA256")); doFinal(payload) }
         return android.util.Base64.encodeToString(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP) + "." +
