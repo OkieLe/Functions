@@ -17,7 +17,7 @@ class ReleaseReadinessDocumentationTest {
     @Test
     fun releaseMatrixCoversClaimsAndApplicableEnvironmentsWithStructuredEvidence() {
         val matrix = requiredDocument("docs/sdk-release-evidence.md")
-        val claims = listOf("Compatibility baseline", "Released-artifact consumption", "Invocation semantics", "Diagnostics and history")
+        val claims = listOf("Public staged workflow", "Released-artifact consumption", "Invocation semantics", "Diagnostics and history")
         val environments = listOf("Local JVM", "Robolectric", "API-36 device/emulator", "Privileged AOSP")
 
         claims.forEach { claim ->
@@ -90,6 +90,31 @@ class ReleaseReadinessDocumentationTest {
         listOf("unrun", "non-blocking", "unassigned", "does not migrate Explorer").forEach { wording ->
             assertTrue("Guide must retain the privileged-AOSP and no-migration fence: $wording", guide.contains(wording))
         }
+    }
+
+    @Test
+    fun consumerDocumentsDescribeTheSoleV24StagedWorkflowAndScopeFence() {
+        val matrix = requiredDocument("docs/sdk-release-evidence.md")
+        val guide = requiredDocument("docs/agent-sdk-explorer-adoption.md")
+        val consumerMaterial = "$matrix\n$guide"
+
+        listOf(
+            "AppFunctionSdkClient",
+            "discover a package",
+            "choose an issued descriptor",
+            "prepare portable arguments",
+            "ConfirmationSnapshot",
+            "invoke exactly that",
+            "query diagnostics on the same configured client",
+            "Phase 25",
+            "does not migrate Explorer",
+        ).forEach { required ->
+            assertTrue("Consumer material must describe $required", consumerMaterial.contains(required))
+        }
+        listOf("sdk-v2.3-migration", "compatibility adapter", "IssuedSelection", "AndroidInvocationDependencies")
+            .forEach { forbidden ->
+                assertTrue("Consumer material must not promise or leak $forbidden", !consumerMaterial.contains(forbidden))
+            }
     }
 
     private fun requiredDocument(path: String): String {

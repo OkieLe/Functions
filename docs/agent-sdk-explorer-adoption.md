@@ -1,4 +1,4 @@
-# Future Explorer adoption guide for SDK v2.3
+# Future Explorer adoption guide for SDK v2.4
 
 This is a public-only fit assessment, not an Explorer migration plan or an SDK dependency for the Explorer module. Each row is checked by the non-privileged, artifact-only host fixture; it does not assert privileged platform dispatch or authorize production integration.
 
@@ -12,9 +12,9 @@ This is a public-only fit assessment, not an Explorer migration plan or an SDK d
 | Diagnostics | directly supported | [`PublicHostFlowTest#diagnosticsConfigurationScenario`](../agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt) | Configure the same client explicitly; payload capture remains opt-in and bounded. |
 | History | host adaptation required | [`PublicHostFlowTest#historyQueryScenario`](../agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt) | Own filters, pagination presentation, and rendering of fixed-redacted public diagnostic records. |
 
-## Staged public workflow
+## Verified staged public workflow
 
-Use the supported `AppFunctionSdk.create(...)` factory to obtain an `AppFunctionSdkClient`. Discovery issues a `DiscoverySession`; a person chooses an exact descriptor through that session; the issued `ChosenFunction` prepares current arguments; then the host renders the immutable confirmation before explicit approval calls `PreparedInvocation.invoke()`.
+Use the supported `AppFunctionSdk.create(...)` factory to obtain one configured `AppFunctionSdkClient`. The verified host workflow is ordered: discover a package; choose an issued descriptor from that `DiscoverySession`; prepare portable arguments through the issued `ChosenFunction`; present the immutable `ConfirmationSnapshot`; invoke exactly that `PreparedInvocation` after explicit approval; then query diagnostics on the same configured client. This is the sole supported host route; the client has no direct selection, validation, or invocation method bag.
 
 The host owns selection, editable inputs, UI state, and presentation. `DiscoverySession`, `ChosenFunction`, and `PreparedInvocation` are SDK-issued in-memory authority: never construct, serialize, persist, reconstruct, or substitute them. After client or process recreation, start a fresh discovery flow and obtain a new choice and preparation.
 
@@ -26,4 +26,4 @@ Diagnostics configuration and bounded history remain on the same configured clie
 
 ## Deferred scope
 
-Production Explorer migration, an Explorer-module dependency, a compatibility adapter, and privileged AOSP host integration are all deferred. This guide does not migrate Explorer. Privileged-AOSP evidence remains **unrun**, **non-blocking**, and **unassigned** until an authorized privileged AOSP product image plus privileged host integration environment is available. This guide records five assessed public flows: Catalog, Diagnostics, and History have artifact-only fixture evidence; Confirmation and Invocation are deliberately deferred until the stated public-descriptor prerequisite exists.
+Production Explorer migration and an Explorer-module dependency are deferred to **Phase 25**. This guide does not migrate Explorer. Privileged-AOSP evidence remains **unrun**, **non-blocking**, and **unassigned** until an authorized privileged AOSP product image plus privileged host integration environment is available. This guide records five assessed public flows: Catalog, Diagnostics, and History have artifact-only fixture evidence; Confirmation and Invocation are deliberately deferred until the stated public-descriptor prerequisite exists. Android-private helpers remain unsupported implementation details, never an Explorer contract.
