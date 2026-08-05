@@ -168,7 +168,7 @@ val phase22IsolatedArtifactConsumerProbe by tasks.registering(Exec::class) {
     commandLine(rootProject.file("gradlew").absolutePath, "testDebugUnitTest", "--no-daemon", "--stacktrace", "-PartifactRepository=${phase22ArtifactRepository.get().asFile.absolutePath}", "-PsdkArtifactVersion=$sdkArtifactVersion")
 }
 
-val phase23IsolatedReleaseDiagnosticsRuntimeProbe by tasks.registering(Exec::class) {
+val phase24IsolatedReleaseDiagnosticsRuntimeProbe by tasks.registering(Exec::class) {
     dependsOn(stagePhase22ArtifactRepository)
     val java21 = javaToolchains.launcherFor {
         languageVersion.set(JavaLanguageVersion.of(21))

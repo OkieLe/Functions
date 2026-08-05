@@ -21,7 +21,7 @@ tasks.register("releaseReadinessCheck") {
         ":agent-sdk-host-fixture:phase22VerifyLegalPublicFakes",
         ":agent-sdk-host-fixture:phase22VerifyUnauthorizedArtifactAccess",
         ":agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe",
-        ":agent-sdk-host-fixture:phase23IsolatedReleaseDiagnosticsRuntimeProbe",
+        ":agent-sdk-host-fixture:phase24IsolatedReleaseDiagnosticsRuntimeProbe",
         ":agent-sdk-host-fixture:testDebugUnitTest",
     )
 }
