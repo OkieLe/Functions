@@ -1,18 +1,27 @@
 ---
 phase: 23-private-android-reliability
-reviewed: 2026-08-05T07:12:42Z
+reviewed: 2026-08-05T07:31:42Z
 depth: deep
-files_reviewed: 9
+files_reviewed: 18
 files_reviewed_list:
+  - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt
   - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidSdkClientComposition.kt
+  - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidAuthorityRegistry.kt
+  - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoveryAuthority.kt
   - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoverySupport.kt
-  - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt
   - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationCoordinator.kt
+  - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt
   - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticController.kt
-  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt
-  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationBridgeTest.kt
-  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DiagnosticControllerTest.kt
+  - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticStore.kt
+  - agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticHistoryDatabase.kt
+  - agent-sdk-android/proguard-rules.pro
   - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/ApiCompatibilityTest.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidSdkAbiTest.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/JavaBoundaryTest.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DiagnosticControllerTest.kt
+  - agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/DurableDiagnosticsInvocationTest.kt
 findings:
   critical: 1
   warning: 0
@@ -23,39 +32,38 @@ status: issues_found
 
 # Phase 23: Code Review Report
 
-**Reviewed:** 2026-08-05T07:12:42Z
+**Reviewed:** 2026-08-05T07:31:42Z
 **Depth:** deep
-**Files Reviewed:** 9
+**Files Reviewed:** 18
 **Status:** issues_found
 
 ## Summary
 
-Plan 23-06 closes the prior ownership blocker in the production path: `AndroidSdkClientComposition` now composes the staged client and diagnostics while live discovery/recheck is implemented in `AndroidDiscoverySupport` and transport, cancellation, terminal arbitration, codecs, and closed outcome mapping are implemented in `AndroidInvocationBridge`. The generation-tagged diagnostics change also correctly prevents an old queued failure from changing the current route's availability.
+The ownership extraction is substantive: the two public `AppFunctionSdk.create` factories remain the supported facade, authority issuance uses identity witnesses, the coordinator retains the one-shot admission/recheck boundary, and bridge/diagnostic responsibilities are separate. The diagnostics controller's generation comparison correctly prevents a delayed old-route failure from disabling a reconfigured route. The Room public-JVM exception and the real-provider Phase 26 deferral are stated honestly.
 
-However, the final claim that the release-AAR test derives and denies *every* private declaration is false. Its parser skips Kotlin `fun interface` declarations, leaving a new nested bridge type untracked. That invalidates the Phase 23 privacy-certification guard and must be fixed before the phase is accepted.
+Plan 23-07 fixes the previously reported `internal fun interface` blind spot: the inventory now derives and probes `AndroidInvocationBridge$TerminalObserver`, and the public Java facade control still compiles. The artifact matrix is nevertheless still not exhaustive: its grammar omits `private enum class` and private companion objects. It therefore continues to make an untrue source-derived, per-declaration privacy claim.
 
 ## Critical Issues
 
-### CR-01: The exhaustive private-AAR inventory skips `fun interface` declarations
+### CR-01: The claimed exhaustive private-AAR inventory still omits private Kotlin declaration forms
 
-**File:** `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt:149`
+**File:** `agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt:157`
 
-**Issue:** `TYPE_DECLARATION` only permits `class`, `interface`, or `object` immediately after the optional modifiers. It does not match `internal fun interface`. Consequently, the source-derived set at lines 68-91 does not include the real private declaration `AndroidInvocationBridge.TerminalObserver` at `AndroidInvocationBridge.kt:168`, and the maintained manifest at lines 159-207 does not include its binary name `io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge$TerminalObserver`. The test therefore passes without inspecting that declaration's release-bytecode visibility or compiling a consumer denial case, contrary to Plan 23-06's required exact nested-name inventory.
+**Issue:** `TYPE_DECLARATION` accepts only optional `data`, `sealed`, `abstract`, and `fun` modifiers before `class`, `interface`, or `object`. It does not recognize `private enum class` or `private companion object`. Consequently, the source/manifest equality at line 34 never includes the real private declaration `AndroidDiscoverySupport.PackageEvidence` at `AndroidDiscoverySupport.kt:105` (binary name `io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupport$PackageEvidence`), nor the private companion-object declarations at `AndroidAuthorityRegistry.kt:51` and `DiagnosticController.kt:122`. None receives the intended per-type release-bytecode check or artifact-only Java denial probe. The current release happens to shrink the affected implementation classes, but that is not the promised guard and a future retention/visibility regression can evade this test.
 
-**Fix:** Extend the Kotlin declaration parser to allow `fun interface`, add the exact nested binary FQCN to `PRIVATE_TYPE_MANIFEST`, and retain the set-equality assertion so the test fails if either side omits it. For example:
+**Fix:** Make the inventory parser cover the Kotlin declaration grammar it claims to certify, then add exact binary names for the currently omitted declarations to `PRIVATE_TYPE_MANIFEST`. Add focused regressions for an enum and a companion object alongside the functional-interface regression. For example:
 
 ```kotlin
 private val TYPE_DECLARATION = Regex(
-    "^\\s*(?:internal|private)\\s+(?:data\\s+|sealed\\s+|abstract\\s+)?(?:fun\\s+)?(?:class|interface|object)\\s+(\\w+)",
+    "^\\s*(?:internal|private)\\s+(?:(?:data|sealed|abstract|enum|annotation|value)\\s+)?(?:fun\\s+)?(?:class|interface|object)\\s+(\\w+)",
 )
-// ... manifest:
-io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge$TerminalObserver
+// Handle `private companion object` explicitly as its JVM `$Companion` binary name.
 ```
 
-Then rerun the release-AAR consumer test to prove the nested type is absent or Java-non-public and cannot be imported by an artifact-only consumer.
+Keep the source-set/manifest set-equality assertion and run each added FQCN through `assertAbsentOrNonPublic` plus the isolated `javac` denial matrix. The phase must not be marked privacy-certified until all declared private production type forms are either covered or explicitly justified as non-emitting.
 
 ---
 
-_Reviewed: 2026-08-05T07:12:42Z_
+_Reviewed: 2026-08-05T07:31:42Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: deep_
