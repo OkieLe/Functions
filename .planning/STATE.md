@@ -5,12 +5,12 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 25
 current_phase_name: Public-SDK Explorer Migration
 status: planning
-stopped_at: Completed 24-02-PLAN.md
-last_updated: "2026-08-05T09:45:26.280Z"
+stopped_at: Phase 25 context gathered
+last_updated: "2026-08-05T09:57:11.761Z"
 last_activity: 2026-08-05
 last_activity_desc: Phase 24 complete, transitioned to Phase 25
 progress:
-  total_phases: 3
+  total_phases: 4
   completed_phases: 3
   total_plans: 17
   completed_plans: 17
@@ -120,9 +120,9 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-05T09:33:44.449Z
-Stopped at: Completed 24-02-PLAN.md
-Resume file: None
+Last session: 2026-08-05T09:57:11.756Z
+Stopped at: Phase 25 context gathered
+Resume file: .planning/phases/25-public-sdk-explorer-migration/25-CONTEXT.md
 
 ## Operator Next Steps
 
