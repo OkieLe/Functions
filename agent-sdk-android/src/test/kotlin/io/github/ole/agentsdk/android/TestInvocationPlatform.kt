@@ -45,6 +45,7 @@ internal class TestInvocationPlatform {
 
     var fresh: Fresh = Fresh.CONFIRMED
     var rechecks = 0
+    var selectionAttempts = 0
     var calls = 0
     var packageName: String? = null
     var functionId: String? = null
@@ -183,7 +184,11 @@ internal class TestInvocationPlatform {
     private fun testDiscovery(packageName: String, descriptor: FunctionDescriptor): Any {
         val snapshot = PackageSnapshot.create(packageName, listOf(descriptor), emptyList())
         return privateClass("AndroidInvocationTestDiscovery").declaredConstructors.single().apply { isAccessible = true }
-            .newInstance(DiscoveryResult.Success(snapshot), mapOf(descriptor to metadata()))
+            .newInstance(
+                DiscoveryResult.Success(snapshot),
+                mapOf(descriptor to metadata()),
+                { selectionAttempts++ },
+            )
     }
 
     private fun invokeBridgeHelper(name: String, vararg args: Any): Any {

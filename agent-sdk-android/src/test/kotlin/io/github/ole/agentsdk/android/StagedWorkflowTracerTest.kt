@@ -53,4 +53,23 @@ class StagedWorkflowTracerTest {
         assertEquals(null, platform.packageName)
         assertEquals(null, platform.functionId)
     }
+
+    @Test fun copiedSnapshotDescriptorIsRejectedBeforeLegacySelectionOrDispatch() = runTest {
+        val platform = TestInvocationPlatform()
+        val client = platform.client(ApplicationProvider.getApplicationContext())
+        val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
+        val issued = session.snapshot.functions.single()
+
+        assertEquals(SelectionOutcome.NotIssued, session.choose(issued.copy()))
+        assertEquals(0, platform.selectionAttempts)
+        assertEquals(0, platform.calls)
+
+        val choice = (session.choose(issued) as SelectionOutcome.Chosen).function
+        val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+        val invocation = async { prepared.invoke() }; yield()
+        assertEquals(1, platform.selectionAttempts)
+        assertEquals(1, platform.calls)
+        platform.succeed(ExecuteAppFunctionResponse(GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build()))
+        assertTrue(invocation.await() is InvocationOutcome.Success)
+    }
 }
