@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 5
+open_count: 6
 waived_count: 0
 fixed_count: 1
-total_count: 6
-last_updated: 2026-08-04T02:54:09.737Z
+total_count: 7
+last_updated: 2026-08-05T02:03:27.617Z
 ---
 
 # Broken Windows Ledger
@@ -21,6 +21,7 @@ last_updated: 2026-08-04T02:54:09.737Z
 | 4 | 19 | unrun-verify | .planning/phases/19-exact-invocation-reliability/19-API37-PROBE.md |  | API-37 probe compile command is unrun because the executor sandbox denied Gradle shared-cache/native-library access | open |  | 2026-08-03T06:57:21.586Z |  |
 | 5 | 19 | unrun-verify | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidInvocationBridgeTest.kt |  | Full Phase 19 Gradle gate was unrun because concurrent uncommitted AndroidInvocationBridgeTest changes do not compile. | fixed |  | 2026-08-03T07:30:33.912Z | 2026-08-03T07:31:50.474Z |
 | 6 | 20 | unrun-verify | agent-sdk-android/src/androidTest/kotlin/io/github/ole/agentsdk/android/DiagnosticHistoryMigrationTest.kt |  | Connected API-36+ migration instrumentation was unrun because no device or emulator was attached. | open |  | 2026-08-04T02:54:09.737Z |  |
+| 7 | 22 | deviation | agent-sdk-host-fixture/build.gradle.kts |  | Stage artifacts before Android unit-test metadata resolution | open |  | 2026-08-05T02:03:27.617Z |  |
 
 ````json
 [
@@ -94,6 +95,18 @@ last_updated: 2026-08-04T02:54:09.737Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-04T02:54:09.737Z",
+    "resolved_at": null
+  },
+  {
+    "id": 7,
+    "kind": "deviation",
+    "phase": "22",
+    "file": "agent-sdk-host-fixture/build.gradle.kts",
+    "line": null,
+    "description": "Stage artifacts before Android unit-test metadata resolution",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-05T02:03:27.617Z",
     "resolved_at": null
   }
 ]
