@@ -120,10 +120,10 @@ Plans:
   2. A host can reopen the SDK and query bounded, newest-first, privacy-safe diagnostic records.
   3. Removing obsolete SDK and Explorer diagnostic stores leaves the persisted Todo data unchanged.
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 - [x] 24-01-PLAN.md
-- [ ] 24-02-PLAN.md
+- [x] 24-02-PLAN.md
 
 ### Phase 25: Public-SDK Explorer Migration
 
@@ -161,6 +161,6 @@ Plans:
 |-------|----------------|--------|-----------|
 | 22. Public Workflow & Authority Reset | 5/5 | Complete    | 2026-08-05 |
 | 23. Private Android Reliability | 10/10 | Complete    | 2026-08-05 |
-| 24. Clean-Slate SDK Diagnostics | 1/2 | In Progress|  |
+| 24. Clean-Slate SDK Diagnostics | 2/2 | In Progress|  |
 | 25. Public-SDK Explorer Migration | 0/TBD | Not started | - |
 | 26. Release & Privileged Acceptance | 0/TBD | Not started | - |

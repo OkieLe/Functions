@@ -16,8 +16,8 @@
 
 ### Clean-Slate Diagnostics
 
-- [ ] **DIA-01**: SDK diagnostics use a new private version-1 Room store with no legacy migration graph, legacy fixtures, or unpublished history import.
-- [ ] **DIA-02**: Removing obsolete SDK/Explorer diagnostic stores never affects Todo persistence; fresh SDK history remains privacy-safe, bounded, queryable, and restart-safe.
+- [x] **DIA-01**: SDK diagnostics use a new private version-1 Room store with no legacy migration graph, legacy fixtures, or unpublished history import.
+- [x] **DIA-02**: Removing obsolete SDK/Explorer diagnostic stores never affects Todo persistence; fresh SDK history remains privacy-safe, bounded, queryable, and restart-safe.
 
 ### Explorer Migration
 
@@ -59,8 +59,8 @@
 | SDK-03 | Phase 23 | Complete |
 | SDK-04 | Phase 23 | Complete |
 | SDK-05 | Phase 22 | Complete |
-| DIA-01 | Phase 24 | Pending |
-| DIA-02 | Phase 24 | Pending |
+| DIA-01 | Phase 24 | Complete |
+| DIA-02 | Phase 24 | Complete |
 | EXP-01 | Phase 25 | Pending |
 | EXP-02 | Phase 25 | Pending |
 | EXP-03 | Phase 25 | Pending |
