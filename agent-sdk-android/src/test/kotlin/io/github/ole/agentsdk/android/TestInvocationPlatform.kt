@@ -65,7 +65,7 @@ internal class TestInvocationPlatform {
         failDiagnosticStoreOpen: Boolean = false,
         failDiagnosticStoreAppend: Boolean = false,
     ): AppFunctionSdkClient {
-        val dependencyType = privateClass("AndroidInvocationDependencies")
+        val dependencyType = privateClass("internal.AndroidInvocationDependencies")
         val dependencies = Proxy.newProxyInstance(dependencyType.classLoader, arrayOf(dependencyType), InvocationHandler { _, method, args ->
             when (method.name) {
                 "recheckExact" -> { rechecks++; exactRecheck() }
@@ -77,7 +77,7 @@ internal class TestInvocationPlatform {
             override fun invoke(packageName: String, continuation: Continuation<Any?>): Any? =
                 testDiscovery(packageName, descriptor)
         }
-        val factory = AppFunctionSdk::class.java.getDeclaredMethod(
+        val factory = privateClass("internal.AndroidSdkClientComposition").getDeclaredMethod(
             "createStaged",
             Context::class.java,
             dependencyType,
@@ -100,7 +100,7 @@ internal class TestInvocationPlatform {
             else -> null
         }
         return factory.invoke(
-            AppFunctionSdk,
+            privateClass("internal.AndroidSdkClientComposition").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null),
             context,
             dependencies,
             discovery,
@@ -123,7 +123,7 @@ internal class TestInvocationPlatform {
     fun terminalTimeout(): InvocationOutcome.UncertainAfterDispatch = invokeBridgeHelper("terminalTimeout") as InvocationOutcome.UncertainAfterDispatch
 
     private fun dispatch(args: Array<Any?>): Any? {
-        val bridge = privateClass("AndroidInvocationBridge")
+        val bridge = privateClass("internal.AndroidInvocationBridge")
         val executorType = bridge.declaredClasses.single { it.simpleName == "Executor" }
         val schedulerType = bridge.declaredClasses.single { it.simpleName == "TerminalScheduler" }
         val clockType = bridge.declaredClasses.single { it.simpleName == "ElapsedClock" }
@@ -179,9 +179,9 @@ internal class TestInvocationPlatform {
     }
 
     private fun exactRecheck(): Any = when (fresh) {
-        Fresh.CONFIRMED -> privateClass("ExactRecheck\$Confirmed").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null)
-        Fresh.STALE -> privateClass("ExactRecheck\$Stale").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null)
-        else -> privateClass("ExactRecheck\$Availability").declaredConstructors.single().apply { isAccessible = true }.newInstance(
+        Fresh.CONFIRMED -> privateClass("internal.ExactRecheck\$Confirmed").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null)
+        Fresh.STALE -> privateClass("internal.ExactRecheck\$Stale").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null)
+        else -> privateClass("internal.ExactRecheck\$Availability").declaredConstructors.single().apply { isAccessible = true }.newInstance(
             when (fresh) {
                 Fresh.TARGET_DISABLED -> InvocationCode.TARGET_DISABLED
                 Fresh.UNSUPPORTED -> InvocationCode.UNSUPPORTED_PLATFORM
@@ -203,7 +203,7 @@ internal class TestInvocationPlatform {
     }
 
     private fun invokeBridgeHelper(name: String, vararg args: Any): Any {
-        val bridge = privateClass("AndroidInvocationBridge")
+        val bridge = privateClass("internal.AndroidInvocationBridge")
         val method: Method = bridge.declaredMethods.single { it.name.startsWith(name) && it.parameterCount == args.size }.apply { isAccessible = true }
         return method.invoke(bridge.getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null), *args)
     }

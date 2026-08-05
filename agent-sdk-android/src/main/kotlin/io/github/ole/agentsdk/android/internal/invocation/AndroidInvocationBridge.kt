@@ -4,7 +4,7 @@ import android.app.appfunctions.AppFunctionManager
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.os.CancellationSignal
 import android.os.OutcomeReceiver
-import io.github.ole.agentsdk.android.AndroidInvocationBridge
+import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
 
 /**
  * Android-only terminal transport used solely by [AndroidInvocationBridge].  Keeping the direct

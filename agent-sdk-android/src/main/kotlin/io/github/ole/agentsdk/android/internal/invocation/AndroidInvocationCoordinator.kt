@@ -2,10 +2,10 @@ package io.github.ole.agentsdk.android.internal.invocation
 
 import android.content.Context
 import androidx.appfunctions.metadata.AppFunctionMetadata
-import io.github.ole.agentsdk.android.AndroidInvocationBridge
-import io.github.ole.agentsdk.android.AndroidInvocationDependencies
-import io.github.ole.agentsdk.android.ExactRecheck
-import io.github.ole.agentsdk.android.ProductionAndroidInvocationDependencies
+import io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
+import io.github.ole.agentsdk.android.internal.AndroidInvocationDependencies
+import io.github.ole.agentsdk.android.internal.ExactRecheck
+import io.github.ole.agentsdk.android.internal.ProductionAndroidInvocationDependencies
 import io.github.ole.agentsdk.android.internal.authority.IssuedSelection
 import io.github.ole.agentsdk.api.ConfirmationSnapshot
 import io.github.ole.agentsdk.api.FunctionDescriptor
