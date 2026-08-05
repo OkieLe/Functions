@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 9
+open_count: 10
 waived_count: 0
 fixed_count: 1
-total_count: 10
-last_updated: 2026-08-05T07:55:06.603Z
+total_count: 11
+last_updated: 2026-08-05T08:15:49.231Z
 ---
 
 # Broken Windows Ledger
@@ -25,6 +25,7 @@ last_updated: 2026-08-05T07:55:06.603Z
 | 8 | 23 | unrun-verify | agent-sdk-host-fixture/isolated-artifact-consumer/src/test/kotlin/io/github/ole/agentsdk/isolatedconsumer/IsolatedReleaseDiagnosticsRuntimeTest.kt |  | Real Android provider discovery→choose→prepare→invoke diagnostic-append/readback proof is deferred to Phase 26 authorized Android 16+/AOSP acceptance; it was not passed by the isolated Robolectric consumer. | open |  | 2026-08-05T06:21:13.346Z |  |
 | 9 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Escaped the Kotlin dollar sign in the RED assertion so the intentional inventory failure could compile. | open |  | 2026-08-05T07:28:06.963Z |  |
 | 10 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Exact R8 mapping evidence is required for source FQCNs rewritten in the release artifact. | open |  | 2026-08-05T07:55:06.603Z |  |
+| 11 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Plan compileTestKotlin alias was ambiguous; used compileDebugUnitTestKotlin. | open |  | 2026-08-05T08:15:49.231Z |  |
 
 ````json
 [
@@ -146,6 +147,18 @@ last_updated: 2026-08-05T07:55:06.603Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-05T07:55:06.603Z",
+    "resolved_at": null
+  },
+  {
+    "id": 11,
+    "kind": "deviation",
+    "phase": "23",
+    "file": "agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt",
+    "line": null,
+    "description": "Plan compileTestKotlin alias was ambiguous; used compileDebugUnitTestKotlin.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-05T08:15:49.231Z",
     "resolved_at": null
   }
 ]
