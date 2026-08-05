@@ -1,7 +1,7 @@
 ---
 phase: 22
 slug: public-workflow-authority-reset
-status: planned
+status: complete
 nyquist_compliant: true
 wave_0_complete: true
 created: 2026-08-05
@@ -10,7 +10,7 @@ revised: 2026-08-05
 
 # Phase 22 — Validation Strategy
 
-> Per-phase validation contract for feedback sampling during execution. All nine implementation tasks, including the three Wave 4 gap-closure tasks in 22-04, have an executable automated command; planned task names are verified by their owning plan, not treated as already-created files.
+> Per-phase validation contract for feedback sampling during execution. All ten implementation tasks, including the Wave 5 API-boundary gap closure in 22-05, have an executable automated command; task names are verified by their owning plan and execution evidence below.
 
 ## Test Infrastructure
 
@@ -49,7 +49,7 @@ revised: 2026-08-05
 | 22-04-01 | 04 | 4 | SDK-02 | T-22-10 | Only the exact `FunctionDescriptor` object published by a discovery snapshot can receive Android-private selection authority; an equal copied descriptor yields `SelectionOutcome.NotIssued` before legacy selection or platform dispatch. This closes the ASVS L1 authority-enforcement gap at the public-descriptor → Android-registry boundary. | Robolectric + JVM tracer regression | `./gradlew :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.StagedWorkflowTracerTest'` | `CapabilityRegistry` identity witness, `StagedWorkflowTracerTest`, `TestInvocationPlatform` observations | ⬜ pending |
 | 22-04-02 | 04 | 4 | SDK-02 | T-22-11 | A single scripted `PreparedInvocation` admits exactly one configured concurrent terminal outcome; every other contender receives `PREPARED_CALL_UNAVAILABLE`, and calls plus attempts exactly match the contender count. This closes the ASVS L1 integrity/concurrency gap at the host-test invocation boundary. | JVM deterministic concurrency regression | `./gradlew :agent-sdk-test-support:test --tests 'io.github.ole.agentsdk.testsupport.ScriptedAppFunctionSdkClientTest'` | atomic prepared-call gate and concurrent call/attempt accounting in `ScriptedAppFunctionSdkClientTest` | ⬜ pending |
 | 22-04-03 | 04 | 4 | SDK-02, SDK-05 | T-22-12, T-22-13 | A legal artifact-only public fake is a successful control, while isolated packaged compiler probes independently reject removed API issuance and Android-private minting and diagnose `StagedWorkflowIssuer` and `StagedAndroidClient` respectively. The release aggregate must include all controls, closing the ASVS L1 private-authority boundary and release-evidence gaps. | Kotlin compiler probes + nested artifact consumer + Gradle release aggregate | `./gradlew :agent-sdk-host-fixture:phase22VerifyLegalPublicFakes :agent-sdk-host-fixture:phase22VerifyUnauthorizedArtifactAccess :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe releaseReadinessCheck` | legal fake control, individual captured compiler diagnostics, extracted AAR `classes.jar`, root `releaseReadinessCheck` | ⬜ pending |
-| 22-05-01 | 05 | 5 | SDK-02, SDK-05 | T-22-14 | API boundary guards derive the canonical `sdkArtifactVersion=2.4.0` coordinate and prove the Phase 22 staging task plus nested consumer use that one property-driven artifact contract; full API and release aggregation evidence must complete. | JVM boundary regression + Gradle release aggregate | `./gradlew :agent-sdk-api:test && ./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest' && ./gradlew releaseReadinessCheck` | `ApiBoundaryTest`, `gradle.properties`, Phase 22 fixture staging build, nested artifact consumer, root `releaseReadinessCheck` | ⬜ pending |
+| 22-05-01 | 05 | 5 | SDK-02, SDK-05 | T-22-14 | API boundary guards derive the canonical `sdkArtifactVersion=2.4.0` coordinate and prove the Phase 22 staging task plus nested consumer use that one property-driven artifact contract; the complete API suite, focused boundary class, and release aggregate completed. | JVM boundary regression + Gradle release aggregate | `./gradlew :agent-sdk-api:test && ./gradlew :agent-sdk-api:test --tests 'io.github.ole.agentsdk.api.ApiBoundaryTest' && ./gradlew releaseReadinessCheck` | `ApiBoundaryTest`, `gradle.properties`, Phase 22 fixture staging build, nested artifact consumer, root `releaseReadinessCheck` | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -69,6 +69,6 @@ All phase behaviors have automated verification. A maintainer must review the `u
 - [x] Wave 0 covers all missing references.
 - [x] No watch-mode flags.
 - [x] The validation map reflects all five plans, ten tasks, waves, requirements, ASVS/release threat coverage, evidence targets, and commands.
-- [x] `nyquist_compliant: true` accurately reflects planned coverage; execution results remain pending.
+- [x] `nyquist_compliant: true` reflects all ten planned tasks; 22-05-01 execution evidence is green.
 
-**Approval:** planned; execute commands and record results during Phase 22.
+**Approval:** Wave 5 recorded; the final API suite, focused boundary regression, and release-readiness aggregate are green.
