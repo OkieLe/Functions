@@ -24,6 +24,19 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidInvocationBridgeTest {
+    @Test fun ownershipSourcesPlaceLiveDiscoveryAndInvocationMechanicsWithTheirOwners() {
+        val root = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidSdkClientComposition.kt").readText()
+        val authority = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoverySupport.kt").readText()
+        val invocation = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt").readText()
+
+        assertFalse(root.contains("internal object AndroidDiscoveryPlatformSupport"))
+        assertFalse(root.contains("internal object AndroidInvocationBridge"))
+        assertTrue(authority.contains("internal object AndroidDiscoverySupport"))
+        assertTrue(authority.contains("suspend fun recheckExact"))
+        assertTrue(invocation.contains("internal object AndroidInvocationBridge"))
+        assertTrue(invocation.contains("suspend fun invoke"))
+    }
+
     @Test fun facadeDelegatesToPrivateCompositionInsteadOfOwningTransportMechanics() {
         val facade = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt").readText()
 
