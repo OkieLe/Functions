@@ -69,11 +69,24 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
+**Wave 1**
 
 - [x] 23-01-PLAN.md — Extract private authority and discovery issuance.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [x] 23-02-PLAN.md — Extract coordinator admission and Android transport behavior.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [x] 23-03-PLAN.md — Prove fail-open diagnostics and initial AAR boundary.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 23-04-PLAN.md — Move the live Android bridge/discovery mechanics behind the thin facade.
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 23-05-PLAN.md — Certify exhaustive AAR denial and unchanged staged behavior.
 
 ### Phase 24: Clean-Slate SDK Diagnostics
