@@ -23,8 +23,9 @@ class AndroidAarConsumerCompileTest {
         val workspace = Files.createTempDirectory("agent-sdk-aar-consumer")
         try {
             val classesJar = extractReleaseClassesJar(workspace)
-            assertEquals(PRIVATE_TYPE_MANIFEST, declaredPrivateSourceTypes())
+            assertEquals(PRIVATE_TYPE_MANIFEST, declaredPrivateSourceTypes() - PUBLIC_JVM_EXCEPTIONS)
             assertEquals(TEST_SOURCE_CONTROLS, TEST_SOURCE_CONTROLS.filter { it.startsWith("io.github.ole.agentsdk.android.") }.toSet())
+            assertPublicRoomException(classesJar)
 
             val classpath = listOf(
                 classesJar,
@@ -64,8 +65,9 @@ class AndroidAarConsumerCompileTest {
         }
     }
 
-    private fun declaredPrivateSourceTypes(): Set<String> = Files.walk(Path.of("src/main/kotlin/io/github/ole/agentsdk/android")).use { paths ->
-        paths.filter { it.toString().endsWith(".kt") }.flatMap { source -> sourcePrivateTypes(source).stream() }.toList().toSet()
+    private fun declaredPrivateSourceTypes(): Set<String> = Files.walk(Path.of("src/main")).use { paths ->
+        paths.filter { it.toString().endsWith(".kt") || it.toString().endsWith(".java") }
+            .flatMap { source -> sourcePrivateTypes(source).stream() }.toList().toSet()
     }
 
     /** Derives binary FQCNs, including nested `$` paths, from every Android production source. */
@@ -75,8 +77,9 @@ class AndroidAarConsumerCompileTest {
         val types = linkedSetOf<String>()
         val scopes = ArrayDeque<Scope>()
         var depth = 0
+        val declaration = if (source.toString().endsWith(".java")) JAVA_PACKAGE_PRIVATE_TYPE else TYPE_DECLARATION
         Files.readAllLines(source).forEach { line ->
-            TYPE_DECLARATION.find(line)?.let { match ->
+            declaration.find(line)?.let { match ->
                 val outer = scopes.joinToString("$") { it.name }
                 types += "$packageName.${listOf(outer, match.groupValues[1]).filter(String::isNotEmpty).joinToString("$")}" 
                 val nextDepth = depth + braceDelta(line)
@@ -114,6 +117,18 @@ class AndroidAarConsumerCompileTest {
         }
     }
 
+    private fun assertPublicRoomException(classesJar: Path) {
+        val type = PUBLIC_JVM_EXCEPTIONS.single()
+        ZipFile(classesJar.toFile()).use { archive ->
+            val entry = checkNotNull(archive.getEntry(type.replace('.', '/') + ".class")) {
+                "Room runtime exception must remain in the staged release artifact: $type"
+            }
+            val bytes = archive.getInputStream(entry).readBytes()
+            val accessFlags = ((bytes[8].toInt() and 0xff) shl 8) or (bytes[9].toInt() and 0xff)
+            assertTrue("Room database exception must stay JVM-public for generated lookup", accessFlags and ACC_PUBLIC == ACC_PUBLIC)
+        }
+    }
+
     private fun braceDelta(line: String): Int = line.count { it == '{' } - line.count { it == '}' }
 
     private data class Scope(val name: String, val depth: Int)
@@ -132,8 +147,13 @@ class AndroidAarConsumerCompileTest {
     private companion object {
         private val PACKAGE_DECLARATION = Regex("(?m)^package\\s+([\\w.]+)")
         private val TYPE_DECLARATION = Regex("^\\s*(?:internal|private)\\s+(?:data\\s+|sealed\\s+|abstract\\s+)?(?:class|interface|object)\\s+(\\w+)")
+        private val JAVA_PACKAGE_PRIVATE_TYPE = Regex("^\\s*(?:abstract\\s+)?class\\s+(\\w+)")
         private const val ACC_PUBLIC = 0x0001
         private const val ACC_SYNTHETIC = 0x1000
+        /** Room requires generated reflection construction; never add another exception here. */
+        private val PUBLIC_JVM_EXCEPTIONS = setOf(
+            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase",
+        )
         // This maintained manifest is checked against all Android production source paths before
         // probing. Test-only controls are a separate unavailable-consumer category.
         private val PRIVATE_TYPE_MANIFEST = """
@@ -172,7 +192,6 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.diagnostics.QueueItem
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticEntity
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticDao
-            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodec
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
             io.github.ole.agentsdk.android.internal.authority.IssuedSelection

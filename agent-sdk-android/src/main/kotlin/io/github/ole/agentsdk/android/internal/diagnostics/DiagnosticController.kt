@@ -1,6 +1,7 @@
 package io.github.ole.agentsdk.android.internal.diagnostics
 
 import android.content.Context
+import android.util.Log
 import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
 import io.github.ole.agentsdk.api.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
@@ -60,7 +61,13 @@ internal class DiagnosticController(
         val route = routeSnapshot() ?: return DiagnosticHistoryResult.Unavailable
         if (unavailable) return DiagnosticHistoryResult.Unavailable
         return try { withContext(Dispatchers.IO) { getStore().history(route, query) } }
-        catch (_: Throwable) { unavailable = true; DiagnosticHistoryResult.Unavailable }
+        catch (error: Throwable) {
+            // Keep the supported history contract fail-open while retaining the underlying
+            // release-runtime failure in Android diagnostics for isolated artifact tests.
+            Log.w(LOG_TAG, "Diagnostic history is unavailable", error)
+            unavailable = true
+            DiagnosticHistoryResult.Unavailable
+        }
     }
 
     suspend fun close() {
@@ -83,7 +90,10 @@ internal class DiagnosticController(
             is QueueItem.Barrier -> item.ack.complete(Unit)
             is QueueItem.Terminal -> {
                 try { getStore().append(item.route, item.terminal) }
-                catch (_: Throwable) { unavailable = true }
+                catch (error: Throwable) {
+                    Log.w(LOG_TAG, "Diagnostic history append is unavailable", error)
+                    unavailable = true
+                }
                 finally { terminalDrainedForTest?.invoke() }
             }
         }
@@ -93,7 +103,10 @@ internal class DiagnosticController(
     private fun digest(namespace: String): String = MessageDigest.getInstance("SHA-256")
         .digest(namespace.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
-    private companion object { const val CLOSE_TIMEOUT_MILLIS = 250L }
+    private companion object {
+        const val CLOSE_TIMEOUT_MILLIS = 250L
+        const val LOG_TAG = "AgentSdkDiagnostics"
+    }
 
     private sealed interface QueueItem {
         data class Terminal(val route: String, val terminal: TerminalDiagnostic) : QueueItem

@@ -168,6 +168,16 @@ val phase22IsolatedArtifactConsumerProbe by tasks.registering(Exec::class) {
     commandLine(rootProject.file("gradlew").absolutePath, "testDebugUnitTest", "--no-daemon", "--stacktrace", "-PartifactRepository=${phase22ArtifactRepository.get().asFile.absolutePath}", "-PsdkArtifactVersion=$sdkArtifactVersion")
 }
 
+val phase23IsolatedReleaseDiagnosticsRuntimeProbe by tasks.registering(Exec::class) {
+    dependsOn(stagePhase22ArtifactRepository)
+    val java21 = javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+    workingDir(layout.projectDirectory.dir("isolated-artifact-consumer"))
+    environment("JAVA_HOME", java21.get().metadata.installationPath.asFile.absolutePath)
+    commandLine(rootProject.file("gradlew").absolutePath, "testDebugUnitTest", "--no-daemon", "--stacktrace", "-PartifactRepository=${phase22ArtifactRepository.get().asFile.absolutePath}", "-PsdkArtifactVersion=$sdkArtifactVersion", "--tests", "io.github.ole.agentsdk.isolatedconsumer.IsolatedReleaseDiagnosticsRuntimeTest")
+}
+
 tasks.matching { it.name == "test" || it.name == "testDebugUnitTest" }.configureEach {
     dependsOn(phase22VerifyLegalPublicFakes, phase22VerifyUnauthorizedArtifactAccess, stagePhase22ArtifactRepository)
 }

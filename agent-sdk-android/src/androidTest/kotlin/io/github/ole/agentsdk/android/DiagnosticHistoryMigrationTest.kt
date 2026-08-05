@@ -36,14 +36,10 @@ class DiagnosticHistoryMigrationTest {
     private fun migrateAndQuery(asset: String, version: Int) = runBlocking {
         seedLegacyDatabase(asset, version)
         val helper = MigrationTestHelper(
-            InstrumentationRegistry.getInstrumentation(),
-            DiagnosticHistoryDatabase::class.java,
-            emptyList(),
-            FrameworkSQLiteOpenHelperFactory(),
+            InstrumentationRegistry.getInstrumentation(), DiagnosticHistoryDatabase::class.java,
+            emptyList(), FrameworkSQLiteOpenHelperFactory(),
         )
-        // This validates the exact migrations registered by the production builder.
         helper.runMigrationsAndValidate(databaseName, 4, true, *DiagnosticHistoryDatabase.ALL_MIGRATIONS).close()
-
         val legacy = AppFunctionSdk.create(context, DiagnosticsConfiguration(DiagnosticStore.LEGACY_DIAGNOSTICS_NAMESPACE))
         val page = legacy.diagnosticHistory(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page
         assertEquals(listOf("legacy-$version"), page.records.map { it.correlationId })

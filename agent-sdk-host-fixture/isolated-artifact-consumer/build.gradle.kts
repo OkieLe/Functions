@@ -11,8 +11,8 @@ android {
 
     defaultConfig { minSdk = 36 }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
@@ -47,6 +47,24 @@ tasks.register("assertArtifactOnlyResolution") {
     }
 }
 
+val phase23RuntimeFixtureSource = layout.projectDirectory.file(
+    "src/test/kotlin/io/github/ole/agentsdk/isolatedconsumer/IsolatedReleaseDiagnosticsRuntimeTest.kt",
+)
+tasks.register("assertReleaseRuntimeUsesPublicSdkOnly") {
+    doLast {
+        val source = phase23RuntimeFixtureSource.asFile.readText()
+        val forbidden = listOf(
+            "io.github.ole.agentsdk.android.internal",
+            "DiagnosticHistoryDatabase",
+            "Class.forName",
+            "getDeclared",
+        )
+        forbidden.forEach { token ->
+            check(token !in source) { "Release runtime fixture must use only public SDK types; found $token" }
+        }
+    }
+}
+
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
-    dependsOn("assertArtifactOnlyResolution")
+    dependsOn("assertArtifactOnlyResolution", "assertReleaseRuntimeUsesPublicSdkOnly")
 }
