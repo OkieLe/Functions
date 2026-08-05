@@ -1,59 +1,66 @@
 ---
 phase: 22
 slug: public-workflow-authority-reset
-status: draft
-nyquist_compliant: false
+status: planned
+nyquist_compliant: true
 wave_0_complete: true
 created: 2026-08-05
+revised: 2026-08-05
 ---
 
 # Phase 22 — Validation Strategy
 
-> Per-phase validation contract for feedback sampling during execution.
+> Per-phase validation contract for feedback sampling during execution. All six submitted implementation tasks have an executable automated command; planned task names are verified by their owning plan, not treated as already-created files.
 
 ## Test Infrastructure
 
 | Property | Value |
 |----------|-------|
-| **Framework** | JUnit 4, Kotlin ABI validation, Robolectric, and isolated Gradle artifact-consumer checks |
-| **Config file** | `agent-sdk-api/build.gradle.kts`, `agent-sdk-host-fixture/build.gradle.kts` |
+| **Framework** | JUnit 4, Kotlin ABI validation, Robolectric, direct Kotlin compiler probes, and an isolated nested Gradle artifact consumer |
+| **Config file** | `agent-sdk-api/build.gradle.kts`, `agent-sdk-host-fixture/build.gradle.kts`, `gradle.properties`, and root `build.gradle.kts` |
 | **Quick run command** | `./gradlew :agent-sdk-api:test :agent-sdk-api:checkLegacyAbi` |
 | **Full suite command** | `./gradlew releaseReadinessCheck` |
-| **Estimated runtime** | ~90 seconds |
+| **Estimated runtime** | ~90 seconds; the nested artifact-consumer probe may increase this on a cold Gradle cache |
 
 ## Sampling Rate
 
-- **After every task commit:** Run `./gradlew :agent-sdk-api:test :agent-sdk-api:checkLegacyAbi`
-- **After every plan wave:** Run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest :agent-sdk-test-support:test`
-- **Before `$gsd-verify-work`:** Run `./gradlew releaseReadinessCheck`
-- **Max feedback latency:** 120 seconds
+- **After 22-01-01:** Run `./gradlew :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.StagedWorkflowTracerTest' :agent-sdk-test-support:test`.
+- **After 22-01-02:** Run `./gradlew :agent-sdk-api:updateLegacyAbi :agent-sdk-api:test :agent-sdk-api:checkLegacyAbi` and review the generated ABI diff before retaining it.
+- **After 22-02-01:** Run `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.ApiCompatibilityTest'`.
+- **After 22-02-02:** Run `./gradlew :agent-sdk-host-fixture:testDebugUnitTest --tests 'io.github.ole.agentsdk.hostfixture.ReleaseReadinessDocumentationTest'`.
+- **After 22-03-01:** Run `./gradlew :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-host-fixture:phase22VerifyUnauthorizedArtifactAccess :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.AndroidInvocationNoRetryTest'`.
+- **After 22-03-02 and before `$gsd-verify-work`:** Run `./gradlew releaseReadinessCheck`.
+- **Max feedback latency:** 120 seconds, except the explicitly nested artifact-consumer invocation when a cold cache exceeds it.
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 22-01-01 | 01 | 1 | SDK-01, SDK-02 | T-22-01 | Public staged handles have no API-side issuer, constructor, token, or Android control. | unit/source | `./gradlew :agent-sdk-api:test` | ✅ | ⬜ pending |
-| 22-01-02 | 01 | 1 | SDK-01, SDK-05 | T-22-02 | Compatibility interfaces, adapters, migration-only docs, and stale source assertions are absent. | unit/source | `./gradlew :agent-sdk-api:test` | ✅ | ⬜ pending |
-| 22-02-01 | 02 | 2 | SDK-02, SDK-05 | T-22-03 | Android-private issued handles preserve the public staged route while fake public interfaces cannot enter dispatch. | Robolectric/artifact | `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest` | ✅ | ⬜ pending |
-| 22-02-02 | 02 | 2 | SDK-05 | T-22-04 | The reviewed v2.4 ABI baseline and staged 2.4.0 artifacts expose only the supported surface. | ABI/artifact | `./gradlew releaseReadinessCheck` | ✅ | ⬜ pending |
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | Planned Target | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|----------------|--------|
+| 22-01-01 | 01 | 1 | SDK-01, SDK-02 | T-22-01, T-22-02 | Android-private issued handles traverse discovery → selection → preparation → confirmation → invocation with stale-target rejection and at-most-once dispatch; public declarations retain root-package workflow placement. | Robolectric + JVM | `./gradlew :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.StagedWorkflowTracerTest' :agent-sdk-test-support:test` | `StagedWorkflowTracerTest`, `ScriptedAppFunctionSdkClient` | ⬜ pending |
+| 22-01-02 | 01 | 1 | SDK-01, SDK-02 | T-22-01, T-22-03 | Public staged interfaces are Android-free, have no API issuer/constructor/token/dispatch seam, and the reviewed ABI records the v2.4 interface boundary. | JVM + ABI | `./gradlew :agent-sdk-api:updateLegacyAbi :agent-sdk-api:test :agent-sdk-api:checkLegacyAbi` | `StagedWorkflowTest`, `DiscoveryWitnessAbiTest`, `ApiBoundaryTest`, `agent-sdk-api.api` | ⬜ pending |
+| 22-02-01 | 02 | 2 | SDK-01 | T-22-04 | Retired compatibility sources, migration guide, and compatibility-only assertions are removed while current Android-free/public-boundary guards remain. | JVM + Robolectric | `./gradlew :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.ApiCompatibilityTest'` | API inventory guards and `ApiCompatibilityTest` | ⬜ pending |
+| 22-02-02 | 02 | 2 | SDK-01, SDK-02 | T-22-05, T-22-06 | Consumer documents and documentation tests verify discovery → selection → preparation → confirmation → invocation → diagnostics on one configured public client, without private-helper leakage or Explorer/AOSP scope expansion. | Robolectric documentation test | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest --tests 'io.github.ole.agentsdk.hostfixture.ReleaseReadinessDocumentationTest'` | `sdk-release-evidence.md`, adoption guide, `ReleaseReadinessDocumentationTest` | ⬜ pending |
+| 22-03-01 | 03 | 3 | SDK-02, SDK-05 | T-22-07, T-22-08 | The single locally derived `sdkArtifactVersion=2.4.0` drives staged artifacts; a legal fake compiles, while packaged-artifact compilation rejects both the removed API issuer and Android-private staged minting path. | Kotlin compiler + nested artifact consumer + Robolectric | `./gradlew :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-host-fixture:phase22VerifyUnauthorizedArtifactAccess :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.AndroidInvocationNoRetryTest'` | `gradle.properties`, fixture compiler sources, Phase 22 staging/probe tasks | ⬜ pending |
+| 22-03-02 | 03 | 3 | SDK-02, SDK-05 | T-22-09 | The aggregate executes ABI, API, Android, legal/unauthorized artifact compiler, and isolated consumer gates through the Phase 22 staged repository. | Gradle aggregate | `./gradlew releaseReadinessCheck` | root `releaseReadinessCheck` | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
 ## Wave 0 Requirements
 
-- Existing infrastructure covers all phase requirements.
+- Existing JUnit, Robolectric, Kotlin ABI, compiler, and nested Gradle infrastructure covers every planned task.
+- No Wave 0 scaffold is missing. The Phase 22 compiler probe task and its unauthorized source are implementation outputs of 22-03-01 and are intentionally pending until that task runs.
 
 ## Manual-Only Verifications
 
-All phase behaviors have automated verification. The ABI diff itself requires maintainer review before its new baseline is accepted.
+All phase behaviors have automated verification. A maintainer must review the `updateLegacyAbi` diff before accepting the new ABI baseline; that review complements, but does not replace, the automated ABI check.
 
 ## Validation Sign-Off
 
-- [ ] All tasks have automated verification or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all missing references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120 seconds
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All submitted tasks have an automated verification command.
+- [x] Sampling continuity: no task lacks a post-task automated verify.
+- [x] Wave 0 covers all missing references.
+- [x] No watch-mode flags.
+- [x] The validation map reflects all three plans, six tasks, waves, requirements, threats, and commands.
+- [x] `nyquist_compliant: true` accurately reflects planned coverage; execution results remain pending.
 
-**Approval:** pending
+**Approval:** planned; execute commands and record results during Phase 22.

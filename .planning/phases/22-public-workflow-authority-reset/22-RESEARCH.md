@@ -144,6 +144,14 @@ host-created fake interface implementation
 
 ## Architecture Patterns
 
+### Resolved artifact-coordinate convention
+
+[VERIFIED: local fixture and milestone history] Phase 21 established a single coordinated release-fixture coordinate, `2.3.0`, for the staged API JAR path/name, Android AAR path/name, both generated POMs, the nested isolated consumer dependencies and exact-resolution assertion, and the root release aggregate. The repository's current milestone is v2.4, so Phase 22's canonical successor coordinate is `2.4.0` (milestone semantic version with an explicit patch zero), not an independently selected fixture value.
+
+Phase 22 must declare this once as `sdkArtifactVersion=2.4.0` in `gradle.properties` and consume that property in the host-fixture staging build and nested consumer assertions. This is the acceptance coordinate for the ABI-reset artifact boundary. The prior research reference to an unqualified `2.4.0` is resolved by this local convention and does not require external version discovery.
+
+**Evidence read:** `agent-sdk-host-fixture/build.gradle.kts`; `agent-sdk-host-fixture/isolated-artifact-consumer/build.gradle.kts`; `settings.gradle.kts`; `build.gradle.kts`; `.planning/milestones/v2.3-phases/21-consumer-release-readiness/21-00-SUMMARY.md`; `.planning/ROADMAP.md`.
+
 ### Recommended source organization
 
 ```text
@@ -222,14 +230,14 @@ agent-sdk-android/.../android/
 ./gradlew :agent-sdk-api:test :agent-sdk-api:checkLegacyAbi
 ./gradlew :agent-sdk-android:testDebugUnitTest
 ./gradlew :agent-sdk-test-support:test
-./gradlew :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-host-fixture:phase21IsolatedArtifactConsumerProbe
+./gradlew :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-host-fixture:phase22VerifyUnauthorizedArtifactAccess :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe
 ./gradlew releaseReadinessCheck
 rg -n 'IssuedCapabilities|sdk-v2\.3-migration|2\.3\.0|v2\.3' agent-sdk-api agent-sdk-android agent-sdk-test-support agent-sdk-host-fixture docs build.gradle.kts
 ```
 
-[VERIFIED: codebase grep] The currently named commands still use `checkLegacyAbi`, `phase21IsolatedArtifactConsumerProbe`, and v2.3 labels. Phase implementation must rename these to the actual v2.4 ABI/fixture task names and update this validation list in its documentation/plan; do not retain legacy names merely for compatibility.
+[VERIFIED: local Gradle inventory] `checkLegacyAbi` and `updateLegacyAbi` are the configured Kotlin ABI task names and remain the ongoing ABI commands after the reset. The Phase 21 fixture names and v2.3 labels must change to Phase 22 names; retain the ABI task names because they name the configured validator, not the retired public contract.
 
-### Wave 0 gaps
+### Planned implementation prerequisites
 
 - [ ] Update/create the authority fixture so it positively compiles a fake interface implementation and separately proves absence of API issuance.
 - [ ] Update API ABI/source guards to assert interface-only handle declarations and absent `IssuedCapabilities`.
@@ -250,13 +258,12 @@ rg -n 'IssuedCapabilities|sdk-v2\.3-migration|2\.3\.0|v2\.3' agent-sdk-api agent
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | Exact replacement Gradle task names after the baseline reset will be `checkAbi`/`updateAbi` rather than current legacy-named tasks. | Validation Architecture | The implementation plan would use the wrong command; inspect `:agent-sdk-api:tasks --all` after the Gradle update. |
+| A1 | The configured Kotlin ABI task names remain `checkLegacyAbi` and `updateLegacyAbi` after the public-baseline reset. | Validation Architecture | A toolchain/configuration change could rename the tasks; the plan's focused Gradle commands reveal that before acceptance. |
 
-## Open Questions
+## Resolved Questions
 
 1. **Which exact v2.4 artifact version string is canonical?**
-   - What we know: [VERIFIED: codebase grep] Current staging and consumer checks hard-code `2.3.0`; the phase decision requires v2.4.
-   - Recommendation: Use `2.4.0` consistently only after checking the repository’s versioning convention during planning/execution; do not leave mixed coordinates.
+   - Resolved: `sdkArtifactVersion=2.4.0`, derived from the Phase 21 fixture's single coordinated `2.3.0` coordinate and the repository's current v2.4 milestone. See “Resolved artifact-coordinate convention”; no version-selection gap remains.
 
 ## Sources
 

@@ -4,15 +4,15 @@ milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 22
 current_phase_name: Public Workflow & Authority Reset
-status: planning
+status: executing
 stopped_at: Phase 22 context gathered
-last_updated: "2026-08-04T10:02:21.044Z"
+last_updated: "2026-08-05T01:39:51.408Z"
 last_activity: 2026-08-04
 last_activity_desc: Created the v2.4 roadmap with five dependency-ordered phases and complete requirement traceability.
 progress:
   total_phases: 1
   completed_phases: 0
-  total_plans: 0
+  total_plans: 3
   completed_plans: 0
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 Phase: 22 of 26 (Public Workflow & Authority Reset)
 Plan: —
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-08-04 — Created the v2.4 roadmap with five dependency-ordered phases and complete requirement traceability.
 
 Progress: [░░░░░░░░░░] 0%
