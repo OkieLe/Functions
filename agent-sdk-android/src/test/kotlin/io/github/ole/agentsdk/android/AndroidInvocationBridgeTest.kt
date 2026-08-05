@@ -14,6 +14,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +24,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AndroidInvocationBridgeTest {
+    @Test fun facadeDelegatesToPrivateCompositionInsteadOfOwningTransportMechanics() {
+        val facade = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt").readText()
+
+        assertTrue(facade.contains("AndroidSdkClientComposition.create"))
+        assertFalse(facade.contains("AndroidInvocationBridge"))
+        assertFalse(facade.contains("AndroidDiscoverySupport"))
+    }
+
     @Test fun hostFacadeDeclaresOnlyDocumentedCreateOverloads() {
         val exported = AppFunctionSdk::class.java.declaredMethods.filter { java.lang.reflect.Modifier.isPublic(it.modifiers) || java.lang.reflect.Modifier.isProtected(it.modifiers) }.map { "${it.name}(${it.parameterTypes.joinToString { p -> p.name }}): ${it.returnType.name}" }.sorted()
         assertEquals(listOf("create(android.content.Context): io.github.ole.agentsdk.api.AppFunctionSdkClient", "create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration): io.github.ole.agentsdk.api.AppFunctionSdkClient"), exported)
