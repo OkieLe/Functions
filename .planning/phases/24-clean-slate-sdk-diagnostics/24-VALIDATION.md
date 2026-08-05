@@ -18,15 +18,15 @@ created: 2026-08-05
 | **Framework** | JUnit 4, Robolectric, AndroidX instrumentation, and Room (existing project tooling) |
 | **Config file** | Module Gradle Kotlin scripts; SDK Room schemas under `agent-sdk-android/schemas` |
 | **Quick run command** | `./gradlew :agent-sdk-android:testDebugUnitTest --tests 'io.github.ole.agentsdk.android.Diagnostic*'` |
-| **Full suite command** | `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-host-fixture:phase24IsolatedReleaseDiagnosticsRuntimeProbe :app:connectedDebugAndroidTest --tests 'io.github.ole.todo.data.TodoDiagnosticStoreIsolationTest'` |
+| **Full suite command** | First run `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-host-fixture:testDebugUnitTest :agent-sdk-host-fixture:phase24IsolatedReleaseDiagnosticsRuntimeProbe`; then run `./gradlew :app:connectedDebugAndroidTest --tests 'io.github.ole.todo.data.TodoDiagnosticStoreIsolationTest'`. |
 | **Estimated runtime** | ~10 minutes with an Android emulator/device |
 
 ## Sampling Rate
 
 - **After every task commit:** Run the task's focused unit, artifact, or instrumentation command.
 - **After Wave 1:** Run `./gradlew :agent-sdk-android:testDebugUnitTest :agent-sdk-android:connectedDebugAndroidTest`.
-- **After Wave 2:** Run the full suite command above and `./gradlew releaseReadinessCheck`.
-- **Before `$gsd-verify-work`:** The full suite and source/schema guards must be green.
+- **After Wave 2:** First run the SDK/host full-suite invocation above, then the filtered Todo connected-test invocation above; afterward run `./gradlew releaseReadinessCheck`.
+- **Before `$gsd-verify-work`:** Both full-suite invocations, in that order, and the source/schema guards must be green.
 - **Max feedback latency:** 10 minutes for connected-device checks.
 
 ## Per-Task Verification Map
@@ -56,6 +56,7 @@ created: 2026-08-05
 
 - [ ] All tasks have automated verification or a Wave 0 dependency.
 - [ ] Sampling continuity: no three consecutive tasks lack automated verification.
+- [ ] The SDK/host full-suite invocation and the filtered Todo connected-test invocation both pass in the documented order.
 - [ ] Wave 0 covers all missing test references.
 - [ ] No watch-mode flags are used.
 - [ ] Feedback latency remains below 10 minutes.
