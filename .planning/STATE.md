@@ -5,15 +5,15 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 22
 current_phase_name: Public Workflow & Authority Reset
 status: executing
-stopped_at: Phase 22 context gathered
-last_updated: "2026-08-05T01:39:51.408Z"
-last_activity: 2026-08-04
-last_activity_desc: Created the v2.4 roadmap with five dependency-ordered phases and complete requirement traceability.
+stopped_at: Completed 22-01-PLAN.md
+last_updated: "2026-08-05T01:50:21.557Z"
+last_activity: 2026-08-05
+last_activity_desc: Phase 22 execution started
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 ## Current Position
 
-Phase: 22 of 26 (Public Workflow & Authority Reset)
-Plan: —
+Phase: 22 (Public Workflow & Authority Reset) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-08-04 — Created the v2.4 roadmap with five dependency-ordered phases and complete requirement traceability.
+Last activity: 2026-08-05 — Phase 22 execution started
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -52,6 +52,11 @@ Progress: [░░░░░░░░░░] 0%
 | 15–17 | 11 | Shipped in v2.2 |
 | 18–21 | 24 | Shipped in v2.3 |
 | 22–26 | 0 | Planned in v2.4 |
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 22-public-workflow-authority-reset P01 | 6m | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -62,6 +67,8 @@ Progress: [░░░░░░░░░░] 0%
 - [v2.4]: Preserve exact target recheck, cancellation, one dispatch, typed outcomes, and fail-open diagnostics through Android decomposition.
 - [v2.4]: Explorer is package-scoped and public-SDK-only; it owns presentation, never transport authority or a second diagnostic store.
 - [v2.4]: Final privileged Android 16+/AOSP proof is a required acceptance artifact, not replaced by local or artifact tests.
+- [Phase ?]: [Phase 22]: Public staged handles are root-package interfaces; authentic authority is issued only by private Android/test-support implementations.
+- [Phase ?]: [Phase 22]: The checked v2.4 ABI intentionally records abstract staged interfaces without constructors.
 
 ### Pending Todos
 
@@ -81,9 +88,9 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-04T10:02:21.041Z
-Stopped at: Phase 22 context gathered
-Resume file: .planning/phases/22-public-workflow-authority-reset/22-CONTEXT.md
+Last session: 2026-08-05T01:50:21.553Z
+Stopped at: Completed 22-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 

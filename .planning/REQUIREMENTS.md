@@ -8,8 +8,8 @@
 
 ### SDK Cleanup
 
-- [ ] **SDK-01**: Maintainers can use one staged public SDK workflow with all pre-release direct-operation compatibility interfaces, adapters, migration-only guidance, and tests removed.
-- [ ] **SDK-02**: SDK consumers receive only public host contracts organized by discovery, selection, preparation, invocation, and diagnostics; the API artifact exposes no capability-minting seam.
+- [x] **SDK-01**: Maintainers can use one staged public SDK workflow with all pre-release direct-operation compatibility interfaces, adapters, migration-only guidance, and tests removed.
+- [x] **SDK-02**: SDK consumers receive only public host contracts organized by discovery, selection, preparation, invocation, and diagnostics; the API artifact exposes no capability-minting seam.
 - [ ] **SDK-03**: Android-private code alone mints authentic staged authority and keeps raw metadata, exact-target witnesses, transport, Room, and test-only controls inaccessible to Explorer and ordinary consumers.
 - [ ] **SDK-04**: The oversized Android SDK implementation is decomposed into focused private components without changing exact recheck, cancellation, at-most-once dispatch, typed outcome, or fail-open diagnostic behavior.
 - [ ] **SDK-05**: Release/API boundary tests prove public consumers cannot mint authority, invoke Android internals, or depend on unsupported implementation visibility.
@@ -54,8 +54,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SDK-01 | Phase 22 | Pending |
-| SDK-02 | Phase 22 | Pending |
+| SDK-01 | Phase 22 | Complete |
+| SDK-02 | Phase 22 | Complete |
 | SDK-03 | Phase 23 | Pending |
 | SDK-04 | Phase 23 | Pending |
 | SDK-05 | Phase 22 | Pending |
@@ -71,6 +71,7 @@
 | AOSP-02 | Phase 26 | Pending |
 
 **Coverage:**
+
 - v2.4 requirements: 15 total
 - Mapped to phases: 15
 - Unmapped: 0
