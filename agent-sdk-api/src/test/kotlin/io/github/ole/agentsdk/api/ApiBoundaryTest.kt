@@ -2,6 +2,7 @@ package io.github.ole.agentsdk.api
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Properties
 import kotlin.io.path.createDirectories
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
@@ -98,6 +99,7 @@ class ApiBoundaryTest {
 
     @Test
     fun artifactOnlyFixtureBoundaryRejectsSdkSourceAndTestSupportLeakage() {
+        val sdkArtifactVersion = sdkArtifactVersion()
         val fixtureRoot = temporaryFolder.newFolder("artifact-only-host-fixture").toPath()
         writeHostFixtureBuild(
             fixtureRoot,
@@ -113,7 +115,7 @@ class ApiBoundaryTest {
             fixtureRoot,
             """
             dependencies {
-                testImplementation(\"io.github.ole.agentsdk:agent-sdk-android:2.3.0\")
+                testImplementation(\"io.github.ole.agentsdk:agent-sdk-android:$sdkArtifactVersion\")
             }
             """.trimIndent(),
         )
@@ -125,8 +127,13 @@ class ApiBoundaryTest {
     fun directApiArtifactConsumerRequiresPublishedCoordinatesAndSerializationMetadata() {
         val fixtureBuild = root.resolve("agent-sdk-host-fixture/isolated-artifact-consumer/build.gradle.kts").readText()
         val stagingBuild = root.resolve("agent-sdk-host-fixture/build.gradle.kts").readText()
+        val sdkArtifactVersion = sdkArtifactVersion()
 
-        assertTrue(fixtureBuild.contains("implementation(\"io.github.ole.agentsdk:agent-sdk-api:2.3.0\")"))
+        assertTrue("The source-of-truth artifact coordinate must remain v2.4", sdkArtifactVersion == "2.4.0")
+        assertTrue(fixtureBuild.contains("providers.gradleProperty(\"sdkArtifactVersion\").get()"))
+        assertTrue(fixtureBuild.contains("implementation(\"io.github.ole.agentsdk:agent-sdk-api:\$sdkArtifactVersion\")"))
+        assertTrue(fixtureBuild.contains("implementation(\"io.github.ole.agentsdk:agent-sdk-android:\$sdkArtifactVersion\")"))
+        assertTrue(fixtureBuild.contains("val expected = setOf(\"io.github.ole.agentsdk:agent-sdk-android:\$sdkArtifactVersion\", \"io.github.ole.agentsdk:agent-sdk-api:\$sdkArtifactVersion\")"))
         assertTrue(fixtureBuild.contains("kotlinx-serialization-core-jvm"))
         assertTrue(stagingBuild.contains("<artifactId>kotlinx-serialization-core</artifactId><version>1.8.1</version>"))
 
@@ -138,7 +145,7 @@ class ApiBoundaryTest {
         assertThrows(AssertionError::class.java) { assertHostFixtureBuildIsIsolated(fixtureRoot) }
         writeHostFixtureBuild(
             fixtureRoot,
-            "testImplementation(\"io.github.ole.agentsdk:agent-sdk-api:2.3.0\")",
+            "testImplementation(\"io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion\")",
         )
         assertHostFixtureBuildIsIsolated(fixtureRoot)
     }
@@ -150,13 +157,23 @@ class ApiBoundaryTest {
             "agent-sdk-host-fixture/src/test/kotlin/io/github/ole/agentsdk/hostfixture/PublicHostFlowTest.kt",
         ).readText()
 
+        val sdkArtifactVersion = sdkArtifactVersion()
+        assertTrue("The source-of-truth artifact coordinate must remain v2.4", sdkArtifactVersion == "2.4.0")
+        listOf("releasedApiArtifacts", "releasedAndroidArtifacts", "stagePhase22ArtifactRepository", "bundleReleaseAar").forEach { required ->
+            assertTrue("Fixture must declare $required", build.contains(required))
+        }
+        assertTrue(build.contains("val sdkArtifactVersion = providers.gradleProperty(\"sdkArtifactVersion\").get()"))
         listOf(
-            "releasedApiArtifacts",
-            "releasedAndroidArtifacts",
-            "stagePhase21ArtifactRepository",
-            "bundleReleaseAar",
-            "agent-sdk-android:2.3.0",
-        ).forEach { required -> assertTrue("Fixture must declare $required", build.contains(required)) }
+            "io/github/ole/agentsdk/agent-sdk-api/\$sdkArtifactVersion",
+            "agent-sdk-api-\$sdkArtifactVersion.jar",
+            "io/github/ole/agentsdk/agent-sdk-android/\$sdkArtifactVersion",
+            "agent-sdk-android-\$sdkArtifactVersion.aar",
+            "io.github.ole.agentsdk:agent-sdk-api:\$sdkArtifactVersion",
+            "io.github.ole.agentsdk:agent-sdk-android:\$sdkArtifactVersion",
+            "-PsdkArtifactVersion=\$sdkArtifactVersion",
+        ).forEach { expression ->
+            assertTrue("Fixture must derive staged artifact contract from sdkArtifactVersion via $expression", build.contains(expression))
+        }
         listOf(
             "catalogDiscoveryScenario",
             "diagnosticsConfigurationScenario",
@@ -461,6 +478,10 @@ class ApiBoundaryTest {
         }
         error("Unable to locate repository root from ${System.getProperty("user.dir")}")
     }
+
+    private fun sdkArtifactVersion(): String = Properties().apply {
+        root.resolve("gradle.properties").toFile().inputStream().use(::load)
+    }.getProperty("sdkArtifactVersion")
 
     private companion object {
         val PROJECT_DEPENDENCIES = Regex("""project\s*\(\s*[\"']:(agent-sdk-api|agent-sdk-android|app|explorer|explorer-smoke-provider)[\"']\s*\)""")
