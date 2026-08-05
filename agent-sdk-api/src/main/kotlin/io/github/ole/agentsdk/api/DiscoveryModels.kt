@@ -199,3 +199,10 @@ data class PackageSnapshot private constructor(
         }
     }
 }
+
+/** A discovered package snapshot that can select only an issued descriptor instance. */
+interface DiscoverySession {
+    val snapshot: PackageSnapshot
+
+    fun choose(descriptor: FunctionDescriptor): SelectionOutcome
+}

@@ -59,7 +59,6 @@ import io.github.ole.agentsdk.api.FunctionIdentity
 import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.IssuedCapabilities
 import io.github.ole.agentsdk.api.JsonPointer
 import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.PackageSnapshot
@@ -292,7 +291,10 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
     override suspend fun close() = legacy.close()
 
     private fun issuedSession(issued: DiscoveryResult.Success): DiscoverySession =
-        IssuedCapabilities.session(issued.snapshot) { descriptor ->
+        object : DiscoverySession {
+            override val snapshot = issued.snapshot
+
+            override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
             when (val selected = legacy.select(issued, descriptor)) {
                 is LegacySelection.Selected -> SelectionOutcome.Chosen(issuedChoice(descriptor, selected.selection))
                 LegacySelection.NotIssued -> SelectionOutcome.NotIssued
@@ -302,7 +304,10 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
         }
 
     private fun issuedChoice(descriptor: FunctionDescriptor, selection: IssuedSelection): ChosenFunction =
-        IssuedCapabilities.chosen(descriptor) { arguments ->
+        object : ChosenFunction {
+            override val descriptor = descriptor
+
+            override fun prepare(arguments: PortableValue.Object): PreparationOutcome =
             when (val preflight = legacy.validateArguments(selection, arguments)) {
                 ArgumentPreflightResult.Accepted -> PreparationOutcome.Prepared(issuedPrepared(descriptor, selection, arguments))
                 is ArgumentPreflightResult.Rejected -> PreparationOutcome.Problem(
@@ -323,8 +328,10 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
         arguments: PortableValue.Object,
     ): PreparedInvocation {
         val consumed = AtomicBoolean(false)
-        return IssuedCapabilities.prepared(ConfirmationSnapshot(descriptor, arguments)) {
-            if (!consumed.compareAndSet(false, true)) {
+        return object : PreparedInvocation {
+            override val confirmation = ConfirmationSnapshot(descriptor, arguments)
+
+            override suspend fun invoke(): InvocationOutcome = if (!consumed.compareAndSet(false, true)) {
                 InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
             } else {
                 legacy.invoke(selection, arguments)

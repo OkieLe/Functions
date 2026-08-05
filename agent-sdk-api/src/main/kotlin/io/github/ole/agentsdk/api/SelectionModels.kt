@@ -1,4 +1,8 @@
 package io.github.ole.agentsdk.api
 
-// Selection authority is deliberately SDK-issued and implementation-private in v2.3.
-internal object SelectionModelsMarker
+/** A selected function that can validate arguments and prepare an invocation. */
+interface ChosenFunction {
+    val descriptor: FunctionDescriptor
+
+    fun prepare(arguments: PortableValue.Object): PreparationOutcome
+}

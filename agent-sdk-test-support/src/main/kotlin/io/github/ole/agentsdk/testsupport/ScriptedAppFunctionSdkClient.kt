@@ -18,7 +18,6 @@ import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.PreparationOutcomeCode
 import io.github.ole.agentsdk.api.ResultEnvelope
 import io.github.ole.agentsdk.api.SelectionOutcome
-import io.github.ole.agentsdk.api.IssuedCapabilities
 
 /**
  * Deterministic JVM-only implementation of the released staged SDK facade for host tests.
@@ -53,25 +52,37 @@ class ScriptedAppFunctionSdkClient(
         discoveryProblem?.let { return it }
         val issued = descriptors.filter { it.packageName == packageName }
         val snapshot = PackageSnapshot.create(packageName, issued)
-        return DiscoveryOutcome.Discovered(IssuedCapabilities.session(snapshot) { descriptor ->
-            calls += Call.Choose(descriptor)
-            selectionProblem?.let { return@session it }
-            if (snapshot.functions.none { it === descriptor }) return@session SelectionOutcome.NotIssued
-            SelectionOutcome.Chosen(IssuedCapabilities.chosen(descriptor) { arguments ->
-                calls += Call.Prepare(descriptor, arguments)
-                preparationProblem?.let { return@chosen it }
-                val confirmation = ConfirmationSnapshot(descriptor, arguments)
-                var consumed = false
-                lateinit var prepared: PreparedInvocation
-                prepared = IssuedCapabilities.prepared(confirmation) {
-                    attempts[prepared] = invocationAttempts(prepared) + 1
-                    calls += Call.Invoke(descriptor)
-                    if (consumed) return@prepared InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
-                    consumed = true
-                    invocationOutcome
-                }
-                PreparationOutcome.Prepared(prepared)
-            })
+        return DiscoveryOutcome.Discovered(object : DiscoverySession {
+            override val snapshot = snapshot
+
+            override fun choose(descriptor: FunctionDescriptor): SelectionOutcome {
+                calls += Call.Choose(descriptor)
+                selectionProblem?.let { return it }
+                if (snapshot.functions.none { it === descriptor }) return SelectionOutcome.NotIssued
+                return SelectionOutcome.Chosen(object : ChosenFunction {
+                    override val descriptor = descriptor
+
+                    override fun prepare(arguments: PortableValue.Object): PreparationOutcome {
+                        calls += Call.Prepare(descriptor, arguments)
+                        preparationProblem?.let { return it }
+                        val confirmation = ConfirmationSnapshot(descriptor, arguments)
+                        var consumed = false
+                        lateinit var prepared: PreparedInvocation
+                        prepared = object : PreparedInvocation {
+                            override val confirmation = confirmation
+
+                            override suspend fun invoke(): InvocationOutcome {
+                                attempts[prepared] = invocationAttempts(prepared) + 1
+                                calls += Call.Invoke(descriptor)
+                                if (consumed) return InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
+                                consumed = true
+                                return invocationOutcome
+                            }
+                        }
+                        return PreparationOutcome.Prepared(prepared)
+                    }
+                })
+            }
         })
     }
 
@@ -86,13 +97,13 @@ class ScriptedAppFunctionSdkClient(
         return historyResult
     }
 
+    override suspend fun close() = Unit
+
     fun invocationAttempts(invocation: PreparedInvocation): Int = attempts[invocation] ?: 0
 
     companion object {
-        fun diagnostics(
-            captureEnabled: Boolean = false,
-            sharedPayloadByteLimit: Int = 64 * 1024,
-        ): DiagnosticsConfiguration = DiagnosticsConfiguration(captureEnabled, sharedPayloadByteLimit)
+        fun diagnostics(namespace: String? = "scripted"): DiagnosticsConfiguration =
+            DiagnosticsConfiguration(namespace)
 
         fun argumentRejected(summary: String = "Fix the supplied arguments"): PreparationOutcome.Problem =
             PreparationOutcome.Problem(PreparationOutcomeCode.ARGUMENT_REJECTED, summary)

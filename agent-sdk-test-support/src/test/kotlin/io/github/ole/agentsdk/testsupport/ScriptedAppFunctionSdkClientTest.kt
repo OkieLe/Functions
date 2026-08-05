@@ -72,8 +72,8 @@ class ScriptedAppFunctionSdkClientTest {
         val client = ScriptedAppFunctionSdkClient(descriptors = listOf(descriptor))
         val query = DiagnosticHistoryQuery(packageName = descriptor.packageName, limit = 1)
 
-        client.updateDiagnosticsConfiguration(ScriptedAppFunctionSdkClient.diagnostics(captureEnabled = true, sharedPayloadByteLimit = 1024))
-        assertTrue(client.configuration.captureEnabled)
+        client.updateDiagnosticsConfiguration(ScriptedAppFunctionSdkClient.diagnostics(namespace = "test"))
+        assertTrue(client.configuration.enabled)
         assertEquals(DiagnosticHistoryResult.InvalidCursor, client.diagnosticHistory(query))
         assertEquals(listOf(query), client.historyQueries)
     }
