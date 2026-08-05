@@ -1,6 +1,7 @@
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.Sync
 import org.gradle.api.tasks.Exec
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 plugins {
@@ -105,22 +106,60 @@ val phase22ExtractAndroidClasses by tasks.registering(Sync::class) {
     into(phase22ExtractedAndroidClasses.get().asFile.parentFile)
 }
 
-val phase22VerifyUnauthorizedArtifactAccess by tasks.registering(JavaExec::class) {
-    dependsOn(phase22ExtractAndroidClasses)
-    val source = authorityForgerySourceSet.file("io/github/ole/agentsdk/hostfixture/UnauthorizedArtifactAccessConsumer.kt")
-    val output = layout.buildDirectory.dir("phase22-unauthorized-access/classes")
+val phase22VerifyUnauthorizedApiIssuerAccess by tasks.registering(JavaExec::class) {
+    dependsOn(phase22VerifyLegalPublicFakes, phase22ExtractAndroidClasses)
+    val source = authorityForgerySourceSet.file("io/github/ole/agentsdk/hostfixture/UnauthorizedApiIssuerAccessConsumer.kt")
+    val output = layout.buildDirectory.dir("phase22-unauthorized-api-issuer/classes")
+    val diagnostics = ByteArrayOutputStream()
     classpath = authorityForgeryCompiler
     mainClass.set("org.jetbrains.kotlin.cli.jvm.K2JVMCompiler")
     args(source.asFile.absolutePath, "-no-stdlib", "-no-reflect", "-d", output.get().asFile.absolutePath)
     isIgnoreExitValue = true
+    standardOutput = diagnostics
+    errorOutput = diagnostics
+    doFirst {
+        args("-classpath", listOf(releasedApiArtifacts.singleFile.absolutePath, authorityForgeryClasspath.asPath).joinToString(File.pathSeparator))
+    }
+    doLast {
+        check(executionResult.get().exitValue != 0) {
+            "Unauthorized API issuer consumer unexpectedly accessed StagedWorkflowIssuer from the staged API artifact"
+        }
+        check(diagnostics.toString().contains("StagedWorkflowIssuer")) {
+            "Unauthorized API issuer diagnostics did not name StagedWorkflowIssuer: ${diagnostics}"
+        }
+    }
+}
+
+val phase22VerifyUnauthorizedAndroidMinterAccess by tasks.registering(JavaExec::class) {
+    dependsOn(phase22VerifyLegalPublicFakes, phase22ExtractAndroidClasses)
+    val source = authorityForgerySourceSet.file("io/github/ole/agentsdk/hostfixture/UnauthorizedAndroidMinterAccessConsumer.kt")
+    val output = layout.buildDirectory.dir("phase22-unauthorized-android-minter/classes")
+    val diagnostics = ByteArrayOutputStream()
+    classpath = authorityForgeryCompiler
+    mainClass.set("org.jetbrains.kotlin.cli.jvm.K2JVMCompiler")
+    args(source.asFile.absolutePath, "-no-stdlib", "-no-reflect", "-d", output.get().asFile.absolutePath)
+    isIgnoreExitValue = true
+    standardOutput = diagnostics
+    errorOutput = diagnostics
     doFirst {
         args("-classpath", listOf(releasedApiArtifacts.singleFile.absolutePath, phase22ExtractedAndroidClasses.get().asFile.absolutePath, authorityForgeryClasspath.asPath).joinToString(File.pathSeparator))
     }
     doLast {
         check(executionResult.get().exitValue != 0) {
-            "Unauthorized consumer unexpectedly accessed API issuance or Android-private minting from staged artifacts"
+            "Unauthorized Android minter consumer unexpectedly accessed StagedAndroidClient from staged artifacts"
+        }
+        check(diagnostics.toString().contains("StagedAndroidClient")) {
+            "Unauthorized Android minter diagnostics did not name StagedAndroidClient: ${diagnostics}"
         }
     }
+}
+
+val phase22VerifyUnauthorizedArtifactAccess by tasks.registering {
+    dependsOn(
+        phase22VerifyLegalPublicFakes,
+        phase22VerifyUnauthorizedApiIssuerAccess,
+        phase22VerifyUnauthorizedAndroidMinterAccess,
+    )
 }
 
 val phase22IsolatedArtifactConsumerProbe by tasks.registering(Exec::class) {
