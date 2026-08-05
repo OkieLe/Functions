@@ -7,8 +7,21 @@ package io.github.ole.agentsdk.android
  * explicitly labelled unsupported-input coverage in the parser test rather than appearing here.
  */
 @Suppress("unused")
+private class `Escaped Owner`
+
+@Suppress("unused")
 fun outer() {
     class Local
+}
+
+@Suppress("unused")
+fun outerUnicode() {
+    class 局部
+}
+
+@Suppress("unused")
+fun outerEscaped() {
+    class `escaped local`
 }
 
 @Suppress("unused")

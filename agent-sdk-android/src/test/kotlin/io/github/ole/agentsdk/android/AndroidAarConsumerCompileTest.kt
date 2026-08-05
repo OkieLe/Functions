@@ -96,6 +96,55 @@ class AndroidAarConsumerCompileTest {
         assertFixtureSourceRejected("class Local")
     }
 
+    @Test fun kotlinDeclarationReaderRejectsCompiledUnicodeAndEscapedLocalClassesAtTheirCompleteHeaders() {
+        assertFixtureSourceRejected(
+            "class 局部",
+            "class Local",
+            expectedMessageFragment = "class 局部",
+        )
+        assertFixtureSourceRejected(
+            "class `escaped local`",
+            "class Local",
+            "class 局部",
+            expectedMessageFragment = "class `escaped local`",
+        )
+    }
+
+    @Test fun kotlinDeclarationReaderDerivesCompleteUnicodeOwnerNames() {
+        assertEquals(
+            setOf("fixture.包.根"),
+            sourcePrivateTypes(fixtureSource("unicode-top-level.kt", """
+                package fixture.包
+                private class 根
+            """.trimIndent())),
+        )
+        assertEquals(
+            setOf("fixture.包.根", "fixture.包.根\$内部"),
+            sourcePrivateTypes(fixtureSource("unicode-nested.kt", """
+                package fixture.包
+                private class 根 { private class 内部 }
+            """.trimIndent())),
+        )
+        assertEquals(
+            setOf("fixture.Escaped Owner"),
+            sourcePrivateTypes(fixtureSource("escaped-owner.kt", """
+                package fixture
+                private class `Escaped Owner`
+            """.trimIndent())),
+        )
+    }
+
+    @Test fun kotlinDeclarationReaderRejectsMalformedClassLikeHeadersInsteadOfSkippingThem() {
+        assertSourceRejected("missing-name.kt", """
+            package fixture
+            private class
+        """.trimIndent(), "class", "unsupported class-like header")
+        assertSourceRejected("unterminated-escaped-name.kt", """
+            package fixture
+            private class `unterminated
+        """.trimIndent(), "class `unterminated", "unsupported class-like header")
+    }
+
     @Test fun kotlinDeclarationReaderRejectsCompiledNestedAndExpressionScopedClassesAtTheirHeaders() {
         assertFixtureSourceRejected("class NestedLocal", "class Local")
         assertFixtureSourceRejected("class LambdaLocal", "class Local", "class NestedLocal")
@@ -190,10 +239,12 @@ class AndroidAarConsumerCompileTest {
     /** Derives binary FQCNs, including nested `$` paths, from every Android production source. */
     private fun sourcePrivateTypes(source: Path): Set<String> {
         val text = Files.readString(source)
-        val packageName = PACKAGE_DECLARATION.find(text)?.groupValues?.get(1)
-            ?: error("Missing package declaration: $source")
-        return if (source.toString().endsWith(".java")) javaPackagePrivateTypes(text, packageName)
-        else KotlinPrivateTypeReader(source, text, packageName).read()
+        if (source.toString().endsWith(".java")) {
+            val packageName = PACKAGE_DECLARATION.find(text)?.groupValues?.get(1)
+                ?: error("Missing package declaration: $source")
+            return javaPackagePrivateTypes(text, packageName)
+        }
+        return KotlinPrivateTypeReader(source, text).read()
     }
 
     private fun javaPackagePrivateTypes(text: String, packageName: String): Set<String> =
@@ -207,10 +258,10 @@ class AndroidAarConsumerCompileTest {
     private class KotlinPrivateTypeReader(
         private val source: Path,
         rawText: String,
-        private val packageName: String,
     ) {
         private val text = maskCommentsAndLiterals(rawText)
-        private val tokens = TOKEN.findAll(text).map { match -> Token(match.value, match.range.first) }.toList()
+        private val tokens = tokenize(text)
+        private val packageName = packageName()
         private val types = linkedSetOf<String>()
         private val scopes = ArrayDeque<ScopeKind>()
         private val ownerAtBrace = mutableMapOf<Int, TypeOwner>()
@@ -224,7 +275,7 @@ class AndroidAarConsumerCompileTest {
                     "{" -> scopes.addLast(ownerAtBrace[index] ?: inferredBlockScope(index))
                     else -> readDeclaration(index)?.let { declaration ->
                         if (scopes.any { it !is TypeOwner }) {
-                            fail(token.offset, "class-like declaration ${declaration.name} is local or expression-scoped")
+                            fail(token.offset, "class-like declaration ${declaration.header} is local or expression-scoped")
                         }
                         val inheritedPrivate = scopes.filterIsInstance<TypeOwner>().any { it.effectiveNonPublic }
                         val effectivePrivate = declaration.directNonPublic || inheritedPrivate
@@ -254,15 +305,18 @@ class AndroidAarConsumerCompileTest {
             val isCompanion = "companion" in modifiers
             if (isCompanion) {
                 if (kind != "object") return null
-                val named = tokens.getOrNull(index + 1)?.text?.takeIf { it.isIdentifier() }
-                val name = named ?: "Companion"
+                val named = tokens.getOrNull(index + 1)?.identifier
+                val name = named?.name ?: "Companion"
                 val body = bodyBraceAfter(index + if (named == null) 1 else 2)
-                return Declaration(name, directNonPublic, body, index + if (named == null) 1 else 2)
+                return Declaration(name, "object ${named?.raw ?: "Companion"}", directNonPublic, body, index + if (named == null) 1 else 2)
             }
             if (kind !in TYPE_KINDS) return null
-            val name = tokens.getOrNull(index + 1)?.text?.takeIf { it.isIdentifier() } ?: return null
+            if (kind == "object" && tokens.getOrNull(index + 1)?.identifier == null) return null
+            if (tokens.getOrNull(index + 1)?.text in NON_HEADER_FOLLOWERS) return null
+            val name = tokens.getOrNull(index + 1)?.identifier
+                ?: fail(tokens[index].offset, "unsupported class-like header")
             val body = bodyBraceAfter(index + 2)
-            return Declaration(name, directNonPublic, body, index + 2)
+            return Declaration(name.name, "$kind ${name.raw}", directNonPublic, body, index + 2)
         }
 
         private fun rejectUnsupportedNonPublicHeader(start: Int) {
@@ -289,6 +343,7 @@ class AndroidAarConsumerCompileTest {
                     "{" -> if (parentheses == 0) return index
                     "}", ";" -> if (parentheses == 0) return null
                 }
+                if (parentheses == 0 && tokens[index].text in DECLARATION_BOUNDARY_TOKENS) return null
                 index += 1
             }
             return null
@@ -296,7 +351,7 @@ class AndroidAarConsumerCompileTest {
 
         private fun skipAnnotation(start: Int): Int {
             var index = start + 1
-            while (tokens.getOrNull(index)?.text?.isIdentifier() == true || tokens.getOrNull(index)?.text == ".") index += 1
+            while (tokens.getOrNull(index)?.identifier != null || tokens.getOrNull(index)?.text == ".") index += 1
             if (tokens.getOrNull(index)?.text != "(") return index
             var depth = 0
             do {
@@ -317,7 +372,21 @@ class AndroidAarConsumerCompileTest {
             }
         }
 
-        private fun String.isIdentifier(): Boolean = matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))
+        private fun packageName(): String {
+            val packageIndex = tokens.indexOfFirst { it.text == "package" }
+            if (packageIndex < 0) error("Missing package declaration: $source")
+            var index = packageIndex + 1
+            val segments = mutableListOf<String>()
+            val first = tokens.getOrNull(index++)?.identifier ?: error("Missing package declaration: $source")
+            segments += first.name
+            while (tokens.getOrNull(index)?.text == ".") {
+                val next = tokens.getOrNull(index + 1)?.identifier
+                    ?: error("Malformed package declaration: $source")
+                segments += next.name
+                index += 2
+            }
+            return segments.joinToString(".")
+        }
 
         private fun fail(offset: Int, reason: String): Nothing {
             val line = text.substring(0, offset).count { it == '\n' } + 1
@@ -325,8 +394,9 @@ class AndroidAarConsumerCompileTest {
             throw IllegalArgumentException("$source:$line:$column: $reason")
         }
 
-        private data class Token(val text: String, val offset: Int)
-        private data class Declaration(val name: String, val directNonPublic: Boolean, val bodyBrace: Int?, val endExclusive: Int)
+        private data class Token(val text: String, val offset: Int, val identifier: Identifier? = null)
+        private data class Identifier(val name: String, val raw: String)
+        private data class Declaration(val name: String, val header: String, val directNonPublic: Boolean, val bodyBrace: Int?, val endExclusive: Int)
         private sealed interface ScopeKind
         private data class TypeOwner(val name: String, val effectiveNonPublic: Boolean) : ScopeKind
         private data object FunctionOrAccessor : ScopeKind
@@ -335,13 +405,85 @@ class AndroidAarConsumerCompileTest {
         private data object OrdinaryBlock : ScopeKind
 
         private companion object {
-            private val TOKEN = Regex("[A-Za-z_][A-Za-z0-9_]*|->|[@{}()=;:,\\.]")
             private val TYPE_KINDS = setOf("class", "interface", "object")
+            private val NON_HEADER_FOLLOWERS = setOf(".", ":", ")", ",")
             private val NON_PUBLIC_MODIFIERS = setOf("private", "internal")
             private val MODIFIERS = setOf(
                 "private", "internal", "public", "protected", "data", "sealed", "abstract", "inner",
                 "value", "annotation", "enum", "fun", "companion", "open", "final", "expect", "actual",
             )
+            private val DECLARATION_BOUNDARY_TOKENS = setOf("@", "fun")
+
+            /**
+             * Tokenizes the Kotlin subset used by this source inventory without normalizing names.
+             * Regular identifiers use Unicode code points; escaped names keep their raw backticks
+             * for exact diagnostics while exposing their compiler-facing segment separately.
+             */
+            private fun tokenize(source: String): List<Token> {
+                val result = mutableListOf<Token>()
+                var index = 0
+                while (index < source.length) {
+                    when {
+                        source.startsWith("->", index) -> {
+                            result += Token("->", index)
+                            index += 2
+                        }
+                        source[index] in "@{}()=;:,." -> {
+                            result += Token(source[index].toString(), index)
+                            index += 1
+                        }
+                        source[index] == '`' -> {
+                            val end = source.indexOf('`', index + 1)
+                            if (end > index + 1 && isSupportedEscapedIdentifier(source, index + 1, end)) {
+                                val raw = source.substring(index, end + 1)
+                                result += Token(raw, index, Identifier(raw.substring(1, raw.length - 1), raw))
+                                index = end + 1
+                            } else {
+                                result += Token("`", index)
+                                index += 1
+                            }
+                        }
+                        else -> {
+                            val codePoint = Character.codePointAt(source, index)
+                            if (isRegularIdentifierStart(codePoint)) {
+                                val start = index
+                                index += Character.charCount(codePoint)
+                                while (index < source.length) {
+                                    val part = Character.codePointAt(source, index)
+                                    if (!isRegularIdentifierPart(part)) break
+                                    index += Character.charCount(part)
+                                }
+                                val raw = source.substring(start, index)
+                                result += Token(raw, start, Identifier(raw, raw))
+                            } else {
+                                index += Character.charCount(codePoint)
+                            }
+                        }
+                    }
+                }
+                return result
+            }
+
+            private fun isRegularIdentifierStart(codePoint: Int): Boolean =
+                codePoint == '_'.code || Character.isUnicodeIdentifierStart(codePoint)
+
+            private fun isRegularIdentifierPart(codePoint: Int): Boolean =
+                codePoint == '_'.code || Character.isUnicodeIdentifierPart(codePoint)
+
+            private fun isSupportedEscapedIdentifierCodePoint(codePoint: Int): Boolean =
+                codePoint != '.'.code && codePoint != '/'.code && codePoint != '['.code &&
+                    codePoint != ']'.code && codePoint != '<'.code && codePoint != '>'.code &&
+                    codePoint != ':'.code && codePoint != '\\'.code && codePoint != '\n'.code && codePoint != '\r'.code
+
+            private fun isSupportedEscapedIdentifier(source: String, start: Int, endExclusive: Int): Boolean {
+                var index = start
+                while (index < endExclusive) {
+                    val codePoint = Character.codePointAt(source, index)
+                    if (!isSupportedEscapedIdentifierCodePoint(codePoint)) return false
+                    index += Character.charCount(codePoint)
+                }
+                return true
+            }
 
             /** Replaces comments and literal bodies with spaces while retaining source offsets. */
             private fun maskCommentsAndLiterals(source: String): String {
@@ -392,15 +534,23 @@ class AndroidAarConsumerCompileTest {
     }
 
     private fun assertFixtureSourceRejected(header: String, vararg maskedHeaders: String) {
+        assertFixtureSourceRejected(header, *maskedHeaders, expectedMessageFragment = header)
+    }
+
+    private fun assertFixtureSourceRejected(
+        header: String,
+        vararg maskedHeaders: String,
+        expectedMessageFragment: String,
+    ) {
         val fixture = Path.of("src/test/kotlin/io/github/ole/agentsdk/android/KotlinLocalDeclarationFixture.kt")
         val source = Files.readString(fixture)
         var parserInput = source
-        maskedHeaders.forEach { maskedHeader ->
+        (FIXTURE_LOCAL_HEADERS.filter { it != header } + maskedHeaders).distinct().forEach { maskedHeader ->
             val start = parserInput.indexOf(maskedHeader)
             check(start >= 0) { "Missing fixture header $maskedHeader" }
             parserInput = parserInput.replaceRange(start, start + maskedHeader.length, " ".repeat(maskedHeader.length))
         }
-        assertSourceRejected(fixture, parserInput, header)
+        assertSourceRejected(fixture, parserInput, header, expectedMessageFragment)
     }
 
     private fun assertSourceRejected(
@@ -417,9 +567,7 @@ class AndroidAarConsumerCompileTest {
         expectedMessageFragment: String = header.substringAfterLast(' '),
     ) {
         val failure = try {
-            val packageName = PACKAGE_DECLARATION.find(sourceText)?.groupValues?.get(1)
-                ?: error("Missing package declaration: $source")
-            KotlinPrivateTypeReader(source, sourceText, packageName).read()
+            KotlinPrivateTypeReader(source, sourceText).read()
             null
         } catch (error: IllegalArgumentException) {
             error
@@ -587,5 +735,14 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
         """.trimIndent().replace("DOLLAR", "$").lines().toSet()
         private val TEST_SOURCE_CONTROLS = setOf("io.github.ole.agentsdk.android.TestInvocationPlatform")
+        private val FIXTURE_LOCAL_HEADERS = setOf(
+            "class Local",
+            "class 局部",
+            "class `escaped local`",
+            "class NestedLocal",
+            "class LambdaLocal",
+            "class ObjectExpressionLocal",
+            "class AccessorLocal",
+        )
     }
 }
