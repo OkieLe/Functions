@@ -179,6 +179,7 @@ object AppFunctionSdk {
     ) : LegacyAndroidClient {
         private val capabilities = CapabilityRegistry()
         private val diagnostics = DiagnosticController(context, configuration, diagnosticStoreFactory, diagnosticTerminalDrained)
+        private val selectionObservers = IdentityHashMap<PackageSnapshot, () -> Unit>()
 
         override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) {
             diagnostics.reconfigure(configuration)
@@ -196,6 +197,7 @@ object AppFunctionSdk {
         override suspend fun close() = diagnostics.close()
 
         override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection {
+            selectionObservers[snapshot.snapshot]?.invoke()
             if (!descriptor.enabledAtDiscovery) return LegacySelection.Disabled
             if (descriptor.scope != FunctionScope.GLOBAL) return LegacySelection.UnsupportedScope(descriptor.scope)
             return capabilities.issue(snapshot.snapshot, descriptor)
@@ -237,7 +239,12 @@ object AppFunctionSdk {
 
         override suspend fun discover(packageName: String): DiscoveryResult {
             val test = testDiscovery?.invoke(packageName)
-            if (test != null) return test.result.also { record(it, test.rawMetadata) }
+            if (test != null) return test.result.also {
+                (it as? DiscoveryResult.Success)?.let { success ->
+                    selectionObservers[success.snapshot] = test.onSelectionAttempt
+                }
+                record(it, test.rawMetadata)
+            }
             return AndroidDiscoverySupport.discover(context, packageName).also(::record)
         }
 
@@ -295,7 +302,9 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
             override val snapshot = issued.snapshot
 
             override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
-            when (val selected = legacy.select(issued, descriptor)) {
+            if (snapshot.functions.none { it === descriptor }) {
+                SelectionOutcome.NotIssued
+            } else when (val selected = legacy.select(issued, descriptor)) {
                 is LegacySelection.Selected -> SelectionOutcome.Chosen(issuedChoice(descriptor, selected.selection))
                 LegacySelection.NotIssued -> SelectionOutcome.NotIssued
                 LegacySelection.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
@@ -369,6 +378,7 @@ private object ProductionAndroidInvocationDependencies : AndroidInvocationDepend
 private data class AndroidInvocationTestDiscovery(
     val result: DiscoveryResult,
     val rawMetadata: Map<FunctionDescriptor, AppFunctionMetadata>,
+    val onSelectionAttempt: () -> Unit = {},
 )
 
 /**
@@ -867,9 +877,7 @@ private class CapabilityRegistry(private val maxSnapshots: Int = DEFAULT_MAX_SNA
         if (order.size >= maxSnapshots) {
             snapshots.remove(order.removeFirst())?.selections?.forEach(selections::remove)
         }
-        // The public session accepts an equal portable descriptor value. Snapshot ownership is
-        // still identity-bound below; metadata lookup must not reject that portable round-trip.
-        val metadata = HashMap<FunctionDescriptor, AppFunctionMetadata>()
+        val metadata = IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>()
         snapshot.functions.forEach { descriptor -> rawMetadata[descriptor]?.let { metadata[descriptor] = it } }
         snapshots[snapshot] = SnapshotWitness(metadata)
         order.addLast(snapshot)
@@ -895,7 +903,7 @@ private class CapabilityRegistry(private val maxSnapshots: Int = DEFAULT_MAX_SNA
     fun rawMetadataFor(selection: IssuedSelection): AppFunctionMetadata? = selections[selection]?.rawMetadata
 
     private class SnapshotWitness(
-        val metadata: Map<FunctionDescriptor, AppFunctionMetadata>,
+        val metadata: IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>,
         val selections: ArrayDeque<IssuedSelection> = ArrayDeque(),
     )
 

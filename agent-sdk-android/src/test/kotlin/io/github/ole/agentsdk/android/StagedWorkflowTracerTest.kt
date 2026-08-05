@@ -27,7 +27,7 @@ class StagedWorkflowTracerTest {
         val platform = TestInvocationPlatform()
         val client = platform.client(ApplicationProvider.getApplicationContext())
         val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
-        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
+        val choice = (session.choose(session.snapshot.functions.single()) as SelectionOutcome.Chosen).function
         val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
         val other = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
         assertNotSame(prepared, other)
@@ -42,7 +42,7 @@ class StagedWorkflowTracerTest {
         val platform = TestInvocationPlatform().apply { fresh = TestInvocationPlatform.Fresh.STALE }
         val client = platform.client(ApplicationProvider.getApplicationContext())
         val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
-        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
+        val choice = (session.choose(session.snapshot.functions.single()) as SelectionOutcome.Chosen).function
         val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
 
         val outcome = prepared.invoke()
