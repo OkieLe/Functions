@@ -25,24 +25,12 @@ internal data class TerminalDiagnostic(
     val outcomeCategory: DiagnosticOutcomeCategory = DiagnosticOutcomeCategory.Success,
 )
 
-internal class DiagnosticController(
-    private val context: Context,
-    initialConfiguration: DiagnosticsConfiguration,
-    private val storeFactory: (Context) -> DiagnosticStore = { storeContext -> DiagnosticStore.open(storeContext) },
-    private val terminalDrainedForTest: (() -> Unit)? = null,
-    private val testHooks: TestHooks? = null,
-) {
+internal class DiagnosticController(private val context: Context, initialConfiguration: DiagnosticsConfiguration, private val storeFactory: (Context) -> DiagnosticStore = { storeContext -> DiagnosticStore.open(storeContext) }, private val terminalDrainedForTest: (() -> Unit)? = null, private val testHooks: TestHooks? = null) {
     /** Test-source-only synchronization hooks; unavailable to artifact consumers. */
-    internal data class TestHooks(
-        val beforeAppend: suspend (RouteGeneration) -> Unit = {},
-        val appendFailure: (RouteGeneration) -> Throwable? = { null },
-    )
+    internal data class TestHooks(val beforeAppend: suspend (RouteGeneration) -> Unit = {}, val appendFailure: (RouteGeneration) -> Throwable? = { null })
 
     /** Immutable ownership captured when a terminal enters the diagnostics queue. */
-    internal data class RouteGeneration(
-        val namespaceDigest: String,
-        val generation: Long,
-    )
+    internal data class RouteGeneration(val namespaceDigest: String, val generation: Long)
 
     private val lock = Any()
     private var configuration = initialConfiguration
@@ -72,7 +60,7 @@ internal class DiagnosticController(
     fun observeTerminal(route: RouteGeneration?, terminal: TerminalDiagnostic) {
         val queued = synchronized(lock) {
             route?.takeIf { it == currentRoute && unavailableGeneration != it.generation }
-                ?.let { QueueItem.Terminal(it, terminal) }
+                ?.let { QueueTerminal(it, terminal) }
         } ?: return
         queue.trySend(queued)
     }
@@ -102,14 +90,14 @@ internal class DiagnosticController(
         // A sentinel lets deterministic callers wait for every earlier queued record without
         // making invocation observation itself suspend.
         val barrier = CompletableDeferred<Unit>()
-        queue.send(QueueItem.Barrier(barrier))
+        queue.send(QueueBarrier(barrier))
         barrier.await()
     }
 
     private suspend fun drain(records: ReceiveChannel<QueueItem>) {
         for (item in records) when (item) {
-            is QueueItem.Barrier -> item.ack.complete(Unit)
-            is QueueItem.Terminal -> {
+            is QueueBarrier -> item.ack.complete(Unit)
+            is QueueTerminal -> {
                 try {
                     testHooks?.beforeAppend?.invoke(item.route)
                     testHooks?.appendFailure?.invoke(item.route)?.let { throw it }
@@ -136,8 +124,7 @@ internal class DiagnosticController(
         const val LOG_TAG = "AgentSdkDiagnostics"
     }
 
-    private sealed interface QueueItem {
-        data class Terminal(val route: RouteGeneration, val terminal: TerminalDiagnostic) : QueueItem
-        data class Barrier(val ack: CompletableDeferred<Unit>) : QueueItem
-    }
+    private sealed interface QueueItem
+    private data class QueueTerminal(val route: RouteGeneration, val terminal: TerminalDiagnostic) : QueueItem
+    private data class QueueBarrier(val ack: CompletableDeferred<Unit>) : QueueItem
 }

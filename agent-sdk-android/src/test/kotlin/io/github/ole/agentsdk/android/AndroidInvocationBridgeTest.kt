@@ -25,16 +25,26 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class AndroidInvocationBridgeTest {
     @Test fun ownershipSourcesPlaceLiveDiscoveryAndInvocationMechanicsWithTheirOwners() {
-        val root = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidSdkClientComposition.kt").readText()
-        val authority = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoverySupport.kt").readText()
-        val invocation = java.io.File("src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt").readText()
+        val root = executableSource("src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidSdkClientComposition.kt")
+        val authority = executableSource("src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoverySupport.kt")
+        val invocation = executableSource("src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt")
 
         assertFalse(root.contains("internal object AndroidDiscoveryPlatformSupport"))
         assertFalse(root.contains("internal object AndroidInvocationBridge"))
+        listOf("searchAppFunctions(", "executeAppFunction(", "CancellationSignal", "OutcomeReceiver", "AndroidArgumentEncoder", "AndroidResultDecoder", "AndroidMetadataNormalizer", "ExactRecheck").forEach { mechanic ->
+            assertFalse("Composition must not retain $mechanic", root.contains(mechanic))
+        }
         assertTrue(authority.contains("internal object AndroidDiscoverySupport"))
         assertTrue(authority.contains("suspend fun recheckExact"))
+        assertTrue(authority.contains("searchAppFunctions"))
+        assertTrue(authority.contains("rawMetadataBySnapshot"))
+        assertFalse(authority.contains("io.github.ole.agentsdk.android.internal.AndroidSdkClientComposition"))
         assertTrue(invocation.contains("internal object AndroidInvocationBridge"))
         assertTrue(invocation.contains("suspend fun invoke"))
+        listOf("CancellationSignal", "OutcomeReceiver", "AndroidArgumentEncoder", "AndroidResultDecoder", "executeAppFunction").forEach { mechanic ->
+            assertTrue("Invocation owner must retain $mechanic", invocation.contains(mechanic))
+        }
+        assertFalse(invocation.contains("io.github.ole.agentsdk.android.internal.AndroidSdkClientComposition"))
     }
 
     @Test fun facadeDelegatesToPrivateCompositionInsteadOfOwningTransportMechanics() {
@@ -86,4 +96,7 @@ class AndroidInvocationBridgeTest {
         (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
     }
     private fun response() = ExecuteAppFunctionResponse(GenericDocument.Builder<GenericDocument.Builder<*>>("n", "id", "s").build())
+    private fun executableSource(path: String): String = java.io.File(path).readText()
+        .replace(Regex("(?s)/\\*.*?\\*/|//.*?$", setOf(RegexOption.MULTILINE)), "")
+        .replace(Regex("\"(?:\\\\.|[^\"])*\""), "\"\"")
 }

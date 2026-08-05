@@ -158,38 +158,34 @@ class AndroidAarConsumerCompileTest {
         // probing. Test-only controls are a separate unavailable-consumer category.
         private val PRIVATE_TYPE_MANIFEST = """
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationCoordinator
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationDependencies
+            io.github.ole.agentsdk.android.internal.invocation.ProductionAndroidInvocationDependencies
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARCapturePlan
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARTerminalObservation
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARExecutor
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARTerminalScheduler
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARElapsedClock
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARSystemElapsedClock
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARHandlerTerminalScheduler
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARCapturedPayload
+            io.github.ole.agentsdk.android.internal.invocation.AndroidArgumentEncoder
+            io.github.ole.agentsdk.android.internal.invocation.AndroidArgumentEncoderDOLLARResult
+            io.github.ole.agentsdk.android.internal.invocation.AndroidResultDecoder
+            io.github.ole.agentsdk.android.internal.invocation.AndroidResultDecoderDOLLARDecoder
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationPlatformBridge
             io.github.ole.agentsdk.android.internal.LegacySelection
             io.github.ole.agentsdk.android.internal.LegacyAndroidClient
             io.github.ole.agentsdk.android.internal.AndroidSdkClientComposition
             io.github.ole.agentsdk.android.internal.AndroidSdkClientCompositionDOLLARAndroidDiscoveryClient
             io.github.ole.agentsdk.android.internal.StagedAndroidClient
-            io.github.ole.agentsdk.android.internal.AndroidInvocationDependencies
-            io.github.ole.agentsdk.android.internal.ProductionAndroidInvocationDependencies
-            io.github.ole.agentsdk.android.internal.AndroidDiscoveryPlatformSupport
-            io.github.ole.agentsdk.android.internal.AndroidDiscoveryPlatformSupportDOLLARApi37ScopeReader
-            io.github.ole.agentsdk.android.internal.AndroidDiscoveryPlatformSupportDOLLARApi37StateReader
-            io.github.ole.agentsdk.android.internal.ExactRecheck
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARCapturePlan
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARTerminalObservation
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARExecutor
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARTerminalScheduler
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARElapsedClock
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARSystemElapsedClock
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARHandlerTerminalScheduler
-            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARCapturedPayload
-            io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
-            io.github.ole.agentsdk.android.internal.AndroidArgumentEncoderDOLLARResult
-            io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
-            io.github.ole.agentsdk.android.internal.Retained
-            io.github.ole.agentsdk.android.internal.OutputBudget
-            io.github.ole.agentsdk.android.internal.AndroidResultDecoder
-            io.github.ole.agentsdk.android.internal.AndroidResultDecoderDOLLARDecoder
-            io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
             io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
-            io.github.ole.agentsdk.android.internal.diagnostics.QueueItem
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARTestHooks
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARRouteGeneration
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARQueueItem
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARQueueTerminal
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARQueueBarrier
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticEntity
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticDao
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodec
@@ -199,6 +195,13 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistryDOLLARSnapshotWitness
             io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistryDOLLARSelectionWitness
             io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupport
+            io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupportDOLLARApi37ScopeReader
+            io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupportDOLLARApi37StateReader
+            io.github.ole.agentsdk.android.internal.authority.ExactRecheck
+            io.github.ole.agentsdk.android.internal.authority.AndroidMetadataNormalizer
+            io.github.ole.agentsdk.android.internal.authority.Retained
+            io.github.ole.agentsdk.android.internal.authority.OutputBudget
+            io.github.ole.agentsdk.android.internal.authority.DiscoveryFailureMapper
             io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery
             io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
         """.trimIndent().replace("DOLLAR", "$").lines().toSet()
