@@ -1,13 +1,19 @@
 {
   "formatVersion": 1,
   "database": {
-    "version": 3,
-    "identityHash": "abde033b67582b98f7cda8bd599c8d05",
+    "version": 1,
+    "identityHash": "505e2c24dda3695b9f646397b02c4783",
     "entities": [
       {
         "tableName": "diagnostic_records",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`correlationId` TEXT NOT NULL, `namespaceDigest` TEXT NOT NULL, `packageName` TEXT NOT NULL, `functionId` TEXT NOT NULL, `outcomeCategory` TEXT NOT NULL, `terminalCompletedAtEpochMillis` INTEGER NOT NULL, `diagnosticCode` TEXT NOT NULL, `diagnosticMessage` TEXT NOT NULL, PRIMARY KEY(`correlationId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`recordSequence` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `correlationId` TEXT NOT NULL, `namespaceDigest` TEXT NOT NULL, `packageName` TEXT NOT NULL, `functionId` TEXT NOT NULL, `outcomeCategory` TEXT NOT NULL, `terminalCompletedAtEpochMillis` INTEGER NOT NULL, `diagnosticCode` TEXT NOT NULL, `diagnosticMessage` TEXT NOT NULL)",
         "fields": [
+          {
+            "fieldPath": "recordSequence",
+            "columnName": "recordSequence",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
           {
             "fieldPath": "correlationId",
             "columnName": "correlationId",
@@ -58,9 +64,9 @@
           }
         ],
         "primaryKey": {
-          "autoGenerate": false,
+          "autoGenerate": true,
           "columnNames": [
-            "correlationId"
+            "recordSequence"
           ]
         },
         "indices": [
@@ -80,7 +86,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'abde033b67582b98f7cda8bd599c8d05')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '505e2c24dda3695b9f646397b02c4783')"
     ]
   }
 }
