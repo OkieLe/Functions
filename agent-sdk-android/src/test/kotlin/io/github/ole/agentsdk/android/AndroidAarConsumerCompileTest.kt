@@ -23,7 +23,8 @@ class AndroidAarConsumerCompileTest {
         val workspace = Files.createTempDirectory("agent-sdk-aar-consumer")
         try {
             val classesJar = extractReleaseClassesJar(workspace)
-            assertEquals(PRIVATE_SOURCE_TYPES, declaredPrivateSourceTypes())
+            assertEquals(PRIVATE_TYPE_MANIFEST, declaredPrivateSourceTypes())
+            assertEquals(TEST_SOURCE_CONTROLS, TEST_SOURCE_CONTROLS.filter { it.startsWith("io.github.ole.agentsdk.android.") }.toSet())
 
             val classpath = listOf(
                 classesJar,
@@ -48,6 +49,7 @@ class AndroidAarConsumerCompileTest {
             )
 
             PRIVATE_TYPE_MANIFEST.forEach { privateType ->
+                assertAbsentOrNonPublic(classesJar, privateType)
                 val output = assertCompiles(
                     workspace,
                     classpath,
@@ -62,9 +64,29 @@ class AndroidAarConsumerCompileTest {
         }
     }
 
-    private fun declaredPrivateSourceTypes(): Set<String> = PRIVATE_SOURCE_FILES.flatMap { (packageName, source) ->
-        TYPE_DECLARATION.findAll(Files.readString(Path.of(source))).map { match -> "$packageName.${match.groupValues[1]}" }.toList()
-    }.toSet()
+    private fun declaredPrivateSourceTypes(): Set<String> = Files.walk(Path.of("src/main/kotlin/io/github/ole/agentsdk/android")).use { paths ->
+        paths.filter { it.toString().endsWith(".kt") }.flatMap { source -> sourcePrivateTypes(source).stream() }.toList().toSet()
+    }
+
+    /** Derives binary FQCNs, including nested `$` paths, from every Android production source. */
+    private fun sourcePrivateTypes(source: Path): Set<String> {
+        val packageName = PACKAGE_DECLARATION.find(Files.readString(source))?.groupValues?.get(1)
+            ?: error("Missing package declaration: $source")
+        val types = linkedSetOf<String>()
+        val scopes = ArrayDeque<Scope>()
+        var depth = 0
+        Files.readAllLines(source).forEach { line ->
+            TYPE_DECLARATION.find(line)?.let { match ->
+                val outer = scopes.joinToString("$") { it.name }
+                types += "$packageName.${listOf(outer, match.groupValues[1]).filter(String::isNotEmpty).joinToString("$")}" 
+                val nextDepth = depth + braceDelta(line)
+                if (nextDepth > depth) scopes.addLast(Scope(match.groupValues[1], nextDepth))
+            }
+            depth += braceDelta(line)
+            while (scopes.lastOrNull()?.depth?.let { depth < it } == true) scopes.removeLast()
+        }
+        return types
+    }
 
     private fun extractReleaseClassesJar(workspace: Path): Path {
         val aar = Path.of("build", "outputs", "aar", "agent-sdk-android-release.aar")
@@ -78,13 +100,23 @@ class AndroidAarConsumerCompileTest {
 
     private fun codeSource(type: Class<*>): Path = Path.of(type.protectionDomain.codeSource.location.toURI())
 
-    private fun deniedConsumerSource(type: String): String = when (type) {
-        // Room has to retain its abstract database class by name for generated runtime lookup.
-        // An artifact consumer still cannot instantiate it or gain a usable persistence route.
-        "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase" ->
-            "class Denied { Object value = new $type(); }"
-        else -> "class Denied { Class<?> type = $type.class; }"
+    private fun deniedConsumerSource(type: String): String = "import $type; class Denied { Class<?> type = $type.class; }"
+
+    private fun assertAbsentOrNonPublic(classesJar: Path, type: String) {
+        ZipFile(classesJar.toFile()).use { archive ->
+            val entry = archive.getEntry(type.replace('.', '/') + ".class") ?: return
+            val bytes = archive.getInputStream(entry).readBytes()
+            val accessFlags = ((bytes[8].toInt() and 0xff) shl 8) or (bytes[9].toInt() and 0xff)
+            assertFalse(
+                "Release AAR exposes private type $type as Java-resolvable public bytecode",
+                accessFlags and ACC_PUBLIC == ACC_PUBLIC && accessFlags and ACC_SYNTHETIC != ACC_SYNTHETIC,
+            )
+        }
     }
+
+    private fun braceDelta(line: String): Int = line.count { it == '{' } - line.count { it == '}' }
+
+    private data class Scope(val name: String, val depth: Int)
 
     private fun assertCompiles(workspace: Path, classpath: String, name: String, source: String, expected: Boolean): String {
         val sourceFile = workspace.resolve("$name.java")
@@ -98,34 +130,59 @@ class AndroidAarConsumerCompileTest {
     }
 
     private companion object {
-        private val TYPE_DECLARATION = Regex("(?m)^(?:internal|private) (?:data |sealed |abstract )?(?:class|interface|object) (\\w+)")
-        private val PRIVATE_SOURCE_FILES = listOf(
-            "io.github.ole.agentsdk.android.internal.authority" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidAuthorityRegistry.kt",
-            "io.github.ole.agentsdk.android.internal.authority" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoveryAuthority.kt",
-            "io.github.ole.agentsdk.android.internal.invocation" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationCoordinator.kt",
-            "io.github.ole.agentsdk.android.internal.invocation" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt",
-            "io.github.ole.agentsdk.android.internal.diagnostics" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticController.kt",
-            "io.github.ole.agentsdk.android.internal.diagnostics" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticCursorCodec.kt",
-            "io.github.ole.agentsdk.android.internal.diagnostics" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticHistoryDatabase.kt",
-            "io.github.ole.agentsdk.android.internal.diagnostics" to "src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticStore.kt",
-        )
-        private val PRIVATE_SOURCE_TYPES = setOf(
-            "io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistry",
-            "io.github.ole.agentsdk.android.internal.authority.IssuedSelection",
-            "io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority",
-            "io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery",
-            "io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationCoordinator",
-            "io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationPlatformBridge",
-            "io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic",
-            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController",
-            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodec",
-            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticEntity",
-            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticDao",
-            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase",
-            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore",
-        )
-        // This exact FQCN manifest is the consumer-denial matrix: add every new private
-        // extraction here and the source inventory assertion prevents silent omissions.
-        private val PRIVATE_TYPE_MANIFEST = PRIVATE_SOURCE_TYPES + "io.github.ole.agentsdk.android.TestInvocationPlatform"
+        private val PACKAGE_DECLARATION = Regex("(?m)^package\\s+([\\w.]+)")
+        private val TYPE_DECLARATION = Regex("^\\s*(?:internal|private)\\s+(?:data\\s+|sealed\\s+|abstract\\s+)?(?:class|interface|object)\\s+(\\w+)")
+        private const val ACC_PUBLIC = 0x0001
+        private const val ACC_SYNTHETIC = 0x1000
+        // This maintained manifest is checked against all Android production source paths before
+        // probing. Test-only controls are a separate unavailable-consumer category.
+        private val PRIVATE_TYPE_MANIFEST = """
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationCoordinator
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationPlatformBridge
+            io.github.ole.agentsdk.android.internal.LegacySelection
+            io.github.ole.agentsdk.android.internal.LegacyAndroidClient
+            io.github.ole.agentsdk.android.internal.AndroidSdkClientComposition
+            io.github.ole.agentsdk.android.internal.AndroidSdkClientCompositionDOLLARAndroidDiscoveryClient
+            io.github.ole.agentsdk.android.internal.StagedAndroidClient
+            io.github.ole.agentsdk.android.internal.AndroidInvocationDependencies
+            io.github.ole.agentsdk.android.internal.ProductionAndroidInvocationDependencies
+            io.github.ole.agentsdk.android.internal.AndroidDiscoveryPlatformSupport
+            io.github.ole.agentsdk.android.internal.AndroidDiscoveryPlatformSupportDOLLARApi37ScopeReader
+            io.github.ole.agentsdk.android.internal.AndroidDiscoveryPlatformSupportDOLLARApi37StateReader
+            io.github.ole.agentsdk.android.internal.ExactRecheck
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridge
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARCapturePlan
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARTerminalObservation
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARExecutor
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARTerminalScheduler
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARElapsedClock
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARSystemElapsedClock
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARHandlerTerminalScheduler
+            io.github.ole.agentsdk.android.internal.AndroidInvocationBridgeDOLLARCapturedPayload
+            io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
+            io.github.ole.agentsdk.android.internal.AndroidArgumentEncoderDOLLARResult
+            io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
+            io.github.ole.agentsdk.android.internal.Retained
+            io.github.ole.agentsdk.android.internal.OutputBudget
+            io.github.ole.agentsdk.android.internal.AndroidResultDecoder
+            io.github.ole.agentsdk.android.internal.AndroidResultDecoderDOLLARDecoder
+            io.github.ole.agentsdk.android.internal.DiscoveryFailureMapper
+            io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
+            io.github.ole.agentsdk.android.internal.diagnostics.QueueItem
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticEntity
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticDao
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodec
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
+            io.github.ole.agentsdk.android.internal.authority.IssuedSelection
+            io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistry
+            io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistryDOLLARSnapshotWitness
+            io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistryDOLLARSelectionWitness
+            io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupport
+            io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery
+            io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
+        """.trimIndent().replace("DOLLAR", "$").lines().toSet()
+        private val TEST_SOURCE_CONTROLS = setOf("io.github.ole.agentsdk.android.TestInvocationPlatform")
     }
 }
