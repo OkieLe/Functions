@@ -92,19 +92,48 @@ class AndroidAarConsumerCompileTest {
         )
     }
 
-    @Test fun kotlinDeclarationReaderRejectsLocalObjectExpressionAndUnsupportedPrivateHeaders() {
-        assertSourceRejected("local.kt", """
+    @Test fun kotlinDeclarationReaderRejectsCompiledUnmodifiedLocalClassAtItsHeader() {
+        assertFixtureSourceRejected("class Local")
+    }
+
+    @Test fun kotlinDeclarationReaderRejectsCompiledNestedAndExpressionScopedClassesAtTheirHeaders() {
+        assertFixtureSourceRejected("class NestedLocal", "class Local")
+        assertFixtureSourceRejected("class LambdaLocal", "class Local", "class NestedLocal")
+        assertFixtureSourceRejected(
+            "class ObjectExpressionLocal",
+            "class Local",
+            "class NestedLocal",
+            "class LambdaLocal",
+        )
+        assertFixtureSourceRejected(
+            "class AccessorLocal",
+            "class Local",
+            "class NestedLocal",
+            "class LambdaLocal",
+            "class ObjectExpressionLocal",
+        )
+    }
+
+    @Test fun kotlinDeclarationReaderRejectsCompilerRejectedLocalClassLikeFormsAsUnsupportedInput() {
+        assertSourceRejected("local-enum-unsupported.kt", """
             package fixture
-            fun outer() { private class Local }
-        """.trimIndent())
-        assertSourceRejected("expression.kt", """
+            fun outer() { enum class LocalEnum { Entry } }
+        """.trimIndent(), "class LocalEnum")
+        assertSourceRejected("local-object-unsupported.kt", """
             package fixture
-            private val value = object { private class InsideExpression }
-        """.trimIndent())
+            fun outer() { object LocalObject {} }
+        """.trimIndent(), "object LocalObject")
+        assertSourceRejected("local-interface-unsupported.kt", """
+            package fixture
+            fun outer() { interface LocalInterface }
+        """.trimIndent(), "interface LocalInterface")
+    }
+
+    @Test fun kotlinDeclarationReaderRejectsUnsupportedPrivateHeaders() {
         assertSourceRejected("unsupported.kt", """
             package fixture
             private record class Unsupported
-        """.trimIndent())
+        """.trimIndent(), "private record class Unsupported", "unsupported non-public class-like header")
     }
 
     @Test fun stagedAarAllowsFacadeButDeniesEveryPhasePrivateImplementationType() {
@@ -362,17 +391,51 @@ class AndroidAarConsumerCompileTest {
         return directory.resolve(name).also { Files.writeString(it, source) }
     }
 
-    private fun assertSourceRejected(name: String, source: String) {
+    private fun assertFixtureSourceRejected(header: String, vararg maskedHeaders: String) {
+        val fixture = Path.of("src/test/kotlin/io/github/ole/agentsdk/android/KotlinLocalDeclarationFixture.kt")
+        val source = Files.readString(fixture)
+        var parserInput = source
+        maskedHeaders.forEach { maskedHeader ->
+            val start = parserInput.indexOf(maskedHeader)
+            check(start >= 0) { "Missing fixture header $maskedHeader" }
+            parserInput = parserInput.replaceRange(start, start + maskedHeader.length, " ".repeat(maskedHeader.length))
+        }
+        assertSourceRejected(fixture, parserInput, header)
+    }
+
+    private fun assertSourceRejected(
+        name: String,
+        source: String,
+        header: String,
+        expectedMessageFragment: String = header.substringAfterLast(' '),
+    ) = assertSourceRejected(fixtureSource(name, source), source, header, expectedMessageFragment)
+
+    private fun assertSourceRejected(
+        source: Path,
+        sourceText: String,
+        header: String,
+        expectedMessageFragment: String = header.substringAfterLast(' '),
+    ) {
         val failure = try {
-            sourcePrivateTypes(fixtureSource(name, source))
+            val packageName = PACKAGE_DECLARATION.find(sourceText)?.groupValues?.get(1)
+                ?: error("Missing package declaration: $source")
+            KotlinPrivateTypeReader(source, sourceText, packageName).read()
             null
         } catch (error: IllegalArgumentException) {
             error
         }
-        if (failure == null) fail("Expected $name to be rejected with its source location")
+        if (failure == null) fail("Expected $source to be rejected with its source location")
         val message = checkNotNull(failure).message.orEmpty()
-        assertTrue("Failure must identify $name: $message", message.contains(name))
-        assertTrue("Failure must include header location: $message", message.contains(":"))
+        val headerOffset = sourceText.indexOf(header)
+        check(headerOffset >= 0) { "Missing source header $header" }
+        val expectedLine = sourceText.substring(0, headerOffset).count { it == '\n' } + 1
+        val expectedColumn = headerOffset - sourceText.lastIndexOf('\n', headerOffset - 1)
+        assertTrue("Failure must identify $source: $message", message.contains(source.toString()))
+        assertTrue("Failure must identify header $header: $message", message.contains(expectedMessageFragment))
+        assertTrue(
+            "Failure must include exact header location $expectedLine:$expectedColumn: $message",
+            message.contains(":$expectedLine:$expectedColumn:"),
+        )
     }
 
     private fun extractReleaseClassesJar(workspace: Path): Path {
