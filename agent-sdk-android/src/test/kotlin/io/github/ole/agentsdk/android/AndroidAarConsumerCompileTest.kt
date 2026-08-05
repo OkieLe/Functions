@@ -201,7 +201,7 @@ class AndroidAarConsumerCompileTest {
                         }
                         if (effectivePrivate) {
                             val owners = scopes.filterIsInstance<TypeOwner>().joinToString("$") { it.name }
-                            types += "$packageName.${listOf(owners, declaration.name).filter(String::isNotEmpty).joinToString("$")}" 
+                            types += "$packageName.${listOf(owners, declaration.name).filter(String::isNotEmpty).joinToString("$")}"
                         }
                         declaration.bodyBrace?.let { body ->
                             ownerAtBrace[body] = TypeOwner(declaration.name, effectivePrivate)
