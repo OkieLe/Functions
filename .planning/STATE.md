@@ -5,15 +5,15 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 22
 current_phase_name: Public Workflow & Authority Reset
 status: executing
-stopped_at: Completed 22-04-PLAN.md
-last_updated: "2026-08-05T02:30:18.740Z"
+stopped_at: Completed 22-05-PLAN.md
+last_updated: "2026-08-05T02:51:09.294Z"
 last_activity: 2026-08-05
 last_activity_desc: Phase 22 execution started
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 5
+  completed_plans: 5
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 ## Current Position
 
 Phase: 22 (Public Workflow & Authority Reset) — EXECUTING
-Plan: 2 of 4
+Plan: 2 of 5
 Status: Ready to execute
 Last activity: 2026-08-05 — Phase 22 execution started
 
@@ -60,6 +60,7 @@ Progress: [██████████] 100%
 | Phase 22-public-workflow-authority-reset P02 | 4min | 2 tasks | 7 files |
 | Phase 22-public-workflow-authority-reset P03 | 18min | 2 tasks | 8 files |
 | Phase 22 P04 | 7min | 3 tasks | 10 files |
+| Phase 22 P05 | 10min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,7 @@ Progress: [██████████] 100%
 - [Phase ?]: D-22-01: exact discovery snapshot descriptor instances are the sole Android selection authority witnesses.
 - [Phase ?]: D-22-01: scripted prepared calls use atomic one-shot consumption with synchronized accounting.
 - [Phase ?]: D-22-03: packaged negative probes require intended-symbol compiler diagnostics for each private authority seam.
+- [Phase ?]: D-22-03: API boundary checks derive staged artifact expectations from sdkArtifactVersion rather than retired literals.
 
 ### Pending Todos
 
@@ -97,8 +99,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-05T02:30:18.735Z
-Stopped at: Completed 22-04-PLAN.md
+Last session: 2026-08-05T02:51:09.290Z
+Stopped at: Completed 22-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
