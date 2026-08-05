@@ -31,8 +31,8 @@ class ApiCompatibilityTest {
 
         val forbidden = listOf(
             "AppFunctionMetadata", "ExecuteAppFunctionRequest", "ExecuteAppFunctionResponse",
-            "CancellationSignal", "OutcomeReceiver", "AndroidInvocationTestDiscovery",
-            "AndroidInvocationDependencies", "Executor", "CoroutineDispatcher", "Clock",
+            "CancellationSignal", "OutcomeReceiver", "AndroidTestDiscovery", "AndroidAuthorityRegistry",
+            "AndroidDiscoveryAuthority", "IssuedSelection", "AndroidInvocationDependencies", "DiagnosticStore", "Executor", "CoroutineDispatcher", "Clock",
         )
         assertTrue("Documented factory types leaked an unsupported authority: $signatures", forbidden.none { forbiddenType ->
             signatures.any { signature -> signature.contains(forbiddenType) }
@@ -42,6 +42,8 @@ class ApiCompatibilityTest {
     @Test fun helpersAndReflectionDriversRemainUndocumentedImplementationDetails() {
         val moduleRoot = Path.of("").toAbsolutePath()
         val production = Files.readString(moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt"))
+        val authorityRegistry = moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidAuthorityRegistry.kt")
+        val discoveryAuthority = moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoveryAuthority.kt")
         val testDriver = moduleRoot.resolve("src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt")
         val publicDocs = listOf(
             moduleRoot.parent.resolve("agent-sdk-api/api/agent-sdk-api.api"),
@@ -50,10 +52,21 @@ class ApiCompatibilityTest {
         ).joinToString("\n") { Files.readString(it) }
 
         assertFalse("Retired v2.3 migration guidance must not remain", Files.exists(moduleRoot.parent.resolve("docs/sdk-v2.3-migration.md")))
-        assertTrue(production.contains("private data class IssuedSelection"))
+        assertTrue("Authority registry must be owned by Android internal production source", Files.isRegularFile(authorityRegistry))
+        assertTrue("Discovery authority must be owned by Android internal production source", Files.isRegularFile(discoveryAuthority))
+        assertTrue(Files.readString(authorityRegistry).contains("internal data class IssuedSelection"))
+        assertTrue(Files.readString(authorityRegistry).contains("IdentityHashMap"))
+        assertTrue(Files.readString(discoveryAuthority).contains("AndroidAuthorityRegistry"))
+        assertFalse("Authority helpers must not remain in the public facade", production.contains("private class CapabilityRegistry"))
         assertTrue(production.contains("private interface AndroidInvocationDependencies"))
         assertTrue("Reflection driver must stay in test source", Files.isRegularFile(testDriver))
-        listOf("IssuedSelection", "AndroidInvocationDependencies", "AndroidInvocationTestDiscovery", "TestInvocationPlatform")
+        assertFalse(
+            "Test controls must never be compiled into production source",
+            Files.walk(moduleRoot.resolve("src/main/kotlin")).use { paths ->
+                paths.anyMatch { path -> path.fileName.toString() == "TestInvocationPlatform.kt" }
+            },
+        )
+        listOf("IssuedSelection", "AndroidAuthorityRegistry", "AndroidDiscoveryAuthority", "AndroidTestDiscovery", "AndroidInvocationDependencies", "TestInvocationPlatform")
             .forEach { helper -> assertFalse("Unsupported helper leaked into public SDK docs/API: $helper", publicDocs.contains(helper)) }
     }
 }
