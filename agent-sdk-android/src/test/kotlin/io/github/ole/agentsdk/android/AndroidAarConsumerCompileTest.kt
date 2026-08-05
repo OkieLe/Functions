@@ -67,7 +67,7 @@ class AndroidAarConsumerCompileTest {
                 private value class NestedValue(val value: String)
                 private annotation class NestedAnnotation
                 private fun interface NestedFunctional { fun invoke() }
-                private companion object
+                private companion object {}
                 private object NamedCompanion
             }
         """.trimIndent()))
@@ -160,23 +160,201 @@ class AndroidAarConsumerCompileTest {
 
     /** Derives binary FQCNs, including nested `$` paths, from every Android production source. */
     private fun sourcePrivateTypes(source: Path): Set<String> {
-        val packageName = PACKAGE_DECLARATION.find(Files.readString(source))?.groupValues?.get(1)
+        val text = Files.readString(source)
+        val packageName = PACKAGE_DECLARATION.find(text)?.groupValues?.get(1)
             ?: error("Missing package declaration: $source")
-        val types = linkedSetOf<String>()
-        val scopes = ArrayDeque<Scope>()
-        var depth = 0
-        val declaration = if (source.toString().endsWith(".java")) JAVA_PACKAGE_PRIVATE_TYPE else TYPE_DECLARATION
-        Files.readAllLines(source).forEach { line ->
-            declaration.find(line)?.let { match ->
-                val outer = scopes.joinToString("$") { it.name }
-                types += "$packageName.${listOf(outer, match.groupValues[1]).filter(String::isNotEmpty).joinToString("$")}" 
-                val nextDepth = depth + braceDelta(line)
-                if (nextDepth > depth) scopes.addLast(Scope(match.groupValues[1], nextDepth))
+        return if (source.toString().endsWith(".java")) javaPackagePrivateTypes(text, packageName)
+        else KotlinPrivateTypeReader(source, text, packageName).read()
+    }
+
+    private fun javaPackagePrivateTypes(text: String, packageName: String): Set<String> =
+        JAVA_PACKAGE_PRIVATE_TYPE.findAll(text).mapTo(linkedSetOf()) { "$packageName.${it.groupValues[1]}" }
+
+    /**
+     * A deliberately small, fail-closed Kotlin declaration reader for this artifact-boundary
+     * inventory. It accepts only class-like owners with supported modifier/header forms and never
+     * invents a JVM path for a declaration below a local, lambda, or object-expression scope.
+     */
+    private class KotlinPrivateTypeReader(
+        private val source: Path,
+        rawText: String,
+        private val packageName: String,
+    ) {
+        private val text = maskCommentsAndLiterals(rawText)
+        private val tokens = TOKEN.findAll(text).map { match -> Token(match.value, match.range.first) }.toList()
+        private val types = linkedSetOf<String>()
+        private val scopes = ArrayDeque<ScopeKind>()
+        private val ownerAtBrace = mutableMapOf<Int, TypeOwner>()
+
+        fun read(): Set<String> {
+            var index = 0
+            while (index < tokens.size) {
+                val token = tokens[index]
+                when (token.text) {
+                    "}" -> if (scopes.isNotEmpty()) scopes.removeLast()
+                    "{" -> scopes.addLast(ownerAtBrace[index] ?: inferredBlockScope(index))
+                    else -> readDeclaration(index)?.let { declaration ->
+                        val inheritedPrivate = scopes.filterIsInstance<TypeOwner>().any { it.effectiveNonPublic }
+                        val effectivePrivate = declaration.directNonPublic || inheritedPrivate
+                        if (effectivePrivate && scopes.any { it !is TypeOwner }) {
+                            fail(token.offset, "non-public declaration ${declaration.name} is local or expression-scoped")
+                        }
+                        if (effectivePrivate) {
+                            val owners = scopes.filterIsInstance<TypeOwner>().joinToString("$") { it.name }
+                            types += "$packageName.${listOf(owners, declaration.name).filter(String::isNotEmpty).joinToString("$")}" 
+                        }
+                        declaration.bodyBrace?.let { body ->
+                            ownerAtBrace[body] = TypeOwner(declaration.name, effectivePrivate)
+                        }
+                        index = declaration.endExclusive - 1
+                    } ?: rejectUnsupportedNonPublicHeader(index)
+                }
+                index += 1
             }
-            depth += braceDelta(line)
-            while (scopes.lastOrNull()?.depth?.let { depth < it } == true) scopes.removeLast()
+            return types
         }
-        return types
+
+        private fun readDeclaration(start: Int): Declaration? {
+            var index = start
+            while (tokens.getOrNull(index)?.text == "@") index = skipAnnotation(index)
+            val modifiers = linkedSetOf<String>()
+            while (tokens.getOrNull(index)?.text in MODIFIERS) modifiers += tokens[index++].text
+            val kind = tokens.getOrNull(index)?.text ?: return null
+            val directNonPublic = "private" in modifiers || "internal" in modifiers
+            if (kind == "typealias") return null // Known non-emitting source form.
+            val isCompanion = "companion" in modifiers
+            if (isCompanion) {
+                if (kind != "object") return null
+                val named = tokens.getOrNull(index + 1)?.text?.takeIf { it.isIdentifier() }
+                val name = named ?: "Companion"
+                val body = bodyBraceAfter(index + if (named == null) 1 else 2)
+                return Declaration(name, directNonPublic, body, index + if (named == null) 1 else 2)
+            }
+            if (kind !in TYPE_KINDS) return null
+            val name = tokens.getOrNull(index + 1)?.text?.takeIf { it.isIdentifier() } ?: return null
+            val body = bodyBraceAfter(index + 2)
+            return Declaration(name, directNonPublic, body, index + 2)
+        }
+
+        private fun rejectUnsupportedNonPublicHeader(start: Int) {
+            var index = start
+            while (tokens.getOrNull(index)?.text == "@") index = skipAnnotation(index)
+            var directNonPublic = false
+            while (tokens.getOrNull(index)?.text in MODIFIERS) {
+                directNonPublic = directNonPublic || tokens[index].text in NON_PUBLIC_MODIFIERS
+                index += 1
+            }
+            val inheritedPrivate = scopes.filterIsInstance<TypeOwner>().any { it.effectiveNonPublic }
+            if ((directNonPublic || inheritedPrivate) && tokens.getOrNull(index)?.text == "record" && tokens.getOrNull(index + 1)?.text == "class") {
+                fail(tokens[start].offset, "unsupported non-public class-like header")
+            }
+        }
+
+        private fun bodyBraceAfter(start: Int): Int? {
+            var index = start
+            var parentheses = 0
+            while (index < tokens.size) {
+                when (tokens[index].text) {
+                    "(" -> parentheses += 1
+                    ")" -> parentheses -= 1
+                    "{" -> if (parentheses == 0) return index
+                    "}", ";" -> if (parentheses == 0) return null
+                }
+                index += 1
+            }
+            return null
+        }
+
+        private fun skipAnnotation(start: Int): Int {
+            var index = start + 1
+            while (tokens.getOrNull(index)?.text?.isIdentifier() == true || tokens.getOrNull(index)?.text == ".") index += 1
+            if (tokens.getOrNull(index)?.text != "(") return index
+            var depth = 0
+            do {
+                if (tokens[index].text == "(") depth += 1
+                if (tokens[index].text == ")") depth -= 1
+                index += 1
+            } while (index < tokens.size && depth > 0)
+            return index
+        }
+
+        private fun inferredBlockScope(openBrace: Int): ScopeKind {
+            val header = tokens.subList(maxOf(0, openBrace - 12), openBrace).map { it.text }
+            return when {
+                "object" in header -> ObjectExpression
+                "fun" in header || "get" in header || "set" in header -> FunctionOrAccessor
+                "=" in header || "->" in header -> Lambda
+                else -> OrdinaryBlock
+            }
+        }
+
+        private fun String.isIdentifier(): Boolean = matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))
+
+        private fun fail(offset: Int, reason: String): Nothing {
+            val line = text.substring(0, offset).count { it == '\n' } + 1
+            val column = offset - text.lastIndexOf('\n', offset - 1)
+            throw IllegalArgumentException("$source:$line:$column: $reason")
+        }
+
+        private data class Token(val text: String, val offset: Int)
+        private data class Declaration(val name: String, val directNonPublic: Boolean, val bodyBrace: Int?, val endExclusive: Int)
+        private sealed interface ScopeKind
+        private data class TypeOwner(val name: String, val effectiveNonPublic: Boolean) : ScopeKind
+        private data object FunctionOrAccessor : ScopeKind
+        private data object Lambda : ScopeKind
+        private data object ObjectExpression : ScopeKind
+        private data object OrdinaryBlock : ScopeKind
+
+        private companion object {
+            private val TOKEN = Regex("[A-Za-z_][A-Za-z0-9_]*|->|[@{}()=;:,\\.]")
+            private val TYPE_KINDS = setOf("class", "interface", "object")
+            private val NON_PUBLIC_MODIFIERS = setOf("private", "internal")
+            private val MODIFIERS = setOf(
+                "private", "internal", "public", "protected", "data", "sealed", "abstract", "inner",
+                "value", "annotation", "enum", "fun", "companion", "open", "final", "expect", "actual",
+            )
+
+            /** Replaces comments and literal bodies with spaces while retaining source offsets. */
+            private fun maskCommentsAndLiterals(source: String): String {
+                val masked = source.toCharArray()
+                var index = 0
+                fun blank(at: Int) { if (masked[at] != '\n') masked[at] = ' ' }
+                while (index < masked.size) {
+                    when {
+                        index + 1 < masked.size && masked[index] == '/' && masked[index + 1] == '/' -> {
+                            while (index < masked.size && masked[index] != '\n') blank(index++)
+                        }
+                        index + 1 < masked.size && masked[index] == '/' && masked[index + 1] == '*' -> {
+                            blank(index++); blank(index++)
+                            while (index + 1 < masked.size && !(masked[index] == '*' && masked[index + 1] == '/')) blank(index++)
+                            if (index < masked.size) blank(index++)
+                            if (index < masked.size) blank(index++)
+                        }
+                        masked[index] == '"' -> {
+                            val triple = index + 2 < masked.size && masked[index + 1] == '"' && masked[index + 2] == '"'
+                            repeat(if (triple) 3 else 1) { blank(index++) }
+                            while (index < masked.size) {
+                                if (triple && index + 2 < masked.size && masked[index] == '"' && masked[index + 1] == '"' && masked[index + 2] == '"') {
+                                    repeat(3) { blank(index++) }; break
+                                }
+                                if (!triple && masked[index] == '"' && (index == 0 || masked[index - 1] != '\\')) { blank(index++); break }
+                                blank(index++)
+                            }
+                        }
+                        masked[index] == '\'' -> {
+                            blank(index++)
+                            while (index < masked.size && masked[index] != '\n') {
+                                val closing = masked[index] == '\'' && masked[index - 1] != '\\'
+                                blank(index++)
+                                if (closing) break
+                            }
+                        }
+                        else -> index += 1
+                    }
+                }
+                return String(masked)
+            }
+        }
     }
 
     private fun fixtureSource(name: String, source: String): Path {
@@ -213,7 +391,14 @@ class AndroidAarConsumerCompileTest {
 
     private fun assertAbsentOrNonPublic(classesJar: Path, type: String) {
         ZipFile(classesJar.toFile()).use { archive ->
-            val entry = archive.getEntry(type.replace('.', '/') + ".class") ?: return
+            val entry = archive.getEntry(type.replace('.', '/') + ".class")
+            if (entry == null) {
+                assertTrue(
+                    "Release classes.jar omits $type without exact current-build R8 removal or rewrite evidence",
+                    hasExactShrinkingEvidence(type),
+                )
+                return
+            }
             val bytes = archive.getInputStream(entry).readBytes()
             val accessFlags = ((bytes[8].toInt() and 0xff) shl 8) or (bytes[9].toInt() and 0xff)
             assertFalse(
@@ -221,6 +406,19 @@ class AndroidAarConsumerCompileTest {
                 accessFlags and ACC_PUBLIC == ACC_PUBLIC && accessFlags and ACC_SYNTHETIC != ACC_SYNTHETIC,
             )
         }
+    }
+
+    private fun hasExactShrinkingEvidence(type: String): Boolean {
+        val usage = Path.of("build", "outputs", "mapping", "release", "usage.txt")
+        check(Files.exists(usage)) { "Release R8 usage report is required for missing $type: $usage" }
+        val removed = Files.readAllLines(usage).any { line ->
+            val trimmed = line.trim()
+            trimmed == type || trimmed.startsWith("$type:")
+        }
+        if (removed) return true
+        val mapping = Path.of("build", "outputs", "mapping", "release", "mapping.txt")
+        check(Files.exists(mapping)) { "Release R8 mapping is required for missing $type: $mapping" }
+        return Files.readAllLines(mapping).any { line -> line.startsWith("$type -> ") }
     }
 
     private fun assertPublicRoomException(classesJar: Path) {
@@ -235,10 +433,6 @@ class AndroidAarConsumerCompileTest {
         }
     }
 
-    private fun braceDelta(line: String): Int = line.count { it == '{' } - line.count { it == '}' }
-
-    private data class Scope(val name: String, val depth: Int)
-
     private fun assertCompiles(workspace: Path, classpath: String, name: String, source: String, expected: Boolean): String {
         val sourceFile = workspace.resolve("$name.java")
         Files.writeString(sourceFile, source)
@@ -252,7 +446,6 @@ class AndroidAarConsumerCompileTest {
 
     private companion object {
         private val PACKAGE_DECLARATION = Regex("(?m)^package\\s+([\\w.]+)")
-        private val TYPE_DECLARATION = Regex("^\\s*(?:internal|private)\\s+(?:data\\s+|sealed\\s+|abstract\\s+)?(?:fun\\s+)?(?:class|interface|object)\\s+(\\w+)")
         private val JAVA_PACKAGE_PRIVATE_TYPE = Regex("^\\s*(?:abstract\\s+)?class\\s+(\\w+)")
         private const val ACC_PUBLIC = 0x0001
         private const val ACC_SYNTHETIC = 0x1000
@@ -268,6 +461,7 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.invocation.ProductionAndroidInvocationDependencies
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARCapturePlan
+            io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARCapturePlanDOLLARCompanion
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARTerminalObservation
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARTerminalObserver
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARExecutor
@@ -278,10 +472,17 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridgeDOLLARCapturedPayload
             io.github.ole.agentsdk.android.internal.invocation.AndroidArgumentEncoder
             io.github.ole.agentsdk.android.internal.invocation.AndroidArgumentEncoderDOLLARResult
+            io.github.ole.agentsdk.android.internal.invocation.AndroidArgumentEncoderDOLLARResultDOLLAREncoded
+            io.github.ole.agentsdk.android.internal.invocation.AndroidArgumentEncoderDOLLARResultDOLLARRejected
             io.github.ole.agentsdk.android.internal.invocation.AndroidResultDecoder
             io.github.ole.agentsdk.android.internal.invocation.AndroidResultDecoderDOLLARDecoder
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationPlatformBridge
             io.github.ole.agentsdk.android.internal.LegacySelection
+            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARSelected
+            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARNotIssued
+            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARDisabled
+            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARUnsupportedScope
+            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARCompanion
             io.github.ole.agentsdk.android.internal.LegacyAndroidClient
             io.github.ole.agentsdk.android.internal.AndroidSdkClientComposition
             io.github.ole.agentsdk.android.internal.AndroidSdkClientCompositionDOLLARAndroidDiscoveryClient
@@ -290,24 +491,34 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARTestHooks
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARRouteGeneration
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARCompanion
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARQueueItem
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARQueueTerminal
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARQueueBarrier
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticEntity
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticDao
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabaseDOLLARCompanion
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodec
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodecDOLLARCursor
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodecDOLLARCompanion
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
+            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStoreDOLLARCompanion
             io.github.ole.agentsdk.android.internal.authority.IssuedSelection
             io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistry
             io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistryDOLLARSnapshotWitness
             io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistryDOLLARSelectionWitness
+            io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistryDOLLARCompanion
             io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupport
+            io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupportDOLLARPackageEvidence
             io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupportDOLLARApi37ScopeReader
             io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupportDOLLARApi37StateReader
             io.github.ole.agentsdk.android.internal.authority.ExactRecheck
+            io.github.ole.agentsdk.android.internal.authority.ExactRecheckDOLLARConfirmed
+            io.github.ole.agentsdk.android.internal.authority.ExactRecheckDOLLARAvailability
+            io.github.ole.agentsdk.android.internal.authority.ExactRecheckDOLLARStale
             io.github.ole.agentsdk.android.internal.authority.AndroidMetadataNormalizer
-            io.github.ole.agentsdk.android.internal.authority.Retained
-            io.github.ole.agentsdk.android.internal.authority.OutputBudget
+            io.github.ole.agentsdk.android.internal.authority.AndroidMetadataNormalizerDOLLARRetained
+            io.github.ole.agentsdk.android.internal.authority.AndroidMetadataNormalizerDOLLAROutputBudget
             io.github.ole.agentsdk.android.internal.authority.DiscoveryFailureMapper
             io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery
             io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
