@@ -94,6 +94,7 @@ import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 import io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
+import io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupport
 import io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery
 import io.github.ole.agentsdk.android.internal.authority.IssuedSelection
 import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationCoordinator
@@ -364,7 +365,7 @@ internal object ProductionAndroidInvocationDependencies : AndroidInvocationDepen
  * Android transport discovery support. The supported factory retains the raw metadata witnesses
  * that this object transfers after a successful discovery.
  */
-private object AndroidDiscoverySupport {
+internal object AndroidDiscoveryPlatformSupport {
     private enum class PackageEvidence { ConfirmedPresent, ConfirmedAbsent, ConfirmedVisibilityRestricted, AmbiguousUnavailable }
     private val rawMetadataBySnapshot = IdentityHashMap<PackageSnapshot, Map<FunctionDescriptor, AppFunctionMetadata>>()
 
@@ -410,7 +411,7 @@ private object AndroidDiscoverySupport {
                     }
                 }
                 val snapshot = PackageSnapshot.create(packageName, descriptors, rejected)
-                synchronized(this@AndroidDiscoverySupport) { rawMetadataBySnapshot[snapshot] = rawMetadata }
+                synchronized(this@AndroidDiscoveryPlatformSupport) { rawMetadataBySnapshot[snapshot] = rawMetadata }
                 DiscoveryResult.Success(snapshot)
             } catch (cancelled: CancellationException) {
                 throw cancelled
