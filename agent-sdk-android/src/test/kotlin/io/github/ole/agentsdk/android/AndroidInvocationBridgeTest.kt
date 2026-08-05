@@ -30,7 +30,8 @@ class AndroidInvocationBridgeTest {
 
     @Test fun factoryIssuedSelectionDispatchesItsOriginalTargetAndReturnsSuccess() = runTest {
         val platform = TestInvocationPlatform(); val invocation = async { prepared(platform).invoke() }; yield()
-        assertEquals(1, platform.calls); assertEquals("com.example.target", platform.packageName); assertEquals("create", platform.functionId)
+        assertEquals(1, platform.rechecks); assertEquals(1, platform.calls)
+        assertEquals("com.example.target", platform.packageName); assertEquals("create", platform.functionId)
         platform.succeed(response()); assertTrue(invocation.await() is InvocationOutcome.Success)
     }
 
@@ -38,7 +39,7 @@ class AndroidInvocationBridgeTest {
         listOf(TestInvocationPlatform.Fresh.STALE, TestInvocationPlatform.Fresh.TARGET_DISABLED, TestInvocationPlatform.Fresh.UNSUPPORTED, TestInvocationPlatform.Fresh.NOT_PERMITTED).forEach { fresh ->
             val platform = TestInvocationPlatform().apply { this.fresh = fresh }
             val outcome = prepared(platform).invoke()
-            assertEquals(0, platform.calls)
+            assertEquals(1, platform.rechecks); assertEquals(0, platform.calls)
             assertTrue(outcome is InvocationOutcome.LocalRejection || outcome is InvocationOutcome.AvailabilityOrPolicy)
         }
     }

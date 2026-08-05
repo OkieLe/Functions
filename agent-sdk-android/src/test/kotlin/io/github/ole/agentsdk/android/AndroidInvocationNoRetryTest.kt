@@ -100,6 +100,7 @@ class AndroidInvocationNoRetryTest {
         val second = async { (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation.invoke() }
         yield()
         assertEquals(2, platform.calls)
+        assertEquals(2, platform.rechecks)
         platform.succeed(response())
         assertTrue(second.await() is InvocationOutcome.Success)
     }
