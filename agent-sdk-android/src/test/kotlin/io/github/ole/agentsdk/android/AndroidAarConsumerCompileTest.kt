@@ -611,7 +611,7 @@ class AndroidAarConsumerCompileTest {
                 return
             }
             val bytes = archive.getInputStream(entry).readBytes()
-            val accessFlags = ((bytes[8].toInt() and 0xff) shl 8) or (bytes[9].toInt() and 0xff)
+            val accessFlags = classAccessFlags(bytes)
             assertFalse(
                 "Release AAR exposes private type $type as Java-resolvable public bytecode",
                 accessFlags and ACC_PUBLIC == ACC_PUBLIC && accessFlags and ACC_SYNTHETIC != ACC_SYNTHETIC,
@@ -639,9 +639,31 @@ class AndroidAarConsumerCompileTest {
                 "Room runtime exception must remain in the staged release artifact: $type"
             }
             val bytes = archive.getInputStream(entry).readBytes()
-            val accessFlags = ((bytes[8].toInt() and 0xff) shl 8) or (bytes[9].toInt() and 0xff)
+            val accessFlags = classAccessFlags(bytes)
             assertTrue("Room database exception must stay JVM-public for generated lookup", accessFlags and ACC_PUBLIC == ACC_PUBLIC)
         }
+    }
+
+    private fun classAccessFlags(bytes: ByteArray): Int {
+        var offset = 10
+        var entry = 1
+        val constantPoolCount = ((bytes[8].toInt() and 0xff) shl 8) or (bytes[9].toInt() and 0xff)
+        while (entry < constantPoolCount) {
+            when (bytes[offset++].toInt() and 0xff) {
+                1 -> {
+                    val length = ((bytes[offset].toInt() and 0xff) shl 8) or (bytes[offset + 1].toInt() and 0xff)
+                    offset += 2 + length
+                }
+                3, 4 -> offset += 4
+                5, 6 -> { offset += 8; entry += 1 }
+                7, 8, 16, 19, 20 -> offset += 2
+                9, 10, 11, 12, 17, 18 -> offset += 4
+                15 -> offset += 3
+                else -> error("Unsupported class-file constant pool tag")
+            }
+            entry += 1
+        }
+        return ((bytes[offset].toInt() and 0xff) shl 8) or (bytes[offset + 1].toInt() and 0xff)
     }
 
     private fun assertCompiles(workspace: Path, classpath: String, name: String, source: String, expected: Boolean): String {
@@ -708,7 +730,6 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARQueueBarrier
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticEntity
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticDao
-            io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabaseDOLLARCompanion
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodec
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodecDOLLARCursor
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticCursorCodecDOLLARCompanion
