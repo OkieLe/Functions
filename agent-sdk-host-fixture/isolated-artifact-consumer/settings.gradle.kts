@@ -15,4 +15,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "phase21-isolated-artifact-consumer"
+rootProject.name = "phase22-isolated-artifact-consumer"

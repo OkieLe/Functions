@@ -3,6 +3,7 @@ plugins {
 }
 
 val directApiArtifacts by configurations.creating
+val sdkArtifactVersion = providers.gradleProperty("sdkArtifactVersion").get()
 
 android {
     namespace = "io.github.ole.agentsdk.isolatedconsumer"
@@ -17,9 +18,9 @@ android {
 }
 
 dependencies {
-    implementation("io.github.ole.agentsdk:agent-sdk-api:2.3.0")
-    directApiArtifacts("io.github.ole.agentsdk:agent-sdk-api:2.3.0")
-    implementation("io.github.ole.agentsdk:agent-sdk-android:2.3.0")
+    implementation("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
+    directApiArtifacts("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
+    implementation("io.github.ole.agentsdk:agent-sdk-android:$sdkArtifactVersion")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.test:core-ktx:1.7.0")
@@ -29,7 +30,7 @@ dependencies {
 
 tasks.register("assertArtifactOnlyResolution") {
     doLast {
-        val expected = setOf("io.github.ole.agentsdk:agent-sdk-android:2.3.0", "io.github.ole.agentsdk:agent-sdk-api:2.3.0")
+        val expected = setOf("io.github.ole.agentsdk:agent-sdk-android:$sdkArtifactVersion", "io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
         val resolved = configurations.getByName("debugRuntimeClasspath").resolvedConfiguration.resolvedArtifacts
             .filter { it.moduleVersion.id.group == "io.github.ole.agentsdk" }
             .map { "${it.moduleVersion.id.group}:${it.name}:${it.moduleVersion.id.version}" }
