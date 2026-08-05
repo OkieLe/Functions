@@ -1,1 +1,1 @@
-No external API integration: Phase 23 decomposes existing local Kotlin/Android SDK implementation and preserves its current platform behavior. It adds no third-party service, endpoint, network contract, or external API surface.
+No external API integration: Phase 23 refactors existing local Kotlin/Android SDK components and preserves their current Android platform behavior. It adds no third-party service, endpoint, network contract, or external API surface.
