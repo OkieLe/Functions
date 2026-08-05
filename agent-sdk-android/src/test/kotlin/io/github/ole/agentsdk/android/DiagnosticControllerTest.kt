@@ -20,6 +20,17 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class DiagnosticControllerTest {
+    @Test fun diagnosticRouteSnapshotCarriesItsConfigurationGeneration() = runTest {
+        val controller = DiagnosticController(
+            ApplicationProvider.getApplicationContext(),
+            DiagnosticsConfiguration("test/generation"),
+        )
+
+        val route = checkNotNull(controller.routeSnapshot())
+        assertTrue(route.javaClass.declaredFields.any { it.name == "generation" })
+        controller.close()
+    }
+
     @Test fun disabledControllerIsUnavailableAndNeverOpensStore() = runTest {
         val controller = DiagnosticController(ApplicationProvider.getApplicationContext(), DiagnosticsConfiguration())
 
