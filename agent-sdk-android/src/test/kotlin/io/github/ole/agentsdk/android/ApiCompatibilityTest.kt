@@ -44,6 +44,8 @@ class ApiCompatibilityTest {
         val production = Files.readString(moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt"))
         val authorityRegistry = moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidAuthorityRegistry.kt")
         val discoveryAuthority = moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoveryAuthority.kt")
+        val coordinator = moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationCoordinator.kt")
+        val bridge = moduleRoot.resolve("src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt")
         val testDriver = moduleRoot.resolve("src/test/kotlin/io/github/ole/agentsdk/android/TestInvocationPlatform.kt")
         val publicDocs = listOf(
             moduleRoot.parent.resolve("agent-sdk-api/api/agent-sdk-api.api"),
@@ -54,11 +56,14 @@ class ApiCompatibilityTest {
         assertFalse("Retired v2.3 migration guidance must not remain", Files.exists(moduleRoot.parent.resolve("docs/sdk-v2.3-migration.md")))
         assertTrue("Authority registry must be owned by Android internal production source", Files.isRegularFile(authorityRegistry))
         assertTrue("Discovery authority must be owned by Android internal production source", Files.isRegularFile(discoveryAuthority))
+        assertTrue("Coordinator must be owned by Android internal production source", Files.isRegularFile(coordinator))
+        assertTrue("Bridge must be owned by Android internal production source", Files.isRegularFile(bridge))
         assertTrue(Files.readString(authorityRegistry).contains("internal data class IssuedSelection"))
         assertTrue(Files.readString(authorityRegistry).contains("IdentityHashMap"))
         assertTrue(Files.readString(discoveryAuthority).contains("AndroidAuthorityRegistry"))
         assertFalse("Authority helpers must not remain in the public facade", production.contains("private class CapabilityRegistry"))
-        assertTrue(production.contains("private interface AndroidInvocationDependencies"))
+        assertTrue(coordinator.let(Files::readString).contains("AtomicBoolean"))
+        assertTrue(bridge.let(Files::readString).contains("executeAppFunction"))
         assertTrue("Reflection driver must stay in test source", Files.isRegularFile(testDriver))
         assertFalse(
             "Test controls must never be compiled into production source",
