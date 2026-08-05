@@ -12,6 +12,7 @@ import java.util.zip.ZipFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -25,6 +26,85 @@ class AndroidAarConsumerCompileTest {
                 "io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge\$TerminalObserver",
             ),
         )
+    }
+
+    @Test fun sourceInventoryRecognizesRealPrivateEnumAndCompanions() {
+        val discovered = declaredPrivateSourceTypes()
+
+        assertTrue(
+            "The private PackageEvidence enum must receive its nested JVM binary name",
+            "io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupport\$PackageEvidence" in discovered,
+        )
+        assertTrue(
+            "An unnamed private companion must use Kotlin's Companion binary segment",
+            "io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistry\$Companion" in discovered,
+        )
+        assertTrue(
+            "An unnamed private companion must use Kotlin's Companion binary segment",
+            "io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController\$Companion" in discovered,
+        )
+    }
+
+    @Test fun kotlinDeclarationReaderRecognizesSupportedAnnotatedMultilineOwners() {
+        val discovered = sourcePrivateTypes(fixtureSource("supported.kt", """
+            package fixture
+
+            @Deprecated("class-like words in this string: private class Ignored")
+            private
+            data
+            class Root {
+                /* private object IgnoredComment {} */
+                @Deprecated("annotation with } and private enum class Ignored")
+                internal
+                enum
+                class NestedEnum { One }
+                private interface NestedInterface
+                private object NestedObject
+                private data object NestedDataObject
+                private sealed class NestedSealed
+                private abstract class NestedAbstract
+                private inner class NestedInner
+                private value class NestedValue(val value: String)
+                private annotation class NestedAnnotation
+                private fun interface NestedFunctional { fun invoke() }
+                private companion object
+                private object NamedCompanion
+            }
+        """.trimIndent()))
+
+        assertEquals(
+            setOf(
+                "fixture.Root",
+                "fixture.Root\$NestedEnum",
+                "fixture.Root\$NestedInterface",
+                "fixture.Root\$NestedObject",
+                "fixture.Root\$NestedDataObject",
+                "fixture.Root\$NestedSealed",
+                "fixture.Root\$NestedAbstract",
+                "fixture.Root\$NestedInner",
+                "fixture.Root\$NestedValue",
+                "fixture.Root\$NestedAnnotation",
+                "fixture.Root\$NestedFunctional",
+                "fixture.Root\$Companion",
+                "fixture.Root\$NamedCompanion",
+            ),
+            discovered,
+        )
+    }
+
+    @Test fun kotlinDeclarationReaderRejectsLocalObjectExpressionAndUnsupportedPrivateHeaders() {
+        assertSourceRejected("local.kt", """
+            package fixture
+            fun outer() { private class Local }
+        """.trimIndent())
+        assertSourceRejected("expression.kt", """
+            package fixture
+            private val value = object { private class InsideExpression }
+        """.trimIndent())
+        assertSourceRejected("unsupported.kt", """
+            package fixture
+            private record class Unsupported
+        """.trimIndent())
     }
 
     @Test fun stagedAarAllowsFacadeButDeniesEveryPhasePrivateImplementationType() {
@@ -97,6 +177,24 @@ class AndroidAarConsumerCompileTest {
             while (scopes.lastOrNull()?.depth?.let { depth < it } == true) scopes.removeLast()
         }
         return types
+    }
+
+    private fun fixtureSource(name: String, source: String): Path {
+        val directory = Files.createTempDirectory("kotlin-declaration-fixture")
+        return directory.resolve(name).also { Files.writeString(it, source) }
+    }
+
+    private fun assertSourceRejected(name: String, source: String) {
+        val failure = try {
+            sourcePrivateTypes(fixtureSource(name, source))
+            null
+        } catch (error: IllegalArgumentException) {
+            error
+        }
+        if (failure == null) fail("Expected $name to be rejected with its source location")
+        val message = checkNotNull(failure).message.orEmpty()
+        assertTrue("Failure must identify $name: $message", message.contains(name))
+        assertTrue("Failure must include header location: $message", message.contains(":"))
     }
 
     private fun extractReleaseClassesJar(workspace: Path): Path {
