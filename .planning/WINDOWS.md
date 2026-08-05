@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 10
+open_count: 11
 waived_count: 0
 fixed_count: 1
-total_count: 11
-last_updated: 2026-08-05T08:15:49.231Z
+total_count: 12
+last_updated: 2026-08-05T08:35:13.476Z
 ---
 
 # Broken Windows Ledger
@@ -26,6 +26,7 @@ last_updated: 2026-08-05T08:15:49.231Z
 | 9 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Escaped the Kotlin dollar sign in the RED assertion so the intentional inventory failure could compile. | open |  | 2026-08-05T07:28:06.963Z |  |
 | 10 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Exact R8 mapping evidence is required for source FQCNs rewritten in the release artifact. | open |  | 2026-08-05T07:55:06.603Z |  |
 | 11 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Plan compileTestKotlin alias was ambiguous; used compileDebugUnitTestKotlin. | open |  | 2026-08-05T08:15:49.231Z |  |
+| 12 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Avoided assigning a following function body to a bodyless escaped owner during private source inventory. | open |  | 2026-08-05T08:35:13.476Z |  |
 
 ````json
 [
@@ -159,6 +160,18 @@ last_updated: 2026-08-05T08:15:49.231Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-05T08:15:49.231Z",
+    "resolved_at": null
+  },
+  {
+    "id": 12,
+    "kind": "deviation",
+    "phase": "23",
+    "file": "agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt",
+    "line": null,
+    "description": "Avoided assigning a following function body to a bodyless escaped owner during private source inventory.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-05T08:35:13.476Z",
     "resolved_at": null
   }
 ]
