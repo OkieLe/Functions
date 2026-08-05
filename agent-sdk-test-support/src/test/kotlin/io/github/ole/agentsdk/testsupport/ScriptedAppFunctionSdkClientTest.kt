@@ -12,6 +12,10 @@ import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.SelectionOutcome
 import io.github.ole.agentsdk.api.SelectionOutcomeCode
 import kotlinx.coroutines.test.runTest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,6 +69,38 @@ class ScriptedAppFunctionSdkClientTest {
         assertEquals(InvocationCode.SUCCESS, second.invoke().code)
         assertEquals(2, client.invocationAttempts(first))
         assertEquals(1, client.invocationAttempts(second))
+    }
+
+    @Test
+    fun preparedInvocationIsAtomicAndAccurateUnderConcurrentContention() = runTest {
+        val client = ScriptedAppFunctionSdkClient(descriptors = listOf(descriptor))
+        val session = (client.discover(descriptor.packageName) as DiscoveryOutcome.Discovered).session
+        val choice = (session.choose(session.snapshot.functions.single()) as SelectionOutcome.Chosen).function
+        val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
+        val contenders = 12
+        val ready = CountDownLatch(contenders)
+        val start = CountDownLatch(1)
+        val finished = CountDownLatch(contenders)
+        val outcomes = java.util.concurrent.ConcurrentLinkedQueue<InvocationOutcome>()
+        val executor = Executors.newFixedThreadPool(contenders)
+
+        repeat(contenders) {
+            executor.execute {
+                ready.countDown()
+                start.await()
+                outcomes += runBlocking { prepared.invoke() }
+                finished.countDown()
+            }
+        }
+        assertTrue(ready.await(5, TimeUnit.SECONDS))
+        start.countDown()
+        assertTrue(finished.await(5, TimeUnit.SECONDS))
+        executor.shutdown()
+
+        assertEquals(1, outcomes.count { it.code == InvocationCode.SUCCESS })
+        assertEquals(contenders - 1, outcomes.count { it.code == InvocationCode.PREPARED_CALL_UNAVAILABLE })
+        assertEquals(contenders, client.invocationAttempts(prepared))
+        assertEquals(contenders, client.calls.count { it is ScriptedAppFunctionSdkClient.Call.Invoke })
     }
 
     @Test
