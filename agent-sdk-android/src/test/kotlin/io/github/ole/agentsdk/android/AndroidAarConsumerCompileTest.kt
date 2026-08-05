@@ -19,6 +19,14 @@ import org.junit.Test
  * module's main or test output. Kotlin `internal` alone is not an artifact boundary guarantee.
  */
 class AndroidAarConsumerCompileTest {
+    @Test fun sourceInventoryRecognizesNestedInternalFunctionalInterface() {
+        assertTrue(
+            declaredPrivateSourceTypes().contains(
+                "io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge\$TerminalObserver",
+            ),
+        )
+    }
+
     @Test fun stagedAarAllowsFacadeButDeniesEveryPhasePrivateImplementationType() {
         val workspace = Files.createTempDirectory("agent-sdk-aar-consumer")
         try {
