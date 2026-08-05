@@ -1,31 +1,27 @@
 ---
-status: testing
+status: complete
 phase: 24-clean-slate-sdk-diagnostics
 source: [24-VERIFICATION.md]
 started: 2026-08-05T09:37:29Z
-updated: 2026-08-05T09:37:29Z
+updated: 2026-08-05T09:45:00Z
 ---
 
 ## Current Test
 
-number: 1
-name: Actual cross-store history open
-expected: |
-  A configured SDK client calls diagnosticHistory(DiagnosticHistoryQuery()) while obsolete SDK and Explorer diagnostic filenames exist, returns a clean public page from agent-sdk-diagnostic-history-v1.db, and leaves the reopened Todo's ID, description, due date, and completed state identical.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
 ### 1. Actual cross-store history open
 expected: A real SDK history read coexists with obsolete diagnostic filenames and leaves the reopened Todo row unchanged.
-result: pending
+result: pass
 
 ## Summary
 
 total: 1
-passed: 0
+passed: 1
 issues: 0
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 
