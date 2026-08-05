@@ -93,14 +93,9 @@ import kotlinx.serialization.json.Json
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
-/** Android-private authority retained only between discovery and the exact recheck. */
-private data class IssuedSelection(
-    val packageName: String,
-    val functionId: String,
-    val scope: FunctionScope,
-    val enabledAtIssue: Boolean,
-    val fingerprint: String,
-)
+import io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
+import io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery
+import io.github.ole.agentsdk.android.internal.authority.IssuedSelection
 
 private sealed interface LegacySelection {
     data class Selected(val selection: IssuedSelection) : LegacySelection
@@ -143,14 +138,14 @@ object AppFunctionSdk {
     private fun create(
         context: Context,
         dependencies: AndroidInvocationDependencies,
-        testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
+        testDiscovery: suspend (String) -> AndroidTestDiscovery,
     ): LegacyAndroidClient = AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery)
 
     /** Internal tracer factory; it exercises the exact released staged path with scripted Android dispatch. */
     private fun createStaged(
         context: Context,
         dependencies: AndroidInvocationDependencies,
-        testDiscovery: suspend (String) -> AndroidInvocationTestDiscovery,
+        testDiscovery: suspend (String) -> AndroidTestDiscovery,
         configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
         diagnosticStoreFactory: ((Context) -> DiagnosticStore)? = null,
         diagnosticTerminalDrained: (() -> Unit)? = null,
@@ -172,14 +167,18 @@ object AppFunctionSdk {
     private class AndroidDiscoveryClient(
         private val context: Context,
         private val invocationDependencies: AndroidInvocationDependencies,
-        private val testDiscovery: (suspend (String) -> AndroidInvocationTestDiscovery)? = null,
+        testDiscovery: (suspend (String) -> AndroidTestDiscovery)? = null,
         configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
         diagnosticStoreFactory: (Context) -> DiagnosticStore = { storeContext -> DiagnosticStore.open(storeContext) },
         diagnosticTerminalDrained: (() -> Unit)? = null,
     ) : LegacyAndroidClient {
-        private val capabilities = CapabilityRegistry()
+        private val authority = AndroidDiscoveryAuthority(
+            context = context,
+            testDiscovery = testDiscovery,
+            platformDiscovery = AndroidDiscoverySupport::discover,
+            takeRawMetadata = AndroidDiscoverySupport::takeRawMetadata,
+        )
         private val diagnostics = DiagnosticController(context, configuration, diagnosticStoreFactory, diagnosticTerminalDrained)
-        private val selectionObservers = IdentityHashMap<PackageSnapshot, () -> Unit>()
 
         override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) {
             diagnostics.reconfigure(configuration)
@@ -197,17 +196,16 @@ object AppFunctionSdk {
         override suspend fun close() = diagnostics.close()
 
         override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection {
-            selectionObservers[snapshot.snapshot]?.invoke()
             if (!descriptor.enabledAtDiscovery) return LegacySelection.Disabled
             if (descriptor.scope != FunctionScope.GLOBAL) return LegacySelection.UnsupportedScope(descriptor.scope)
-            return capabilities.issue(snapshot.snapshot, descriptor)
+            return authority.issue(snapshot, descriptor)
                 ?.let(LegacySelection::Selected)
                 ?: LegacySelection.NotIssued
         }
 
         override fun validateArguments(selection: IssuedSelection, arguments: PortableValue.Object): ArgumentPreflightResult {
-            val descriptor = capabilities.descriptorFor(selection) ?: return ArgumentPreflightResult.Unavailable
-            val raw = capabilities.rawMetadataFor(selection) ?: return ArgumentPreflightResult.Unavailable
+            val descriptor = authority.descriptorFor(selection) ?: return ArgumentPreflightResult.Unavailable
+            val raw = authority.rawMetadataFor(selection) ?: return ArgumentPreflightResult.Unavailable
             val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)
             if (portable !is ArgumentPreflightResult.Accepted) return portable
             val diagnostic: ConversionDiagnostic? = AndroidArgumentEncoder.preflight(raw, arguments)
@@ -217,9 +215,9 @@ object AppFunctionSdk {
         override suspend fun invoke(selection: IssuedSelection, arguments: PortableValue.Object): InvocationOutcome {
             // A later update must not revise the route of an invocation already underway.
             val diagnosticRoute = diagnostics.routeSnapshot()
-            val descriptor = capabilities.descriptorFor(selection)
+            val descriptor = authority.descriptorFor(selection)
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
-            val issuedRawMetadata = capabilities.rawMetadataFor(selection)
+            val issuedRawMetadata = authority.rawMetadataFor(selection)
                 ?: return InvocationOutcome.LocalRejection(InvocationCode.SELECTION_UNAVAILABLE)
             return when (val portable = ValueSchemaValidator.validate(descriptor.metadata, arguments, ConversionLimits.V1)) {
                 is ArgumentPreflightResult.Rejected -> InvocationOutcome.LocalRejection(InvocationCode.ARGUMENT_REJECTED, portable.diagnostic)
@@ -238,14 +236,7 @@ object AppFunctionSdk {
         }
 
         override suspend fun discover(packageName: String): DiscoveryResult {
-            val test = testDiscovery?.invoke(packageName)
-            if (test != null) return test.result.also {
-                (it as? DiscoveryResult.Success)?.let { success ->
-                    selectionObservers[success.snapshot] = test.onSelectionAttempt
-                }
-                record(it, test.rawMetadata)
-            }
-            return AndroidDiscoverySupport.discover(context, packageName).also(::record)
+            return authority.discover(packageName)
         }
 
         private fun terminalObserver(route: String?): AndroidInvocationBridge.TerminalObserver =
@@ -263,14 +254,6 @@ object AppFunctionSdk {
                     // Queueing diagnostics is strictly fail-open.
                 }
             }
-
-
-        private fun record(result: DiscoveryResult, suppliedMetadata: Map<FunctionDescriptor, AppFunctionMetadata>? = null) {
-            val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return
-            val rawMetadata = suppliedMetadata ?: AndroidDiscoverySupport.takeRawMetadata(snapshot)
-            capabilities.record(snapshot, rawMetadata)
-        }
-
     }
 }
 
@@ -375,12 +358,6 @@ private object ProductionAndroidInvocationDependencies : AndroidInvocationDepend
 }
 
 /** Test-only discovery witness used by the internal factory overload; raw metadata remains internal. */
-private data class AndroidInvocationTestDiscovery(
-    val result: DiscoveryResult,
-    val rawMetadata: Map<FunctionDescriptor, AppFunctionMetadata>,
-    val onSelectionAttempt: () -> Unit = {},
-)
-
 /**
  * Android transport discovery support. The supported factory retains the raw metadata witnesses
  * that this object transfers after a successful discovery.
@@ -862,62 +839,6 @@ private fun InvocationOutcome.diagnosticCorrelationIdOrNull(): String? = when (t
     is InvocationOutcome.SystemFailure,
     is InvocationOutcome.CancelledBeforeDispatch -> null
 }
-/**
- * Factory-owned, bounded registry for Android-only discovery witnesses.
- *
- * Public snapshots and descriptors are presentation data. Only the exact object instances
- * issued by a discovery session can reach the raw platform metadata retained here.
- */
-private class CapabilityRegistry(private val maxSnapshots: Int = DEFAULT_MAX_SNAPSHOTS) {
-    private val snapshots = IdentityHashMap<PackageSnapshot, SnapshotWitness>()
-    private val selections = IdentityHashMap<IssuedSelection, SelectionWitness>()
-    private val order = ArrayDeque<PackageSnapshot>()
-
-    fun record(snapshot: PackageSnapshot, rawMetadata: Map<FunctionDescriptor, AppFunctionMetadata>) {
-        if (order.size >= maxSnapshots) {
-            snapshots.remove(order.removeFirst())?.selections?.forEach(selections::remove)
-        }
-        val metadata = IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>()
-        snapshot.functions.forEach { descriptor -> rawMetadata[descriptor]?.let { metadata[descriptor] = it } }
-        snapshots[snapshot] = SnapshotWitness(metadata)
-        order.addLast(snapshot)
-    }
-
-    fun issue(snapshot: PackageSnapshot, descriptor: FunctionDescriptor): IssuedSelection? {
-        val witness = snapshots[snapshot] ?: return null
-        val rawMetadata = witness.metadata[descriptor] ?: return null
-        val selection = IssuedSelection(
-            packageName = descriptor.packageName,
-            functionId = descriptor.functionId,
-            scope = descriptor.scope,
-            enabledAtIssue = descriptor.enabledAtDiscovery,
-            fingerprint = descriptor.fingerprint,
-        )
-        witness.selections += selection
-        selections[selection] = SelectionWitness(descriptor, rawMetadata)
-        return selection
-    }
-
-    fun descriptorFor(selection: IssuedSelection): FunctionDescriptor? = selections[selection]?.descriptor
-
-    fun rawMetadataFor(selection: IssuedSelection): AppFunctionMetadata? = selections[selection]?.rawMetadata
-
-    private class SnapshotWitness(
-        val metadata: IdentityHashMap<FunctionDescriptor, AppFunctionMetadata>,
-        val selections: ArrayDeque<IssuedSelection> = ArrayDeque(),
-    )
-
-    private data class SelectionWitness(
-        val descriptor: FunctionDescriptor,
-        val rawMetadata: AppFunctionMetadata,
-    )
-
-    companion object {
-        const val DEFAULT_MAX_SNAPSHOTS = 64
-    }
-}
-
-
 /** Private alpha10 conversion seam. It never retains or publishes encoded transport data. */
 private object AndroidArgumentEncoder {
     internal sealed interface Result {

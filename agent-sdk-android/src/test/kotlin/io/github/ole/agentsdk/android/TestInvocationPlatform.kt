@@ -183,7 +183,7 @@ internal class TestInvocationPlatform {
 
     private fun testDiscovery(packageName: String, descriptor: FunctionDescriptor): Any {
         val snapshot = PackageSnapshot.create(packageName, listOf(descriptor), emptyList())
-        return privateClass("AndroidInvocationTestDiscovery").declaredConstructors.single { it.parameterCount == 3 }.apply { isAccessible = true }
+        return privateClass("internal.authority.AndroidTestDiscovery").declaredConstructors.single { it.parameterCount == 3 }.apply { isAccessible = true }
             .newInstance(
                 DiscoveryResult.Success(snapshot),
                 mapOf(descriptor to metadata()),
