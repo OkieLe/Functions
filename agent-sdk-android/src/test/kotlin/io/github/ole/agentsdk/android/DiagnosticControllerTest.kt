@@ -9,6 +9,7 @@ import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
@@ -74,6 +75,40 @@ class DiagnosticControllerTest {
         assertEquals(listOf("new"), (controller.history(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.map { it.correlationId })
         val started = System.nanoTime(); controller.close()
         assertTrue((System.nanoTime() - started) / 1_000_000L <= 250L)
+    }
+
+    @Test fun delayedOldGenerationAppendFailureDoesNotDisableRecoveredRoute() = runTest {
+        val oldAppendHeld = CompletableDeferred<Unit>()
+        val releaseOldAppend = CompletableDeferred<Unit>()
+        var firstAppend = true
+        val controller = DiagnosticController(
+            ApplicationProvider.getApplicationContext(),
+            DiagnosticsConfiguration("test/generation-old"),
+            testHooks = DiagnosticController.TestHooks(
+                beforeAppend = {
+                    if (firstAppend) {
+                        oldAppendHeld.complete(Unit)
+                        releaseOldAppend.await()
+                    }
+                },
+                appendFailure = {
+                    if (firstAppend) {
+                        firstAppend = false
+                        IllegalStateException("held old generation append failure")
+                    } else null
+                },
+            ),
+        )
+
+        controller.observeTerminal(controller.routeSnapshot(), TerminalDiagnostic("old", "pkg", "first", InvocationCode.SUCCESS, 1L))
+        oldAppendHeld.await()
+        controller.reconfigure(DiagnosticsConfiguration("test/generation-new"))
+        releaseOldAppend.complete(Unit)
+        controller.observeTerminal(controller.routeSnapshot(), TerminalDiagnostic("new", "pkg", "second", InvocationCode.SUCCESS, 2L))
+        controller.awaitIdleForTest()
+
+        assertEquals(listOf("new"), (controller.history(DiagnosticHistoryQuery()) as DiagnosticHistoryResult.Page).records.map { it.correlationId })
+        controller.close()
     }
 
     @Test fun storageFailureIsUnavailableUntilExplicitReconfiguration() = runTest {

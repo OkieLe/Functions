@@ -30,42 +30,63 @@ internal class DiagnosticController(
     initialConfiguration: DiagnosticsConfiguration,
     private val storeFactory: (Context) -> DiagnosticStore = { storeContext -> DiagnosticStore.open(storeContext) },
     private val terminalDrainedForTest: (() -> Unit)? = null,
+    private val testHooks: TestHooks? = null,
 ) {
+    /** Test-source-only synchronization hooks; unavailable to artifact consumers. */
+    internal data class TestHooks(
+        val beforeAppend: suspend (RouteGeneration) -> Unit = {},
+        val appendFailure: (RouteGeneration) -> Throwable? = { null },
+    )
+
+    /** Immutable ownership captured when a terminal enters the diagnostics queue. */
+    internal data class RouteGeneration(
+        val namespaceDigest: String,
+        val generation: Long,
+    )
+
     private val lock = Any()
     private var configuration = initialConfiguration
+    private var configurationGeneration = if (initialConfiguration.namespace == null) 0L else 1L
+    private var currentRoute = initialConfiguration.namespace?.let { RouteGeneration(digest(it), configurationGeneration) }
     private val queue = Channel<QueueItem>(capacity = 64)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var store: DiagnosticStore? = null
-    @Volatile private var unavailable = false
+    private var unavailableGeneration: Long? = null
     internal var storeOpenCountForTest = 0; private set
 
     private val writer = scope.launch { drain(queue) }
 
-    fun routeSnapshot(): String? = synchronized(lock) { configuration.namespace?.let(::digest) }
+    fun routeSnapshot(): RouteGeneration? = synchronized(lock) { currentRoute }
     fun reconfigure(next: DiagnosticsConfiguration) {
         synchronized(lock) {
             configuration = next
             // Diagnostics failures are client-local and observational. A host's explicit
             // reconfiguration is the only recovery boundary, never an invocation retry.
-            unavailable = false
+            configurationGeneration += 1
+            currentRoute = next.namespace?.let { RouteGeneration(digest(it), configurationGeneration) }
+            unavailableGeneration = null
         }
     }
 
     /** Non-suspending fail-open admission invoked only after the terminal winner is selected. */
-    fun observeTerminal(route: String?, terminal: TerminalDiagnostic) {
-        if (route == null || unavailable) return
-        queue.trySend(QueueItem.Terminal(route, terminal))
+    fun observeTerminal(route: RouteGeneration?, terminal: TerminalDiagnostic) {
+        val queued = synchronized(lock) {
+            route?.takeIf { it == currentRoute && unavailableGeneration != it.generation }
+                ?.let { QueueItem.Terminal(it, terminal) }
+        } ?: return
+        queue.trySend(queued)
     }
 
     suspend fun history(query: DiagnosticHistoryQuery): DiagnosticHistoryResult {
-        val route = routeSnapshot() ?: return DiagnosticHistoryResult.Unavailable
-        if (unavailable) return DiagnosticHistoryResult.Unavailable
-        return try { withContext(Dispatchers.IO) { getStore().history(route, query) } }
+        val route = synchronized(lock) {
+            currentRoute?.takeUnless { unavailableGeneration == it.generation }
+        } ?: return DiagnosticHistoryResult.Unavailable
+        return try { withContext(Dispatchers.IO) { getStore().history(route.namespaceDigest, query) } }
         catch (error: Throwable) {
             // Keep the supported history contract fail-open while retaining the underlying
             // release-runtime failure in Android diagnostics for isolated artifact tests.
             Log.w(LOG_TAG, "Diagnostic history is unavailable", error)
-            unavailable = true
+            markUnavailable(route)
             DiagnosticHistoryResult.Unavailable
         }
     }
@@ -89,10 +110,14 @@ internal class DiagnosticController(
         for (item in records) when (item) {
             is QueueItem.Barrier -> item.ack.complete(Unit)
             is QueueItem.Terminal -> {
-                try { getStore().append(item.route, item.terminal) }
+                try {
+                    testHooks?.beforeAppend?.invoke(item.route)
+                    testHooks?.appendFailure?.invoke(item.route)?.let { throw it }
+                    getStore().append(item.route.namespaceDigest, item.terminal)
+                }
                 catch (error: Throwable) {
                     Log.w(LOG_TAG, "Diagnostic history append is unavailable", error)
-                    unavailable = true
+                    markUnavailable(item.route)
                 }
                 finally { terminalDrainedForTest?.invoke() }
             }
@@ -100,6 +125,9 @@ internal class DiagnosticController(
     }
 
     private fun getStore(): DiagnosticStore = store ?: storeFactory(context).also { store = it; storeOpenCountForTest++ }
+    private fun markUnavailable(route: RouteGeneration) = synchronized(lock) {
+        if (currentRoute?.generation == route.generation) unavailableGeneration = route.generation
+    }
     private fun digest(namespace: String): String = MessageDigest.getInstance("SHA-256")
         .digest(namespace.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
@@ -109,7 +137,7 @@ internal class DiagnosticController(
     }
 
     private sealed interface QueueItem {
-        data class Terminal(val route: String, val terminal: TerminalDiagnostic) : QueueItem
+        data class Terminal(val route: RouteGeneration, val terminal: TerminalDiagnostic) : QueueItem
         data class Barrier(val ack: CompletableDeferred<Unit>) : QueueItem
     }
 }

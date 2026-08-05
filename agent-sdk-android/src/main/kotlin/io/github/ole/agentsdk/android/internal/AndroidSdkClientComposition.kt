@@ -258,7 +258,7 @@ internal object AndroidSdkClientComposition {
             return authority.discover(packageName)
         }
 
-        private fun terminalObserver(route: String?): AndroidInvocationBridge.TerminalObserver =
+        private fun terminalObserver(route: DiagnosticController.RouteGeneration?): AndroidInvocationBridge.TerminalObserver =
             AndroidInvocationBridge.TerminalObserver { terminal ->
                 try {
                     diagnostics.observeTerminal(route, TerminalDiagnostic(
