@@ -5,15 +5,15 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 22
 current_phase_name: Public Workflow & Authority Reset
 status: executing
-stopped_at: Completed 22-01-PLAN.md
-last_updated: "2026-08-05T01:50:21.557Z"
+stopped_at: Completed 22-02-PLAN.md
+last_updated: "2026-08-05T01:55:41.404Z"
 last_activity: 2026-08-05
 last_activity_desc: Phase 22 execution started
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 ## Current Position
 
 Phase: 22 (Public Workflow & Authority Reset) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-08-05 — Phase 22 execution started
 
-Progress: [███░░░░░░░] 33%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: [███░░░░░░░] 33%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 22-public-workflow-authority-reset P01 | 6m | 2 tasks | 12 files |
+| Phase 22-public-workflow-authority-reset P02 | 4min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,7 @@ Progress: [███░░░░░░░] 33%
 - [v2.4]: Final privileged Android 16+/AOSP proof is a required acceptance artifact, not replaced by local or artifact tests.
 - [Phase ?]: [Phase 22]: Public staged handles are root-package interfaces; authentic authority is issued only by private Android/test-support implementations.
 - [Phase ?]: [Phase 22]: The checked v2.4 ABI intentionally records abstract staged interfaces without constructors.
+- [Phase ?]: D-22-03: v2.3 compatibility markers and migration guidance are deleted rather than adapted.
 
 ### Pending Todos
 
@@ -88,8 +90,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-05T01:50:21.553Z
-Stopped at: Completed 22-01-PLAN.md
+Last session: 2026-08-05T01:55:41.399Z
+Stopped at: Completed 22-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
