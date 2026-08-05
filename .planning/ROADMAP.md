@@ -66,7 +66,7 @@ Plans:
   3. One approved prepared invocation makes at most one platform dispatch, propagates cancellation, and returns the appropriate closed typed outcome.
   4. A diagnostic-store failure remains observational and does not change the invocation result or cause a retry.
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -87,7 +87,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 23-05-PLAN.md — Certify exhaustive AAR denial and unchanged staged behavior.
+- [x] 23-05-PLAN.md — Certify exhaustive AAR denial and unchanged staged behavior.
 
 ### Phase 24: Clean-Slate SDK Diagnostics
 
@@ -137,7 +137,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 22. Public Workflow & Authority Reset | 5/5 | Complete    | 2026-08-05 |
-| 23. Private Android Reliability | 4/5 | In Progress|  |
+| 23. Private Android Reliability | 5/5 | In Progress|  |
 | 24. Clean-Slate SDK Diagnostics | 0/TBD | Not started | - |
 | 25. Public-SDK Explorer Migration | 0/TBD | Not started | - |
 | 26. Release & Privileged Acceptance | 0/TBD | Not started | - |

@@ -1,7 +1,7 @@
 ---
 phase: 23
 slug: private-android-reliability
-status: draft
+status: complete_with_phase26_privileged_acceptance_deferred
 nyquist_compliant: false
 wave_0_complete: false
 created: 2026-08-05
@@ -57,7 +57,38 @@ The Task 23-03-02 manifest is a maintained exact-FQCN inventory, not a facade-on
 
 ## Manual-Only Verifications
 
-All phase behaviors have automated verification.
+The packaged-AAR privacy and Room-runtime scope is automated and passed. The following is
+intentionally not represented as passed by the isolated Robolectric consumer: a real Android
+provider discovery → choose → prepare → invoke journey that appends a diagnostic record. It
+requires the authorized Android 16+/AOSP provider environment and belongs to **Phase 26:
+Release & Privileged Acceptance**, not private test infrastructure in the consumer fixture.
+
+## Plan 23-05 Closure Disposition
+
+**Approved disposition (2026-08-05):** keep the validated packaged-AAR privacy and Room-runtime
+scope in Phase 23; defer only the real Android provider discovery → choose → prepare → invoke
+diagnostic-append proof to Phase 26's real Android provider environment.
+
+### Verified Phase 23 evidence
+
+- `AndroidAarConsumerCompileTest` derives the private source inventory from all Android
+  production source paths, checks its maintained manifest, verifies staged `classes.jar` entries
+  are absent or non-public, and requires an artifact-only Java facade control while each private
+  entry fails a direct import/class-literal probe.
+- `phase23IsolatedReleaseDiagnosticsRuntimeProbe` resolves staged artifact coordinates only and
+  runs `IsolatedReleaseDiagnosticsRuntimeTest`, whose source uses public SDK/diagnostic DTOs to
+  open an empty history, migrate a seeded v3 database, and close/reopen it with the retained
+  record available through public history.
+- The Plan 23 focused boundary suite, complete Android unit suite, and `releaseReadinessCheck`
+  all passed on 2026-08-05; readiness requires the isolated runtime probe.
+
+### Deferred, not passed
+
+No Phase 23 test proves a real installed Android provider can be discovered, selected, prepared,
+and invoked so that a newly appended diagnostic record is read through public history. The
+isolated Robolectric consumer intentionally does not add forbidden private test infrastructure to
+simulate that provider. Phase 26 must prove this in its authorized Android 16+/AOSP provider
+environment.
 
 ## Validation Sign-Off
 
