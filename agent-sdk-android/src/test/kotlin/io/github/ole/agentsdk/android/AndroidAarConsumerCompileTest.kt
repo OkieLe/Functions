@@ -118,7 +118,7 @@ class AndroidAarConsumerCompileTest {
         assertSourceRejected("local-enum-unsupported.kt", """
             package fixture
             fun outer() { enum class LocalEnum { Entry } }
-        """.trimIndent(), "class LocalEnum")
+        """.trimIndent(), "enum class LocalEnum", "LocalEnum")
         assertSourceRejected("local-object-unsupported.kt", """
             package fixture
             fun outer() { object LocalObject {} }
@@ -223,11 +223,11 @@ class AndroidAarConsumerCompileTest {
                     "}" -> if (scopes.isNotEmpty()) scopes.removeLast()
                     "{" -> scopes.addLast(ownerAtBrace[index] ?: inferredBlockScope(index))
                     else -> readDeclaration(index)?.let { declaration ->
+                        if (scopes.any { it !is TypeOwner }) {
+                            fail(token.offset, "class-like declaration ${declaration.name} is local or expression-scoped")
+                        }
                         val inheritedPrivate = scopes.filterIsInstance<TypeOwner>().any { it.effectiveNonPublic }
                         val effectivePrivate = declaration.directNonPublic || inheritedPrivate
-                        if (effectivePrivate && scopes.any { it !is TypeOwner }) {
-                            fail(token.offset, "non-public declaration ${declaration.name} is local or expression-scoped")
-                        }
                         if (effectivePrivate) {
                             val owners = scopes.filterIsInstance<TypeOwner>().joinToString("$") { it.name }
                             types += "$packageName.${listOf(owners, declaration.name).filter(String::isNotEmpty).joinToString("$")}"
