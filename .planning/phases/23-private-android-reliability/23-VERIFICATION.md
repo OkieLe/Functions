@@ -1,33 +1,39 @@
 ---
 phase: 23-private-android-reliability
-verified: 2026-08-05T14:35:00+08:00
+verified: 2026-08-05T16:15:00+08:00
 status: gaps_found
-score: 4/5 must-haves verified
+score: 5/6 must-haves verified
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 4/5
+  gaps_closed:
+    - "The Android adapter is decomposed into responsibility-focused private authority and invocation components, rather than retaining live discovery/recheck/bridge behavior in one oversized composition file."
+  gaps_remaining:
+    - "The final source-derived private AAR manifest excludes AndroidInvocationBridge$TerminalObserver because it does not parse Kotlin internal fun interface declarations."
+  regressions: []
 gaps:
-  - truth: "The Android adapter is decomposed into responsibility-focused private authority and invocation components, rather than retaining live discovery/recheck/bridge behavior in one oversized composition file."
+  - truth: "The final source-derived private AAR manifest includes every private production declaration with its exact binary FQCN, so each declaration has release-bytecode and artifact-only consumer-denial evidence."
     status: failed
-    reason: "The actual discovery, exact-recheck, request encoding, terminal arbitration, cancellation, and result mapping implementations remain in AndroidSdkClientComposition.kt (1,325 lines). The new authority AndroidDiscoverySupport and invocation AndroidInvocationBridge files forward to those root declarations rather than owning the promised behavior."
+    reason: "The declaration parser does not recognize Kotlin `internal fun interface`; it omits the real nested `AndroidInvocationBridge$TerminalObserver` from both the source-derived inventory and PRIVATE_TYPE_MANIFEST. The passing consumer test consequently never inspects its bytecode or compiles its denial probe."
     artifacts:
-      - path: "agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidSdkClientComposition.kt"
-        issue: "Still declares AndroidDiscoveryPlatformSupport, ExactRecheck, AndroidInvocationDependencies, the full AndroidInvocationBridge, encoders/decoders, and the staged composition."
-      - path: "agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidDiscoverySupport.kt"
-        issue: "21-line forwarding wrapper around AndroidDiscoveryPlatformSupport in the composition root."
+      - path: "agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt"
+        issue: "TYPE_DECLARATION at line 149 accepts class/interface/object only, while the manifest at lines 159-207 lacks AndroidInvocationBridge$TerminalObserver."
       - path: "agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt"
-        issue: "23-line direct-platform executor adapter; not the full bridge specified by Plan 23-04."
+        issue: "Declares internal fun interface TerminalObserver at line 168, which is a private production type excluded from the purported exhaustive inventory."
     missing:
-      - "Move live Android discovery, raw-metadata capture, normalization, failure mapping, and exact recheck under internal/authority."
-      - "Move the full invocation bridge contract and implementation (encoding, request/callback/cancellation/terminal arbitration, decoding, outcome mapping) under internal/invocation."
-      - "Reduce AndroidSdkClientComposition to construction and staged adaptation, then update reflected test seams and source-derived AAR manifest."
+      - "Extend the Kotlin private-declaration parser to recognize fun interface declarations."
+      - "Add io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge$TerminalObserver to PRIVATE_TYPE_MANIFEST."
+      - "Re-run AndroidAarConsumerCompileTest so source-to-manifest equality and the external javac denial cover the observer."
 ---
 
 # Phase 23: Private Android Reliability Verification Report
 
 **Phase Goal:** The Android adapter privately owns authentic staged authority and retains its exact invocation guarantees after decomposition.
-**Verified:** 2026-08-05T14:35:00+08:00
-**Status:** gaps_found (FAIL)
-**Re-verification:** No — initial verification
+**Verified:** 2026-08-05T16:15:00+08:00
+**Status:** gaps_found
+**Re-verification:** Yes — after Plan 23-06 gap closure
 
 ## Goal Achievement
 
@@ -35,73 +41,72 @@ gaps:
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Only Android-private implementation can issue usable staged authority; ordinary consumers cannot access raw metadata, witnesses, transport, Room, or test controls. | ✓ VERIFIED | `AndroidAuthorityRegistry` uses `IdentityHashMap` for snapshot, descriptor, and issued-selection witnesses ([lines 19–44](../../agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/authority/AndroidAuthorityRegistry.kt)). `AndroidAarConsumerCompileTest` derives a production private-type inventory and verifies public facade compilation plus denied consumer probes ([lines 22–62](../../agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt)). The focused test command passed. |
-| 2 | A selected package function is freshly rechecked before dispatch and is never substituted. | ✓ VERIFIED | `AndroidInvocationCoordinator` is wired from preparation/dispatch; production dependency calls `AndroidDiscoverySupport.recheckExact` before the bridge ([composition lines 225–249 and 355–360](../../agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/AndroidSdkClientComposition.kt)). Passing `StagedWorkflowTracerTest` includes copied-descriptor denial and stale-target/no-replacement coverage; `AndroidInvocationNoRetryTest` covers freshness failures. |
-| 3 | An approved prepared invocation has at most one platform dispatch, propagates cancellation, and returns a closed typed outcome. | ✓ VERIFIED | The only `executeAppFunction` call is in `AndroidInvocationPlatformBridge` ([line 21](../../agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/invocation/AndroidInvocationBridge.kt)). Passing `AndroidInvocationNoRetryTest` exercises cancellation, callback/decode races, consumed prepared calls, watchdog/freshness failures, and closed outcomes. |
-| 4 | A diagnostic-store failure is observational: it does not alter the invocation result or trigger a retry. | ✓ VERIFIED | `DiagnosticController` observes post-terminal records through a bounded non-suspending queue and catches append failures ([lines 54–58 and 88–99](../../agent-sdk-android/src/main/kotlin/io/github/ole/agentsdk/android/internal/diagnostics/DiagnosticController.kt)). Passing `DurableDiagnosticsInvocationTest` compares complete outcomes and dispatch count for store-open and append failures. |
-| 5 | The Android adapter has actually been decomposed into focused private authority and invocation owners. | ✗ FAILED | The composition root is 1,325 lines and still owns the real platform mechanics. `authority/AndroidDiscoverySupport.kt` is a 21-line forwarder and `invocation/AndroidInvocationBridge.kt` is a 23-line executor adapter, contrary to Plan 23-04’s required ownership split. |
+| 1 | Only the Android-private implementation can issue usable staged authority; Explorer and ordinary hosts cannot access raw metadata, target witnesses, transport, Room, or test controls. | ✓ VERIFIED | `AndroidAuthorityRegistry` keeps snapshot/descriptor/selection witnesses in `IdentityHashMap`s. The release AAR currently contains no `io/github/ole/agentsdk/android/internal/` entries after R8; the public facade remains only the two `create` overloads. `StagedWorkflowTracerTest`, ABI, Java-boundary, and AAR consumer tests pass. |
+| 2 | A selected package function is freshly rechecked before dispatch and is never substituted for a different target. | ✓ VERIFIED | `AndroidInvocationCoordinator.dispatch` invokes `dependencies.recheckExact` before bridge dispatch; `AndroidDiscoverySupport.recheckExact` owns the exact-target check. Passing tracer/bridge/no-retry tests cover copied-descriptor denial, stale evidence, and zero-dispatch no-substitution paths. |
+| 3 | One approved prepared invocation makes at most one platform dispatch, propagates cancellation, and returns the appropriate closed typed outcome. | ✓ VERIFIED | The coordinator owns its admission guard and `AndroidInvocationBridge` owns `CancellationSignal`, terminal arbitration, codecs, and closed mappings; `AndroidInvocationPlatformBridge` is the only `executeAppFunction` caller. Passing no-retry and bridge tests exercise cancellation, terminal races, and one-dispatch behavior. |
+| 4 | A diagnostic-store failure remains observational and does not change the invocation result or cause a retry. | ✓ VERIFIED | `DiagnosticController` uses generation-owned route snapshots; its deterministic delayed-old-generation failure regression passes, as do `DurableDiagnosticsInvocationTest` comparisons of outcome and dispatch counts under open/append failures. |
+| 5 | The Android adapter is actually decomposed into focused private authority and invocation owners. | ✓ VERIFIED | The prior 1,325-line monolith is now a 284-line composition/adaptation/diagnostics file. Live discovery/recheck is in the 471-line `authority/AndroidDiscoverySupport.kt`, while transport/cancellation/terminal/codecs/outcomes are in the 739-line `invocation/AndroidInvocationBridge.kt`. The ownership source test passes. |
+| 6 | The final source-derived private AAR manifest includes every private declaration with exact binary FQCN consumer-denial coverage. | ✗ FAILED | `TYPE_DECLARATION` skips `internal fun interface`; therefore `AndroidInvocationBridge$TerminalObserver` is absent from the derived set and manifest, and receives no individual bytecode or javac denial probe. The matrix's passing result is incomplete evidence. |
 
-**Score:** 4/5 truths verified (0 present, behavior-unverified)
+**Score:** 5/6 truths verified (0 present, behavior-unverified)
 
 ## Required Artifacts
 
 | Artifact | Expected | Status | Details |
 | --- | --- | --- | --- |
-| `AppFunctionSdk.kt` | Two-factory supported facade | ✓ VERIFIED | 19 lines; exactly `create(Context)` and `create(Context, DiagnosticsConfiguration)`, both returning `AppFunctionSdkClient`. |
-| `internal/authority/AndroidAuthorityRegistry.kt` | Identity-backed private issuance | ✓ VERIFIED | 52 substantive lines; registry is used by `AndroidDiscoveryAuthority`. |
-| `internal/authority/AndroidDiscoverySupport.kt` | Authority-owned live discovery/recheck | ✗ STUB/WIRING FAILURE | Exists and is used, but delegates every operation to `AndroidDiscoveryPlatformSupport` in the composition root. |
-| `internal/invocation/AndroidInvocationCoordinator.kt` | One-shot admission and recheck coordination | ✓ VERIFIED | Substantive private coordinator, wired from `AndroidDiscoveryClient`. |
-| `internal/invocation/AndroidInvocationBridge.kt` | Full private invocation bridge | ✗ STUB/WIRING FAILURE | Only wraps `executeAppFunction`; the complete bridge is still root-package `AndroidInvocationBridge` in the composition file. |
-| `internal/diagnostics/DiagnosticController.kt` | Post-terminal fail-open diagnostic observation | ✓ VERIFIED | Substantive queue/store implementation, wired through terminal observer. |
+| `internal/AndroidSdkClientComposition.kt` | Thin private composition/adaptation owner | ✓ VERIFIED | 284 lines; constructs staged path, diagnostics, authority, and coordinator dependencies without platform discovery or bridge mechanics. |
+| `internal/authority/AndroidDiscoverySupport.kt` | Live discovery, metadata normalization, and exact recheck owner | ✓ VERIFIED | 471 substantive lines and referenced by `AndroidDiscoveryAuthority` and invocation dependencies. |
+| `internal/invocation/AndroidInvocationBridge.kt` | Sole transport, cancellation, terminal, codecs, and outcome mapping owner | ✓ VERIFIED | 739 substantive lines; production sole dispatch path remains `AndroidInvocationPlatformBridge.executeAppFunction`. |
+| `internal/diagnostics/DiagnosticController.kt` | Fail-open, generation-owned diagnostic observation | ✓ VERIFIED | 130 substantive lines; terminal observer feeds route-generation snapshots into queued diagnostic writes. |
+| `AndroidAarConsumerCompileTest.kt` | Exact source-derived AAR privacy manifest and consumer denials | ✗ STUB/WIRING FAILURE | It is wired and passes, but its declaration parser omits `fun interface`, leaving a real private declaration outside its exact inventory and denial matrix. |
 
 ## Key Link Verification
 
 | From | To | Via | Status | Details |
 | --- | --- | --- | --- | --- |
-| `AppFunctionSdk.create` | `AndroidSdkClientComposition` | Both facade factory calls | ✓ WIRED | Direct delegations at `AppFunctionSdk.kt:14,18`. |
-| Staged selection | private authority registry | descriptor reference identity → issued selection | ✓ WIRED | `StagedAndroidClient` requires `===`; `AndroidDiscoveryAuthority.issue` delegates to identity registry. |
-| Prepared invocation | coordinator → exact recheck → transport | coordinator dispatch pipeline | ✓ WIRED | Executable tracer/no-retry tests passed. |
-| Authority package | live discovery/recheck implementation | `AndroidDiscoverySupport` | ✗ NOT OWNED | Wrapper calls back into composition-root `AndroidDiscoveryPlatformSupport`. |
-| Invocation package | full bridge implementation | `AndroidInvocationBridge` | ✗ NOT OWNED | Full bridge declaration and support types remain at composition lines 527 onward. |
+| `AppFunctionSdk.create` | `AndroidSdkClientComposition` | Both documented factories delegate directly | ✓ WIRED | Facade public surface remains two factories returning `AppFunctionSdkClient`. |
+| Staged choice | authority-issued witness | exact descriptor reference → identity registry | ✓ WIRED | `StagedAndroidClient` uses `===`; authority resolves only registry-issued selections. |
+| Prepared invocation | coordinator → exact recheck → bridge → platform dispatch | admission guard and `AndroidInvocationDependencies` | ✓ WIRED | Coordinator rechecks before bridge dispatch; bridge reaches the sole direct platform executor. |
+| Terminal winner | `DiagnosticController` route generation | private terminal observer → queued append | ✓ WIRED | Old-generation failure cannot mark a reconfigured route unavailable; focused regression passes. |
+| Private source declarations | AAR manifest → bytecode check → external javac denial | `declaredPrivateSourceTypes()` and `PRIVATE_TYPE_MANIFEST` | ✗ NOT_WIRED COMPLETELY | Parser excludes `fun interface`, so TerminalObserver never reaches the matrix. |
 
 ## Data-Flow Trace (Level 4)
 
 | Artifact | Data Variable | Source | Produces Real Data | Status |
 | --- | --- | --- | --- | --- |
-| Staged client/authority | discovered snapshot and raw metadata | platform discovery or test discovery → identity registry | Yes; registry records exact descriptor/metadata witnesses | ✓ FLOWING |
-| Invocation/diagnostics | terminal diagnostic | bridge terminal winner → `DiagnosticController` → `DiagnosticStore`/Room | Yes; passing fail-open tests exercise terminal observation and later history behavior | ✓ FLOWING |
+| Authority/selection | raw metadata and issued witness | platform/test discovery → `AndroidDiscoveryAuthority` → identity registry | Yes | ✓ FLOWING |
+| Invocation/diagnostics | selected terminal envelope | bridge terminal winner → route-generation snapshot → `DiagnosticStore`/Room | Yes; failing-store and recovered-route tests exercise the path | ✓ FLOWING |
+| AAR privacy matrix | private type FQCNs | production Kotlin declarations → parser → maintained manifest | No, for the omitted `TerminalObserver` declaration | ✗ DISCONNECTED for `TerminalObserver` |
 
 ## Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 | --- | --- | --- | --- |
-| Identity issuance, exact recheck/no substitution, cancellation/at-most-once, typed outcomes, fail-open diagnostics, and AAR boundary | `./gradlew :agent-sdk-android:testDebugUnitTest --tests StagedWorkflowTracerTest --tests AndroidInvocationNoRetryTest --tests DurableDiagnosticsInvocationTest --tests AndroidAarConsumerCompileTest --tests AndroidSdkAbiTest --tests JavaBoundaryTest` | `BUILD SUCCESSFUL` (61 tasks; 1 executed) | ✓ PASS |
-| Artifact-only private visibility | same command, `AndroidAarConsumerCompileTest` | Passed | ✓ PASS |
+| Identity issuance, recheck/no substitution, one dispatch, cancellation/typed outcome, diagnostics, ABI, and AAR boundary | `./gradlew :agent-sdk-android:testDebugUnitTest --tests AndroidAarConsumerCompileTest --tests AndroidInvocationBridgeTest --tests AndroidInvocationNoRetryTest --tests DiagnosticControllerTest --tests DurableDiagnosticsInvocationTest --tests StagedWorkflowTracerTest --tests AndroidSdkAbiTest --tests JavaBoundaryTest` | `BUILD SUCCESSFUL` (61 tasks; 1 executed) | ✓ PASS |
+| Current release AAR treatment of omitted observer | Inspect `classes.jar` from `agent-sdk-android-release.aar` for `AndroidInvocationBridge$TerminalObserver` | No class entry; R8 currently strips it | ✓ PASS, but not a substitute for the required per-declaration guard |
 
 ## Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| SDK-03 | 23-01, 23-03, 23-04, 23-05 | Private Android code alone mints authority; internal implementation/test controls stay inaccessible. | ✓ SATISFIED | Identity registry, two-factory facade, and passing staged-AAR compiler denial matrix. The approved JVM-public `DiagnosticHistoryDatabase` exception is explicitly asserted and limited to Room generated runtime lookup, not treated as a leak. |
-| SDK-04 | 23-01 through 23-05 | Decompose oversized implementation without changing recheck, cancellation, at-most-once, typed outcomes, or fail-open diagnostics. | ✗ BLOCKED | Behavioral preservation is tested and passed, but the promised decomposition is not implemented: live mechanics remain in `AndroidSdkClientComposition.kt`. |
+| SDK-03 | 23-01, 23-03, 23-05, 23-06 | Android-private code alone mints authority and private implementation/test controls remain inaccessible. | ✗ BLOCKED | Current AAR behavior and authority tests are good, but Phase 23's required exhaustive privacy certification is false: one private declaration receives no source-derived manifest, bytecode, or consumer-denial evidence. This must be repaired before SDK-03 is certified complete. |
+| SDK-04 | 23-01 through 23-06 | Focused private decomposition preserves exact recheck, cancellation, at-most-once dispatch, typed outcomes, and fail-open diagnostics. | ✓ SATISFIED | Live ownership extraction is substantive and the focused behavior suite passes. The manifest defect does not reintroduce the prior decomposition or invocation-behavior failure. |
 
 ## Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 | --- | --- | --- | --- | --- |
-| `AndroidSdkClientComposition.kt` | 368, 519, 527 | Live discovery/recheck and full bridge retained in 1,325-line composition root | 🛑 BLOCKER | Violates the required responsibility decomposition and SDK-04. |
-| `AndroidDiscoverySupport.kt` | 12–20 | Forwarding wrapper | 🛑 BLOCKER | Does not become the required authority owner. |
-| `internal/invocation/AndroidInvocationBridge.kt` | 13–22 | Direct executor wrapper only | 🛑 BLOCKER | Does not own encoding, callback/cancellation, terminal arbitration, decoding, or outcome mapping. |
-| `DiagnosticController.kt` | 45–51, 88–96 | Pre-reconfiguration queued append may later set `unavailable` | ⚠️ WARNING | An old diagnostic failure can defeat a later explicit recovery; no generation/race regression exists. It does not change an invocation outcome or dispatch count, so it is not used as the Phase 23 blocker. |
+| `AndroidAarConsumerCompileTest.kt` | 149, 159-207 | Parser/manifest blind spot for `internal fun interface` | 🛑 BLOCKER | A declaration can silently evade the exact source-derived AAR privacy and consumer-denial gate. |
+| `AndroidSdkClientComposition.kt` | 280-284 | Orphaned trailing comments after end of file | ℹ️ Info | Harmless documentation residue; no execution or visibility impact. |
 
 ## Approved Dispositions
 
-- `DiagnosticHistoryDatabase` remains JVM-public solely because Room’s generated runtime lookup requires it. `AndroidAarConsumerCompileTest` names it as the single `PUBLIC_JVM_EXCEPTIONS` entry, checks its public classfile status, and excludes it from private direct-reference denial. This approved, bounded exception does not invalidate SDK-03.
-- Real installed-provider discovery → choose → prepare → invoke → diagnostic-append/readback is explicitly deferred to Phase 26’s authorized Android 16+/AOSP acceptance environment. Phase 23 does not claim this as passed and it is not reported as a Phase 23 gap.
+- `DiagnosticHistoryDatabase` remains the sole JVM-public exception required for Room-generated runtime lookup. It remains explicitly audited in `PUBLIC_JVM_EXCEPTIONS`; this is not the gap.
+- The real installed-provider discovery → choose → prepare → invoke → diagnostic-readback proof remains deferred to Phase 26's authorized Android 16+/AOSP environment. That later phase does not cover the source-manifest omission, so this gap is not deferred.
 
 ## Gaps Summary
 
-The behavioral reliability contracts are currently evidenced by focused passing tests, and the shipped AAR boundary is materially private. But the phase goal couples those guarantees to a genuine decomposition. The current source does not deliver that: the apparent authority/invocation split is largely a set of wrappers over a still-monolithic composition file. This is an observable, unresolved SDK-04 failure and blocks Phase 23 completion.
+Plan 23-06 genuinely closes the previous SDK-04 ownership gap: the decomposition is substantive and the staged reliability regressions pass. The phase still cannot be accepted because its final AAR privacy gate claims source-derived exhaustive coverage while overlooking a Kotlin `internal fun interface`. Although the current R8 release AAR strips `AndroidInvocationBridge$TerminalObserver`, the guard must prove that fact and detect future visibility regressions for every declaration. Extend the parser, add the exact nested FQCN, and rerun the consumer matrix before certifying SDK-03 and Phase 23 complete.
 
-_Verified: 2026-08-05T14:35:00+08:00_
+_Verified: 2026-08-05T16:15:00+08:00_
 _Verifier: the agent (gsd-verifier)_
