@@ -78,7 +78,7 @@ class DurableDiagnosticsInvocationTest {
             diagnosticsConfiguration = DiagnosticsConfiguration(namespace = "durable/close-race"),
         )
         val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
-        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
+        val choice = (session.choose(session.snapshot.functions.single()) as SelectionOutcome.Chosen).function
         val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
 
         coroutineScope {
@@ -96,7 +96,7 @@ class DurableDiagnosticsInvocationTest {
 
     private suspend fun TestInvocationPlatform.invokePrepared(client: io.github.ole.agentsdk.api.AppFunctionSdkClient): InvocationOutcome {
         val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session
-        val choice = (session.choose(TestInvocationPlatform.defaultDescriptor()) as SelectionOutcome.Chosen).function
+        val choice = (session.choose(session.snapshot.functions.single()) as SelectionOutcome.Chosen).function
         val prepared = (choice.prepare(PortableValue.Object(emptyMap())) as PreparationOutcome.Prepared).invocation
         return coroutineScope {
             val invocation = async { prepared.invoke() }
