@@ -141,6 +141,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 260806-djh | Stage current unsigned AOSP prebuilts for emulator verification | 2026-08-06 | c2be2cc | [260806-djh-stage-current-unsigned-aosp-prebuilts-fo](./quick/260806-djh-stage-current-unsigned-aosp-prebuilts-fo/) |
+| 260806-nkw | Merge agent-sdk-android into agent-sdk-api | 2026-08-06 | a70dffb | [260806-nkw-merge-agent-sdk-android-into-agent-sdk-a](./quick/260806-nkw-merge-agent-sdk-android-into-agent-sdk-a/) |
 
 ## Deferred Items
 
