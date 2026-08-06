@@ -39,7 +39,63 @@ dump="$(shell dumpsys package "$EXPLORER_PACKAGE")" || fail 36 PERMISSION 'Explo
 uid() { sed -nE 's/^[[:space:]]*(userId|appId)=([0-9]+)[[:space:]]*$/\2/p' | head -1; }; explorer_uid="$(uid <<<"$dump")"; smoke_uid="$(shell dumpsys package "$SMOKE_PACKAGE" | uid)"; [[ -n "$explorer_uid" && -n "$smoke_uid" && "$explorer_uid" != "$smoke_uid" ]] || fail 38 CROSS_PACKAGE_IDENTITY 'Explorer and provider must have distinct nonempty UIDs'; todo_dump="$(shell dumpsys package "$TODO_PACKAGE")" || fail 43 TODO_INSTALL "Todo package $TODO_PACKAGE is not installed after boot for user $interactive_user"; { grep -Fq "$TODO_SERVICE" <<<"$todo_dump" || grep -Fq "$TODO_SERVICE_COMPONENT" <<<"$todo_dump"; } || fail 43 TODO_SERVICE "Todo service metadata is unavailable for $TODO_PACKAGE"
 ready=false; for ((attempt=1;attempt<=max_attempts;attempt++)); do metadata="$(shell cmd app_function list-app-functions 2>&1)" || fail 39 METADATA_COMMAND 'App Function metadata listing failed'; if grep -Fq "$TODO_PACKAGE" <<<"$metadata" && grep -Fq "$TODO_FUNCTION" <<<"$metadata"; then ready=true; break; fi; ((attempt==max_attempts)) || sleep "$poll_interval_seconds"; done; [[ "$ready" == true ]] || fail 40 TODO_METADATA "Exact Todo metadata was not indexed after $max_attempts bounded attempts"
 grep -Eq '^Machine report (fixture phrase|Todo stable ID):' "$review_evidence" && fail 41 HUMAN_REVIEW "Review evidence contains forbidden machine-report field: $(sed -nE 's/^(Machine report (fixture phrase|Todo stable ID):).*/\1/p' "$review_evidence" | head -1)"
-required=( 'Review evidence version:' 'Todo installed after boot: PASS' "Reviewed package: $TODO_PACKAGE" "Reviewed function: $TODO_FUNCTION" 'Fixture phrase:' "Immutable snapshot package: $TODO_PACKAGE" "Immutable snapshot function: $TODO_FUNCTION" 'Immutable snapshot arguments:' 'Authorized dispatch count: 1' 'No retry or replay after review: PASS' 'Returned fixture Todo count: 1' 'Returned Todo stable ID:' 'Returned Todo description:' 'Returned Todo due date:' 'Returned Todo completed:' 'Todo UI stable ID:' 'Todo UI description:' 'Todo UI due date:' 'Todo UI completed:' 'Terminal correlation ID:' 'Reopened history correlation ID:' "Reopened history package: $TODO_PACKAGE" "Reopened history function: $TODO_FUNCTION" 'Reopened history outcome: success' 'Reopened history diagnostic:' )
-for item in "${required[@]}"; do grep -Fq "$item" "$review_evidence" || fail 41 HUMAN_REVIEW "Review evidence is missing required field: $item"; done
+field() {
+    local label="$1" value count
+    count="$(awk -v label="$label" '
+        index($0, label ":") == 1 {
+            value = substr($0, length(label) + 2)
+            sub(/^[[:space:]]+/, "", value)
+            sub(/[[:space:]]+$/, "", value)
+            print value
+        }
+    ' "$review_evidence" | wc -l | tr -d ' ')"
+    [[ "$count" == 1 ]] || fail 41 HUMAN_REVIEW "Review evidence field must appear exactly once: $label"
+    value="$(awk -v label="$label" '
+        index($0, label ":") == 1 {
+            value = substr($0, length(label) + 2)
+            sub(/^[[:space:]]+/, "", value)
+            sub(/[[:space:]]+$/, "", value)
+            print value
+        }
+    ' "$review_evidence")"
+    [[ -n "$value" && "$value" != *'<'* && "$value" != *'>'* ]] \
+        || fail 41 HUMAN_REVIEW "Review evidence field must have a non-placeholder value: $label"
+    printf '%s' "$value"
+}
+
+review_version="$(field 'Review evidence version')"
+todo_installed="$(field 'Todo installed after boot')"
+reviewed_package="$(field 'Reviewed package')"
+reviewed_function="$(field 'Reviewed function')"
+fixture_phrase="$(field 'Fixture phrase')"
+snapshot_package="$(field 'Immutable snapshot package')"
+snapshot_function="$(field 'Immutable snapshot function')"
+snapshot_arguments="$(field 'Immutable snapshot arguments')"
+dispatch_count="$(field 'Authorized dispatch count')"
+no_replay="$(field 'No retry or replay after review')"
+returned_count="$(field 'Returned fixture Todo count')"
+returned_id="$(field 'Returned Todo stable ID')"
+returned_description="$(field 'Returned Todo description')"
+returned_due_date="$(field 'Returned Todo due date')"
+returned_completed="$(field 'Returned Todo completed')"
+ui_id="$(field 'Todo UI stable ID')"
+ui_description="$(field 'Todo UI description')"
+ui_due_date="$(field 'Todo UI due date')"
+ui_completed="$(field 'Todo UI completed')"
+terminal_correlation="$(field 'Terminal correlation ID')"
+history_correlation="$(field 'Reopened history correlation ID')"
+history_package="$(field 'Reopened history package')"
+history_function="$(field 'Reopened history function')"
+history_outcome="$(field 'Reopened history outcome')"
+history_diagnostic="$(field 'Reopened history diagnostic')"
+
+[[ "$review_version" == 1 && "$todo_installed" == PASS && "$reviewed_package" == "$TODO_PACKAGE" && "$reviewed_function" == "$TODO_FUNCTION" && "$snapshot_package" == "$TODO_PACKAGE" && "$snapshot_function" == "$TODO_FUNCTION" && "$dispatch_count" == 1 && "$no_replay" == PASS && "$returned_count" == 1 && "$history_package" == "$TODO_PACKAGE" && "$history_function" == "$TODO_FUNCTION" && "$history_outcome" == success ]] \
+    || fail 41 HUMAN_REVIEW 'Review evidence fixed facts do not prove the required Todo journey'
+[[ "$snapshot_arguments" == *"$fixture_phrase"* && "$returned_description" == *"$fixture_phrase"* ]] \
+    || fail 41 HUMAN_REVIEW 'Review evidence fixture phrase is not present in the snapshot and returned Todo description'
+[[ "$returned_id" == "$ui_id" && "$returned_description" == "$ui_description" && "$returned_due_date" == "$ui_due_date" && "$returned_completed" == "$ui_completed" ]] \
+    || fail 41 HUMAN_REVIEW 'Review evidence returned Todo does not match the visible Todo row'
+[[ "$terminal_correlation" == "$history_correlation" ]] \
+    || fail 41 HUMAN_REVIEW 'Review evidence terminal and reopened-history correlations do not match'
 for f in Android.bp funcexplorer-product.mk permissions/privapp-permissions-funcexplorer.xml; do [[ -f "$bundle_root/$f" ]] || fail 42 ARTIFACT "Bundle evidence file is missing: $f"; done
 review_hash="$(shasum -a 256 "$review_evidence" | awk '{print $1}')"; dir="$(dirname "$report")"; mkdir -p "$dir"; tmp="$(mktemp "$dir/.phase6-pass.XXXXXX")"; { printf '# Phase 26 Authorized Todo Acceptance\n\n## Final status\n\n**PASS** — authorized-image Todo acceptance preflight and separate human review passed.\n\n'; printf '| Evidence | Value |\n|---|---|\n'; printf '| Branch revision | `%s` |\n| Source commit | `%s` |\n| Lunch target | `%s` |\n| Interactive user | `%s` |\n| Fingerprint | `%s` |\n| Explorer placement | `%s` |\n| Smoke placement | `%s` |\n| Todo installed path | `%s` |\n| Explorer UID | `%s` |\n| Smoke UID | `%s` |\n| Metadata attempts | `%s` |\n| Review evidence path | `%s` |\n| Review evidence SHA-256 | `%s` |\n' "$branch_revision" "$source_commit" "$lunch_target" "$interactive_user" "$fingerprint" "$explorer_path" "$smoke_path" "$todo_path" "$explorer_uid" "$smoke_uid" "$attempt" "$review_evidence" "$review_hash"; } >"$tmp"; mv "$tmp" "$report"; printf 'PASS: installed Phase 26 evidence published atomically to %s\n' "$report"

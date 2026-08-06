@@ -248,8 +248,54 @@ for index in "${!missing_history_args[@]}"; do
     [[ "${missing_history_args[$index]}" == "--review-evidence" ]] && missing_history_args[$((index + 1))]="$MISSING_HISTORY_EVIDENCE"
 done
 run_installed_case missing_history ready 41 HUMAN_REVIEW \
-    "Review evidence is missing required field: Reopened history correlation ID:" \
+    "Review evidence field must appear exactly once: Reopened history correlation ID" \
     "${missing_history_args[@]}"
+
+review_evidence_args() {
+    local evidence="$1"
+    REVIEW_EVIDENCE_ARGS=("${common_installed_args[@]}")
+    for index in "${!REVIEW_EVIDENCE_ARGS[@]}"; do
+        [[ "${REVIEW_EVIDENCE_ARGS[$index]}" == "--review-evidence" ]] \
+            && REVIEW_EVIDENCE_ARGS[$((index + 1))]="$evidence"
+    done
+}
+
+reject_review_value() {
+    local name="$1" field_name="$2" replacement="$3" expected_message="$4"
+    local evidence="$TMP_DIR/${name}.md"
+    sed "s|^${field_name}:.*|${field_name}: ${replacement}|" \
+        "$TMP_DIR/todo-review-evidence.md" >"$evidence"
+    review_evidence_args "$evidence"
+    run_installed_case "$name" ready 41 HUMAN_REVIEW "$expected_message" "${REVIEW_EVIDENCE_ARGS[@]}"
+}
+
+# Each reviewer-controlled value must be real and every claimed relationship must refuse a mismatch.
+reject_review_value blank_fixture_phrase 'Fixture phrase' '' \
+    'Review evidence field must have a non-placeholder value: Fixture phrase'
+reject_review_value placeholder_returned_id 'Returned Todo stable ID' '<opaque stable ID>' \
+    'Review evidence field must have a non-placeholder value: Returned Todo stable ID'
+reject_review_value mismatched_snapshot_phrase 'Immutable snapshot arguments' 'query: different-fixture' \
+    'Review evidence fixture phrase is not present in the snapshot and returned Todo description'
+reject_review_value mismatched_returned_description 'Returned Todo description' 'different-fixture' \
+    'Review evidence fixture phrase is not present in the snapshot and returned Todo description'
+reject_review_value mismatched_ui_id 'Todo UI stable ID' 'different-id' \
+    'Review evidence returned Todo does not match the visible Todo row'
+reject_review_value mismatched_ui_description 'Todo UI description' 'different-description' \
+    'Review evidence returned Todo does not match the visible Todo row'
+reject_review_value mismatched_ui_due_date 'Todo UI due date' '2031-01-02' \
+    'Review evidence returned Todo does not match the visible Todo row'
+reject_review_value mismatched_ui_completed 'Todo UI completed' 'true' \
+    'Review evidence returned Todo does not match the visible Todo row'
+reject_review_value mismatched_history_correlation 'Reopened history correlation ID' 'different-correlation' \
+    'Review evidence terminal and reopened-history correlations do not match'
+
+DUPLICATE_FIELD_EVIDENCE="$TMP_DIR/duplicate-returned-id-evidence.md"
+cp "$TMP_DIR/todo-review-evidence.md" "$DUPLICATE_FIELD_EVIDENCE"
+printf '%s\n' 'Returned Todo stable ID: duplicate-id' >>"$DUPLICATE_FIELD_EVIDENCE"
+review_evidence_args "$DUPLICATE_FIELD_EVIDENCE"
+run_installed_case duplicate_returned_id ready 41 HUMAN_REVIEW \
+    'Review evidence field must appear exactly once: Returned Todo stable ID' \
+    "${REVIEW_EVIDENCE_ARGS[@]}"
 
 # Prove exit, stage, and message are each independently part of the contract.
 : >"$TMP_DIR/arbitrary.stdout"
