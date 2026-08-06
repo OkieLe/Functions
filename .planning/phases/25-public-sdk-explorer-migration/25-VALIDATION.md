@@ -13,7 +13,7 @@ created: 2026-08-05
 
 | Property | Value |
 |----------|-------|
-| Framework | JUnit 4, Robolectric, Compose UI tests, coroutine tests, and API-36 instrumentation |
+| Framework | JUnit 4, Robolectric, Compose UI tests, and coroutine tests |
 | Config | `explorer/build.gradle.kts` |
 | Quick command | `./gradlew :explorer:testDebugUnitTest` |
 | Full command | `./gradlew :explorer:testDebugUnitTest :agent-sdk-api:test :agent-sdk-android:testDebugUnitTest` |
@@ -22,7 +22,7 @@ created: 2026-08-05
 
 - After each task: run its `<verify>` command.
 - After Waves 1–4: run `./gradlew :explorer:testDebugUnitTest`.
-- After Wave 5 and before `$gsd-verify-work`: run the full command above plus the focused API-36 ExplorerDiagnosticsPersistenceTest command.
+- After Wave 5 and before `$gsd-verify-work`: run the full command above plus the focused ExplorerSdkDiagnosticsRecreationTest command.
 - Phase 26 alone owns artifact-style consumer validation, AOSP assets/permissions, and installed privileged package-entry-to-reopened-history acceptance.
 
 ## Per-Task Verification Map
@@ -30,7 +30,7 @@ created: 2026-08-05
 | Task | Plan | Wave | Requirements | Evidence | Command |
 |------|------|------|--------------|----------|---------|
 | 25-01-01 | 01 | 1 | EXP-01, EXP-02, EXP-03 | explicit package tracer; exact issued selection; immutable review; one invoke | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.workflow.ExplorerWorkflowViewModelTest` |
-| 25-01-02 | 01 | 1 | EXP-03, EXP-04 | stable nonblank diagnostics namespace remains public-history-enabled after close/recreate | `./gradlew :explorer:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ole.funcexplorer.ExplorerDiagnosticsPersistenceTest` |
+| 25-01-02 | 01 | 1 | EXP-03, EXP-04 | composed public-only client appends one deterministic terminal record and recreated client returns its exact correlation ID under the stable namespace | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.ExplorerSdkDiagnosticsRecreationTest` |
 | 25-02-01 | 02 | 2 | EXP-01, EXP-02 | distinct discovery states and resolved safe Todo metadata subset | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.forms.PublicMetadataFormTest --tests io.github.ole.funcexplorer.workflow.ExplorerWorkflowViewModelTest` |
 | 25-02-02 | 02 | 2 | EXP-03 | closed terminal recovery and no replay/reconstruction | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.workflow.ExplorerWorkflowViewModelTest` |
 | 25-03-01 | 03 | 3 | EXP-04 | bounded SDK history pages, empty/unavailable/invalid-cursor states | `./gradlew :explorer:testDebugUnitTest --tests io.github.ole.funcexplorer.history.SdkDiagnosticHistoryViewModelTest` |
@@ -55,4 +55,4 @@ created: 2026-08-05
 
 - [x] Every task has an automated command.
 - [x] Sampling is continuous through all five waves.
-- [x] The instrumentation recreation check is additive and does not replace Phase 26 privileged acceptance.
+- [x] The deterministic public-only recreation check is additive and does not replace Phase 26 privileged acceptance.

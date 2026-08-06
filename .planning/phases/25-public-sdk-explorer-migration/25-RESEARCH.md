@@ -324,7 +324,7 @@ when (val result = client.diagnosticHistory(DiagnosticHistoryQuery(limit = 20, c
 
 2. **Should Explorer enable diagnostics with a fixed local namespace at SDK creation?**
    - What we know: diagnostics are disabled when `DiagnosticsConfiguration.namespace` is null and history can report `Unavailable`; Phase 25 requires a distinct unavailable UI. [VERIFIED: codebase grep]
-   - Resolution: MainActivity creates the client with `DiagnosticsConfiguration(namespace = "io.github.ole.funcexplorer.sdk-history.v1")`. It is a stable opaque public host identifier, never editable in UI. Explorer retains an unavailable screen for disabled/failing public fakes, and an API-36 close/recreate regression proves the normal composition does not silently disable history.
+   - Resolution: MainActivity creates the client through ExplorerSdkComposition with `DiagnosticsConfiguration(namespace = "io.github.ole.funcexplorer.sdk-history.v1")`. It is a stable opaque public host identifier, never editable in UI. Explorer retains an unavailable screen for disabled/failing public fakes, and a deterministic public-only composition regression appends one fixed-redacted record then proves a recreated client returns the same correlation ID. The authorized provider/device proof remains Phase 26.
 
 ## Environment Availability
 
