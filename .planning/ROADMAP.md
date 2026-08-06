@@ -173,8 +173,13 @@ Plans:
   2. AOSP integration assets and validation instructions identify the migrated Explorer package, dependencies, privileged permissions, and package-scoped discovery configuration.
   3. On an authorized Android 16+/AOSP image, a verifier completes package entry, discovery, review, exactly one Todo invocation, visible result correlation, and reopened SDK history.
 
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 26-01-PLAN.md — Prove the migrated public workflow through staged release artifacts.
+- [ ] 26-02-PLAN.md — Migrate generic AOSP product policy and executable static validation.
+- [ ] 26-03-PLAN.md — Enforce the reviewed Todo acceptance contract and complete authorized AOSP verification.
 
 ## Progress
 
