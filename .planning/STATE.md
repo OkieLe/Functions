@@ -5,15 +5,15 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 25
 current_phase_name: Public-SDK Explorer Migration
 status: executing
-stopped_at: Completed 25-02-PLAN.md
-last_updated: "2026-08-06T01:23:01.558Z"
+stopped_at: Completed 25-03-PLAN.md
+last_updated: "2026-08-06T01:28:53.220Z"
 last_activity: 2026-08-06
 last_activity_desc: Phase 25 execution started
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 22
-  completed_plans: 18
+  completed_plans: 19
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 ## Current Position
 
 Phase: 25 (Public-SDK Explorer Migration) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-08-06 — Phase 25 execution started
 
-Progress: [████████░░] 82%
+Progress: [█████████░] 86%
 
 ## Performance Metrics
 
@@ -71,6 +71,7 @@ Progress: [████████░░] 82%
 | Phase 24 P02 | 26min | 2 tasks | 6 files |
 | Phase 25 P01 | 18min | 2 tasks | 7 files |
 | Phase 25 P02 | 22m | 2 tasks | 7 files |
+| Phase 25 P03 | 14m | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,8 @@ Progress: [████████░░] 82%
 - [Phase ?]: Todo diagnostics isolation remains test-only; obsolete SDK and Explorer files are ignored inputs.
 - [Phase ?]: Explorer composes only the public SDK client under a stable diagnostics namespace and keeps staged handles ephemeral.
 - [Phase ?]: Explorer projects only finite public metadata shapes into canonical PortableValue arguments and makes all terminal recovery fresh-flow-only.
+- [Phase ?]: Explorer reads bounded newest-first public SDK diagnostic pages without local caching, filters, or destructive controls.
+- [Phase ?]: ExplorerTheme is independently owned by the ui package ahead of readiness retirement.
 
 ### Pending Todos
 
@@ -124,8 +127,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-06T01:23:01.552Z
-Stopped at: Completed 25-02-PLAN.md
+Last session: 2026-08-06T01:28:53.215Z
+Stopped at: Completed 25-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
