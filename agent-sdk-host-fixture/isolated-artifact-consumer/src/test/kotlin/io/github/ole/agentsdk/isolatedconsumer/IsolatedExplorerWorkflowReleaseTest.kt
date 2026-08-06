@@ -25,6 +25,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
 class IsolatedExplorerWorkflowReleaseTest {
@@ -51,6 +52,19 @@ class IsolatedExplorerWorkflowReleaseTest {
         ) as DiagnosticHistoryResult.Page
         assertEquals(listOf(first.diagnosticCorrelationId), history.records.map { it.correlationId })
         assertTrue(history.records.all { it.packageName == issuedDescriptor.packageName })
+    }
+
+    @Test
+    fun releaseEvidenceKeepsArtifactProofSeparateFromAospAcceptance() {
+        val evidence = File("../../docs/sdk-release-evidence.md").readText()
+
+        listOf(
+            "authorized Android 16",
+            "machine-validated",
+            "human review",
+            "not establish AOSP-02",
+            "ReleasedPublicWorkflowFixture",
+        ).forEach { expected -> assertTrue("Missing release-evidence boundary: $expected", expected in evidence) }
     }
 }
 
