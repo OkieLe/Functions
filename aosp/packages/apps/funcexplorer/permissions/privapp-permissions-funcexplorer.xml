@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <permissions>
+    <!-- Explorer is the sole privileged App Functions caller in this bundle. -->
     <privapp-permissions package="io.github.ole.funcexplorer">
         <permission name="android.permission.EXECUTE_APP_FUNCTIONS" />
     </privapp-permissions>
