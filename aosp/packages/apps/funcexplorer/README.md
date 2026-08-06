@@ -141,6 +141,11 @@ hashes and requires the source report's lunch target and fingerprint to match bo
 trusted manifest and selected target. Any unavailable manifest/digest/target hash or
 source binding/identity fact produces a retained 26-05 BLOCKED report under D-12.
 
+Residual verification debt: current canonical 26-04 source bytes are recomputed, but
+their hashes are not independently pinned in the trusted build/release manifest. Keep
+this user-recorded limitation visible to final verification; do not fabricate an
+immutable source-evidence anchor to clear it.
+
 Preserve the following with the authorized-image report:
 
 - source revision, selected product identity, boot/deployment command, user, and
