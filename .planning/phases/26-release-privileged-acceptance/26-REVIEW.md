@@ -1,6 +1,6 @@
 ---
 phase: 26-release-privileged-acceptance
-reviewed: 2026-08-06T06:32:00Z
+reviewed: 2026-08-06T06:40:00Z
 depth: standard
 files_reviewed: 19
 files_reviewed_list:
@@ -24,51 +24,28 @@ files_reviewed_list:
   - scripts/validate-phase6-aosp-bundle.sh
   - scripts/verify-installed-phase6.sh
 findings:
-  critical: 1
+  critical: 0
   warning: 0
   info: 0
-  total: 1
-status: issues_found
+  total: 0
+status: clean
 ---
 
 # Phase 26: Code Review Report
 
-**Reviewed:** 2026-08-06T06:32:00Z
+**Reviewed:** 2026-08-06T06:40:00Z
 **Depth:** standard
 **Files Reviewed:** 19
-**Status:** issues_found
+**Status:** clean
 
 ## Summary
 
-Re-review of commits `9e4e841` and `cb85afd` confirms that the verifier now validates fixed facts, non-placeholder fields, phrase presence, returned/UI Todo equality, and terminal/history correlation; the release matrix now accurately describes the historical authorized acceptance. However, the new refusal coverage aborts under the script's own `set -e` contract, so it cannot prove the hardening it adds.
+The final focused re-review confirms the hardened installed verifier rejects blank, placeholder, duplicate, phrase, Todo-field, and terminal/history-correlation mismatch evidence. Commit `68d30d0` fixes the `set -e` helper return path, allowing every hardened refusal case to execute. The release matrix correctly distinguishes the historical authorized acceptance from a future post-hardening run.
 
-## Critical Issues
-
-### CR-01: Hardened review-evidence refusal suite exits before its new cases
-
-**File:** `scripts/test-phase6-validators.sh:254-261`
-
-**Issue:** `review_evidence_args` finishes its loop with a false `[[ ... ]] && ...` expression on the final non-matching argument. With `set -e` enabled, the function returns status 1; its unguarded call at line 268 exits the whole suite before `run_installed_case` executes. `./scripts/test-phase6-validators.sh` therefore exits 1 silently and none of the new blank, placeholder, duplicate, or correlation-mismatch cases run. The hardened evidence gate has no runnable required regression suite.
-
-**Fix:** Return success after replacing the argument and fail explicitly only if the option is missing:
-
-```bash
-review_evidence_args() {
-  local evidence="$1" replaced=false
-  REVIEW_EVIDENCE_ARGS=("${common_installed_args[@]}")
-  for index in "${!REVIEW_EVIDENCE_ARGS[@]}"; do
-    if [[ "${REVIEW_EVIDENCE_ARGS[$index]}" == "--review-evidence" ]]; then
-      REVIEW_EVIDENCE_ARGS[$((index + 1))]="$evidence"
-      replaced=true
-      break
-    fi
-  done
-  [[ "$replaced" == true ]] || fail 'review-evidence argument is missing'
-}
-```
+All reviewed files meet quality standards. No issues found.
 
 ---
 
-_Reviewed: 2026-08-06T06:32:00Z_
+_Reviewed: 2026-08-06T06:40:00Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
