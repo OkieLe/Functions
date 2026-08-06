@@ -46,6 +46,9 @@ case "$*" in
     "pm path --user 0 io.github.ole.funcexplorer.smokeprovider")
         printf 'package:/product/app/AppFunctionsExplorerSmokeProvider/AppFunctionsExplorerSmokeProvider.apk\n'
         ;;
+    "pm path --user 0 io.github.ole.todo")
+        [[ "$scenario" == "todo_not_installed" ]] || printf 'package:/data/app/~~phase6/FunctionsTodo/base.apk\n'
+        ;;
     "pm check-permission android.permission.EXECUTE_APP_FUNCTIONS io.github.ole.funcexplorer")
         case "$scenario" in
             direct_granted_userid) printf 'granted\n' ;;
@@ -81,9 +84,18 @@ case "$*" in
             && printf '  appId=10101\n' \
             || printf '  appId=10117\n'
         ;;
+    "dumpsys package io.github.ole.todo")
+        printf '  appId=10222\n'
+        printf '  android.app.appfunctions.AppFunctionService\n'
+        printf '  io.github.ole.todo.appfunctions.TodoAppFunctionService\n'
+        ;;
     "cmd app_function list-app-functions")
         printf 'io.github.ole.funcexplorer.smokeprovider\n'
         printf 'io.github.ole.funcexplorer.smokeprovider.BaseExplorerSmokeAppFunctionService#proveCrossPackageExecution\n'
+        if [[ "$scenario" != "todo_metadata_absent" ]]; then
+            printf 'io.github.ole.todo\n'
+            printf 'io.github.ole.todo.BaseTodoAppFunctionService#searchTodos\n'
+        fi
         ;;
     *) printf 'fake-adb: unsupported shell command: %s\n' "$*" >&2; exit 91 ;;
 esac

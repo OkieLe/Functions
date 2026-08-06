@@ -43,12 +43,41 @@ common_installed_args=(
     --source-commit 0123456789abcdef0123456789abcdef01234567
     --explorer-apk "$FIXTURE_ROOT/Android.bp"
     --provider-apk "$FIXTURE_ROOT/funcexplorer-product.mk"
+    --todo-apk "$FIXTURE_ROOT/Android.bp"
     --bundle-root "$FIXTURE_ROOT"
     --poll-interval-seconds 1
     --max-attempts 3
     --report "$TMP_DIR/installed-report.md"
-    --review-evidence "$FIXTURE_ROOT/privapp-permissions-funcexplorer.xml"
+    --review-evidence "$TMP_DIR/todo-review-evidence.md"
 )
+
+printf '%s\n' \
+    'Review evidence version: 1' \
+    'Todo installed after boot: PASS' \
+    'Reviewed package: io.github.ole.todo' \
+    'Reviewed function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos' \
+    'Fixture phrase: phase6-unique-fixture' \
+    'Immutable snapshot package: io.github.ole.todo' \
+    'Immutable snapshot function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos' \
+    'Immutable snapshot arguments: phrase=phase6-unique-fixture' \
+    'Authorized dispatch count: 1' \
+    'No retry or replay after review: PASS' \
+    'Returned fixture Todo count: 1' \
+    'Returned Todo stable ID: opaque-phase6-id' \
+    'Returned Todo description: phase6-unique-fixture' \
+    'Returned Todo due date: 2030-01-02' \
+    'Returned Todo completed: false' \
+    'Todo UI stable ID: opaque-phase6-id' \
+    'Todo UI description: phase6-unique-fixture' \
+    'Todo UI due date: 2030-01-02' \
+    'Todo UI completed: false' \
+    'Terminal correlation ID: phase6-correlation' \
+    'Reopened history correlation ID: phase6-correlation' \
+    'Reopened history package: io.github.ole.todo' \
+    'Reopened history function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos' \
+    'Reopened history outcome: success' \
+    'Reopened history diagnostic: SUCCESS/OK' \
+    >"$TMP_DIR/todo-review-evidence.md"
 
 run_installed_case() {
     local name="$1" scenario="$2" expected_exit="$3" expected_stage="$4" expected_message="$5"
@@ -133,7 +162,7 @@ rg -q '^SHA-256: AppFunctionsExplorerSmokeProvider-unsigned.apk ' "$TMP_DIR/host
 
 for input in \
     branch-revision lunch-target interactive-user source-commit explorer-apk \
-    provider-apk bundle-root poll-interval-seconds max-attempts report review-evidence
+    provider-apk todo-apk bundle-root poll-interval-seconds max-attempts report review-evidence
 do
     omitted=()
     skip_next=false
@@ -160,11 +189,15 @@ run_installed_case wrong_api wrong_api 31 API_LEVEL \
     "Target phase6-one is API 35; API 36 is required" "${common_installed_args[@]}"
 run_installed_case missing_service missing_service 34 APP_FUNCTION_SERVICE \
     "App Functions service is unavailable on target phase6-one" "${common_installed_args[@]}"
-run_installed_case fallback_granted_appid ready 41 HUMAN_REVIEW \
-    "Review evidence is missing exact line: Readiness dashboard cards: PASS" \
+run_installed_case todo_not_installed todo_not_installed 43 TODO_INSTALL \
+    "Todo package io.github.ole.todo is not installed after boot for user 0" \
     "${common_installed_args[@]}"
-run_installed_case direct_granted_userid direct_granted_userid 41 HUMAN_REVIEW \
-    "Review evidence is missing exact line: Readiness dashboard cards: PASS" \
+run_installed_case todo_metadata_absent todo_metadata_absent 40 TODO_METADATA \
+    "Exact Todo metadata was not indexed after 3 bounded attempts" \
+    "${common_installed_args[@]}"
+run_installed_case fallback_granted_appid ready 0 PASS "" \
+    "${common_installed_args[@]}"
+run_installed_case direct_granted_userid direct_granted_userid 0 PASS "" \
     "${common_installed_args[@]}"
 run_installed_case fallback_permission_absent fallback_permission_absent 36 PERMISSION \
     "Explorer does not hold android.permission.EXECUTE_APP_FUNCTIONS" \
@@ -181,6 +214,38 @@ run_installed_case missing_uid missing_uid 38 CROSS_PACKAGE_IDENTITY \
 run_installed_case same_uid same_uid 38 CROSS_PACKAGE_IDENTITY \
     "Explorer and provider must have distinct nonempty UIDs" \
     "${common_installed_args[@]}"
+
+assert_pass_report() {
+    [[ -f "$TMP_DIR/installed-report.md" ]] || fail "Todo PASS report was not published"
+    rg -q '^\*\*PASS\*\*' "$TMP_DIR/installed-report.md" \
+        || fail "Todo PASS report did not declare PASS"
+    rg -q 'Review evidence SHA-256' "$TMP_DIR/installed-report.md" \
+        || fail "Todo PASS report must bind the review evidence hash"
+    ! rg -q 'phase6-unique-fixture|opaque-phase6-id' "$TMP_DIR/installed-report.md" \
+        || fail "Todo PASS report leaked private review values"
+}
+assert_pass_report
+
+LEAKED_EVIDENCE="$TMP_DIR/leaked-report-evidence.md"
+cp "$TMP_DIR/todo-review-evidence.md" "$LEAKED_EVIDENCE"
+printf '%s\n' 'Machine report fixture phrase: phase6-unique-fixture' >>"$LEAKED_EVIDENCE"
+leaked_args=("${common_installed_args[@]}")
+for index in "${!leaked_args[@]}"; do
+    [[ "${leaked_args[$index]}" == "--review-evidence" ]] && leaked_args[$((index + 1))]="$LEAKED_EVIDENCE"
+done
+run_installed_case leaked_review ready 41 HUMAN_REVIEW \
+    "Review evidence contains forbidden machine-report field: Machine report fixture phrase:" \
+    "${leaked_args[@]}"
+
+MISSING_HISTORY_EVIDENCE="$TMP_DIR/missing-history-evidence.md"
+sed '/Reopened history correlation ID:/d' "$TMP_DIR/todo-review-evidence.md" >"$MISSING_HISTORY_EVIDENCE"
+missing_history_args=("${common_installed_args[@]}")
+for index in "${!missing_history_args[@]}"; do
+    [[ "${missing_history_args[$index]}" == "--review-evidence" ]] && missing_history_args[$((index + 1))]="$MISSING_HISTORY_EVIDENCE"
+done
+run_installed_case missing_history ready 41 HUMAN_REVIEW \
+    "Review evidence is missing required field: Reopened history correlation ID:" \
+    "${missing_history_args[@]}"
 
 # Prove exit, stage, and message are each independently part of the contract.
 : >"$TMP_DIR/arbitrary.stdout"
