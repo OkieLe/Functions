@@ -93,6 +93,19 @@ class ExplorerIndependenceTest {
     }
 
     @Test
+    fun explorerConsumesOnlyThePublicSdkDependencyPath() {
+        val buildFile = root.resolve("explorer/build.gradle.kts").readText()
+
+        assertTrue("Explorer must consume the public Android SDK facade", buildFile.contains("implementation(project(\":agent-sdk-android\"))"))
+        LEGACY_EXPLORER_DEPENDENCIES.forEach { dependency ->
+            assertTrue(
+                "Explorer must not declare $dependency directly",
+                !buildFile.contains(dependency),
+            )
+        }
+    }
+
+    @Test
     fun manifestVisibilityRemainsServiceScopedAndExecutionPermissionRestricted() {
         val manifest = root.resolve("explorer/src/main/AndroidManifest.xml").readText()
 
@@ -243,6 +256,15 @@ class ExplorerIndependenceTest {
             Regex("""\b(?:Argument|Function)?Form(?:Route|Screen|State)?\b"""),
             Regex("""\b(?:Confirmation|Execution|History)Route\b"""),
             Regex("""\b(?:Confirmation|Execution|History)Screen\b"""),
+        )
+        val LEGACY_EXPLORER_DEPENDENCIES = listOf(
+            "alias(libs.plugins.ksp)",
+            "implementation(libs.appfunctions)",
+            "implementation(libs.room.runtime)",
+            "implementation(libs.room.ktx)",
+            "ksp(libs.room.compiler)",
+            "testImplementation(libs.appfunctions.testing)",
+            "testImplementation(libs.room.testing)",
         )
     }
 }
