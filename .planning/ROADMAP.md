@@ -177,8 +177,13 @@ Plans:
 **UI hint**: yes
 
 Plans:
+**Wave 1**
+
 - [ ] 26-01-PLAN.md — Prove the migrated public workflow through staged release artifacts.
 - [ ] 26-02-PLAN.md — Migrate generic AOSP product policy and executable static validation.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 26-03-PLAN.md — Enforce the reviewed Todo acceptance contract and complete authorized AOSP verification.
 
 ## Progress

@@ -4,15 +4,15 @@ milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 26
 current_phase_name: Release & Privileged Acceptance
-status: planning
+status: executing
 stopped_at: Phase 26 UI-SPEC approved
-last_updated: "2026-08-06T02:52:52.711Z"
+last_updated: "2026-08-06T03:21:14.595Z"
 last_activity: 2026-08-06
 last_activity_desc: Phase 25 complete, transitioned to Phase 26
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 22
+  total_plans: 25
   completed_plans: 22
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 Phase: 26 — Release & Privileged Acceptance
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-08-06 — Phase 25 complete, transitioned to Phase 26
 
 Progress: [██████████] 100%
