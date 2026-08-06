@@ -12,7 +12,7 @@ An authorized independent application can reliably discover and invoke installed
 
 ## Current State
 
-**Shipped:** v2.3 SDK Quality & Migration Readiness on 2026-08-04; v2.2 SDK Diagnostics & Explorer Adoption Seams on 2026-07-31; v2.1 App Functions Agent SDK on 2026-07-30; v2.0 App Functions Explorer on 2026-07-28; v1.0 MVP shipped on 2026-07-23
+**Shipped:** v2.4 SDK Cleanup & Explorer Migration on 2026-08-06; v2.3 SDK Quality & Migration Readiness on 2026-08-04; v2.2 SDK Diagnostics & Explorer Adoption Seams on 2026-07-31; v2.1 App Functions Agent SDK on 2026-07-30; v2.0 App Functions Explorer on 2026-07-28; v1.0 MVP shipped on 2026-07-23
 
 - Six service-backed App Functions cover create, complete, delete, due-date change, deadline listing, and partial-description search.
 - Room persists Todo state and complete success/typed-failure invocation audits across process restarts.
@@ -28,17 +28,11 @@ An authorized independent application can reliably discover and invoke installed
 - Phase 21 validated the v2.3 consumer release boundary: checked ABI/facade contracts, direct API-JAR and minified-AAR artifact-only consumption, and a claim-by-environment evidence matrix. Confirmation and invocation remain explicitly deferred until an authorized provider runtime exposes a public discoverable descriptor; Explorer migration and privileged-AOSP proof remain future work.
 - All 15 v2.3 requirements, four phase verifications, 24 plans, and the cross-phase integration audit passed. The durable-diagnostics failure-injection investigation was resolved with API-36 migration/reopen coverage.
 - Phase 22 completed the v2.4 public-workflow authority reset: the SDK now exposes interface-only staged handles, Android privately issues authentic authority by descriptor identity, scripted one-shot behavior is concurrency-safe, and staged v2.4 artifacts prove legal fakes versus separately denied private issuers/minters.
-- Phase 25 completed the public-SDK Explorer migration: the package-scoped Explorer now uses the supported staged SDK workflow and SDK-owned diagnostic history only; its Android 16+ live UAT passed. Privileged AOSP release acceptance remains Phase 26 work.
+- v2.4 shipped the staged public SDK boundary, Android-private authority/decomposition, clean SDK-owned diagnostics, and the package-scoped public-SDK Explorer journey. Release-consumer and AOSP bundle checks passed; the AOSP-02 target-runtime proof is an explicit accepted waiver.
 
-## Current Milestone: v2.4 SDK Cleanup & Explorer Migration
+## Next Milestone Goals
 
-**Goal:** Simplify the unpublished SDK into a clean public host boundary, then make Explorer visibly use that boundary for package-scoped App Functions verification.
-
-**Target features:**
-- Remove pre-release SDK compatibility and diagnostic-history migration baggage, and split the oversized Android SDK implementation by responsibility.
-- Keep public SDK source organized around the host workflow while moving issued-capability minting entirely into Android-private implementation.
-- Redesign Explorer around explicit package entry, public SDK discovery/preparation/confirmation/invocation outcomes, and SDK-owned diagnostic history.
-- Prove the migrated public-only Explorer integration on the privileged Android 16+/AOSP path.
+No next milestone is defined. Candidate follow-ups are the DIA-02 and EXP-04 automated behavior proofs from the v2.4 audit; AOSP-02 remains optional unless its accepted waiver is revisited.
 
 ## Requirements
 
@@ -77,11 +71,13 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ SDK maintainers can protect the v2.3 public ABI/facade, independently consume the released API JAR and Android AAR, and assess the five Explorer flows through behavior-backed or explicitly deferred public evidence — Phase 21.
 - ✓ Hosts have an Android-free explicit workflow, exact one-dispatch Android reliability, privacy-safe durable diagnostics, and a verified release-consumer contract — v2.3.
 - ✓ Explorer uses only the public SDK for a package-scoped discovery-to-history workflow — Phase 25.
+- ✓ The SDK now exposes one staged public workflow while Android-private implementation exclusively issues authority and preserves exact one-shot invocation behavior — v2.4.
+- ✓ Explorer uses the supported public SDK boundary for package-scoped discovery, immutable review, terminal recovery, and SDK-owned diagnostic history — v2.4.
+- ✓ Release artifacts and generic AOSP bundle policy are validated for the migrated Explorer boundary — v2.4; target-runtime AOSP-02 proof is explicitly waived.
 
 ### Active
 
-- [ ] Simplify the unpublished SDK to one public staged workflow with a clean-slate diagnostic schema and maintainable Android implementation — v2.4.
-- [ ] Verify the migrated Explorer through its authorized privileged Android 16+/AOSP integration path — v2.4.
+No active requirements until the next milestone is defined.
 
 ### Out of Scope
 
@@ -113,6 +109,7 @@ An authorized independent application can reliably discover and invoke installed
 - v2.2 focuses on diagnostic history and future Explorer adoption preparation; it does not include an Explorer migration or privileged installed-host proof.
 - v2.2 shipped 2026-07-31 with seven validated requirements, 11 plans, and three verified phases; the archive is the authoritative milestone record.
 - v2.4 begins from the unpublished v2.3 SDK boundary: breaking cleanup is allowed, but Explorer must consume only supported public SDK APIs and must not depend on SDK-private transport, authority, Room, or friend seams.
+- v2.4 shipped on 2026-08-06 with five phases and 27 plans. The milestone audit records two focused automated behavior follow-ups (DIA-02 and EXP-04) and the accepted AOSP-02 waiver.
 
 ## Constraints
 
@@ -152,7 +149,8 @@ An authorized independent application can reliably discover and invoke installed
 | Make payload capture prospective, success-only, bounded, and all-or-nothing | A policy change must never alter an in-flight attempt or persist partial sensitive content | ✓ Shipped in v2.2 |
 | Keep Explorer adoption as a documented public-only seam | The SDK must remain independent until Explorer has an intentional production migration | ✓ Shipped in v2.2 |
 | Make Explorer package-scoped for SDK adoption | The public SDK discovers an explicit package; a package filter preserves a provider-neutral UI without adding global SDK discovery | ✓ Validated in Phase 25 |
-| Remove unpublished SDK compatibility and diagnostic-schema migration baggage | No released SDK consumer or persistent published schema requires preserving pre-release transitions | — Pending |
+| Remove unpublished SDK compatibility and diagnostic-schema migration baggage | No released SDK consumer or persistent published schema requires preserving pre-release transitions | ✓ Shipped in v2.4 |
+| Keep Explorer package-scoped and public-SDK-only | The verifier should own presentation, while SDK-private transport authority and duplicate persistence remain unavailable | ✓ Shipped in v2.4 |
 
 ## Evolution
 
@@ -172,4 +170,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-08-06 after completing Phase 25 Public-SDK Explorer Migration*
+*Last updated: 2026-08-06 after shipping v2.4 SDK Cleanup & Explorer Migration*

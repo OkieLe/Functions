@@ -165,6 +165,50 @@
 
 ---
 
+## Milestone: v2.4 — SDK Cleanup & Explorer Migration
+
+**Shipped:** 2026-08-06
+**Phases:** 5 | **Plans:** 27 | **Tasks:** 31
+
+### What Was Built
+
+- A single public staged SDK workflow with Android-private authority issuance and an independently consumable API/AAR boundary.
+- Focused Android invocation components that retain exact target rechecks, cancellation, one-shot dispatch, typed outcomes, and fail-open diagnostics.
+- Fresh private SDK diagnostic history and a public-SDK-only package-scoped Explorer workflow.
+- Static release/AOSP bundle validation for the migrated Explorer boundary.
+
+### What Worked
+
+- Artifact-only consumer probes and negative compilation checks made the public/private boundary concrete.
+- Keeping diagnostics SDK-owned avoided duplicate Explorer persistence and replay authority.
+- The final audit separated connected contracts from the few behavior proofs that remain useful follow-up work.
+
+### What Was Inefficient
+
+- Phase 26 went through several evidence-scope revisions before the user narrowed closeout to host-only validation and waived AOSP-02 target-runtime proof.
+
+### Patterns Established
+
+- Treat release artifact validation and privileged runtime acceptance as separate claims.
+- Keep a staged public host flow small, with capability issuance and platform transport entirely private.
+
+### Key Lessons
+
+1. A static bundle validator cannot substitute for an installed-image runtime claim.
+2. Lazy storage needs a test that actually opens the lazy path.
+3. Real Activity recreation should be tested with the production persistence implementation, not only a fake client.
+
+### Deferred Items
+
+- DIA-02 lazy SDK-history/Todo coexistence instrumentation proof.
+- EXP-04 real Explorer Activity recreation with SDK-owned history proof.
+- AOSP-02 target-bound runtime proof, explicitly waived for v2.4.
+
+### Cost Observations
+
+- Model mix and sessions: not reliably recorded.
+- Notable: most late churn was acceptance-evidence scope clarification, not product-code rework.
+
 ## Cross-Milestone Trends
 
 ### Process Evolution

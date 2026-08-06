@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
-current_phase: 26
-status: completed
+status: Awaiting next milestone
 stopped_at: Completed 26-05-PLAN.md
-last_updated: "2026-08-06T08:37:24.722Z"
+last_updated: "2026-08-06T08:48:43.660Z"
 last_activity: 2026-08-06
-last_activity_desc: Phase 26 complete
+last_activity_desc: Milestone v2.4 completed and archived
 progress:
   total_phases: 5
   completed_phases: 5
   total_plans: 27
   completed_plans: 27
+current_phase: 26
 current_phase_name: Release & Privileged Acceptance
 ---
 
@@ -20,26 +20,24 @@ current_phase_name: Release & Privileged Acceptance
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-08-04)
+See: .planning/PROJECT.md (updated 2026-08-06)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 26 — Release & Privileged Acceptance
+**Current focus:** Planning next milestone
 
 ## Current Position
 
-Phase: 26
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-08-06 — Phase 26 complete
-
-Progress: [██████████] 100%
+Phase: Milestone v2.4 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-08-06 — Milestone v2.4 completed and archived
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 127 (previous milestones)
-- Current-milestone plans completed: 0
+- Total plans completed: 154
+- Current-milestone plans completed: 27 (v2.4 shipped)
 - Total execution time: —
 
 **By Phase:**
@@ -51,7 +49,7 @@ Progress: [██████████] 100%
 | 12–14 | 21 | Shipped in v2.1 |
 | 15–17 | 11 | Shipped in v2.2 |
 | 18–21 | 24 | Shipped in v2.3 |
-| 22–26 | 0 | Planned in v2.4 |
+| 22–26 | 27 | Shipped in v2.4 |
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -136,7 +134,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- Phase 26 Plan 26-05 has an explicit user override: do not request or require target hashes, trusted manifests, reports, fresh human evidence, or a device run. Target-installed identity binding and immutable anchoring of reused 26-04 source evidence are intentionally not acceptance requirements; 26-04 evidence remains historical/context-only.
+None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 waiver are recorded as deferred items.
 
 ### Quick Tasks Completed
 
@@ -151,6 +149,9 @@ None yet.
 | Explorer | Global cross-package catalog discovery | Deferred | v2.4 |
 | Schema | Arbitrary recursive App Functions schema rendering | Deferred | v2.4 |
 | History | Legacy history import, migration, dual-write, retention, or clear API | Deferred | v2.4 |
+| Diagnostics | DIA-02 lazy SDK-history/Todo coexistence instrumentation proof | Deferred | v2.4 audit |
+| Explorer | EXP-04 real Activity recreation with SDK-owned history proof | Deferred | v2.4 audit |
+| AOSP | AOSP-02 target-bound installed-image runtime proof | Waived | v2.4 |
 
 ## Session Continuity
 
@@ -160,4 +161,4 @@ Resume file: None
 
 ## Operator Next Steps
 
-- Start Phase 22 with `/gsd-plan-phase 22`.
+- Start the next milestone with /gsd-new-milestone

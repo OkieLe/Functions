@@ -1,5 +1,41 @@
 # Project Milestones: Functions Todo
 
+## v2.4 SDK Cleanup & Explorer Migration (Shipped: 2026-08-06)
+
+**Phases completed:** 5 phases, 27 plans, 31 tasks
+
+**Key accomplishments:**
+
+- A root-package, interface-only discovery → selection → preparation → invocation workflow with Android-private issuance and a reviewed v2.4 ABI boundary.
+- v2.3 compatibility material removed; consumer evidence now describes the sole v2.4 staged host workflow through diagnostics.
+- A single `sdkArtifactVersion=2.4.0` stages the public API JAR and Android AAR, proving that consumer fakes are type-legal but cannot mint or dispatch Android authority.
+- Exact Android descriptor witnesses, atomic scripted calls, and symbol-specific artifact denials restore the staged workflow authority boundary.
+- API boundary evidence now follows `sdkArtifactVersion=2.4.0` through Phase 22 artifact staging and its isolated consumer, restoring the green release aggregate.
+- Android discovery now records and issues authority through focused internal identity-witness components while the two-factory public SDK facade remains unchanged.
+- Prepared invocation admission is now coordinator-owned, while Android execution stays isolated behind a dedicated private platform bridge.
+- Private diagnostics remain purely post-terminal observation, and an artifact-only Java consumer now proves that the Android decomposition does not become a supported SDK surface.
+- The Android SDK now presents a stable two-factory facade that delegates staged construction to private composition while preserving identity-issued discovery, exact rechecks, one dispatch, cancellation, typed outcomes, and fail-open diagnostics.
+- The staged release AAR now has exhaustive Java privacy-denial evidence and a public-only Room open/migrate/reopen probe, while the real-provider diagnostic append journey remains explicitly deferred to Phase 26.
+- Substantive Android discovery/recheck and invocation transport ownership with generation-safe fail-open diagnostics and certified private AAR visibility.
+- Kotlin functional-interface parsing now puts AndroidInvocationBridge$TerminalObserver into exact AAR privacy parity, release-bytecode, and isolated Java-denial checks.
+- Fail-closed Kotlin declaration grammar now inventories every effective non-public Android owner and proves its release AAR consumer boundary.
+- Compiler-backed local Kotlin declarations now fail closed at their exact source headers before visibility classification can skip them.
+- Kotlin-private AAR inventory now preserves Unicode and escaped identifiers through exact local-scope rejection and source-derived FQCN evidence.
+- A private Room v1 diagnostics store with redacted, bounded cursor history that cleanly reopens while ignoring legacy SDK and Explorer files.
+- A public-only staged-AAR clean-history restart probe and an API 36 regression proving SDK diagnostics cannot alter persisted Todo rows.
+- Explorer now drives an explicit package-scoped SDK discovery, immutable staged review, and one-shot terminal invocation through the supported public client.
+- Explorer now exposes typed package-scoped discovery, bounded public metadata forms, and one-shot terminal recovery without replay authority.
+- Explorer now presents typed, bounded SDK diagnostic history while retaining its visual system independently of readiness UI.
+- Explorer now has a manifest-governed, public-SDK-only presentation surface with all duplicate transport, persistence, and smoke authority retired.
+- Explorer is now a public-SDK-only consumer, with regression guards that reject direct platform, persistence, SDK-internal, and retired-authority drift.
+- A staged API JAR/AAR consumer now exercises the complete public workflow with a guarded deterministic fake and a release matrix that keeps artifact proof distinct from AOSP acceptance.
+- A provider-neutral AOSP Explorer bundle now confines privileged App Functions execution to Explorer, keeps smoke as platform preflight, and records generated-artifact provenance for separate Todo acceptance.
+- An authorized Android 16/AOSP Todo journey now proves one reviewed `searchTodos` dispatch, a matching visible Todo row, and reopened SDK history without leaking private review data to the machine report.
+- A fresh authorized Android 16/AOSP acceptance report now binds the exact Explorer, smoke-provider, Todo, and AOSP policy inputs to immutable SHA-256 evidence while retaining the one-dispatch human record separately.
+- Reusable Explorer AOSP bundle validated for static repository consistency with obsolete target-evidence instructions retired.
+
+---
+
 ## v2.3 SDK Quality & Migration Readiness (Shipped: 2026-08-04)
 
 **Phases completed:** 4 phases, 24 plans, 19 tasks
