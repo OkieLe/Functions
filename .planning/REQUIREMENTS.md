@@ -21,11 +21,11 @@
 
 ### Explorer Migration
 
-- [ ] **EXP-01**: A verifier enters an exact package name and explicitly discovers that package’s functions through the SDK, with distinct empty and typed failure states.
-- [ ] **EXP-02**: Explorer renders supported SDK metadata/forms, prepares portable arguments through the SDK, and displays an immutable SDK confirmation snapshot.
-- [ ] **EXP-03**: One Explorer approval consumes exactly one prepared SDK invocation; all closed SDK outcomes have accessible recovery UI without retry, replay, fallback selection, or reconstructed authority.
+- [x] **EXP-01**: A verifier enters an exact package name and explicitly discovers that package’s functions through the SDK, with distinct empty and typed failure states.
+- [x] **EXP-02**: Explorer renders supported SDK metadata/forms, prepares portable arguments through the SDK, and displays an immutable SDK confirmation snapshot.
+- [x] **EXP-03**: One Explorer approval consumes exactly one prepared SDK invocation; all closed SDK outcomes have accessible recovery UI without retry, replay, fallback selection, or reconstructed authority.
 - [ ] **EXP-04**: Explorer uses SDK diagnostic history directly and retires its caller-side Room history, direct platform gateway, and parallel dispatch path.
-- [ ] **EXP-05**: Build and source guards prove Explorer depends only on supported public SDK APIs, never SDK internals, Android App Functions transport, Room, or raw metadata.
+- [x] **EXP-05**: Build and source guards prove Explorer depends only on supported public SDK APIs, never SDK internals, Android App Functions transport, Room, or raw metadata.
 
 ### Release and Privileged Acceptance
 
@@ -61,11 +61,11 @@
 | SDK-05 | Phase 22 | Complete |
 | DIA-01 | Phase 24 | Complete |
 | DIA-02 | Phase 24 | Complete |
-| EXP-01 | Phase 25 | Pending |
-| EXP-02 | Phase 25 | Pending |
-| EXP-03 | Phase 25 | Pending |
+| EXP-01 | Phase 25 | Complete |
+| EXP-02 | Phase 25 | Complete |
+| EXP-03 | Phase 25 | Complete |
 | EXP-04 | Phase 25 | Pending |
-| EXP-05 | Phase 25 | Pending |
+| EXP-05 | Phase 25 | Complete |
 | REL-01 | Phase 26 | Pending |
 | AOSP-01 | Phase 26 | Pending |
 | AOSP-02 | Phase 26 | Pending |

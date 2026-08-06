@@ -5,15 +5,15 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 25
 current_phase_name: Public-SDK Explorer Migration
 status: executing
-stopped_at: Phase 25 context gathered
-last_updated: "2026-08-06T01:09:10.516Z"
-last_activity: 2026-08-05
-last_activity_desc: Phase 24 complete, transitioned to Phase 25
+stopped_at: Completed 25-01-PLAN.md
+last_updated: "2026-08-06T01:16:40.683Z"
+last_activity: 2026-08-06
+last_activity_desc: Phase 25 execution started
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 22
-  completed_plans: 17
+  completed_plans: 18
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-04)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 24 — Clean-Slate SDK Diagnostics
+**Current focus:** Phase 25 — Public-SDK Explorer Migration
 
 ## Current Position
 
-Phase: 25 — Public-SDK Explorer Migration
-Plan: Not started
+Phase: 25 (Public-SDK Explorer Migration) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-08-05 — Phase 24 complete, transitioned to Phase 25
+Last activity: 2026-08-06 — Phase 25 execution started
 
-Progress: [██████████] 100%
+Progress: [████████░░] 82%
 
 ## Performance Metrics
 
@@ -69,6 +69,7 @@ Progress: [██████████] 100%
 | Phase 23 P09 | 5min | 1 tasks | 2 files |
 | Phase 23 P10 | 10min | 1 tasks | 2 files |
 | Phase 24 P02 | 26min | 2 tasks | 6 files |
+| Phase 25 P01 | 18min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -101,6 +102,7 @@ Progress: [██████████] 100%
 - [Phase ?]: D-23-10: Kotlin private inventory lexes Unicode and supported escaped identifiers before scope rejection or FQCN derivation.
 - [Phase ?]: Public staged-AAR diagnostics prove clean history and close/recreate with only public types.
 - [Phase ?]: Todo diagnostics isolation remains test-only; obsolete SDK and Explorer files are ignored inputs.
+- [Phase ?]: Explorer composes only the public SDK client under a stable diagnostics namespace and keeps staged handles ephemeral.
 
 ### Pending Todos
 
@@ -120,9 +122,9 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-05T09:57:11.756Z
-Stopped at: Phase 25 context gathered
-Resume file: .planning/phases/25-public-sdk-explorer-migration/25-CONTEXT.md
+Last session: 2026-08-06T01:16:40.677Z
+Stopped at: Completed 25-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 

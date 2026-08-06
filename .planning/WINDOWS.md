@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 11
+open_count: 12
 waived_count: 0
 fixed_count: 1
-total_count: 12
-last_updated: 2026-08-05T08:35:13.476Z
+total_count: 13
+last_updated: 2026-08-06T01:16:40.404Z
 ---
 
 # Broken Windows Ledger
@@ -27,6 +27,7 @@ last_updated: 2026-08-05T08:35:13.476Z
 | 10 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Exact R8 mapping evidence is required for source FQCNs rewritten in the release artifact. | open |  | 2026-08-05T07:55:06.603Z |  |
 | 11 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Plan compileTestKotlin alias was ambiguous; used compileDebugUnitTestKotlin. | open |  | 2026-08-05T08:15:49.231Z |  |
 | 12 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Avoided assigning a following function body to a bodyless escaped owner during private source inventory. | open |  | 2026-08-05T08:35:13.476Z |  |
+| 13 | 25 | stub | explorer/src/main/java/io/github/ole/funcexplorer/workflow/ExplorerWorkflowScreen.kt |  | Intentional single tracer argument until Plan 25-02 adds the supported metadata form projection | open |  | 2026-08-06T01:16:40.404Z |  |
 
 ````json
 [
@@ -172,6 +173,18 @@ last_updated: 2026-08-05T08:35:13.476Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-05T08:35:13.476Z",
+    "resolved_at": null
+  },
+  {
+    "id": 13,
+    "kind": "stub",
+    "phase": "25",
+    "file": "explorer/src/main/java/io/github/ole/funcexplorer/workflow/ExplorerWorkflowScreen.kt",
+    "line": null,
+    "description": "Intentional single tracer argument until Plan 25-02 adds the supported metadata form projection",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-06T01:16:40.404Z",
     "resolved_at": null
   }
 ]
