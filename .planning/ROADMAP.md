@@ -142,11 +142,24 @@ Plans:
 **UI hint**: yes
 
 Plans:
+**Wave 1**
 
 - [ ] 25-01-PLAN.md — Prove the public-SDK package-to-terminal tracer.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 25-02-PLAN.md — Expand scoped discovery, safe forms, and terminal recovery.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 25-03-PLAN.md — Add public SDK history and extract ExplorerTheme.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 25-04-PLAN.md — Retire legacy Explorer owners through an exact deletion manifest.
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 25-05-PLAN.md — Remove legacy dependencies and enforce the public source/build boundary.
 
 ### Phase 26: Release & Privileged Acceptance
