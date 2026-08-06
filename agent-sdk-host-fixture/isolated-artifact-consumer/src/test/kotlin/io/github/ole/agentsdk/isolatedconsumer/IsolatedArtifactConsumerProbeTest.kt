@@ -7,11 +7,13 @@ import io.github.ole.agentsdk.api.DiscoveryOutcomeCode
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 /** This independent build may use only released SDK coordinates and supported public types. */
 @RunWith(RobolectricTestRunner::class)
@@ -35,5 +37,25 @@ class IsolatedArtifactConsumerProbeTest {
         assertEquals(20, history.limit)
         assertTrue(history.records.isEmpty())
         client.close()
+    }
+
+    @Test
+    fun releaseWorkflowFixtureRemainsAnArtifactOnlyPublicContractFake() {
+        val workflowSource = File(
+            "src/test/kotlin/io/github/ole/agentsdk/isolatedconsumer/IsolatedExplorerWorkflowReleaseTest.kt",
+        ).readText()
+        val fixtureBuild = File("build.gradle.kts").readText()
+
+        listOf(
+            "ReleasedPublicWorkflowFixture",
+            "Deterministic test-local REL-01 fake",
+            "AppFunctionSdkClient",
+            "AtomicInteger",
+            "PREPARED_CALL_UNAVAILABLE",
+            "DiagnosticHistoryResult.Page",
+            "CORRELATION_ID",
+        ).forEach { expected -> assertTrue("Missing public workflow contract: $expected", expected in workflowSource) }
+        assertFalse("The deterministic fake is not Android runtime evidence", "privileged Android runtime" in workflowSource)
+        assertTrue("The workflow fixture must have its own staged-public source guard", "assertReleaseWorkflowUsesPublicSdkOnly" in fixtureBuild)
     }
 }
