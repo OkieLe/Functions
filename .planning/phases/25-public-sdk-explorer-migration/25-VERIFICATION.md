@@ -1,16 +1,18 @@
 ---
 phase: 25-public-sdk-explorer-migration
 verified: 2026-08-06T01:39:41Z
-status: human_needed
+status: passed
 score: 4/5 must-haves verified
 behavior_unverified: 1
 overrides_applied: 0
 behavior_unverified_items:
+
   - truth: "A verifier can inspect SDK-owned diagnostic history after reopening Explorer."
     test: "On an Android 16+ device, complete one package-scoped invocation, open SDK diagnostic history, leave Explorer, reopen it, then open history again."
     expected: "The same SDK-owned correlation record remains visible; Explorer offers no local-history cache, clear, replay, or fallback action."
     why_human: "The JVM recreation proof uses a public-client fake; it does not exercise MainActivity destruction/recreation and the real Android SDK store together."
 human_verification:
+
   - test: "Run the public Explorer journey with a permitted package containing at least one supported function. Enter the exact package, choose a function, complete valid fields, review, and approve once."
     expected: "Discovery, empty, typed failure, unavailable-form, review, terminal, and history states are visually distinct. A second tap cannot dispatch again; terminal recovery starts a fresh flow except local argument rejection, which returns to editing."
     why_human: "Compose presentation, lifecycle recreation, and the live public SDK/App Functions integration are not established by JVM fakes. Authorized device/AOSP acceptance itself remains Phase 26 scope."

@@ -28,6 +28,7 @@ An authorized independent application can reliably discover and invoke installed
 - Phase 21 validated the v2.3 consumer release boundary: checked ABI/facade contracts, direct API-JAR and minified-AAR artifact-only consumption, and a claim-by-environment evidence matrix. Confirmation and invocation remain explicitly deferred until an authorized provider runtime exposes a public discoverable descriptor; Explorer migration and privileged-AOSP proof remain future work.
 - All 15 v2.3 requirements, four phase verifications, 24 plans, and the cross-phase integration audit passed. The durable-diagnostics failure-injection investigation was resolved with API-36 migration/reopen coverage.
 - Phase 22 completed the v2.4 public-workflow authority reset: the SDK now exposes interface-only staged handles, Android privately issues authentic authority by descriptor identity, scripted one-shot behavior is concurrency-safe, and staged v2.4 artifacts prove legal fakes versus separately denied private issuers/minters.
+- Phase 25 completed the public-SDK Explorer migration: the package-scoped Explorer now uses the supported staged SDK workflow and SDK-owned diagnostic history only; its Android 16+ live UAT passed. Privileged AOSP release acceptance remains Phase 26 work.
 
 ## Current Milestone: v2.4 SDK Cleanup & Explorer Migration
 
@@ -75,11 +76,11 @@ An authorized independent application can reliably discover and invoke installed
 - ✓ A future Explorer adopter has a documented, stable SDK adapter seam while the SDK remains independent of Explorer and Functions Todo — v2.2.
 - ✓ SDK maintainers can protect the v2.3 public ABI/facade, independently consume the released API JAR and Android AAR, and assess the five Explorer flows through behavior-backed or explicitly deferred public evidence — Phase 21.
 - ✓ Hosts have an Android-free explicit workflow, exact one-dispatch Android reliability, privacy-safe durable diagnostics, and a verified release-consumer contract — v2.3.
+- ✓ Explorer uses only the public SDK for a package-scoped discovery-to-history workflow — Phase 25.
 
 ### Active
 
 - [ ] Simplify the unpublished SDK to one public staged workflow with a clean-slate diagnostic schema and maintainable Android implementation — v2.4.
-- [ ] Migrate Explorer to use only the public SDK for a package-scoped discovery-to-history workflow — v2.4.
 - [ ] Verify the migrated Explorer through its authorized privileged Android 16+/AOSP integration path — v2.4.
 
 ### Out of Scope
@@ -150,7 +151,7 @@ An authorized independent application can reliably discover and invoke installed
 | Capture diagnostics only after the platform dispatch boundary and keep failures fail-open | Diagnostic history must not alter the one-attempt invocation contract or expose payloads by default | ✓ Shipped in v2.2 |
 | Make payload capture prospective, success-only, bounded, and all-or-nothing | A policy change must never alter an in-flight attempt or persist partial sensitive content | ✓ Shipped in v2.2 |
 | Keep Explorer adoption as a documented public-only seam | The SDK must remain independent until Explorer has an intentional production migration | ✓ Shipped in v2.2 |
-| Make Explorer package-scoped for SDK adoption | The public SDK discovers an explicit package; a package filter preserves a provider-neutral UI without adding global SDK discovery | — Pending |
+| Make Explorer package-scoped for SDK adoption | The public SDK discovers an explicit package; a package filter preserves a provider-neutral UI without adding global SDK discovery | ✓ Validated in Phase 25 |
 | Remove unpublished SDK compatibility and diagnostic-schema migration baggage | No released SDK consumer or persistent published schema requires preserving pre-release transitions | — Pending |
 
 ## Evolution
@@ -171,4 +172,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-08-05 after completing Phase 22 Public Workflow & Authority Reset*
+*Last updated: 2026-08-06 after completing Phase 25 Public-SDK Explorer Migration*
