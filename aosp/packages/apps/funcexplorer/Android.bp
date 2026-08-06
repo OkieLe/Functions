@@ -5,9 +5,9 @@ android_app_import {
     privileged: true,
     product_specific: true,
     optional_uses_libs: [
-        "com.android.extensions.appfunctions",
         "androidx.window.extensions",
         "androidx.window.sidecar",
+        "com.android.extensions.appfunctions",
     ],
 }
 
