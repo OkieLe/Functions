@@ -5,15 +5,15 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 26
 current_phase_name: Release & Privileged Acceptance
 status: executing
-stopped_at: Completed 26-03-PLAN.md
-last_updated: "2026-08-06T06:51:28.272Z"
+stopped_at: Completed 26-04-PLAN.md
+last_updated: "2026-08-06T07:21:42.065Z"
 last_activity: 2026-08-06
 last_activity_desc: Phase 26 execution started
 progress:
   total_phases: 5
   completed_phases: 5
   total_plans: 26
-  completed_plans: 25
+  completed_plans: 26
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 ## Current Position
 
 Phase: 26 (Release & Privileged Acceptance) — EXECUTING
-Plan: 3 of 3
+Plan: 2 of 4
 Status: Ready to execute
 Last activity: 2026-08-06 — Phase 26 execution started
 
@@ -77,6 +77,7 @@ Progress: [██████████] 100%
 | Phase 26 P01 | 8m | 3 tasks | 4 files |
 | Phase 26-release-privileged-acceptance P02 | 6m | 2 tasks | 6 files |
 | Phase 26-release-privileged-acceptance P03 | 2h 24m | 3 tasks | 10 files |
+| Phase 26-release-privileged-acceptance P04 | 2m | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,8 @@ Progress: [██████████] 100%
 - [Phase ?]: D-26-02: Host SHA-256 and optional release-output checks are evidence inputs, not installed AOSP acceptance.
 - [Phase ?]: D-26-03: Approved exactly one manually reviewed searchTodos dispatch; no retry or replay after review begins.
 - [Phase ?]: D-26-03: AOSP-02 passed only with a path/hash-only machine report and separate human review evidence on an authorized image.
+- [Phase ?]: Acceptance reports bind supplied APK and generic AOSP policy inputs to SHA-256 before PASS or BLOCKED publication.
+- [Phase ?]: 26-04 report links completed one-dispatch human evidence only by path and SHA-256.
 
 ### Pending Todos
 
@@ -148,8 +151,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-06T06:18:09.639Z
-Stopped at: Completed 26-03-PLAN.md
+Last session: 2026-08-06T07:21:42.060Z
+Stopped at: Completed 26-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
