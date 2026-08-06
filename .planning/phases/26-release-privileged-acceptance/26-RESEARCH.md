@@ -246,20 +246,14 @@ This is a recommended human-file schema under D-08–D-10; final field labels ar
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | A provider-neutral scripted test seam can exercise successful discovery/selection/preparation/one-shot invocation inside the isolated consumer without exposing authority or production Todo knowledge. | Architecture Patterns | Fixture design may need a different existing SDK-supported test seam. |
+| A1 | No eligible packaged public successful-workflow fixture seam currently exists for the isolated consumer: `ScriptedAppFunctionSdkClient` is test-support-only, and the boundary test rejects its import. | Architecture Patterns | REL-01 must stop at a blocking decision checkpoint until a supported public artifact seam is supplied; no private-authority workaround is permitted. |
 | A2 | The proposed human-evidence labels can be used directly. | Code Examples | Parser/test data must be adjusted if implementation chooses different locked-equivalent labels. |
 
-## Open Questions
+## Open Questions — RESOLVED
 
-1. **Which authorized Android 16+/AOSP product and operator can perform the final run?**
-   - What we know: `adb` and API-37 build tools are installed, but the local sandbox cannot start/connect the ADB daemon and no target was observable. [VERIFIED: local environment]
-   - What's unclear: branch revision, lunch target, deployment/boot command, user, and actual target fingerprint.
-   - Recommendation: make the first execution plan task a preflight that either captures these values or atomically writes D-12 blocked evidence; do not treat the blocked result as completion. [VERIFIED: user CONTEXT.md]
+1. **Authorized Android 16+/AOSP product and operator:** No authorized target/operator is presently available in this environment. Per D-12, Plan 03 must emit the structured blocked record with available observations, hashes, invoked command, and concrete rerun prerequisite, then keep the phase open. This is an honest blocked-run route, not an acceptance substitute. [VERIFIED: local environment] [VERIFIED: user CONTEXT.md]
 
-2. **How should the fixture obtain a successful public descriptor without testing an unauthorized Android transport?**
-   - What we know: the existing isolated consumer only exercises invalid discovery, diagnostics, and history; the Android-private test seams are intentionally not available to it. [VERIFIED: codebase grep]
-   - What's unclear: the narrowest public-only extension that proves the full Explorer-shaped happy path.
-   - Recommendation: inspect the Phase 25 artifact fixture and use only existing public contracts; add a human checkpoint if an implementation would require granting fixture authority. [VERIFIED: user CONTEXT.md] [ASSUMED]
+2. **Successful public descriptor/prepared-call fixture:** No currently packaged public seam exists. `io.github.ole.agentsdk.testsupport.ScriptedAppFunctionSdkClient` is a source-project test-support module, and `ApiBoundaryTest` rejects that import from isolated fixture sources. Plan 01 now has a blocking checkpoint: it requires an approved revision that names an existing packaged public seam, or records REL-01 blocked. It cannot authorize Android-private authority, reflection, a source dependency, or a copied test-support implementation. [VERIFIED: codebase grep]
 
 ## Environment Availability
 

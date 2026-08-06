@@ -1,9 +1,9 @@
 ---
 phase: 26
 slug: release-privileged-acceptance
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: planned
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-08-06
 ---
 
@@ -38,9 +38,14 @@ created: 2026-08-06
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 26-01-01 | 01 | 1 | REL-01 | T-26-01 | Staged-only artifact fixture has no source/internal SDK dependency | Robolectric/integration | `./gradlew :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe` | ⚠️ extend fixture | ⬜ pending |
-| 26-02-01 | 02 | 2 | AOSP-01 | T-26-02 | Generic privileged configuration rejects broad visibility and stale/tracked generated APKs | shell/refusal | `./scripts/validate-phase6-aosp-bundle.sh && ./scripts/test-phase6-validators.sh` | ✅ migrate semantics | ⬜ pending |
-| 26-03-01 | 03 | 3 | AOSP-02 | T-26-03 | Exactly one reviewed Todo search, privacy-safe correlation, and reopen history are mandatory | machine + manual UAT | evolved `scripts/verify-installed-phase6.sh` | ⚠️ extend script/tests | ⬜ pending |
+| 26-01-01 | 01 | 1 | REL-01 | T-26-01 | No unavailable or private fixture seam is used | blocking decision | N/A — checkpoint halts pending an eligible packaged public seam | ✅ planned gate | ⬜ pending |
+| 26-01-02 | 01 | 1 | REL-01 | T-26-01 | Staged-only artifact fixture has no source/internal SDK dependency | Robolectric/integration | `./gradlew :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe --no-daemon` | ⚠️ runs only after Plan 01 revision | ⬜ pending |
+| 26-01-03 | 01 | 1 | REL-01 | T-26-02 | Release matrix cannot misrepresent artifact proof as AOSP acceptance | Robolectric + document assertion | `./gradlew :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe --no-daemon` | ✅ planned | ⬜ pending |
+| 26-02-01 | 02 | 1 | AOSP-01 | T-26-03 | Generic privileged configuration retains scoped authority | shell/refusal | `./scripts/validate-phase6-aosp-bundle.sh` | ✅ planned | ⬜ pending |
+| 26-02-02 | 02 | 1 | AOSP-01 | T-26-04 | Generic bundle rejects broad visibility and stale/tracked generated APKs | shell/refusal | `./scripts/validate-phase6-aosp-bundle.sh && ./scripts/test-phase6-validators.sh` | ✅ planned | ⬜ pending |
+| 26-03-01 | 03 | 2 | AOSP-02 | T-26-10 | One-dispatch evidence contract is approved before parser implementation | blocking decision | N/A — checkpoint | ✅ planned gate | ⬜ pending |
+| 26-03-02 | 03 | 2 | AOSP-02 | T-26-06 to T-26-09 | Verifier fails closed and publishes only eligible PASS/BLOCKED evidence | shell/refusal | `./scripts/test-phase6-validators.sh && ./scripts/validate-phase6-aosp-bundle.sh` | ⚠️ extend script/tests | ⬜ pending |
+| 26-03-03 | 03 | 2 | AOSP-02 | T-26-10 | One reviewed Todo search and reopened history are mandatory | machine + manual UAT | evolved `scripts/verify-installed-phase6.sh` | ✅ planned checkpoint | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -48,9 +53,9 @@ created: 2026-08-06
 
 ## Wave 0 Requirements
 
-- [ ] Extend the binary-only fixture with a provider-neutral public staged-workflow happy path for REL-01.
-- [ ] Add refusal fixtures for Todo metadata/preflight, missing history, mismatched correlation, count other than one, and accidental second dispatch.
-- [ ] Migrate documentation/readiness assertions from smoke-only privileged proof to mandatory Todo acceptance or D-12 blocked evidence.
+- [x] All planned implementation tasks have a concrete automated command; the Plan 01 fixture task has an explicit blocking precondition rather than an unsupported fallback seam.
+- [x] The Plan 03 refusal suite covers Todo metadata/preflight, missing history, mismatched correlation, result count other than one, and evidence leakage; its human journey remains a separate checkpoint.
+- [x] Release/readiness coverage separates mandatory Todo acceptance from D-12 blocked evidence and does not promote a blocked record to success.
 
 ---
 
@@ -65,11 +70,11 @@ created: 2026-08-06
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verification or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all missing references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120 seconds for local feedback
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All implementation tasks have `<automated>` verification; blocking checkpoints explicitly halt or require human action
+- [x] Sampling continuity: no 3 consecutive implementation tasks without automated verification
+- [x] Wave 0 has no unplanned validation-reference gaps
+- [x] No watch-mode flags
+- [x] Feedback latency < 120 seconds for local feedback
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** planned coverage reviewed; execution results remain pending.
