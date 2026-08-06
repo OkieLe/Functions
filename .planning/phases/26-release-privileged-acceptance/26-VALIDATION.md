@@ -38,8 +38,8 @@ created: 2026-08-06
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 26-01-01 | 01 | 1 | REL-01 | T-26-01 | No unavailable or private fixture seam is used | blocking decision | N/A — checkpoint halts pending an eligible packaged public seam | ✅ planned gate | ⬜ pending |
-| 26-01-02 | 01 | 1 | REL-01 | T-26-01 | Staged-only artifact fixture has no source/internal SDK dependency | Robolectric/integration | `./gradlew :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe --no-daemon` | ⚠️ runs only after Plan 01 revision | ⬜ pending |
+| 26-01-01 | 01 | 1 | REL-01 | T-26-01 | Permitted deterministic test-local fake implements only staged public contracts and cannot claim Android runtime authority | Robolectric/integration | `./gradlew :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe --no-daemon` | ✅ planned | ⬜ pending |
+| 26-01-02 | 01 | 1 | REL-01 | T-26-01 | Staged-only artifact fixture has no source/internal SDK dependency and strict source/build guards | Robolectric/integration | `./gradlew :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe --no-daemon` | ✅ planned | ⬜ pending |
 | 26-01-03 | 01 | 1 | REL-01 | T-26-02 | Release matrix cannot misrepresent artifact proof as AOSP acceptance | Robolectric + document assertion | `./gradlew :agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe --no-daemon` | ✅ planned | ⬜ pending |
 | 26-02-01 | 02 | 1 | AOSP-01 | T-26-03 | Generic privileged configuration retains scoped authority | shell/refusal | `./scripts/validate-phase6-aosp-bundle.sh` | ✅ planned | ⬜ pending |
 | 26-02-02 | 02 | 1 | AOSP-01 | T-26-04 | Generic bundle rejects broad visibility and stale/tracked generated APKs | shell/refusal | `./scripts/validate-phase6-aosp-bundle.sh && ./scripts/test-phase6-validators.sh` | ✅ planned | ⬜ pending |
@@ -53,7 +53,7 @@ created: 2026-08-06
 
 ## Wave 0 Requirements
 
-- [x] All planned implementation tasks have a concrete automated command; the Plan 01 fixture task has an explicit blocking precondition rather than an unsupported fallback seam.
+- [x] All planned implementation tasks have a concrete automated command; the Plan 01 deterministic test-local fake is permitted only for the staged artifact public-contract test and has strict source/build guards.
 - [x] The Plan 03 refusal suite covers Todo metadata/preflight, missing history, mismatched correlation, result count other than one, and evidence leakage; its human journey remains a separate checkpoint.
 - [x] Release/readiness coverage separates mandatory Todo acceptance from D-12 blocked evidence and does not promote a blocked record to success.
 

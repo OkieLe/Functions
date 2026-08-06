@@ -42,7 +42,7 @@ None — discussion stayed within Phase 26's release and privileged-acceptance s
 
 | ID | Description | Research Support |
 |----|-------------|------------------|
-| REL-01 | Artifact-style consumer checks prove the final SDK public API/AAR boundary supports the migrated Explorer workflow. | Extend the staged `agent-sdk-host-fixture` consumer and prove it resolves only staged API JAR/minified Android AAR, while exercising the public discovery → selection → preparation → immutable confirmation → one invocation → diagnostic-history shape. [VERIFIED: codebase grep] |
+| REL-01 | A staged public SDK API JAR/AAR consumer-contract test, using a deterministic test-local fake, proves the final public boundary supports the migrated Explorer workflow without source or internal SDK dependencies. This artifact-only evidence does not prove privileged Android runtime behavior; that proof remains exclusively AOSP-02. | Extend the staged `agent-sdk-host-fixture` consumer with the permitted provider-neutral deterministic fake and strict source/build guards, while exercising the public discovery → selection → preparation → immutable confirmation → one invocation → diagnostic-history shape. [VERIFIED: user decision] |
 | AOSP-01 | Repository AOSP integration assets and validation reflect the migrated Explorer package, dependency, permissions, and scoped discovery model. | Evolve generic Soong/product/allowlist documentation and validators; retain `/product/priv-app`, only Explorer's restricted permission, scoped service query, ignored staged APKs, and smoke as preflight only. [VERIFIED: codebase grep] |
 | AOSP-02 | On an authorized Android 16+/AOSP image, a verifier completes package entry → discovery → review → exactly one Todo invocation → visible result and reopened SDK history. | Replace smoke-only installed-review contract with the exact Todo package/function and separate machine/human evidence; fail closed or publish a structured blocked record. [VERIFIED: codebase grep] |
 </phase_requirements>
@@ -58,7 +58,7 @@ None — discussion stayed within Phase 26's release and privileged-acceptance s
 
 Phase 26 is a proof-boundary phase, not a feature expansion. The codebase already has the correct three seams: the staged-artifact host fixture, a generic AOSP bundle plus host validator, and an installed verifier that atomically emits evidence only after machine and human gates pass. The planner should evolve these seams in place, replacing their stale smoke-only acceptance language with an exact Todo journey. [VERIFIED: codebase grep]
 
-The final proof has two irreducible layers. REL-01 is a local artifact-consumer contract: it must consume generated API/AAR artifacts and public SDK APIs only. AOSP-02 is a privileged runtime claim: it additionally requires the selected Android 16 image to boot, install Explorer as a product privileged app, grant the restricted execution permission, expose the Todo metadata, and produce a human-reviewed single dispatch plus a reopened SDK history match. Artifact or Robolectric checks cannot establish the latter. [VERIFIED: codebase grep] [CITED: https://developer.android.com/sdk/api_diff/b-dp2/changes/android.app.appfunctions.AppFunctionManager]
+The final proof has two irreducible layers. REL-01 is a local artifact-consumer contract: it consumes generated API/AAR artifacts and public SDK APIs only, with an explicitly permitted deterministic test-local fake behind strict source/build guards. AOSP-02 is a privileged runtime claim: it additionally requires the selected Android 16 image to boot, install Explorer as a product privileged app, grant the restricted execution permission, expose the Todo metadata, and produce a human-reviewed single dispatch plus a reopened SDK history match. REL-01 artifact or Robolectric checks do not establish the latter. [VERIFIED: user decision] [CITED: https://developer.android.com/sdk/api_diff/b-dp2/changes/android.app.appfunctions.AppFunctionManager]
 
 **Primary recommendation:** Keep the generic Explorer product bundle unchanged in purpose, make the isolated fixture emulate the migrated public host flow, and make the installed-report verifier distinguish smoke preflight from a mandatory exact-Todo, exactly-one-dispatch human acceptance record. [VERIFIED: codebase grep]
 
@@ -149,7 +149,7 @@ scripts/
 
 **When to use:** REL-01 always; it is the binary-consumption proof. [VERIFIED: user CONTEXT.md]
 
-**Implementation direction:** Add a provider-neutral scripted public client/test double only if it lives inside the fixture and cannot mint Android authority; use it to assert the Explorer-shaped sequence and one-shot invocation. Do not add production Todo knowledge to Explorer, which current boundary tests intentionally prohibit. [VERIFIED: codebase grep] [ASSUMED]
+**Implementation direction:** Add the authorized provider-neutral deterministic test-local fake inside the fixture, with source and build guards that prove it consumes only staged public contracts and cannot mint Android authority; use it to assert the Explorer-shaped sequence and one-shot invocation. It is REL-01 evidence only and must not be described as privileged Android runtime behavior. Do not add production Todo knowledge to Explorer, which current boundary tests intentionally prohibit. [VERIFIED: user decision]
 
 ### Pattern 2: Preflight vs. acceptance evidence separation
 **What:** Retain smoke provider checks solely for product/service/permission/indexing diagnostics, then require a separate manually installed `io.github.ole.todo` preflight and real Explorer UI journey for the final result. [VERIFIED: user CONTEXT.md]
@@ -246,14 +246,14 @@ This is a recommended human-file schema under D-08–D-10; final field labels ar
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | No eligible packaged public successful-workflow fixture seam currently exists for the isolated consumer: `ScriptedAppFunctionSdkClient` is test-support-only, and the boundary test rejects its import. | Architecture Patterns | REL-01 must stop at a blocking decision checkpoint until a supported public artifact seam is supplied; no private-authority workaround is permitted. |
+| A1 | Resolved by user decision: the isolated consumer may contain a deterministic provider-neutral test-local fake implementing staged public contracts. It is not a packaged runtime seam and remains subject to strict source/build guards. | Architecture Patterns | REL-01 may proceed as an artifact-consumer public-contract test; it cannot mint authority or claim privileged Android runtime behavior, which remains AOSP-02. |
 | A2 | The proposed human-evidence labels can be used directly. | Code Examples | Parser/test data must be adjusted if implementation chooses different locked-equivalent labels. |
 
 ## Open Questions — RESOLVED
 
 1. **Authorized Android 16+/AOSP product and operator:** No authorized target/operator is presently available in this environment. Per D-12, Plan 03 must emit the structured blocked record with available observations, hashes, invoked command, and concrete rerun prerequisite, then keep the phase open. This is an honest blocked-run route, not an acceptance substitute. [VERIFIED: local environment] [VERIFIED: user CONTEXT.md]
 
-2. **Successful public descriptor/prepared-call fixture:** No currently packaged public seam exists. `io.github.ole.agentsdk.testsupport.ScriptedAppFunctionSdkClient` is a source-project test-support module, and `ApiBoundaryTest` rejects that import from isolated fixture sources. Plan 01 now has a blocking checkpoint: it requires an approved revision that names an existing packaged public seam, or records REL-01 blocked. It cannot authorize Android-private authority, reflection, a source dependency, or a copied test-support implementation. [VERIFIED: codebase grep]
+2. **Successful public descriptor/prepared-call fixture:** The user authorized a deterministic provider-neutral test-local fake as REL-01's artifact-consumer seam. `io.github.ole.agentsdk.testsupport.ScriptedAppFunctionSdkClient` remains prohibited because it is a source-project test-support module, and `ApiBoundaryTest` rejects that import from isolated fixture sources. The permitted fake must implement only staged public contracts and pass strict source/build guards; it cannot authorize Android-private authority, reflection, a source dependency, or a privileged-runtime claim. [VERIFIED: user decision] [VERIFIED: codebase grep]
 
 ## Environment Availability
 
@@ -295,7 +295,7 @@ This is a recommended human-file schema under D-08–D-10; final field labels ar
 
 ### Wave 0 Gaps
 
-- [ ] Fixture happy-path contract that is binary-only and provider-neutral — covers REL-01. [VERIFIED: codebase grep]
+- [ ] Staged API JAR/AAR public-contract fixture using the permitted deterministic provider-neutral test-local fake, with strict source/build guards and no privileged-runtime claim — covers REL-01. [VERIFIED: user decision]
 - [ ] Refusal fixtures for Todo metadata/preflight, missing history, mismatched correlation, `count != 1`, and accidental second dispatch — covers AOSP-02. [VERIFIED: user CONTEXT.md]
 - [ ] Documentation/readiness test migration from non-blocking smoke-only privileged proof to mandatory Todo acceptance/blocked evidence — covers REL-01/AOSP-02. [VERIFIED: codebase grep] [VERIFIED: user CONTEXT.md]
 
@@ -338,7 +338,7 @@ This is a recommended human-file schema under D-08–D-10; final field labels ar
 
 **Confidence breakdown:**
 - Standard stack: HIGH — no new dependency selection; recommendations reuse inspected repository seams. [VERIFIED: codebase grep]
-- Architecture: MEDIUM — official Android constraints plus direct codebase evidence; exact successful fixture happy-path seam remains open. [CITED: https://developer.android.com/sdk/api_diff/b-dp2/changes/android.app.appfunctions.AppFunctionManager]
+- Architecture: MEDIUM — official Android constraints plus direct codebase evidence; the former fixture happy-path seam is resolved by the authorized deterministic test-local fake, while privileged runtime proof remains an AOSP-02 environment gate. [VERIFIED: user decision] [CITED: https://developer.android.com/sdk/api_diff/b-dp2/changes/android.app.appfunctions.AppFunctionManager]
 - Pitfalls: HIGH — directly constrained by locked user decisions and current verifier/source contracts. [VERIFIED: user CONTEXT.md] [VERIFIED: codebase grep]
 
 **Research date:** 2026-08-06  

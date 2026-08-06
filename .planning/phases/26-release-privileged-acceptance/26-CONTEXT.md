@@ -14,7 +14,7 @@ Prove the migrated Explorer through its final public release-consumer boundary a
 ## Implementation Decisions
 
 ### Release artifact consumer
-- **D-01:** REL-01 remains mandatory, but no new standalone release-consumer module is required. Extend the existing isolated staged-artifact fixture as needed to exercise the migrated public SDK workflow; it must not use source or internal SDK dependencies. — **Reversibility:** costly — adding a separate consumer later would duplicate artifact staging and consumer-contract maintenance.
+- **D-01:** REL-01 remains mandatory, but no new standalone release-consumer module is required. Extend the existing isolated staged API JAR/AAR fixture with a deterministic, provider-neutral test-local fake that exercises the migrated public SDK workflow; it must not use source or internal SDK dependencies. This permitted artifact-consumer test is not evidence of privileged Android runtime behavior, which remains exclusively AOSP-02. — **Reversibility:** costly — adding a separate consumer later would duplicate artifact staging and consumer-contract maintenance.
 
 ### Generic AOSP product integration
 - **D-02:** Keep AOSP integration assets generic and reusable: no named device/product, checkout-specific path, or broad package visibility. Maintain a package-owned product fragment, `Android.bp`, privileged-permission allowlist, and scoped App Function service visibility for Explorer.
@@ -76,6 +76,7 @@ Prove the migrated Explorer through its final public release-consumer boundary a
 
 ### Reusable Assets
 - The isolated SDK host fixture already stages generated API-JAR/minified-AAR artifacts and provides the release-consumer contract seam.
+- The deterministic test-local fake is an authorized REL-01 test artifact: strict source and build guards keep it provider-neutral, artifact-only, and unable to claim Android runtime authority; AOSP-02 retains the installed privileged-runtime proof.
 - Explorer already renders exact package entry, metadata-derived forms, immutable review, terminal correlation, and SDK-owned history.
 - The existing AOSP bundle validator and installed verifier already validate generic product layout, restricted permission, metadata indexing, report identity, and human-review evidence.
 - The Todo provider already exposes package `io.github.ole.todo` and `searchTodos` through a standard App Function service; its UI displays persisted Todo rows.
