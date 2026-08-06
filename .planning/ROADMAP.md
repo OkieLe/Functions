@@ -138,7 +138,7 @@ Plans:
   4. A verifier can inspect SDK-owned diagnostic history after reopening Explorer, with no Explorer-side Room history or parallel dispatch path.
   5. Explorer's build and source boundary uses only supported public SDK APIs and excludes SDK internals, App Functions transport, Room, and raw metadata.
 
-**Plans**: 2/5 plans executed
+**Plans**: 3/5 plans executed
 **UI hint**: yes
 
 Plans:
@@ -152,7 +152,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 25-03-PLAN.md — Add public SDK history and extract ExplorerTheme.
+- [x] 25-03-PLAN.md — Add public SDK history and extract ExplorerTheme.
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -183,5 +183,5 @@ Plans:
 | 22. Public Workflow & Authority Reset | 5/5 | Complete    | 2026-08-05 |
 | 23. Private Android Reliability | 10/10 | Complete    | 2026-08-05 |
 | 24. Clean-Slate SDK Diagnostics | 2/2 | Complete    | 2026-08-05 |
-| 25. Public-SDK Explorer Migration | 2/5 | In Progress|  |
+| 25. Public-SDK Explorer Migration | 3/5 | In Progress|  |
 | 26. Release & Privileged Acceptance | 0/TBD | Not started | - |
