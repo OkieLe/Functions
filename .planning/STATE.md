@@ -5,14 +5,14 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 26
 current_phase_name: Release & Privileged Acceptance
 status: executing
-stopped_at: Completed 26-04-PLAN.md
-last_updated: "2026-08-06T07:21:42.065Z"
+stopped_at: 26-05 Tasks 1–2 host-side work already completed; Task 3 revised to autonomous closeout
+last_updated: "2026-08-06T08:09:18.000Z"
 last_activity: 2026-08-06
 last_activity_desc: Phase 26 execution started
 progress:
   total_phases: 5
-  completed_phases: 5
-  total_plans: 26
+  completed_phases: 4
+  total_plans: 27
   completed_plans: 26
 ---
 
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-08-04)
 
 Phase: 26 (Release & Privileged Acceptance) — EXECUTING
 Plan: 5 of 5
-Status: Gap-closure plan ready to execute
-Last activity: 2026-08-06 — Planned 26-05 target identity and immutable-evidence closure
+Status: Revised 26-05 for autonomous host-side closeout
+Last activity: 2026-08-06 — Removed manual target/manifest/evidence verification from 26-05 by explicit user override
 
 Progress: [██████████] 100%
 
@@ -133,8 +133,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- Phase 26 requires an authorized Android 16+/AOSP environment; capture exact image, permission, visibility, and artifact evidence during acceptance.
-- Phase 26 Plan 26-05 was accepted with an explicit developer override: canonical 26-04 source evidence hashes are not independently pinned in the trusted release manifest. Execution must keep this residual tamper-evidence gap visible to final verification.
+- Phase 26 Plan 26-05 has an explicit user override: do not request or require target hashes, trusted manifests, reports, fresh human evidence, or a device run. Target-installed identity binding and immutable anchoring of reused 26-04 source evidence are intentionally not acceptance requirements; 26-04 evidence remains historical/context-only.
 
 ### Quick Tasks Completed
 

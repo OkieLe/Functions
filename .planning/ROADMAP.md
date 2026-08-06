@@ -190,9 +190,9 @@ Plans:
 
 - [x] 26-04-PLAN.md — Bind installed acceptance evidence to validated APK and AOSP bundle-policy hashes, then recapture authorized proof.
 
-**Wave 4** *(gap closure; blocked on target identity and immutable evidence paths)*
+**Wave 4** *(gap closure; autonomous host-side evidence-bound closeout)*
 
-- [ ] 26-05-PLAN.md — Bind supplied inputs to the target image and publish evidence only in a fresh protected namespace.
+- [ ] 26-05-PLAN.md — Close out existing host-side verifier, validator, and documentation artifacts without manual target, manifest, report, or human-evidence verification.
 
 ## Progress
 
