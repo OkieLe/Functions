@@ -11,8 +11,11 @@ object ExplorerSdkComposition {
     const val DIAGNOSTICS_NAMESPACE = "io.github.ole.funcexplorer.sdk-history.v1"
 
     @RequiresApi(36)
-    fun create(context: Context): AppFunctionSdkClient = AppFunctionSdk.create(
-        context.applicationContext,
-        DiagnosticsConfiguration(namespace = DIAGNOSTICS_NAMESPACE),
-    )
+    fun create(context: Context): AppFunctionSdkClient = configured { configuration ->
+        AppFunctionSdk.create(context.applicationContext, configuration)
+    }
+
+    /** Keeps the stable diagnostics configuration testable without exposing Android transport. */
+    fun configured(factory: (DiagnosticsConfiguration) -> AppFunctionSdkClient): AppFunctionSdkClient =
+        factory(DiagnosticsConfiguration(namespace = DIAGNOSTICS_NAMESPACE))
 }
