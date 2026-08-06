@@ -127,7 +127,7 @@ None yet.
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
-| 260806-djh | Stage current unsigned AOSP prebuilts for emulator verification | 2026-08-06 | pending metadata commit | [260806-djh-stage-current-unsigned-aosp-prebuilts-fo](./quick/260806-djh-stage-current-unsigned-aosp-prebuilts-fo/) |
+| 260806-djh | Stage current unsigned AOSP prebuilts for emulator verification | 2026-08-06 | c2be2cc | [260806-djh-stage-current-unsigned-aosp-prebuilts-fo](./quick/260806-djh-stage-current-unsigned-aosp-prebuilts-fo/) |
 
 ## Deferred Items
 
