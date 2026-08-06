@@ -11,7 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
 import io.github.ole.funcexplorer.history.SdkDiagnosticHistoryScreen
 import io.github.ole.funcexplorer.history.SdkDiagnosticHistoryViewModel
-import io.github.ole.funcexplorer.readiness.ExplorerTheme
+import io.github.ole.funcexplorer.ui.ExplorerTheme
 import io.github.ole.funcexplorer.workflow.ExplorerWorkflowScreen
 import io.github.ole.funcexplorer.workflow.ExplorerWorkflowViewModel
 import kotlinx.coroutines.launch

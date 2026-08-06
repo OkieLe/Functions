@@ -1,5 +1,6 @@
 package io.github.ole.funcexplorer.readiness
 
+import io.github.ole.funcexplorer.ui.ExplorerTheme
 import android.content.ClipboardManager
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue

@@ -10,7 +10,7 @@ import io.github.ole.funcexplorer.forms.ArgumentPresence
 import io.github.ole.funcexplorer.forms.CanonicalArguments
 import io.github.ole.funcexplorer.forms.CanonicalField
 import io.github.ole.funcexplorer.forms.CanonicalValue
-import io.github.ole.funcexplorer.readiness.ExplorerTheme
+import io.github.ole.funcexplorer.ui.ExplorerTheme
 import org.junit.Rule
 import org.junit.Test
 import org.robolectric.RobolectricTestRunner

@@ -9,7 +9,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import io.github.ole.funcexplorer.readiness.ExplorerTheme
+import io.github.ole.funcexplorer.ui.ExplorerTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

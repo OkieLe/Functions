@@ -18,7 +18,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
-import io.github.ole.funcexplorer.readiness.ExplorerTheme
+import io.github.ole.funcexplorer.ui.ExplorerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

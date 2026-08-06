@@ -5,7 +5,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollToNode
-import io.github.ole.funcexplorer.readiness.ExplorerTheme
+import io.github.ole.funcexplorer.ui.ExplorerTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

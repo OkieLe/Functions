@@ -2,7 +2,6 @@ package io.github.ole.funcexplorer.readiness
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,8 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -37,7 +34,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -46,7 +42,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Refresh
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.ole.funcexplorer.R
 import io.github.ole.funcexplorer.smoke.SmokeFailure
 import io.github.ole.funcexplorer.smoke.SmokeReview
 import io.github.ole.funcexplorer.smoke.SmokeStage
@@ -394,26 +389,4 @@ private fun statusColor(status: String): Color = when (status) {
     "Failed", "Unavailable" -> MaterialTheme.colorScheme.error
     "Blocked" -> MaterialTheme.colorScheme.tertiary
     else -> MaterialTheme.colorScheme.primary
-}
-
-@Composable
-fun ExplorerTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    @Suppress("UNUSED_PARAMETER") dynamicColor: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    val colorScheme = if (darkTheme) {
-        darkColorScheme(
-            primary = colorResource(R.color.explorer_primary_dark),
-            secondary = colorResource(R.color.explorer_secondary_dark),
-            tertiary = colorResource(R.color.explorer_tertiary_dark),
-        )
-    } else {
-        lightColorScheme(
-            primary = colorResource(R.color.explorer_primary),
-            secondary = colorResource(R.color.explorer_secondary),
-            tertiary = colorResource(R.color.explorer_tertiary),
-        )
-    }
-    MaterialTheme(colorScheme = colorScheme, content = content)
 }
