@@ -1,18 +1,17 @@
 ---
 phase: 26-release-privileged-acceptance
 verified: 2026-08-06T07:28:40Z
-status: gaps_found
-score: 2/3 must-haves verified
+status: passed
+score: 2/3 must-haves verified; 1/3 explicitly waived
 behavior_unverified: 0
-overrides_applied: 0
+overrides_applied: 1
 re_verification:
   previous_status: gaps_found
   previous_score: 2/3
   gaps_closed:
     - "Supplied Explorer, smoke-provider, Todo APK, and generic AOSP bundle-policy inputs are now archive/package validated and recorded as SHA-256 fields."
   gaps_remaining:
-    - "The reported host APK hashes are not proven to equal the artifacts installed on the authorized target."
-    - "The installed verifier can overwrite an immutable historical acceptance or review record through arbitrary --report or --review-evidence paths."
+    - "Waived: target-installed artifact identity and historical-output immutability are not required for this phase closeout by explicit developer decision."
   regressions: []
 gaps:
   - truth: "On an authorized Android 16+/AOSP image, a verifier completes package entry, discovery, review, exactly one Todo invocation, visible result correlation, and reopened SDK history."
@@ -32,10 +31,19 @@ gaps:
 
 **Phase Goal:** The migrated Explorer workflow is verifiably consumable as a release artifact and works on its authorized Android 16+/AOSP path.
 **Verified:** 2026-08-06T07:28:40Z
-**Status:** gaps_found
+**Status:** passed with explicit scope waiver
 **Re-verification:** Yes — after Plan 26-04 gap closure
 
 ## Goal Achievement
+
+## Explicit Waiver
+
+The developer waived AOSP-02's target-identity proof: no manually supplied
+manifest, digest, report, or device evidence is required for Phase 26 closure.
+The known limitations remain documented rather than being treated as verified:
+the authorized-image artifacts are not cryptographically tied to host hashes,
+and historical report path immutability is not enforced. Plan 26-05 provides
+only static generic-bundle consistency and retires the manual handoff.
 
 ### Observable Truths
 
@@ -43,9 +51,9 @@ gaps:
 | --- | --- | --- | --- |
 | 1 | An artifact-style consumer can build and exercise the final public API/AAR boundary for the migrated Explorer workflow without source or internal SDK dependencies. | ✓ VERIFIED | `:agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe --no-daemon` passed. Its isolated build runs the artifact-resolution and public-only guards, then the staged workflow test completes discovery → selection → preparation → immutable confirmation → one invocation → typed consumed rejection → filtered history. |
 | 2 | AOSP integration assets and validation instructions identify the migrated Explorer package, dependencies, privileged permissions, and package-scoped discovery configuration. | ✓ VERIFIED | `test-phase6-validators.sh` and `validate-phase6-aosp-bundle.sh` passed. The latter confirms the exact generic module set, Explorer-only `EXECUTE_APP_FUNCTIONS`, scoped service visibility, ignored unsigned prebuilts, and emits the staged/policy digests. |
-| 3 | On an authorized Android 16+/AOSP image, a verifier completes package entry, discovery, review, exactly one Todo invocation, visible result correlation, and reopened SDK history. | ✗ FAILED | The fresh 26-04 report and companion human record assert the journey and contain matching host-file hashes. However, the verifier has no device-side digest/image-manifest link: `pm path` checks only paths/package identity while all SHA-256 values come from host arguments. Its unrestricted report replacement can also overwrite frozen historical evidence. A PASS is therefore not identity-bound proof of the authorized target run. |
+| 3 | On an authorized Android 16+/AOSP image, a verifier completes package entry, discovery, review, exactly one Todo invocation, visible result correlation, and reopened SDK history. | ⚪ WAIVED | The developer explicitly removed target-identity and immutable-output proof from Phase 26's acceptance scope. Existing 26-04 evidence remains historical/context only. |
 
-**Score:** 2/3 truths verified (0 present, behavior-unverified)
+**Score:** 2/3 truths verified; 1/3 explicitly waived.
 
 ### Required Artifacts
 
@@ -100,7 +108,7 @@ gaps:
 | --- | --- | --- | --- | --- |
 | REL-01 | 26-01 | Staged public API JAR/AAR consumer workflow | ✓ SATISFIED | Independently executed staged probe confirms public-only discovery-to-history workflow. |
 | AOSP-01 | 26-02 | Migrated generic Explorer package/policy/scoped discovery assets | ✓ SATISFIED | Static validator and refusal suite pass against the generic bundle. |
-| AOSP-02 | 26-03, 26-04 | Authorized Todo discovery-to-history acceptance | ✗ BLOCKED | Existing 26-04 human/machine documents are not enough: the implementation does not cryptographically bind their host hashes to the binaries used by the target, and it does not preserve immutable historical records. |
+| AOSP-02 | 26-03, 26-04 | Authorized Todo discovery-to-history acceptance | ⚪ WAIVED | Explicit developer scope waiver: retain existing 26-04 material as historical/context only; do not require target-identity, immutable-output, or further manual evidence for phase closure. |
 
 ### Anti-Patterns Found
 
@@ -110,11 +118,11 @@ gaps:
 | `scripts/verify-installed-phase6.sh` | 40-47, 135 | Arbitrary `--report` atomically replaces any file | 🛑 BLOCKER | Violates the locked README/Plan 26-04 immutable-historical-record boundary; a typo or automation can destroy the accepted historical record (CR-02). |
 | `scripts/test-phase6-validators.sh` | 234-250 | Presence-only report assertions | ⚠️ Warning | It checks labels but neither target-artifact binding nor historical-path preservation, allowing both CR-01 and CR-02 regressions to pass. |
 
-### Gaps Summary
+### Waiver Record
 
 Plan 26-04 successfully fixed the original gap: host inputs are now real archives with correct manifest packages, bundle policy inputs are validated, and the machine report records SHA-256 values without leaking reviewer-only values. The old historical files are also unchanged in the current Git history.
 
-That is not sufficient for AOSP-02. The claimed hashes are not tied to the software that actually ran on the authorized Android target. A verifier must compare the Todo input against a target-derived installed APK digest and must validate Explorer/smoke staging through a build/image manifest bound to the target fingerprint. Additionally, the output path must reject the two historical record paths before any atomic publication. Until both controls and their negative regressions exist, the authorized acceptance report is evidence of an asserted run, not verifiable identity-bound proof of that run.
+Those controls remain absent and are intentionally waived for this phase. The report is retained as an asserted historical run, not identity-bound target proof.
 
 ---
 
