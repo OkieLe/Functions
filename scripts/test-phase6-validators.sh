@@ -71,6 +71,61 @@ capture uses_libs_mismatch "$HOST_VALIDATOR" "$USES_LIBS_FIXTURE"
 assert_contract uses_libs_mismatch 21 HOST_POLICY \
     "Soong modules violate the product/privilege/signing contract"
 
+run_host_case() {
+    local name="$1" expected_exit="$2" expected_stage="$3" expected_message="$4" fixture="$5"
+    capture "$name" "$HOST_VALIDATOR" "$fixture"
+    assert_contract "$name" "$expected_exit" "$expected_stage" "$expected_message"
+}
+
+make_bundle_fixture() {
+    local name="$1"
+    local fixture="$TMP_DIR/$name"
+    cp -R "$REPO_ROOT/aosp/packages/apps/funcexplorer" "$fixture"
+    printf '%s\n' "$fixture"
+}
+
+TODO_COUPLING_FIXTURE="$(make_bundle_fixture todo-coupling)"
+printf '%s\n' '# io.github.ole.todo must not be a product module' \
+    >>"$TODO_COUPLING_FIXTURE/funcexplorer-product.mk"
+run_host_case todo_coupling 22 HOST_BOUNDARY \
+    "Functions Todo coupling is forbidden" "$TODO_COUPLING_FIXTURE"
+
+BROAD_VISIBILITY_FIXTURE="$(make_bundle_fixture broad-visibility)"
+printf '%s\n' '# QUERY_ALL_PACKAGES is forbidden' >>"$BROAD_VISIBILITY_FIXTURE/Android.bp"
+run_host_case broad_visibility 22 HOST_BOUNDARY \
+    "Broad package visibility policy is forbidden" "$BROAD_VISIBILITY_FIXTURE"
+
+BROKEN_ALLOWLIST_FIXTURE="$(make_bundle_fixture broad-allowlist)"
+sed 's#</privapp-permissions>#    <permission name="android.permission.QUERY_ALL_PACKAGES" />\n    </privapp-permissions>#' \
+    "$BROKEN_ALLOWLIST_FIXTURE/permissions/privapp-permissions-funcexplorer.xml" \
+    >"$BROKEN_ALLOWLIST_FIXTURE/permissions/allowlist.tmp"
+mv "$BROKEN_ALLOWLIST_FIXTURE/permissions/allowlist.tmp" \
+    "$BROKEN_ALLOWLIST_FIXTURE/permissions/privapp-permissions-funcexplorer.xml"
+run_host_case broad_allowlist 21 HOST_POLICY \
+    "Permission allowlist must grant only EXECUTE_APP_FUNCTIONS to the Explorer" "$BROKEN_ALLOWLIST_FIXTURE"
+
+NAMED_CHECKOUT_FIXTURE="$(make_bundle_fixture named-checkout)"
+printf '%s\n' '# /Users/operator/checkout is not reusable' >>"$NAMED_CHECKOUT_FIXTURE/Android.bp"
+run_host_case named_checkout 22 HOST_BOUNDARY \
+    "Device-specific or checkout-absolute paths are forbidden" "$NAMED_CHECKOUT_FIXTURE"
+
+FAKE_GIT_DIR="$TMP_DIR/fake-git"
+mkdir -p "$FAKE_GIT_DIR"
+printf '%s\n' '#!/usr/bin/env bash' 'exit 0' >"$FAKE_GIT_DIR/git"
+chmod +x "$FAKE_GIT_DIR/git"
+TRACKED_APK_FIXTURE="$(make_bundle_fixture tracked-apk)"
+capture tracked_apk env PATH="$FAKE_GIT_DIR:$PATH" "$HOST_VALIDATOR" "$TRACKED_APK_FIXTURE"
+assert_contract tracked_apk 26 HOST_GIT \
+    "Generated staged APKs must not be tracked by Git"
+
+capture host_provenance "$HOST_VALIDATOR"
+[[ "$(<"$TMP_DIR/host_provenance.status")" == "0" ]] \
+    || fail "host provenance fixture must validate"
+rg -q '^SHA-256: AppFunctionsExplorer-unsigned.apk ' "$TMP_DIR/host_provenance.stdout" \
+    || fail "host validator must report Explorer SHA-256 provenance"
+rg -q '^SHA-256: AppFunctionsExplorerSmokeProvider-unsigned.apk ' "$TMP_DIR/host_provenance.stdout" \
+    || fail "host validator must report smoke-provider SHA-256 provenance"
+
 for input in \
     branch-revision lunch-target interactive-user source-commit explorer-apk \
     provider-apk bundle-root poll-interval-seconds max-attempts report review-evidence
