@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -13,6 +15,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.ResultEnvelope
+import io.github.ole.agentsdk.api.ResultValue
 import io.github.ole.funcexplorer.invocation.PublicInvocationOutcome
 
 @Composable
@@ -22,7 +27,7 @@ fun ExplorerWorkflowScreen(
 ) {
     val state by viewModel.state.collectAsState()
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         when (val current = state) {
@@ -81,6 +86,14 @@ fun ExplorerWorkflowScreen(
                 Text(current.presentation.heading)
                 Text(current.presentation.guidance)
                 current.presentation.correlationId?.let { Text("Correlation: $it") }
+                current.presentation.approvedArguments?.let {
+                    Text("Approved arguments")
+                    Text(renderPortableObject(it), modifier = Modifier.fillMaxWidth())
+                }
+                current.presentation.result?.let {
+                    Text("Returned result")
+                    Text(renderResult(it), modifier = Modifier.fillMaxWidth())
+                }
                 if (current.presentation.recovery == PublicInvocationOutcome.Recovery.EDIT_ARGUMENTS) {
                     Button(onClick = viewModel::editArguments) { Text("Edit arguments") }
                 }
@@ -99,4 +112,48 @@ fun ExplorerWorkflowScreen(
             }
         }
     }
+}
+
+private fun renderPortableObject(value: PortableValue.Object): String =
+    value.fields.entries.flatMap { (name, field) -> renderPortableValue(name, field) }.joinToString("\n")
+
+private fun renderPortableValue(path: String, value: PortableValue): List<String> = when (value) {
+    PortableValue.Null -> listOf("$path: null")
+    is PortableValue.StringValue -> listOf("$path: ${value.value}")
+    is PortableValue.IntValue -> listOf("$path: ${value.value}")
+    is PortableValue.LongValue -> listOf("$path: ${value.value}")
+    is PortableValue.FloatValue -> listOf("$path: ${value.value}")
+    is PortableValue.DoubleValue -> listOf("$path: ${value.value}")
+    is PortableValue.BooleanValue -> listOf("$path: ${value.value}")
+    is PortableValue.BytesValue -> listOf("$path: <${value.value.size} bytes>")
+    is PortableValue.ListValue -> value.values.flatMapIndexed { index, item ->
+        renderPortableValue("$path[$index]", item)
+    }.ifEmpty { listOf("$path: []") }
+    is PortableValue.Object -> value.fields.entries.flatMap { (name, field) ->
+        renderPortableValue("$path.$name", field)
+    }.ifEmpty { listOf("$path: {}") }
+}
+
+private fun renderResult(envelope: ResultEnvelope): String = envelope.rootLoss?.let { loss ->
+    "Result unavailable: ${loss.reason} at ${loss.pointer.value}"
+} ?: envelope.payload.fields.entries.flatMap { (name, field) ->
+    renderResultValue(name, field)
+}.joinToString("\n").ifBlank { "No result fields returned" }
+
+private fun renderResultValue(path: String, value: ResultValue): List<String> = when (value) {
+    ResultValue.Null -> listOf("$path: null")
+    is ResultValue.StringValue -> listOf("$path: ${value.value}")
+    is ResultValue.IntValue -> listOf("$path: ${value.value}")
+    is ResultValue.LongValue -> listOf("$path: ${value.value}")
+    is ResultValue.FloatValue -> listOf("$path: ${value.value}")
+    is ResultValue.DoubleValue -> listOf("$path: ${value.value}")
+    is ResultValue.BooleanValue -> listOf("$path: ${value.value}")
+    is ResultValue.BytesValue -> listOf("$path: <${value.value.size} bytes>")
+    is ResultValue.ListValue -> value.values.flatMapIndexed { index, item ->
+        renderResultValue("$path[$index]", item)
+    }.ifEmpty { listOf("$path: []") }
+    is ResultValue.Object -> value.fields.entries.flatMap { (name, field) ->
+        renderResultValue("$path.$name", field)
+    }.ifEmpty { listOf("$path: {}") }
+    is ResultValue.Loss -> listOf("$path: unavailable (${value.reason})")
 }

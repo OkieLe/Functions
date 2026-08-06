@@ -145,7 +145,12 @@ class ExplorerWorkflowViewModel(
         mutableState.value = review.copy(confirming = true)
         viewModelScope.launch {
             try {
-                mutableState.value = ExplorerWorkflowState.Terminal(PublicInvocationOutcome.present(withContext(workerDispatcher) { invocation.invoke() }))
+                mutableState.value = ExplorerWorkflowState.Terminal(
+                    PublicInvocationOutcome.present(
+                        outcome = withContext(workerDispatcher) { invocation.invoke() },
+                        approvedArguments = review.confirmation.arguments,
+                    ),
+                )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             }

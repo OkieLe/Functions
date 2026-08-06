@@ -38,6 +38,7 @@ fun SdkDiagnosticHistoryScreen(
                     Column(Modifier.padding(16.dp)) {
                         Text("${record.packageName}/${record.functionId}")
                         Text("${record.outcomeCategory} · ${record.diagnosticCode}")
+                        Text("Diagnostic: ${record.diagnosticMessage}")
                         Text("Correlation: ${record.correlationId}")
                     }
                 }

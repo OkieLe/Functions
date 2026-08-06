@@ -2,15 +2,31 @@ package io.github.ole.funcexplorer.invocation
 
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.ResultEnvelope
+import io.github.ole.agentsdk.api.ResultValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PublicInvocationOutcomeTest {
-    @Test fun `success routes only to package entry or history`() {
-        val presentation = PublicInvocationOutcome.present(InvocationOutcome.Success(ResultEnvelope(), "correlation"))
+    @Test fun `success retains only on-screen arguments and returned payload`() {
+        val arguments = PortableValue.Object(mapOf("query" to PortableValue.StringValue("unique fixture")))
+        val result = ResultEnvelope(
+            ResultValue.Object(
+                mapOf(
+                    "count" to ResultValue.IntValue(1),
+                    "todos" to ResultValue.ListValue(listOf(ResultValue.Object(mapOf("todoId" to ResultValue.StringValue("opaque-id"))))),
+                ),
+            ),
+        )
+        val presentation = PublicInvocationOutcome.present(
+            InvocationOutcome.Success(result, "correlation"),
+            approvedArguments = arguments,
+        )
         assertEquals(PublicInvocationOutcome.Recovery.HISTORY_OR_ENTRY, presentation.recovery)
         assertEquals("correlation", presentation.correlationId)
+        assertEquals(arguments, presentation.approvedArguments)
+        assertEquals(result, presentation.result)
     }
 
     @Test fun `local argument rejection alone allows editing`() {
