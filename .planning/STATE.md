@@ -134,6 +134,7 @@ None yet.
 ### Blockers/Concerns
 
 - Phase 26 requires an authorized Android 16+/AOSP environment; capture exact image, permission, visibility, and artifact evidence during acceptance.
+- Phase 26 Plan 26-05 was accepted with an explicit developer override: canonical 26-04 source evidence hashes are not independently pinned in the trusted release manifest. Execution must keep this residual tamper-evidence gap visible to final verification.
 
 ### Quick Tasks Completed
 
