@@ -11,6 +11,33 @@ readonly FAKE_ADB="$SCRIPT_DIR/testdata/phase6/fake-adb.sh"
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/phase6-validator-contracts.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
+FAKE_AAPT_DIR="$TMP_DIR/fake-aapt"
+mkdir -p "$FAKE_AAPT_DIR"
+printf '%s\n' '#!/usr/bin/env bash' 'set -Eeuo pipefail' \
+    '[[ "$1 $2" == "dump badging" ]] || exit 91' \
+    'case "${FAKE_AAPT_SCENARIO:-ready}:$(basename "$3")" in' \
+    '  inspection_failure:*) exit 1 ;;' \
+    '  explorer_mismatch:explorer.apk|provider_mismatch:provider.apk|todo_mismatch:todo.apk) printf "package: name='\''io.github.ole.wrong'\'' versionCode='\''1'\''\\n" ;;' \
+    '  *:explorer.apk) printf "package: name='\''io.github.ole.funcexplorer'\'' versionCode='\''1'\''\\n" ;;' \
+    '  *:provider.apk) printf "package: name='\''io.github.ole.funcexplorer.smokeprovider'\'' versionCode='\''1'\''\\n" ;;' \
+    '  *:todo.apk) printf "package: name='\''io.github.ole.todo'\'' versionCode='\''1'\''\\n" ;;' \
+    '  *) exit 92 ;;' 'esac' >"$FAKE_AAPT_DIR/aapt"
+chmod +x "$FAKE_AAPT_DIR/aapt"
+
+make_apk_fixture() {
+    local name="$1"
+    local output="$TMP_DIR/$name"
+    local payload="$TMP_DIR/$name-payload"
+    mkdir -p "$payload"
+    printf 'fixture\n' >"$payload/AndroidManifest.xml"
+    (cd "$payload" && zip -q "$output" AndroidManifest.xml)
+    printf '%s\n' "$output"
+}
+
+EXPLORER_APK_FIXTURE="$(make_apk_fixture explorer.apk)"
+PROVIDER_APK_FIXTURE="$(make_apk_fixture provider.apk)"
+TODO_APK_FIXTURE="$(make_apk_fixture todo.apk)"
+
 fail() {
     printf 'TEST-FAIL: %s\n' "$*" >&2
     exit 1
@@ -46,9 +73,9 @@ common_installed_args=(
     --lunch-target aosp_cf_x86_64_phone-trunk_staging-userdebug
     --interactive-user 0
     --source-commit 0123456789abcdef0123456789abcdef01234567
-    --explorer-apk "$FIXTURE_ROOT/Android.bp"
-    --provider-apk "$FIXTURE_ROOT/funcexplorer-product.mk"
-    --todo-apk "$FIXTURE_ROOT/Android.bp"
+    --explorer-apk "$EXPLORER_APK_FIXTURE"
+    --provider-apk "$PROVIDER_APK_FIXTURE"
+    --todo-apk "$TODO_APK_FIXTURE"
     --bundle-root "$REPO_ROOT/aosp/packages/apps/funcexplorer"
     --poll-interval-seconds 1
     --max-attempts 3
@@ -87,7 +114,7 @@ printf '%s\n' \
 run_installed_case() {
     local name="$1" scenario="$2" expected_exit="$3" expected_stage="$4" expected_message="$5"
     shift 5
-    capture "$name" env FAKE_ADB_SCENARIO="$scenario" ADB_BIN="$FAKE_ADB" \
+    capture "$name" env PATH="$FAKE_AAPT_DIR:$PATH" FAKE_ADB_SCENARIO="$scenario" ADB_BIN="$FAKE_ADB" \
         "$INSTALLED_VALIDATOR" "$@"
     assert_contract "$name" "$expected_exit" "$expected_stage" "$expected_message"
 }
@@ -210,10 +237,31 @@ assert_pass_report() {
         || fail "Todo PASS report did not declare PASS"
     rg -q 'Review evidence SHA-256' "$TMP_DIR/installed-report.md" \
         || fail "Todo PASS report must bind the review evidence hash"
+    for provenance in \
+        'Explorer APK SHA-256' 'Smoke provider APK SHA-256' 'Todo APK SHA-256'; do
+        rg -q "$provenance" "$TMP_DIR/installed-report.md" \
+            || fail "Todo PASS report must bind $provenance provenance"
+    done
     ! rg -q 'phase6-unique-fixture|opaque-phase6-id' "$TMP_DIR/installed-report.md" \
         || fail "Todo PASS report leaked private review values"
 }
 assert_pass_report
+
+invalid_apk_args=("${common_installed_args[@]}")
+for index in "${!invalid_apk_args[@]}"; do
+    [[ "${invalid_apk_args[$index]}" == "--todo-apk" ]] \
+        && invalid_apk_args[$((index + 1))]="$FIXTURE_ROOT/Android.bp"
+done
+run_installed_case text_file_apk ready 42 ARTIFACT \
+    "APK archive is unreadable for Todo APK: Android.bp" "${invalid_apk_args[@]}"
+
+for role in explorer provider todo; do
+    mismatch_args=("${common_installed_args[@]}")
+    run_installed_case "${role}_package_mismatch" "${role}_mismatch" 42 ARTIFACT \
+        "APK package mismatch for ${role^} APK" "${mismatch_args[@]}"
+done
+run_installed_case aapt_inspection_failure inspection_failure 42 ARTIFACT \
+    "APK package inspection failed for Explorer APK: explorer.apk" "${common_installed_args[@]}"
 run_installed_case fallback_permission_absent fallback_permission_absent 36 PERMISSION \
     "Explorer does not hold android.permission.EXECUTE_APP_FUNCTIONS" \
     "${common_installed_args[@]}"
