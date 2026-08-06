@@ -36,7 +36,7 @@ class SdkDiagnosticHistoryViewModelTest {
                 record("oldest", 0),
             ),
         )
-        val viewModel = SdkDiagnosticHistoryViewModel(client, dispatcher)
+        val viewModel = SdkDiagnosticHistoryViewModel(client, dispatcher, pageLimit = 2)
 
         viewModel.refresh()
         advanceUntilIdle()

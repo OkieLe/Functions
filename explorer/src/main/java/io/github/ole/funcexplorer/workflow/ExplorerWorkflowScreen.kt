@@ -16,7 +16,10 @@ import androidx.compose.ui.unit.dp
 import io.github.ole.funcexplorer.invocation.PublicInvocationOutcome
 
 @Composable
-fun ExplorerWorkflowScreen(viewModel: ExplorerWorkflowViewModel) {
+fun ExplorerWorkflowScreen(
+    viewModel: ExplorerWorkflowViewModel,
+    onOpenHistory: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsState()
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -83,6 +86,9 @@ fun ExplorerWorkflowScreen(viewModel: ExplorerWorkflowViewModel) {
                 }
                 Button(onClick = viewModel::returnToEntry) {
                     Text(if (current.presentation.recovery == PublicInvocationOutcome.Recovery.HISTORY_OR_ENTRY) "Package entry" else "Start a fresh flow")
+                }
+                if (current.presentation.recovery == PublicInvocationOutcome.Recovery.HISTORY_OR_ENTRY) {
+                    Button(onClick = onOpenHistory) { Text("SDK diagnostic history") }
                 }
             }
             is ExplorerWorkflowState.Failure -> {
