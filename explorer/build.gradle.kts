@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.coroutines.android)
+    implementation(project(":agent-sdk-android"))
     implementation(libs.appfunctions)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)

@@ -132,6 +132,6 @@ private class ScriptedPrepared(descriptor: FunctionDescriptor) : PreparedInvocat
     override val confirmation = ConfirmationSnapshot(descriptor, PortableValue.Object(mapOf("title" to PortableValue.StringValue("Buy milk"))))
     override suspend fun invoke(): InvocationOutcome {
         invokeCalls++
-        return InvocationOutcome.Success(io.github.ole.agentsdk.api.ResultEnvelope.Empty)
+        return InvocationOutcome.Success(io.github.ole.agentsdk.api.ResultEnvelope())
     }
 }
