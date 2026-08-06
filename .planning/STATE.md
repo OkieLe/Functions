@@ -5,15 +5,15 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 26
 current_phase_name: Release & Privileged Acceptance
 status: executing
-stopped_at: Phase 26 UI-SPEC approved
-last_updated: "2026-08-06T03:21:14.595Z"
+stopped_at: Completed 26-01-PLAN.md
+last_updated: "2026-08-06T03:42:53.887Z"
 last_activity: 2026-08-06
-last_activity_desc: Phase 25 complete, transitioned to Phase 26
+last_activity_desc: Phase 26 execution started
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 25
-  completed_plans: 22
+  completed_plans: 23
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-04)
 
 **Core value:** An authorized independent application can reliably discover and invoke installed App Functions, and a human can clearly verify each call and its result.
-**Current focus:** Phase 25 — Public-SDK Explorer Migration
+**Current focus:** Phase 26 — Release & Privileged Acceptance
 
 ## Current Position
 
-Phase: 26 — Release & Privileged Acceptance
-Plan: Not started
+Phase: 26 (Release & Privileged Acceptance) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-08-06 — Phase 25 complete, transitioned to Phase 26
+Last activity: 2026-08-06 — Phase 26 execution started
 
-Progress: [██████████] 100%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -74,6 +74,7 @@ Progress: [██████████] 100%
 | Phase 25 P03 | 14m | 2 tasks | 13 files |
 | Phase 25 P04 | 10m | 2 tasks | 72 files |
 | Phase 25 P05 | 12m | 2 tasks | 3 files |
+| Phase 26 P01 | 8m | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -114,6 +115,8 @@ Progress: [██████████] 100%
 - [Phase ?]: Explorer-side catalog, direct transport, Room diagnostics, readiness, and smoke authority are deleted; explorer-smoke-provider remains Phase 26-only.
 - [Phase ?]: Explorer now depends only on the public agent-sdk-android facade.
 - [Phase ?]: Explorer source/build boundary scans exclude the retained Phase 26 smoke provider.
+- [Phase ?]: REL-01 uses a deterministic test-local fake that directly implements staged public workflow interfaces; it cannot claim Android runtime authority.
+- [Phase ?]: AOSP-02 remains unrun until an authorized Android 16+/AOSP machine report and separate human review are available.
 
 ### Pending Todos
 
@@ -139,9 +142,9 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-06T02:52:52.704Z
-Stopped at: Phase 26 UI-SPEC approved
-Resume file: .planning/phases/26-release-privileged-acceptance/26-UI-SPEC.md
+Last session: 2026-08-06T03:42:53.881Z
+Stopped at: Completed 26-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
