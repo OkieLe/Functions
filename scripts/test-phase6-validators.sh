@@ -238,7 +238,9 @@ assert_pass_report() {
     rg -q 'Review evidence SHA-256' "$TMP_DIR/installed-report.md" \
         || fail "Todo PASS report must bind the review evidence hash"
     for provenance in \
-        'Explorer APK SHA-256' 'Smoke provider APK SHA-256' 'Todo APK SHA-256'; do
+        'Explorer APK SHA-256' 'Smoke provider APK SHA-256' 'Todo APK SHA-256' \
+        'Android.bp SHA-256' 'Product fragment SHA-256' \
+        'Explorer permission XML SHA-256'; do
         rg -q "$provenance" "$TMP_DIR/installed-report.md" \
             || fail "Todo PASS report must bind $provenance provenance"
     done
@@ -246,6 +248,24 @@ assert_pass_report() {
         || fail "Todo PASS report leaked private review values"
 }
 assert_pass_report
+
+replace_argument_value() {
+    local source_name="$1" replacement="$2"
+    REPLACED_ARGUMENTS=("${common_installed_args[@]}")
+    for index in "${!REPLACED_ARGUMENTS[@]}"; do
+        if [[ "${REPLACED_ARGUMENTS[$index]}" == "--$source_name" ]]; then
+            REPLACED_ARGUMENTS[$((index + 1))]="$replacement"
+            return 0
+        fi
+    done
+    fail "missing common argument: --$source_name"
+}
+
+MISSING_POLICY_BUNDLE="$(make_bundle_fixture missing-policy)"
+rm "$MISSING_POLICY_BUNDLE/permissions/privapp-permissions-funcexplorer.xml"
+replace_argument_value bundle-root "$MISSING_POLICY_BUNDLE"
+run_installed_case missing_bundle_policy ready 42 ARTIFACT \
+    "AOSP bundle validation failed" "${REPLACED_ARGUMENTS[@]}"
 
 invalid_apk_args=("${common_installed_args[@]}")
 for index in "${!invalid_apk_args[@]}"; do
