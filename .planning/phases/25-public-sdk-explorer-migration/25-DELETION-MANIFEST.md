@@ -16,6 +16,7 @@ This is the exact removal contract for 25-04. Each listed legacy source and its 
 
 ## Retain and update
 
+- `explorer/src/main/java/io/github/ole/funcexplorer/MainActivity.kt` — retain only as the public-SDK composition root that switches between `ExplorerWorkflowScreen` and `SdkDiagnosticHistoryScreen` under `ui.ExplorerTheme`; it must not retain a legacy catalog, readiness, history, or smoke route.
 - `explorer/src/test/java/io/github/ole/funcexplorer/ExplorerIndependenceTest.kt` — retain only with assertions for the final public SDK dependency graph.
 - `explorer/src/test/java/io/github/ole/funcexplorer/verification/IndependentTodoContractTest.kt` — retain its provider-neutral production-source assertion.
 - `explorer/src/main/java/io/github/ole/funcexplorer/ui/ExplorerTheme.kt` — retained after 25-03 extraction.
