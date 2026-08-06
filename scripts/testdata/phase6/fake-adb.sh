@@ -94,7 +94,7 @@ case "$*" in
         printf 'io.github.ole.funcexplorer.smokeprovider.BaseExplorerSmokeAppFunctionService#proveCrossPackageExecution\n'
         if [[ "$scenario" != "todo_metadata_absent" ]]; then
             printf 'io.github.ole.todo\n'
-            printf 'io.github.ole.todo.BaseTodoAppFunctionService#searchTodos\n'
+            printf 'io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos\n'
         fi
         ;;
     *) printf 'fake-adb: unsupported shell command: %s\n' "$*" >&2; exit 91 ;;

@@ -60,10 +60,10 @@ printf '%s\n' \
     'Review evidence version: 1' \
     'Todo installed after boot: PASS' \
     'Reviewed package: io.github.ole.todo' \
-    'Reviewed function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos' \
+    'Reviewed function: io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos' \
     'Fixture phrase: phase6-unique-fixture' \
     'Immutable snapshot package: io.github.ole.todo' \
-    'Immutable snapshot function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos' \
+    'Immutable snapshot function: io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos' \
     'Immutable snapshot arguments: phrase=phase6-unique-fixture' \
     'Authorized dispatch count: 1' \
     'No retry or replay after review: PASS' \
@@ -79,7 +79,7 @@ printf '%s\n' \
     'Terminal correlation ID: phase6-correlation' \
     'Reopened history correlation ID: phase6-correlation' \
     'Reopened history package: io.github.ole.todo' \
-    'Reopened history function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos' \
+    'Reopened history function: io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos' \
     'Reopened history outcome: success' \
     'Reopened history diagnostic: SUCCESS/OK' \
     >"$TMP_DIR/todo-review-evidence.md"

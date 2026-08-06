@@ -6,10 +6,10 @@ This reviewer-controlled file contains the fixture phrase and opaque Todo ID. Do
 Review evidence version: 1
 Todo installed after boot: PASS
 Reviewed package: io.github.ole.todo
-Reviewed function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos
+Reviewed function: io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos
 Fixture phrase: <unique reviewer-selected phrase>
 Immutable snapshot package: io.github.ole.todo
-Immutable snapshot function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos
+Immutable snapshot function: io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos
 Immutable snapshot arguments: <full visible argument snapshot>
 Authorized dispatch count: 1
 No retry or replay after review: PASS
@@ -25,7 +25,7 @@ Todo UI completed: <same true|false>
 Terminal correlation ID: <Explorer terminal correlation>
 Reopened history correlation ID: <same correlation>
 Reopened history package: io.github.ole.todo
-Reopened history function: io.github.ole.todo.BaseTodoAppFunctionService#searchTodos
+Reopened history function: io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos
 Reopened history outcome: success
 Reopened history diagnostic: <code/message>
 ```

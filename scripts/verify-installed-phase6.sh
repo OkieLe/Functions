@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 readonly EXPECTED_API=36 EXPLORER_PACKAGE=io.github.ole.funcexplorer
 readonly SMOKE_PACKAGE=io.github.ole.funcexplorer.smokeprovider TODO_PACKAGE=io.github.ole.todo
-readonly TODO_FUNCTION='io.github.ole.todo.BaseTodoAppFunctionService#searchTodos'
+readonly TODO_FUNCTION='io.github.ole.todo.appfunctions.BaseTodoAppFunctionService#searchTodos'
 readonly TODO_SERVICE='io.github.ole.todo.appfunctions.TodoAppFunctionService'
 readonly EXECUTE_PERMISSION=android.permission.EXECUTE_APP_FUNCTIONS
 declare branch_revision='' lunch_target='' interactive_user='' source_commit='' explorer_apk='' provider_apk='' todo_apk='' bundle_root='' poll_interval_seconds='' max_attempts='' report='' review_evidence='' serial='' fingerprint='' stage='INPUT' message='' command_line="$0 $*"
