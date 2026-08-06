@@ -54,7 +54,7 @@ class ExplorerWorkflowViewModelTest {
         assertEquals(1, client.discoverCalls)
 
         viewModel.select(discovered.functions.single())
-        viewModel.updateTracerValue("Buy milk")
+        viewModel.updateField("title", "Buy milk")
         assertTrue(viewModel.state.value is ExplorerWorkflowState.Editing)
         viewModel.prepare()
         assertTrue(viewModel.state.value is ExplorerWorkflowState.Review)
@@ -79,7 +79,7 @@ class ExplorerWorkflowViewModelTest {
         viewModel.discover()
         advanceUntilIdle()
         viewModel.select((viewModel.state.value as ExplorerWorkflowState.Discovered).functions.single())
-        viewModel.updateTracerValue("value")
+        viewModel.updateField("title", "value")
         viewModel.prepare()
         viewModel.backFromReview()
         assertTrue(viewModel.state.value is ExplorerWorkflowState.Editing)
@@ -88,12 +88,37 @@ class ExplorerWorkflowViewModelTest {
         assertFalse(viewModel.canPrepare)
     }
 
+    @Test fun `typed discovery problem is distinct and retry stays on its exact package`() = runTest(dispatcher) {
+        val client = object : AppFunctionSdkClient {
+            var packageName: String? = null
+            override suspend fun discover(packageName: String): DiscoveryOutcome {
+                this.packageName = packageName
+                return DiscoveryOutcome.Problem(DiscoveryOutcomeCode.VISIBILITY_RESTRICTED, "Visibility restricted")
+            }
+            override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit
+            override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery) = DiagnosticHistoryResult.Unavailable
+            override suspend fun close() = Unit
+        }
+        val viewModel = ExplorerWorkflowViewModel(client, dispatcher)
+        viewModel.updatePackageName("io.github.ole.todo")
+        viewModel.discover(); advanceUntilIdle()
+        val failure = viewModel.state.value as ExplorerWorkflowState.Failure
+        assertEquals(DiscoveryOutcomeCode.VISIBILITY_RESTRICTED, failure.code)
+        viewModel.retryDiscovery(); advanceUntilIdle()
+        assertEquals("io.github.ole.todo", client.packageName)
+    }
+
     private fun descriptor() = FunctionDescriptor(
         packageName = "io.github.ole.todo",
         functionId = "createTodo",
         scope = FunctionScope.GLOBAL,
         enabledAtDiscovery = true,
         fingerprint = "a".repeat(64),
+        metadata = io.github.ole.agentsdk.api.CallableMetadata(
+            parameters = listOf(io.github.ole.agentsdk.api.ParameterNode(
+                "title", true, io.github.ole.agentsdk.api.MetadataNode.Scalar(io.github.ole.agentsdk.api.ScalarKind.STRING),
+            )),
+        ),
     )
 }
 

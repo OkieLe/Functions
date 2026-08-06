@@ -6,6 +6,7 @@ import io.github.ole.agentsdk.api.AppFunctionSdkClient
 import io.github.ole.agentsdk.api.ChosenFunction
 import io.github.ole.agentsdk.api.ConfirmationSnapshot
 import io.github.ole.agentsdk.api.DiscoveryOutcome
+import io.github.ole.agentsdk.api.DiscoveryOutcomeCode
 import io.github.ole.agentsdk.api.DiscoverySession
 import io.github.ole.agentsdk.api.FunctionDescriptor
 import io.github.ole.agentsdk.api.InvocationOutcome
@@ -14,6 +15,8 @@ import io.github.ole.agentsdk.api.PreparedInvocation
 import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.SelectionOutcome
 import io.github.ole.agentsdk.api.isValidPackageName
+import io.github.ole.funcexplorer.forms.PublicMetadataForm
+import io.github.ole.funcexplorer.invocation.PublicInvocationOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -27,10 +30,12 @@ sealed interface ExplorerWorkflowState {
     data class Entry(val packageName: String = "", val error: String? = null) : ExplorerWorkflowState
     data class Discovering(val packageName: String) : ExplorerWorkflowState
     data class Discovered(val packageName: String, val functions: List<FunctionDescriptor>) : ExplorerWorkflowState
-    data class Editing(val descriptor: FunctionDescriptor, val tracerValue: String = "", val error: String? = null) : ExplorerWorkflowState
+    data class Empty(val packageName: String) : ExplorerWorkflowState
+    data class Editing(val descriptor: FunctionDescriptor, val form: PublicMetadataForm.Available, val error: String? = null) : ExplorerWorkflowState
+    data class UnavailableForm(val descriptor: FunctionDescriptor, val reason: String) : ExplorerWorkflowState
     data class Review(val confirmation: ConfirmationSnapshot, val confirming: Boolean = false) : ExplorerWorkflowState
-    data class Terminal(val outcome: InvocationOutcome) : ExplorerWorkflowState
-    data class Failure(val packageName: String, val message: String) : ExplorerWorkflowState
+    data class Terminal(val presentation: PublicInvocationOutcome) : ExplorerWorkflowState
+    data class Failure(val packageName: String, val code: DiscoveryOutcomeCode, val message: String) : ExplorerWorkflowState
 }
 
 /** Holds only short-lived public SDK witnesses. It never persists or reconstructs authority. */
@@ -46,7 +51,7 @@ class ExplorerWorkflowViewModel(
     private var prepared: PreparedInvocation? = null
 
     val canPrepare: Boolean
-        get() = (state.value as? ExplorerWorkflowState.Editing)?.tracerValue?.isNotBlank() == true
+        get() = (state.value as? ExplorerWorkflowState.Editing)?.form?.isValid == true
 
     fun updatePackageName(value: String) {
         clearWitnesses()
@@ -67,12 +72,11 @@ class ExplorerWorkflowViewModel(
                 when (val outcome = withContext(workerDispatcher) { client.discover(packageName) }) {
                     is DiscoveryOutcome.Discovered -> {
                         session = outcome.session
-                        mutableState.value = ExplorerWorkflowState.Discovered(
-                            packageName = packageName,
-                            functions = outcome.session.snapshot.functions,
-                        )
+                        mutableState.value = outcome.session.snapshot.functions.takeIf { it.isNotEmpty() }?.let {
+                            ExplorerWorkflowState.Discovered(packageName, it)
+                        } ?: ExplorerWorkflowState.Empty(packageName)
                     }
-                    is DiscoveryOutcome.Problem -> mutableState.value = ExplorerWorkflowState.Failure(packageName, outcome.summary)
+                    is DiscoveryOutcome.Problem -> mutableState.value = ExplorerWorkflowState.Failure(packageName, outcome.code, outcome.summary)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -86,29 +90,33 @@ class ExplorerWorkflowViewModel(
             is SelectionOutcome.Chosen -> {
                 chosen = selected.function
                 prepared = null
-                mutableState.value = ExplorerWorkflowState.Editing(selected.function.descriptor)
+                when (val form = PublicMetadataForm.create(selected.function.descriptor.metadata)) {
+                    is PublicMetadataForm.Available -> mutableState.value = ExplorerWorkflowState.Editing(selected.function.descriptor, form)
+                    is PublicMetadataForm.Unavailable -> mutableState.value = ExplorerWorkflowState.UnavailableForm(selected.function.descriptor, form.reason)
+                }
             }
             is SelectionOutcome.Problem -> {
                 clearWitnesses()
-                mutableState.value = ExplorerWorkflowState.Failure(descriptor.packageName, selected.summary)
+                mutableState.value = ExplorerWorkflowState.Failure(descriptor.packageName, DiscoveryOutcomeCode.PACKAGE_UNAVAILABLE, selected.summary)
             }
         }
     }
 
-    fun updateTracerValue(value: String) {
+    fun updateField(path: String, value: String) {
         val editing = state.value as? ExplorerWorkflowState.Editing ?: return
         prepared = null
-        mutableState.value = editing.copy(tracerValue = value, error = null)
+        mutableState.value = editing.copy(form = editing.form.update(path, value), error = null)
     }
 
     fun prepare() {
         val editing = state.value as? ExplorerWorkflowState.Editing ?: return
-        if (editing.tracerValue.isBlank()) {
-            mutableState.value = editing.copy(error = "A tracer value is required")
+        val arguments = editing.form.arguments
+        if (arguments == null) {
+            mutableState.value = editing.copy(error = "Complete all required supported fields")
             return
         }
         val activeChoice = chosen ?: return
-        when (val result = activeChoice.prepare(PortableValue.Object(mapOf("title" to PortableValue.StringValue(editing.tracerValue.trim()))))) {
+        when (val result = activeChoice.prepare(arguments)) {
             is PreparationOutcome.Prepared -> {
                 prepared = result.invocation
                 mutableState.value = ExplorerWorkflowState.Review(result.invocation.confirmation)
@@ -122,7 +130,10 @@ class ExplorerWorkflowViewModel(
         if (review.confirming) return
         prepared = null
         val descriptor = review.confirmation.descriptor
-        mutableState.value = ExplorerWorkflowState.Editing(descriptor = descriptor)
+        when (val form = PublicMetadataForm.create(descriptor.metadata)) {
+            is PublicMetadataForm.Available -> mutableState.value = ExplorerWorkflowState.Editing(descriptor, form)
+            is PublicMetadataForm.Unavailable -> mutableState.value = ExplorerWorkflowState.UnavailableForm(descriptor, form.reason)
+        }
     }
 
     fun confirm() {
@@ -134,7 +145,7 @@ class ExplorerWorkflowViewModel(
         mutableState.value = review.copy(confirming = true)
         viewModelScope.launch {
             try {
-                mutableState.value = ExplorerWorkflowState.Terminal(withContext(workerDispatcher) { invocation.invoke() })
+                mutableState.value = ExplorerWorkflowState.Terminal(PublicInvocationOutcome.present(withContext(workerDispatcher) { invocation.invoke() }))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             }
@@ -142,6 +153,25 @@ class ExplorerWorkflowViewModel(
     }
 
     fun returnToEntry() = updatePackageName("")
+
+    fun retryDiscovery() {
+        val failed = state.value as? ExplorerWorkflowState.Failure ?: return
+        mutableState.value = ExplorerWorkflowState.Entry(failed.packageName)
+        discover()
+    }
+
+    fun editArguments() {
+        val terminal = state.value as? ExplorerWorkflowState.Terminal ?: return
+        if (terminal.presentation.recovery != PublicInvocationOutcome.Recovery.EDIT_ARGUMENTS) return
+        val descriptor = chosen?.descriptor ?: run {
+            returnToEntry()
+            return
+        }
+        when (val form = PublicMetadataForm.create(descriptor.metadata)) {
+            is PublicMetadataForm.Available -> mutableState.value = ExplorerWorkflowState.Editing(descriptor, form)
+            is PublicMetadataForm.Unavailable -> mutableState.value = ExplorerWorkflowState.UnavailableForm(descriptor, form.reason)
+        }
+    }
 
     private fun clearWitnesses() {
         session = null
