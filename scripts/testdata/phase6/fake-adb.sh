@@ -87,7 +87,7 @@ case "$*" in
     "dumpsys package io.github.ole.todo")
         printf '  appId=10222\n'
         printf '  android.app.appfunctions.AppFunctionService\n'
-        printf '  io.github.ole.todo.appfunctions.TodoAppFunctionService\n'
+        printf '  io.github.ole.todo/.appfunctions.TodoAppFunctionService\n'
         ;;
     "cmd app_function list-app-functions")
         printf 'io.github.ole.funcexplorer.smokeprovider\n'
