@@ -8,6 +8,28 @@ readonly TODO_SERVICE='io.github.ole.todo.appfunctions.TodoAppFunctionService'
 readonly TODO_SERVICE_COMPONENT='io.github.ole.todo/.appfunctions.TodoAppFunctionService'
 readonly EXECUTE_PERMISSION=android.permission.EXECUTE_APP_FUNCTIONS
 declare branch_revision='' lunch_target='' interactive_user='' source_commit='' explorer_apk='' provider_apk='' todo_apk='' bundle_root='' poll_interval_seconds='' max_attempts='' report='' review_evidence='' serial='' fingerprint='' stage='INPUT' message='' command_line="$0 $*"
+declare provenance_rows=''
+
+sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
+
+validate_supplied_apk() {
+    local label="$1" apk="$2" expected_package="$3" actual_package
+    unzip -tqq "$apk" >/dev/null 2>&1 \
+        || fail 42 ARTIFACT "APK archive is unreadable for $label: ${apk##*/}"
+    actual_package="$("$AAPT_BIN" dump badging "$apk" 2>/dev/null | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -1 || true)"
+    [[ -n "$actual_package" ]] \
+        || fail 42 ARTIFACT "APK package inspection failed for $label: ${apk##*/}"
+    [[ "$actual_package" == "$expected_package" ]] \
+        || fail 42 ARTIFACT "APK package mismatch for $label"
+}
+
+capture_provenance() {
+    local explorer_hash provider_hash todo_hash
+    explorer_hash="$(sha256 "$explorer_apk")"
+    provider_hash="$(sha256 "$provider_apk")"
+    todo_hash="$(sha256 "$todo_apk")"
+    provenance_rows="$(printf '| Explorer APK path | `%s` |\n| Explorer APK SHA-256 | `%s` |\n| Smoke provider APK path | `%s` |\n| Smoke provider APK SHA-256 | `%s` |\n| Todo APK path | `%s` |\n| Todo APK SHA-256 | `%s` |' "$explorer_apk" "$explorer_hash" "$provider_apk" "$provider_hash" "$todo_apk" "$todo_hash")"
+}
 
 publish_blocked() {
     [[ -n "$report" ]] || return 0
@@ -17,6 +39,7 @@ publish_blocked() {
       printf '| Field | Value |\n|---|---|\n';
       printf '| Stage | `%s` |\n| Message | `%s` |\n| Command | `%s` |\n' "$stage" "$message" "$command_line"
       printf '| Branch revision | `%s` |\n| Source commit | `%s` |\n| Lunch target | `%s` |\n| Interactive user | `%s` |\n| Serial | `%s` |\n| Fingerprint | `%s` |\n' "$branch_revision" "$source_commit" "$lunch_target" "$interactive_user" "$serial" "$fingerprint"
+      if [[ -n "$provenance_rows" ]]; then printf '\n## Validated artifact provenance\n\n| Evidence | Value |\n|---|---|\n%s\n' "$provenance_rows"; fi
       printf '\n## Rerun prerequisite\n\nUse one authorized, booted API-36 AOSP target with the required Explorer privilege, manually installed Todo APK, and exact indexed Todo metadata; then rerun this exact command.\n'; } >"$tmp"
     mv "$tmp" "$report"
 }
@@ -30,6 +53,12 @@ for i in "${!names[@]}"; do [[ -n "${!names[$i]}" ]] || fail 64 INPUT_MISSING "R
 for file in "$explorer_apk" "$provider_apk" "$todo_apk" "$review_evidence"; do [[ -f "$file" ]] || fail 65 INPUT_INVALID "Required evidence file is missing: $file"; done
 [[ -d "$bundle_root" ]] || fail 65 INPUT_INVALID "Bundle root is missing: $bundle_root"
 readonly ADB_BIN="${ADB_BIN:-adb}"; command -v "$ADB_BIN" >/dev/null 2>&1 || [[ -x "$ADB_BIN" ]] || fail 66 TOOL_MISSING "Required command is unavailable: $ADB_BIN"
+readonly AAPT_BIN="$(command -v aapt || true)"
+[[ -n "$AAPT_BIN" ]] || fail 66 TOOL_MISSING 'Required command is unavailable: aapt'
+validate_supplied_apk 'Explorer APK' "$explorer_apk" "$EXPLORER_PACKAGE"
+validate_supplied_apk 'Smoke provider APK' "$provider_apk" "$SMOKE_PACKAGE"
+validate_supplied_apk 'Todo APK' "$todo_apk" "$TODO_PACKAGE"
+capture_provenance
 devices="$($ADB_BIN devices | awk 'NR>1 && NF>=2 {print $1" "$2}')"; count="$(printf '%s\n' "$devices" | awk 'NF {c++} END {print c+0}')"; [[ "$count" == 1 ]] || fail 30 DEVICE_COUNT "Expected exactly one connected target, found $count"; read -r serial state <<<"$devices"; [[ "$state" == device ]] || fail 30 DEVICE_STATE "Target $serial is not authorized and ready (state: $state)"
 shell() { "$ADB_BIN" -s "$serial" shell "$@"; }
 api="$(shell getprop ro.build.version.sdk | tr -d '\r')"; [[ "$api" == "$EXPECTED_API" ]] || fail 31 API_LEVEL "Target $serial is API $api; API $EXPECTED_API is required"; [[ "$(shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || fail 32 BOOT "Target $serial has not completed boot"; actual_user="$(shell am get-current-user | tr -d '\r')"; [[ "$actual_user" == "$interactive_user" ]] || fail 33 USER "Target current user is $actual_user; approved interactive user is $interactive_user"; fingerprint="$(shell getprop ro.build.fingerprint | tr -d '\r')"; [[ -n "$fingerprint" ]] || fail 33 FINGERPRINT "Target $serial returned an empty fingerprint"
@@ -98,4 +127,4 @@ history_diagnostic="$(field 'Reopened history diagnostic')"
 [[ "$terminal_correlation" == "$history_correlation" ]] \
     || fail 41 HUMAN_REVIEW 'Review evidence terminal and reopened-history correlations do not match'
 for f in Android.bp funcexplorer-product.mk permissions/privapp-permissions-funcexplorer.xml; do [[ -f "$bundle_root/$f" ]] || fail 42 ARTIFACT "Bundle evidence file is missing: $f"; done
-review_hash="$(shasum -a 256 "$review_evidence" | awk '{print $1}')"; dir="$(dirname "$report")"; mkdir -p "$dir"; tmp="$(mktemp "$dir/.phase6-pass.XXXXXX")"; { printf '# Phase 26 Authorized Todo Acceptance\n\n## Final status\n\n**PASS** — authorized-image Todo acceptance preflight and separate human review passed.\n\n'; printf '| Evidence | Value |\n|---|---|\n'; printf '| Branch revision | `%s` |\n| Source commit | `%s` |\n| Lunch target | `%s` |\n| Interactive user | `%s` |\n| Fingerprint | `%s` |\n| Explorer placement | `%s` |\n| Smoke placement | `%s` |\n| Todo installed path | `%s` |\n| Explorer UID | `%s` |\n| Smoke UID | `%s` |\n| Metadata attempts | `%s` |\n| Review evidence path | `%s` |\n| Review evidence SHA-256 | `%s` |\n' "$branch_revision" "$source_commit" "$lunch_target" "$interactive_user" "$fingerprint" "$explorer_path" "$smoke_path" "$todo_path" "$explorer_uid" "$smoke_uid" "$attempt" "$review_evidence" "$review_hash"; } >"$tmp"; mv "$tmp" "$report"; printf 'PASS: installed Phase 26 evidence published atomically to %s\n' "$report"
+review_hash="$(sha256 "$review_evidence")"; dir="$(dirname "$report")"; mkdir -p "$dir"; tmp="$(mktemp "$dir/.phase6-pass.XXXXXX")"; { printf '# Phase 26 Authorized Todo Acceptance\n\n## Final status\n\n**PASS** — authorized-image Todo acceptance preflight and separate human review passed.\n\n'; printf '| Evidence | Value |\n|---|---|\n'; printf '| Branch revision | `%s` |\n| Source commit | `%s` |\n| Lunch target | `%s` |\n| Interactive user | `%s` |\n| Fingerprint | `%s` |\n| Explorer placement | `%s` |\n| Smoke placement | `%s` |\n| Todo installed path | `%s` |\n| Explorer UID | `%s` |\n| Smoke UID | `%s` |\n| Metadata attempts | `%s` |\n| Review evidence path | `%s` |\n| Review evidence SHA-256 | `%s` |\n' "$branch_revision" "$source_commit" "$lunch_target" "$interactive_user" "$fingerprint" "$explorer_path" "$smoke_path" "$todo_path" "$explorer_uid" "$smoke_uid" "$attempt" "$review_evidence" "$review_hash"; printf '\n## Validated artifact provenance\n\n| Evidence | Value |\n|---|---|\n%s\n' "$provenance_rows"; } >"$tmp"; mv "$tmp" "$report"; printf 'PASS: installed Phase 26 evidence published atomically to %s\n' "$report"

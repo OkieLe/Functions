@@ -18,8 +18,8 @@ printf '%s\n' '#!/usr/bin/env bash' 'set -Eeuo pipefail' \
     'case "${FAKE_AAPT_SCENARIO:-ready}:$(basename "$3")" in' \
     '  inspection_failure:*) exit 1 ;;' \
     '  explorer_mismatch:explorer.apk|provider_mismatch:provider.apk|todo_mismatch:todo.apk) printf "package: name='\''io.github.ole.wrong'\'' versionCode='\''1'\''\\n" ;;' \
-    '  *:explorer.apk) printf "package: name='\''io.github.ole.funcexplorer'\'' versionCode='\''1'\''\\n" ;;' \
-    '  *:provider.apk) printf "package: name='\''io.github.ole.funcexplorer.smokeprovider'\'' versionCode='\''1'\''\\n" ;;' \
+    '  *:explorer.apk|*:AppFunctionsExplorer-unsigned.apk) printf "package: name='\''io.github.ole.funcexplorer'\'' versionCode='\''1'\''\\n" ;;' \
+    '  *:provider.apk|*:AppFunctionsExplorerSmokeProvider-unsigned.apk) printf "package: name='\''io.github.ole.funcexplorer.smokeprovider'\'' versionCode='\''1'\''\\n" ;;' \
     '  *:todo.apk) printf "package: name='\''io.github.ole.todo'\'' versionCode='\''1'\''\\n" ;;' \
     '  *) exit 92 ;;' 'esac' >"$FAKE_AAPT_DIR/aapt"
 chmod +x "$FAKE_AAPT_DIR/aapt"
@@ -114,7 +114,7 @@ printf '%s\n' \
 run_installed_case() {
     local name="$1" scenario="$2" expected_exit="$3" expected_stage="$4" expected_message="$5"
     shift 5
-    capture "$name" env PATH="$FAKE_AAPT_DIR:$PATH" FAKE_ADB_SCENARIO="$scenario" ADB_BIN="$FAKE_ADB" \
+    capture "$name" env PATH="$FAKE_AAPT_DIR:$PATH" FAKE_AAPT_SCENARIO="$scenario" FAKE_ADB_SCENARIO="$scenario" ADB_BIN="$FAKE_ADB" \
         "$INSTALLED_VALIDATOR" "$@"
     assert_contract "$name" "$expected_exit" "$expected_stage" "$expected_message"
 }
@@ -257,8 +257,13 @@ run_installed_case text_file_apk ready 42 ARTIFACT \
 
 for role in explorer provider todo; do
     mismatch_args=("${common_installed_args[@]}")
+    case "$role" in
+        explorer) label='Explorer APK' ;;
+        provider) label='Smoke provider APK' ;;
+        todo) label='Todo APK' ;;
+    esac
     run_installed_case "${role}_package_mismatch" "${role}_mismatch" 42 ARTIFACT \
-        "APK package mismatch for ${role^} APK" "${mismatch_args[@]}"
+        "APK package mismatch for $label" "${mismatch_args[@]}"
 done
 run_installed_case aapt_inspection_failure inspection_failure 42 ARTIFACT \
     "APK package inspection failed for Explorer APK: explorer.apk" "${common_installed_args[@]}"
