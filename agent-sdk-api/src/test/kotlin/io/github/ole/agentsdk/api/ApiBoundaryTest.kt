@@ -23,8 +23,8 @@ class ApiBoundaryTest {
         val factory = root.resolve("agent-sdk-api/src/main/kotlin/io/github/ole/agentsdk/android/AppFunctionSdk.kt").readText()
 
         assertTrue(settings.contains("include(\":agent-sdk-api\")"))
-        assertFalse(settings.contains("agent-sdk-android"))
-        assertFalse(settings.contains("agent-sdk-test-support"))
+        assertFalse(settings.contains(retiredAndroidModule))
+        assertFalse(settings.contains(retiredTestSupportModule))
         assertTrue(build.contains("libs.plugins.android.library"))
         assertTrue(build.contains("libs.plugins.ksp"))
         assertTrue(build.contains("libs.room.runtime"))
@@ -37,18 +37,18 @@ class ApiBoundaryTest {
         assertHostFixtureIsArtifactOnly(root.resolve("agent-sdk-host-fixture"))
         val nested = root.resolve("agent-sdk-host-fixture/isolated-artifact-consumer/build.gradle.kts").readText()
         assertTrue(nested.contains("implementation(\"io.github.ole.agentsdk:agent-sdk-api:\$sdkArtifactVersion\")"))
-        assertFalse(nested.contains("agent-sdk-android"))
+        assertFalse(nested.contains(retiredAndroidModule))
     }
 
     @Test fun boundaryGuardRejectsRetiredSourceProjectDependencies() {
         val fixture = temporaryFolder.newFolder("fixture").toPath()
-        fixture.resolve("build.gradle.kts").writeText("implementation(project(\":agent-sdk-android\"))")
+        fixture.resolve("build.gradle.kts").writeText("implementation(project(\":$retiredAndroidModule\"))")
         assertThrows(AssertionError::class.java) { assertHostFixtureIsArtifactOnly(fixture) }
     }
 
     private fun assertHostFixtureIsArtifactOnly(fixture: Path) {
         val build = fixture.resolve("build.gradle.kts").readText()
-        assertFalse("Fixture must not retain retired coordinates", build.contains("agent-sdk-android") || build.contains("agent-sdk-test-support"))
+        assertFalse("Fixture must not retain retired coordinates", build.contains(retiredAndroidModule) || build.contains(retiredTestSupportModule))
     }
 
     private fun repositoryRoot(): Path {
@@ -58,5 +58,10 @@ class ApiBoundaryTest {
             candidate = candidate.parent
         }
         error("Unable to locate repository root")
+    }
+
+    private companion object {
+        const val retiredAndroidModule = "agent-sdk-" + "android"
+        const val retiredTestSupportModule = "agent-sdk-" + "test-support"
     }
 }

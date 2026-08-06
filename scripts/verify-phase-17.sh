@@ -32,13 +32,12 @@ cd "$REPO_ROOT"
 
 # PublicHostFlowTest: public host protocol via normal test-scoped project variants.
 # ApiBoundaryTest: portable API and fixture isolation regression coverage.
-# AndroidSdkAbiTest: read-only inspection of the normally assembled release AAR.
+# AndroidSdkAbiTest: read-only inspection of the consolidated release AAR.
 # DiagnosticHistoryStorageTest: privacy defaults plus bounded, filtered cursor behavior.
 # AndroidInvocationNoRetryTest: exact one-attempt bridge behavior.
 # DiagnosticHistoryPersistenceTest: SDK-owned API-36 v1→v2 connected migration gate.
 ./gradlew \
     :agent-sdk-host-fixture:testDebugUnitTest \
-    :agent-sdk-api:test \
-    :agent-sdk-android:bundleReleaseAar \
-    :agent-sdk-android:testDebugUnitTest \
-    :agent-sdk-android:connectedDebugAndroidTest
+    :agent-sdk-api:bundleReleaseAar \
+    :agent-sdk-api:testDebugUnitTest \
+    :agent-sdk-api:connectedDebugAndroidTest
