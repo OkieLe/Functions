@@ -59,7 +59,7 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.coroutines.android)
-    implementation(project(":agent-sdk-android"))
+    implementation(project(":agent-sdk-api"))
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

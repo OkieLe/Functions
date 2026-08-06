@@ -96,7 +96,7 @@ class ExplorerIndependenceTest {
     fun explorerConsumesOnlyThePublicSdkDependencyPath() {
         val buildFile = root.resolve("explorer/build.gradle.kts").readText()
 
-        assertTrue("Explorer must consume the public Android SDK facade", buildFile.contains("implementation(project(\":agent-sdk-android\"))"))
+        assertTrue("Explorer must consume the consolidated public SDK facade", buildFile.contains("implementation(project(\":agent-sdk-api\"))"))
         LEGACY_EXPLORER_DEPENDENCIES.forEach { dependency ->
             assertTrue(
                 "Explorer must not declare $dependency directly",

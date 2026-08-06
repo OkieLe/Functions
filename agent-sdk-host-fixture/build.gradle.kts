@@ -29,15 +29,12 @@ android {
 
 val authorityForgeryCompiler by configurations.creating
 val authorityForgeryClasspath by configurations.creating
-val releasedApiArtifacts by configurations.creating {
-    isTransitive = false
-}
-val releasedAndroidArtifacts by configurations.creating
+val releasedSdkArtifacts by configurations.creating
 val sdkArtifactVersion = providers.gradleProperty("sdkArtifactVersion").get()
 // Kept outside Android's default variants so the fixture is compiled only by its negative check.
 val authorityForgerySourceSet = layout.projectDirectory.dir("src/authority-forgery/kotlin")
 val phase22VerifyLegalPublicFakes by tasks.registering(JavaExec::class) {
-    dependsOn("stagePhase22ArtifactRepository")
+    dependsOn("stagePhase22ArtifactRepository", "phase22ExtractSdkClasses")
     val source = authorityForgerySourceSet.file("io/github/ole/agentsdk/hostfixture/ForgedAuthorityConsumer.kt")
     val output = layout.buildDirectory.dir("authority-forgery/classes")
     classpath = authorityForgeryCompiler
@@ -51,7 +48,7 @@ val phase22VerifyLegalPublicFakes by tasks.registering(JavaExec::class) {
     doFirst {
         args(
             "-classpath", listOf(
-                releasedApiArtifacts.singleFile.absolutePath,
+                layout.buildDirectory.file("phase22-sdk-classes/classes.jar").get().asFile.absolutePath,
                 authorityForgeryClasspath.asPath,
             ).joinToString(File.pathSeparator),
         )
@@ -61,34 +58,24 @@ val phase22VerifyLegalPublicFakes by tasks.registering(JavaExec::class) {
 // Phase 22 proves a future host consumes the packaged outputs, not this build's SDK projects.
 val phase22ArtifactRepository = layout.buildDirectory.dir("phase22-artifact-repository")
 val stagePhase22ArtifactRepository by tasks.registering(Sync::class) {
-    dependsOn(":agent-sdk-api:jar", ":agent-sdk-android:bundleReleaseAar")
+    dependsOn(":agent-sdk-api:bundleReleaseAar")
     into(phase22ArtifactRepository)
-    from(rootProject.project(":agent-sdk-api").layout.buildDirectory.file("libs/agent-sdk-api.jar")) {
+    from(rootProject.project(":agent-sdk-api").layout.buildDirectory.file("outputs/aar/agent-sdk-api-release.aar")) {
         into("io/github/ole/agentsdk/agent-sdk-api/$sdkArtifactVersion")
-        rename { "agent-sdk-api-$sdkArtifactVersion.jar" }
-    }
-    from(rootProject.project(":agent-sdk-android").layout.buildDirectory.file("outputs/aar/agent-sdk-android-release.aar")) {
-        into("io/github/ole/agentsdk/agent-sdk-android/$sdkArtifactVersion")
-        rename { "agent-sdk-android-$sdkArtifactVersion.aar" }
+        rename { "agent-sdk-api-$sdkArtifactVersion.aar" }
     }
     doLast {
         val repository = phase22ArtifactRepository.get().asFile
-        fun pom(coordinates: String, packaging: String = "jar", body: String) = File(repository, coordinates).apply {
+        fun pom(coordinates: String, body: String) = File(repository, coordinates).apply {
             parentFile.mkdirs()
-            writeText("""<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>io.github.ole.agentsdk</groupId><artifactId>${name.substringBeforeLast('-')}</artifactId><version>$sdkArtifactVersion</version><packaging>$packaging</packaging>$body</project>""")
+            writeText("""<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>io.github.ole.agentsdk</groupId><artifactId>${name.substringBeforeLast('-')}</artifactId><version>$sdkArtifactVersion</version><packaging>aar</packaging>$body</project>""")
         }
-        pom("io/github/ole/agentsdk/agent-sdk-api/$sdkArtifactVersion/agent-sdk-api-$sdkArtifactVersion.pom", body = """
+        pom("io/github/ole/agentsdk/agent-sdk-api/$sdkArtifactVersion/agent-sdk-api-$sdkArtifactVersion.pom", """
             <dependencies>
               <dependency><groupId>org.jetbrains.kotlinx</groupId><artifactId>kotlinx-serialization-core</artifactId><version>1.8.1</version></dependency>
-              <dependency><groupId>org.jetbrains.kotlinx</groupId><artifactId>kotlinx-coroutines-core</artifactId><version>1.10.2</version></dependency>
-            </dependencies>
-        """.trimIndent())
-        pom("io/github/ole/agentsdk/agent-sdk-android/$sdkArtifactVersion/agent-sdk-android-$sdkArtifactVersion.pom", "aar", """
-            <dependencies>
-              <dependency><groupId>io.github.ole.agentsdk</groupId><artifactId>agent-sdk-api</artifactId><version>$sdkArtifactVersion</version></dependency>
-              <dependency><groupId>androidx.appfunctions</groupId><artifactId>appfunctions</artifactId><version>1.0.0-alpha10</version></dependency>
               <dependency><groupId>org.jetbrains.kotlinx</groupId><artifactId>kotlinx-coroutines-android</artifactId><version>1.10.2</version></dependency>
               <dependency><groupId>org.jetbrains.kotlinx</groupId><artifactId>kotlinx-serialization-json</artifactId><version>1.8.1</version></dependency>
+              <dependency><groupId>androidx.appfunctions</groupId><artifactId>appfunctions</artifactId><version>1.0.0-alpha10</version></dependency>
               <dependency><groupId>androidx.room</groupId><artifactId>room-runtime</artifactId><version>2.8.4</version></dependency>
               <dependency><groupId>androidx.room</groupId><artifactId>room-ktx</artifactId><version>2.8.4</version></dependency>
             </dependencies>
@@ -96,18 +83,18 @@ val stagePhase22ArtifactRepository by tasks.registering(Sync::class) {
     }
 }
 
-val phase22ExtractedAndroidClasses = layout.buildDirectory.file("phase22-android-classes/classes.jar")
-val phase22StagedAndroidAar = phase22ArtifactRepository.map {
-    it.file("io/github/ole/agentsdk/agent-sdk-android/$sdkArtifactVersion/agent-sdk-android-$sdkArtifactVersion.aar")
+val phase22ExtractedSdkClasses = layout.buildDirectory.file("phase22-sdk-classes/classes.jar")
+val phase22StagedSdkAar = phase22ArtifactRepository.map {
+    it.file("io/github/ole/agentsdk/agent-sdk-api/$sdkArtifactVersion/agent-sdk-api-$sdkArtifactVersion.aar")
 }
-val phase22ExtractAndroidClasses by tasks.registering(Sync::class) {
+val phase22ExtractSdkClasses by tasks.registering(Sync::class) {
     dependsOn(stagePhase22ArtifactRepository)
-    from({ zipTree(phase22StagedAndroidAar.get().asFile) }) { include("classes.jar") }
-    into(phase22ExtractedAndroidClasses.get().asFile.parentFile)
+    from({ zipTree(phase22StagedSdkAar.get().asFile) }) { include("classes.jar") }
+    into(phase22ExtractedSdkClasses.get().asFile.parentFile)
 }
 
 val phase22VerifyUnauthorizedApiIssuerAccess by tasks.registering(JavaExec::class) {
-    dependsOn(phase22VerifyLegalPublicFakes, phase22ExtractAndroidClasses)
+    dependsOn(phase22VerifyLegalPublicFakes, phase22ExtractSdkClasses)
     val source = authorityForgerySourceSet.file("io/github/ole/agentsdk/hostfixture/UnauthorizedApiIssuerAccessConsumer.kt")
     val output = layout.buildDirectory.dir("phase22-unauthorized-api-issuer/classes")
     val diagnostics = ByteArrayOutputStream()
@@ -118,7 +105,7 @@ val phase22VerifyUnauthorizedApiIssuerAccess by tasks.registering(JavaExec::clas
     standardOutput = diagnostics
     errorOutput = diagnostics
     doFirst {
-        args("-classpath", listOf(releasedApiArtifacts.singleFile.absolutePath, authorityForgeryClasspath.asPath).joinToString(File.pathSeparator))
+        args("-classpath", listOf(phase22ExtractedSdkClasses.get().asFile.absolutePath, authorityForgeryClasspath.asPath).joinToString(File.pathSeparator))
     }
     doLast {
         check(executionResult.get().exitValue != 0) {
@@ -131,7 +118,7 @@ val phase22VerifyUnauthorizedApiIssuerAccess by tasks.registering(JavaExec::clas
 }
 
 val phase22VerifyUnauthorizedAndroidMinterAccess by tasks.registering(JavaExec::class) {
-    dependsOn(phase22VerifyLegalPublicFakes, phase22ExtractAndroidClasses)
+    dependsOn(phase22VerifyLegalPublicFakes, phase22ExtractSdkClasses)
     val source = authorityForgerySourceSet.file("io/github/ole/agentsdk/hostfixture/UnauthorizedAndroidMinterAccessConsumer.kt")
     val output = layout.buildDirectory.dir("phase22-unauthorized-android-minter/classes")
     val diagnostics = ByteArrayOutputStream()
@@ -142,7 +129,7 @@ val phase22VerifyUnauthorizedAndroidMinterAccess by tasks.registering(JavaExec::
     standardOutput = diagnostics
     errorOutput = diagnostics
     doFirst {
-        args("-classpath", listOf(releasedApiArtifacts.singleFile.absolutePath, phase22ExtractedAndroidClasses.get().asFile.absolutePath, authorityForgeryClasspath.asPath).joinToString(File.pathSeparator))
+        args("-classpath", listOf(phase22ExtractedSdkClasses.get().asFile.absolutePath, authorityForgeryClasspath.asPath).joinToString(File.pathSeparator))
     }
     doLast {
         check(executionResult.get().exitValue != 0) {
@@ -191,9 +178,11 @@ tasks.configureEach {
 dependencies {
     authorityForgeryCompiler("org.jetbrains.kotlin:kotlin-compiler-embeddable:2.2.10")
     authorityForgeryClasspath("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
-    releasedApiArtifacts("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
-    releasedAndroidArtifacts("io.github.ole.agentsdk:agent-sdk-android:$sdkArtifactVersion")
-    testImplementation("io.github.ole.agentsdk:agent-sdk-android:$sdkArtifactVersion")
+    authorityForgeryClasspath("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
+    authorityForgeryClasspath("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    authorityForgeryClasspath("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    releasedSdkArtifacts("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
+    testImplementation("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core.ktx)

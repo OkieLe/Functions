@@ -66,7 +66,7 @@ class ExplorerPublicSdkBoundaryTest {
 
     private fun writeFixture(root: Path, source: String) {
         root.createDirectories()
-        root.resolve("build.gradle.kts").writeText("implementation(project(\":agent-sdk-android\"))")
+        root.resolve("build.gradle.kts").writeText("implementation(project(\":agent-sdk-api\"))")
         val sourceFile = root.resolve("src/main/java/Fixture.kt")
         sourceFile.parent.createDirectories()
         sourceFile.writeText(source)

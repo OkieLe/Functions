@@ -2,7 +2,7 @@ plugins {
     id("com.android.library") version "9.3.0"
 }
 
-val directApiArtifacts by configurations.creating
+val directSdkArtifacts by configurations.creating
 val sdkArtifactVersion = providers.gradleProperty("sdkArtifactVersion").get()
 
 android {
@@ -19,8 +19,7 @@ android {
 
 dependencies {
     implementation("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
-    directApiArtifacts("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
-    implementation("io.github.ole.agentsdk:agent-sdk-android:$sdkArtifactVersion")
+    directSdkArtifacts("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.test:core-ktx:1.7.0")
@@ -30,13 +29,13 @@ dependencies {
 
 tasks.register("assertArtifactOnlyResolution") {
     doLast {
-        val expected = setOf("io.github.ole.agentsdk:agent-sdk-android:$sdkArtifactVersion", "io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
+        val expected = setOf("io.github.ole.agentsdk:agent-sdk-api:$sdkArtifactVersion")
         val resolved = configurations.getByName("debugRuntimeClasspath").resolvedConfiguration.resolvedArtifacts
             .filter { it.moduleVersion.id.group == "io.github.ole.agentsdk" }
             .map { "${it.moduleVersion.id.group}:${it.name}:${it.moduleVersion.id.version}" }
             .toSet()
         check(resolved == expected) { "SDK dependencies must resolve only from staged artifacts: $resolved" }
-        val serializationCore = directApiArtifacts.resolvedConfiguration.firstLevelModuleDependencies
+        val serializationCore = directSdkArtifacts.resolvedConfiguration.firstLevelModuleDependencies
             .flatMap { dependency -> dependency.allModuleArtifacts.toList() }
             .any { artifact ->
                 artifact.moduleVersion.id.group == "org.jetbrains.kotlinx" &&
