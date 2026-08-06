@@ -30,7 +30,7 @@ require_literal() {
 
 reject_pattern() {
     local pattern="$1" message="$2"
-    if grep -EIRq --exclude='*.apk' "$pattern" \
+    if grep -EIRq --exclude='*.apk' --exclude='README.md' "$pattern" \
         "$BUNDLE_ROOT" "$REPO_ROOT/explorer/src/main" \
         "$REPO_ROOT/explorer/build.gradle.kts" \
         "$REPO_ROOT/explorer-smoke-provider/build.gradle.kts"; then
@@ -65,6 +65,13 @@ assert_unsigned() {
     fi
 }
 
+report_sha256() {
+    local file="$1"
+    local digest
+    digest="$(shasum -a 256 "$file" | awk '{print $1}')"
+    printf 'SHA-256: %s %s\n' "${file##*/}" "$digest"
+}
+
 BUNDLE_ROOT="${1:-$DEFAULT_BUNDLE_ROOT}"
 [[ -d "$BUNDLE_ROOT" ]] || fail 20 HOST_LAYOUT "Bundle directory is missing: $BUNDLE_ROOT"
 BUNDLE_ROOT="$(cd "$BUNDLE_ROOT" && pwd)"
@@ -73,6 +80,7 @@ BUNDLE_ROOT="$(cd "$BUNDLE_ROOT" && pwd)"
 require_file permissions/privapp-permissions-funcexplorer.xml
 require_file Android.bp
 require_file funcexplorer-product.mk
+require_file prebuilt/.gitignore
 require_file "prebuilt/$EXPLORER_APK"
 require_file "prebuilt/$PROVIDER_APK"
 
@@ -89,7 +97,7 @@ require_literal "$BP" "apk: \"prebuilt/$PROVIDER_APK\"" "Provider staged filenam
 require_literal "$BP" 'name: "privapp-permissions-funcexplorer.xml"' "Allowlist Soong module is missing"
 require_literal "$BP" 'src: "permissions/privapp-permissions-funcexplorer.xml"' "Allowlist source path is incorrect"
 
-python3 - "$BP" <<'PY' || fail 21 HOST_POLICY "Soong modules violate the product/privilege/signing contract"
+python3 - "$BP" <<'PY' 2>/dev/null || fail 21 HOST_POLICY "Soong modules violate the product/privilege/signing contract"
 import pathlib
 import re
 import sys
@@ -137,7 +145,23 @@ for module in AppFunctionsExplorer AppFunctionsExplorerSmokeProvider privapp-per
     require_literal "$PRODUCT_MK" "$module" "Product fragment omits required module: $module"
 done
 
-python3 - "$ALLOWLIST" "$EXPLORER_PACKAGE" "$EXECUTE_PERMISSION" <<'PY' \
+python3 - "$PRODUCT_MK" <<'PY' 2>/dev/null \
+    || fail 21 HOST_POLICY "Product fragment must include only the generic Explorer modules"
+import pathlib
+import re
+import sys
+
+lines = [line.split("#", 1)[0].strip() for line in pathlib.Path(sys.argv[1]).read_text().splitlines()]
+modules = [line.rstrip("\\").strip() for line in lines if line and not line.startswith("PRODUCT_PACKAGES")]
+if modules != [
+    "AppFunctionsExplorer",
+    "AppFunctionsExplorerSmokeProvider",
+    "privapp-permissions-funcexplorer.xml",
+]:
+    raise SystemExit(1)
+PY
+
+python3 - "$ALLOWLIST" "$EXPLORER_PACKAGE" "$EXECUTE_PERMISSION" <<'PY' 2>/dev/null \
     || fail 21 HOST_POLICY "Permission allowlist must grant only EXECUTE_APP_FUNCTIONS to the Explorer"
 import sys
 import xml.etree.ElementTree as ET
@@ -158,6 +182,11 @@ reject_pattern 'project\s*\(\s*["'\'']:(app|explorer)["'\'']\s*\)' \
     "Explorer and fixture must not declare project dependencies"
 reject_pattern '(^|[[:space:]="'\''])(/Users/|/home/|device/|vendor/)|PRODUCT_DEVICE|TARGET_DEVICE' \
     "Device-specific or checkout-absolute paths are forbidden"
+
+require_literal "$BUNDLE_ROOT/prebuilt/.gitignore" '*.apk' \
+    "Generated APK ignore policy is missing"
+require_literal "$BUNDLE_ROOT/prebuilt/.gitignore" '!.gitignore' \
+    "Generated APK ignore policy must retain its ignore file"
 
 require_literal "$REPO_ROOT/explorer/src/main/AndroidManifest.xml" "$EXECUTE_PERMISSION" \
     "Explorer manifest does not request EXECUTE_APP_FUNCTIONS"
@@ -194,5 +223,8 @@ for pair in "${source_pairs[@]}"; do
     fi
 done
 
-printf 'PASS: reusable Phase 6 host bundle contract is consistent.\n'
+printf 'PASS: reusable AOSP host bundle contract is consistent.\n'
 printf 'NOTE: host validation does not prove product placement, grants, visibility, indexing, or Binder execution.\n'
+for evidence_input in "$EXPLORER_APK_PATH" "$PROVIDER_APK_PATH" "$BP" "$PRODUCT_MK" "$ALLOWLIST"; do
+    report_sha256 "$evidence_input"
+done

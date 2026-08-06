@@ -90,6 +90,11 @@ printf '%s\n' '# io.github.ole.todo must not be a product module' \
 run_host_case todo_coupling 22 HOST_BOUNDARY \
     "Functions Todo coupling is forbidden" "$TODO_COUPLING_FIXTURE"
 
+EXTRA_MODULE_FIXTURE="$(make_bundle_fixture extra-module)"
+printf '%s\n' '    AppFunctionsUnexpectedProvider' >>"$EXTRA_MODULE_FIXTURE/funcexplorer-product.mk"
+run_host_case extra_product_module 21 HOST_POLICY \
+    "Product fragment must include only the generic Explorer modules" "$EXTRA_MODULE_FIXTURE"
+
 BROAD_VISIBILITY_FIXTURE="$(make_bundle_fixture broad-visibility)"
 printf '%s\n' '# QUERY_ALL_PACKAGES is forbidden' >>"$BROAD_VISIBILITY_FIXTURE/Android.bp"
 run_host_case broad_visibility 22 HOST_BOUNDARY \
@@ -194,4 +199,4 @@ if (assert_contract arbitrary 20 HOST_LAYOUT "expected message") >/dev/null 2>&1
     fail "wrong refusal message was incorrectly accepted"
 fi
 
-printf 'PASS: exact Phase 6 validator refusal contracts\n'
+printf 'PASS: exact reusable AOSP validator refusal contracts\n'
