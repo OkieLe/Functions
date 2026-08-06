@@ -40,7 +40,7 @@ This version-controlled record distinguishes executed proof from required privil
 
 ## Required privileged AOSP acceptance
 
-AOSP-02 remains **unrun** until an authorized Android 16+/AOSP image produces both a machine-validated, identity-bound Todo acceptance report and a separate human review record. The report must bind the image identity, installed Explorer/Todo packages, exact `searchTodos` dispatch, and reopened diagnostic correlation; the human review records the immutable approval and Todo UI correlation. Smoke-provider preflight, local artifact proof, validators, and ordinary API-36 evidence remain supporting evidence only and cannot pass AOSP-02.
+AOSP-02 remains **unrun** until an authorized Android 16+/AOSP image produces both a machine-validated, identity-bound Todo acceptance report and the separate [`26-AOSP-REVIEW-EVIDENCE.template.md`](../.planning/phases/26-release-privileged-acceptance/26-AOSP-REVIEW-EVIDENCE.template.md) record. The verifier accepts exactly one reviewed Explorer `searchTodos` dispatch, one returned fixture Todo, matching Todo-row fields, and reopened diagnostic correlation; its report retains only the review path and SHA-256. Smoke-provider preflight, local artifact proof, validators, and ordinary API-36 evidence remain supporting evidence only and cannot pass AOSP-02.
 
 ## Verified public host workflow
 

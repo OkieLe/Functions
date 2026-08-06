@@ -30,10 +30,15 @@ assert_contract() {
     actual_exit="$(<"$TMP_DIR/$name.status")"
     [[ "$actual_exit" == "$expected_exit" ]] \
         || fail "$name exit: expected $expected_exit, got $actual_exit"
-    [[ ! -s "$TMP_DIR/$name.stdout" ]] \
-        || fail "$name stdout: expected empty output"
-    [[ "$(<"$TMP_DIR/$name.stderr")" == "ERROR[$expected_stage]: $expected_message" ]] \
-        || fail "$name stderr contract differed"
+    if [[ "$expected_stage" == "PASS" ]]; then
+        [[ -s "$TMP_DIR/$name.stdout" ]] || fail "$name stdout: expected PASS output"
+        [[ ! -s "$TMP_DIR/$name.stderr" ]] || fail "$name stderr: expected empty output"
+    else
+        [[ ! -s "$TMP_DIR/$name.stdout" ]] \
+            || fail "$name stdout: expected empty output"
+        [[ "$(<"$TMP_DIR/$name.stderr")" == "ERROR[$expected_stage]: $expected_message" ]] \
+            || fail "$name stderr contract differed"
+    fi
 }
 
 common_installed_args=(
@@ -44,7 +49,7 @@ common_installed_args=(
     --explorer-apk "$FIXTURE_ROOT/Android.bp"
     --provider-apk "$FIXTURE_ROOT/funcexplorer-product.mk"
     --todo-apk "$FIXTURE_ROOT/Android.bp"
-    --bundle-root "$FIXTURE_ROOT"
+    --bundle-root "$REPO_ROOT/aosp/packages/apps/funcexplorer"
     --poll-interval-seconds 1
     --max-attempts 3
     --report "$TMP_DIR/installed-report.md"
@@ -199,6 +204,16 @@ run_installed_case fallback_granted_appid ready 0 PASS "" \
     "${common_installed_args[@]}"
 run_installed_case direct_granted_userid direct_granted_userid 0 PASS "" \
     "${common_installed_args[@]}"
+assert_pass_report() {
+    [[ -f "$TMP_DIR/installed-report.md" ]] || fail "Todo PASS report was not published"
+    rg -q '^\*\*PASS\*\*' "$TMP_DIR/installed-report.md" \
+        || fail "Todo PASS report did not declare PASS"
+    rg -q 'Review evidence SHA-256' "$TMP_DIR/installed-report.md" \
+        || fail "Todo PASS report must bind the review evidence hash"
+    ! rg -q 'phase6-unique-fixture|opaque-phase6-id' "$TMP_DIR/installed-report.md" \
+        || fail "Todo PASS report leaked private review values"
+}
+assert_pass_report
 run_installed_case fallback_permission_absent fallback_permission_absent 36 PERMISSION \
     "Explorer does not hold android.permission.EXECUTE_APP_FUNCTIONS" \
     "${common_installed_args[@]}"
@@ -214,17 +229,6 @@ run_installed_case missing_uid missing_uid 38 CROSS_PACKAGE_IDENTITY \
 run_installed_case same_uid same_uid 38 CROSS_PACKAGE_IDENTITY \
     "Explorer and provider must have distinct nonempty UIDs" \
     "${common_installed_args[@]}"
-
-assert_pass_report() {
-    [[ -f "$TMP_DIR/installed-report.md" ]] || fail "Todo PASS report was not published"
-    rg -q '^\*\*PASS\*\*' "$TMP_DIR/installed-report.md" \
-        || fail "Todo PASS report did not declare PASS"
-    rg -q 'Review evidence SHA-256' "$TMP_DIR/installed-report.md" \
-        || fail "Todo PASS report must bind the review evidence hash"
-    ! rg -q 'phase6-unique-fixture|opaque-phase6-id' "$TMP_DIR/installed-report.md" \
-        || fail "Todo PASS report leaked private review values"
-}
-assert_pass_report
 
 LEAKED_EVIDENCE="$TMP_DIR/leaked-report-evidence.md"
 cp "$TMP_DIR/todo-review-evidence.md" "$LEAKED_EVIDENCE"
