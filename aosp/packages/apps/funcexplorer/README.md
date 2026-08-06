@@ -106,6 +106,41 @@ reusable bundle's product contents or authorization policy.
 
 ## Evidence boundaries
 
+## Trusted build/image handoff (26-05)
+
+REL-01 remains an artifact-only consumer check. It does not establish the identity
+of a booted target. The generic product bundle also remains Explorer plus its
+non-privileged smoke provider; it does not add Todo or broaden Explorer's authority.
+
+For the fresh authorized-image record, the only permitted output paths are:
+
+- `.planning/phases/26-release-privileged-acceptance/26-05-AOSP-ACCEPTANCE.md`
+- `.planning/phases/26-release-privileged-acceptance/26-05-AOSP-REVIEW-EVIDENCE.md`
+- `.planning/phases/26-release-privileged-acceptance/26-05-AOSP-BUILD-IMAGE-MANIFEST.md`
+
+The authorized build/release system, not the reviewer, emits the manifest from its
+exact staged unsigned inputs and platform-signed product outputs. Copy that produced
+file unchanged to the third path and obtain its SHA-256 independently from the
+trusted build/release record. Editing the file or calculating a replacement digest
+locally does not establish trust. An operator attestation is supplementary narrative,
+never a substitute for this manifest/digest chain.
+
+Hash each installed APK by binary-safe `adb exec-out`, then `adb pull`, then a
+validated device-side hash fallback. The target Explorer and smoke hashes must equal
+the manifest's signed-output hashes; the target Todo hash must equal the shipped Todo
+APK. Run the verifier once with the exact staged inputs, manifest, independent digest,
+and the three canonical paths, including `--build-image-manifest` and
+`--trusted-build-manifest-sha256`.
+
+The first approved `searchTodos` journey remains the completed 26-04 record. A
+26-05 identity-verifier run is evidence-only: it must not dispatch, retry, replay, or
+request another approval. The fresh human-controlled review file must retain the
+journey facts and exactly these source bindings for current bytes: the canonical
+26-04 acceptance/report paths and both SHA-256 values. The verifier recomputes those
+hashes and requires the source report's lunch target and fingerprint to match both the
+trusted manifest and selected target. Any unavailable manifest/digest/target hash or
+source binding/identity fact produces a retained 26-05 BLOCKED report under D-12.
+
 Preserve the following with the authorized-image report:
 
 - source revision, selected product identity, boot/deployment command, user, and
