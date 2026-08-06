@@ -189,13 +189,17 @@ class AndroidAarConsumerCompileTest {
         val workspace = Files.createTempDirectory("agent-sdk-aar-consumer")
         try {
             val classesJar = extractReleaseClassesJar(workspace)
-            assertEquals(PRIVATE_TYPE_MANIFEST, declaredPrivateSourceTypes() - PUBLIC_JVM_EXCEPTIONS)
+            assertEquals(
+                PRIVATE_TYPE_MANIFEST,
+                (declaredPrivateSourceTypes() - PUBLIC_JVM_EXCEPTIONS)
+                    .filter { it.startsWith("io.github.ole.agentsdk.android.") }
+                    .toSet(),
+            )
             assertEquals(TEST_SOURCE_CONTROLS, TEST_SOURCE_CONTROLS.filter { it.startsWith("io.github.ole.agentsdk.android.") }.toSet())
             assertPublicRoomException(classesJar)
 
             val classpath = listOf(
                 classesJar,
-                codeSource(AppFunctionSdkClient::class.java),
                 codeSource(Context::class.java),
             ).joinToString(System.getProperty("path.separator"))
 
@@ -587,7 +591,7 @@ class AndroidAarConsumerCompileTest {
     }
 
     private fun extractReleaseClassesJar(workspace: Path): Path {
-        val aar = Path.of("build", "outputs", "aar", "agent-sdk-android-release.aar")
+        val aar = Path.of("build", "outputs", "aar", "agent-sdk-api-release.aar")
         check(Files.exists(aar)) { "Release AAR must be assembled before consumer compilation: $aar" }
         val classesJar = workspace.resolve("classes.jar")
         ZipFile(aar.toFile()).use { archive ->

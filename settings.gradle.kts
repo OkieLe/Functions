@@ -18,8 +18,6 @@ dependencyResolutionManagement {
 rootProject.name = "FunctionsTodo"
 include(":app")
 include(":agent-sdk-api")
-include(":agent-sdk-test-support")
-include(":agent-sdk-android")
 include(":agent-sdk-host-fixture")
 include(":explorer")
 include(":explorer-smoke-provider")

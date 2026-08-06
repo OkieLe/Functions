@@ -6,5 +6,11 @@
     public static io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration);
 }
 
+# The portable contracts now ship in this same AAR. Their binary names are part of the one
+# documented host surface, so release shrinking must not rename them with the private graph.
+-keep,allowoptimization class io.github.ole.agentsdk.api.** {
+    public *;
+}
+
 # AndroidX probes this optional extension API at runtime on newer platform paths.
 -dontwarn com.android.extensions.appfunctions.ExecuteAppFunctionRequest

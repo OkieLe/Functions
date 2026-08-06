@@ -8,16 +8,16 @@ plugins {
 }
 
 /**
- * The v2.4 artifact release gate aggregates ABI, staged Android, and packaged-consumer checks.
+ * The consolidated artifact release gate aggregates staged Android and packaged-consumer checks.
  * It does not publish a new artifact or replace the required privileged runtime evidence.
  */
 tasks.register("releaseReadinessCheck") {
     group = "verification"
-    description = "Runs the v2.4 SDK ABI, Android workflow, and packaged-artifact readiness checks."
+    description = "Runs the consolidated SDK workflow and packaged-artifact readiness checks."
     dependsOn(
-        ":agent-sdk-api:checkLegacyAbi",
-        ":agent-sdk-api:test",
-        ":agent-sdk-android:testDebugUnitTest",
+        ":agent-sdk-api:assembleRelease",
+        ":agent-sdk-api:testDebugUnitTest",
+        ":agent-sdk-api:connectedDebugAndroidTest",
         ":agent-sdk-host-fixture:phase22VerifyLegalPublicFakes",
         ":agent-sdk-host-fixture:phase22VerifyUnauthorizedArtifactAccess",
         ":agent-sdk-host-fixture:phase22IsolatedArtifactConsumerProbe",

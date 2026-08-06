@@ -56,7 +56,7 @@ class AndroidSdkAbiTest {
     }
 
     private fun extractReleaseClassesJar(): Path {
-        val aar = Path.of("build", "outputs", "aar", "agent-sdk-android-release.aar")
+        val aar = Path.of("build", "outputs", "aar", "agent-sdk-api-release.aar")
         check(Files.exists(aar)) { "Release AAR must be assembled before ABI inspection: $aar" }
         val directory = Files.createTempDirectory("agent-sdk-release-facade")
         val classesJar = directory.resolve("classes.jar")
