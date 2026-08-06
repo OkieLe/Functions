@@ -5,11 +5,19 @@ import android.app.appsearch.GenericDocument
 import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.api.DiscoveryOutcome
 import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.CallableMetadata
+import io.github.ole.agentsdk.api.FunctionDescriptor
+import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.MetadataNode
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.PreparationOutcome
+import io.github.ole.agentsdk.api.ResponseNode
+import io.github.ole.agentsdk.api.ResultValue
+import io.github.ole.agentsdk.api.ScalarKind
 import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -87,6 +95,29 @@ class AndroidInvocationBridgeTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         assertTrue(AppFunctionSdk.create(context) is io.github.ole.agentsdk.api.AppFunctionSdkClient)
         assertEquals(20, AppFunctionSdk.create(context, DiagnosticsConfiguration()).diagnosticHistory().limit)
+    }
+
+    @Test fun decodesSingletonReturnedDocumentInsteadOfItsResponseWrapper() {
+        val returned = GenericDocument.Builder<GenericDocument.Builder<*>>("n", "result", "TodoQueryResult")
+            .setPropertyLong("count", 1L)
+            .build()
+        val wrapper = GenericDocument.Builder<GenericDocument.Builder<*>>("n", "wrapper", "Response")
+            .setPropertyDocument(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE, returned)
+            .build()
+        val descriptor = FunctionDescriptor(
+            packageName = "io.github.ole.todo",
+            functionId = "searchTodos",
+            scope = FunctionScope.GLOBAL,
+            enabledAtDiscovery = true,
+            fingerprint = "a".repeat(64),
+            metadata = CallableMetadata(
+                response = ResponseNode(MetadataNode.Object(mapOf("count" to MetadataNode.Scalar(ScalarKind.INTEGER)))),
+            ),
+        )
+
+        val outcome = AndroidInvocationBridge.decodeSuccess(ExecuteAppFunctionResponse(wrapper), descriptor)
+
+        assertEquals(ResultValue.IntValue(1), outcome.result.payload.fields["count"])
     }
 
     private suspend fun prepared(platform: TestInvocationPlatform) = run {

@@ -401,7 +401,11 @@ internal object AndroidInvocationBridge {
     ): InvocationOutcome.Success {
         val response = descriptor.metadata.response?.node ?: MetadataNode.Unsupported("response", "not-advertised")
         val value = result.resultDocument.getProperty(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE)
-        val document = value as? android.app.appsearch.GenericDocument ?: result.resultDocument
+        val document = when (value) {
+            is android.app.appsearch.GenericDocument -> value
+            is Array<*> -> value.singleOrNull() as? android.app.appsearch.GenericDocument
+            else -> null
+        } ?: result.resultDocument
         return InvocationOutcome.Success(AndroidResultDecoder.decode(document, response))
     }
 }
