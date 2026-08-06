@@ -31,7 +31,7 @@
 
 - [x] **REL-01**: A staged public SDK API JAR/AAR consumer-contract test, using a deterministic test-local fake, proves the final public boundary supports the migrated Explorer workflow without source or internal SDK dependencies. This artifact-only evidence does not prove privileged Android runtime behavior; that proof remains exclusively AOSP-02.
 - [x] **AOSP-01**: Repository AOSP integration assets and validation reflect the migrated Explorer package, dependency, permissions, and scoped discovery model.
-- [ ] **AOSP-02**: On an authorized Android 16+/AOSP image, a verifier completes package entry → discovery → review → exactly one Todo invocation → visible result and reopened SDK history.
+- [x] **AOSP-02**: On an authorized Android 16+/AOSP image, a verifier completes package entry → discovery → review → exactly one Todo invocation → visible result and reopened SDK history.
 
 ## Deferred Requirements
 
@@ -68,7 +68,7 @@
 | EXP-05 | Phase 25 | Complete |
 | REL-01 | Phase 26 | Complete |
 | AOSP-01 | Phase 26 | Complete |
-| AOSP-02 | Phase 26 | Pending |
+| AOSP-02 | Phase 26 | Complete |
 
 **Coverage:**
 

@@ -173,7 +173,7 @@ Plans:
   2. AOSP integration assets and validation instructions identify the migrated Explorer package, dependencies, privileged permissions, and package-scoped discovery configuration.
   3. On an authorized Android 16+/AOSP image, a verifier completes package entry, discovery, review, exactly one Todo invocation, visible result correlation, and reopened SDK history.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **UI hint**: yes
 
 Plans:
@@ -184,7 +184,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 26-03-PLAN.md — Enforce the reviewed Todo acceptance contract and complete authorized AOSP verification.
+- [x] 26-03-PLAN.md — Enforce the reviewed Todo acceptance contract and complete authorized AOSP verification.
 
 ## Progress
 
@@ -194,4 +194,4 @@ Plans:
 | 23. Private Android Reliability | 10/10 | Complete    | 2026-08-05 |
 | 24. Clean-Slate SDK Diagnostics | 2/2 | Complete    | 2026-08-05 |
 | 25. Public-SDK Explorer Migration | 5/5 | Complete    | 2026-08-06 |
-| 26. Release & Privileged Acceptance | 2/3 | In Progress|  |
+| 26. Release & Privileged Acceptance | 3/3 | In Progress|  |
