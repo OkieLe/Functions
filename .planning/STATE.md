@@ -5,8 +5,8 @@ milestone_name: SDK Cleanup & Explorer Migration
 current_phase: 26
 current_phase_name: Release & Privileged Acceptance
 status: planning
-stopped_at: Phase 26 context gathered
-last_updated: "2026-08-06T02:37:55.844Z"
+stopped_at: Phase 26 UI-SPEC approved
+last_updated: "2026-08-06T02:52:52.711Z"
 last_activity: 2026-08-06
 last_activity_desc: Phase 25 complete, transitioned to Phase 26
 progress:
@@ -139,9 +139,9 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-08-06T02:37:55.838Z
-Stopped at: Phase 26 context gathered
-Resume file: .planning/phases/26-release-privileged-acceptance/26-CONTEXT.md
+Last session: 2026-08-06T02:52:52.704Z
+Stopped at: Phase 26 UI-SPEC approved
+Resume file: .planning/phases/26-release-privileged-acceptance/26-UI-SPEC.md
 
 ## Operator Next Steps
 

@@ -49,7 +49,7 @@ Declared values (must be multiples of 4):
 | 2xl | 48dp | No routine use; accessibility breathing room only |
 | 3xl | 64dp | No routine use; never required for the acceptance flow |
 
-Exceptions: every interactive control must retain a minimum 48dp touch target (existing Todo and Explorer convention). Keep the workflow and history vertical gaps at 12dp where already established; it is the one intentional non-token rhythm used by the existing Compose screens.
+Exceptions: every interactive control must retain a minimum 48dp touch target (existing Todo and Explorer convention). Use the `md` 16dp token for workflow and history vertical gaps; do not introduce non-token spacing.
 
 ---
 
@@ -76,18 +76,22 @@ Use semantic `ExplorerTheme`/Material 3 tokens in both light and dark modes; do 
 |------|-------|-------|
 | Dominant (60%) | `colorScheme.surface` — light `#FFFBFE`, dark `#141218` | Screen background and un-emphasized content |
 | Secondary (30%) | `surfaceContainerLow` / outlined-field and card surfaces — light `#F7F2FA`, dark Material 3 equivalent | Forms, history cards, and grouped review information |
-| Accent (10%) | Explorer primary — light `#005FAF`, dark `#A8C8FF` | Only the Discover, Prepare, Approve once, retry/refresh, and navigation-to-history/package-entry controls; selected current target |
+| Accent (10%) | Explorer primary — light `#005FAF`, dark `#A8C8FF` | Only the Discover package, Prepare, Approve once, retry/refresh, and navigation-to-history/package-entry controls; selected current target |
 | Destructive | `colorScheme.error` — light `#BA1A1A`, dark `#FFB4AB` | Validation/discovery failures and destructive Todo actions only; not successful terminal outcomes |
 
-Accent reserved for: Discover, select-function, Prepare, **Approve once**, retry/refresh, and the explicit navigation actions that continue a fresh workflow or open SDK history. A terminal success may use the existing primary semantic treatment, but must not make a failed/unknown terminal state look successful. The immutable-review screen is informational until the single accent approval control is intentionally pressed.
+Accent reserved for: Discover package, select-function, Prepare, **Approve once**, retry/refresh, and the explicit navigation actions that continue a fresh workflow or open SDK history. A terminal success may use the existing primary semantic treatment, but must not make a failed/unknown terminal state look successful. The immutable-review screen is informational until the single accent approval control is intentionally pressed.
 
 ---
 
 ## Component and Interaction Contract
 
+### Primary-Screen Visual Hierarchy
+
+The primary acceptance flow has three ordered focal points. First, the exact package field is the entry focal point, followed immediately by the contextual `Discover package` action. Second, after function/argument selection, the immutable prepared snapshot is the focal point and `Approve once` is its only primary action. Third, the terminal outcome is the focal point, followed by correlation evidence and recovery actions. Do not give a later focal point visual priority before its predecessor is complete, and do not render an alternate dispatch control alongside the immutable review.
+
 | Surface | Required contract |
 |---------|-------------------|
-| Package entry | Show the label `Exact package name`, keep `io.github.ole.todo` visible as entered, and expose a single `Discover` action. Invalid input remains inline with the field; it never silently changes the package. |
+| Package entry | Show the label `Exact package name`, keep `io.github.ole.todo` visible as entered, and expose a single `Discover package` action. Invalid input remains inline with the field; it never silently changes the package. |
 | Discovery | Show an in-progress `Discovering {package}` state without exposing stale function actions. On success, list functions belonging only to that exact package and make each function ID the visible selection label. |
 | `searchTodos` form | Render metadata-supported arguments as labelled outlined fields. Preserve the unique fixture phrase visibly through the review boundary, but never copy it into SDK diagnostic history. |
 | Immutable review | Show exact package, full `searchTodos` function ID, and the prepared argument snapshot before dispatch. Provide one enabled primary action labelled `Approve once`; disable it immediately after activation and show `Invoking`. `Back` is unavailable while invocation is in flight. |
@@ -102,12 +106,12 @@ Accent reserved for: Discover, select-function, Prepare, **Approve once**, retry
 | Element | Copy |
 |---------|------|
 | Primary CTA | `Approve once` |
-| Entry CTA | `Discover` |
+| Entry CTA | `Discover package` |
 | Review in-flight CTA | `Invoking` (disabled) |
 | Empty discovery state heading | `No discoverable functions in {exact package name}` |
 | Empty discovery state body | `Edit package` — return to the exact-package field and make a deliberate new discovery request. |
 | Empty history heading | `No SDK diagnostic history yet` |
-| Empty history body | `Refresh` to load SDK-owned records, or `Package entry` to begin a new flow. |
+| Empty history body | `Refresh SDK history` to load SDK-owned records, or `Package entry` to begin a new flow. |
 | Error state | `Discovery {typed failure} for {exact package name}` followed by the SDK message; offer `Retry {exact package name}` and `Edit package`. |
 | Unsupported form | `Arguments unavailable` followed by the SDK reason and `Start a fresh flow`. |
 | Destructive confirmation | None in Explorer for this phase. `Approve once` is an irreversible one-call authorization, not a destructive Todo action: it requires the immutable review screen, its exact target/arguments, and explicit single-tap approval. Existing Todo deletion keeps its existing confirmation dialog. |
@@ -131,7 +135,7 @@ Applicable state considerations resolved: 18 covered, 0 backstop, 0 unresolved.
 | zero-one-many | Discovery and history collections | ✅ covered | Zero uses the documented empty state; one and many retain one full row/card per record with the same spacing and controls. |
 | long-text | Package, function, argument, result, correlation, and diagnostic text | ✅ covered | Verification identifiers and messages wrap to expose their complete values; no ellipsis hides acceptance evidence. |
 | loading | SDK diagnostic history | ✅ covered | History opens with `Loading SDK diagnostic history`, then resolves to page, empty, unavailable, or invalid-cursor state. |
-| error | SDK diagnostic history | ✅ covered | Unavailable and invalid-cursor states state the problem and offer `Refresh` and `Package entry`; they never display stale history as a pass. |
+| error | SDK diagnostic history | ✅ covered | Unavailable and invalid-cursor states state the problem and offer `Refresh SDK history` and `Package entry`; they never display stale history as a pass. |
 | populated | SDK diagnostic history | ✅ covered | Each record visibly carries package/function, outcome/diagnostic code, and correlation ID; the matching acceptance record can be identified after relaunch. |
 | overflow | Immutable review and terminal result | ✅ covered | Review arguments, function ID, guidance, and correlation ID remain vertically readable on small screens without clipping the single approval control. |
 | long-text | Buttons and recovery navigation | ✅ covered | Function labels and typed retry labels wrap/reflow while retaining a 48dp minimum touch target. |
