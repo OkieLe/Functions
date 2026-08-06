@@ -23,4 +23,18 @@ class PublicInvocationOutcomeTest {
             PublicInvocationOutcome.present(InvocationOutcome.CancelledAfterDispatch()).recovery,
         )
     }
+    @Test fun allNonSuccessTerminalVariantsForceFreshFlow() {
+        val fresh = listOf(
+            InvocationOutcome.LocalRejection(InvocationCode.STALE_SELECTION),
+            InvocationOutcome.AvailabilityOrPolicy(InvocationCode.TARGET_UNAVAILABLE),
+            InvocationOutcome.ProviderFailure(),
+            InvocationOutcome.SystemFailure(),
+            InvocationOutcome.UncertainAfterDispatch(),
+            InvocationOutcome.CancelledBeforeDispatch(),
+            InvocationOutcome.CancelledAfterDispatch(),
+        )
+        fresh.forEach { outcome ->
+            assertEquals(PublicInvocationOutcome.Recovery.FRESH_ENTRY, PublicInvocationOutcome.present(outcome).recovery)
+        }
+    }
 }
