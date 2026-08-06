@@ -2,17 +2,30 @@ package io.github.ole.agentsdk.isolatedconsumer
 
 import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
 import io.github.ole.agentsdk.api.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
+import io.github.ole.agentsdk.api.DiagnosticRecord
+import io.github.ole.agentsdk.api.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.DiscoveryOutcome
+import io.github.ole.agentsdk.api.DiscoverySession
+import io.github.ole.agentsdk.api.FunctionDescriptor
+import io.github.ole.agentsdk.api.FunctionScope
 import io.github.ole.agentsdk.api.InvocationCode
 import io.github.ole.agentsdk.api.InvocationOutcome
+import io.github.ole.agentsdk.api.PackageSnapshot
 import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.PreparedInvocation
 import io.github.ole.agentsdk.api.PreparationOutcome
+import io.github.ole.agentsdk.api.ChosenFunction
+import io.github.ole.agentsdk.api.ConfirmationSnapshot
+import io.github.ole.agentsdk.api.AppFunctionSdkClient
+import io.github.ole.agentsdk.api.ResultEnvelope
 import io.github.ole.agentsdk.api.SelectionOutcome
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicInteger
 
 class IsolatedExplorerWorkflowReleaseTest {
     @Test
@@ -38,5 +51,73 @@ class IsolatedExplorerWorkflowReleaseTest {
         ) as DiagnosticHistoryResult.Page
         assertEquals(listOf(first.diagnosticCorrelationId), history.records.map { it.correlationId })
         assertTrue(history.records.all { it.packageName == issuedDescriptor.packageName })
+    }
+}
+
+/** Deterministic test-local REL-01 fake that conforms only to staged public API interfaces. */
+private class ReleasedPublicWorkflowFixture : AppFunctionSdkClient {
+    private val issuedDescriptor = FunctionDescriptor(
+        packageName = PACKAGE_NAME,
+        functionId = FUNCTION_ID,
+        scope = FunctionScope.GLOBAL,
+        enabledAtDiscovery = true,
+        fingerprint = "a".repeat(64),
+    )
+    private val dispatches = AtomicInteger(0)
+    private val terminalRecord = DiagnosticRecord(
+        correlationId = CORRELATION_ID,
+        packageName = PACKAGE_NAME,
+        functionId = FUNCTION_ID,
+        outcomeCategory = DiagnosticOutcomeCategory.Success,
+        terminalCompletedAtEpochMillis = 1_700_000_000_000L,
+        diagnosticCode = "SUCCESS",
+        diagnosticMessage = "Deterministic fixture completed",
+    )
+
+    val dispatchCount: Int get() = dispatches.get()
+
+    override suspend fun discover(packageName: String): DiscoveryOutcome = DiscoveryOutcome.Discovered(
+        object : DiscoverySession {
+            override val snapshot = PackageSnapshot.create(PACKAGE_NAME, listOf(issuedDescriptor))
+
+            override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
+                if (descriptor === issuedDescriptor) SelectionOutcome.Chosen(chosenFunction) else SelectionOutcome.NotIssued
+        },
+    )
+
+    override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) = Unit
+
+    override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult.Page {
+        val normalized = query.normalized()
+        val records = if (normalized.correlationId == null || normalized.correlationId == CORRELATION_ID) {
+            listOf(terminalRecord)
+        } else {
+            emptyList()
+        }
+        return DiagnosticHistoryResult.Page(records, normalized)
+    }
+
+    override suspend fun close() = Unit
+
+    private val chosenFunction = object : ChosenFunction {
+        override val descriptor: FunctionDescriptor = issuedDescriptor
+
+        override fun prepare(arguments: PortableValue.Object): PreparationOutcome = PreparationOutcome.Prepared(
+            object : PreparedInvocation {
+                override val confirmation = ConfirmationSnapshot(issuedDescriptor, arguments)
+
+                override suspend fun invoke(): InvocationOutcome = if (dispatches.compareAndSet(0, 1)) {
+                    InvocationOutcome.Success(ResultEnvelope(), CORRELATION_ID)
+                } else {
+                    InvocationOutcome.LocalRejection(InvocationCode.PREPARED_CALL_UNAVAILABLE)
+                }
+            },
+        )
+    }
+
+    companion object {
+        const val PACKAGE_NAME = "io.github.releasefixture"
+        const val FUNCTION_ID = "io.github.releasefixture.Workflow#invoke"
+        const val CORRELATION_ID = "released-public-workflow-correlation"
     }
 }
