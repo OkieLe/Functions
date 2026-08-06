@@ -255,9 +255,12 @@ review_evidence_args() {
     local evidence="$1"
     REVIEW_EVIDENCE_ARGS=("${common_installed_args[@]}")
     for index in "${!REVIEW_EVIDENCE_ARGS[@]}"; do
-        [[ "${REVIEW_EVIDENCE_ARGS[$index]}" == "--review-evidence" ]] \
-            && REVIEW_EVIDENCE_ARGS[$((index + 1))]="$evidence"
+        if [[ "${REVIEW_EVIDENCE_ARGS[$index]}" == "--review-evidence" ]]; then
+            REVIEW_EVIDENCE_ARGS[$((index + 1))]="$evidence"
+            return 0
+        fi
     done
+    return 1
 }
 
 reject_review_value() {
