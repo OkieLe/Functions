@@ -65,6 +65,48 @@ tasks.register("assertReleaseRuntimeUsesPublicSdkOnly") {
     }
 }
 
+val phase26WorkflowFixtureSource = layout.projectDirectory.file(
+    "src/test/kotlin/io/github/ole/agentsdk/isolatedconsumer/IsolatedExplorerWorkflowReleaseTest.kt",
+)
+tasks.register("assertReleaseWorkflowUsesPublicSdkOnly") {
+    doLast {
+        val source = phase26WorkflowFixtureSource.asFile.readText()
+        val forbidden = listOf(
+            "io.github.ole.agentsdk.android.",
+            "io.github.ole.agentsdk.testsupport",
+            "Class.forName",
+            "getDeclared",
+            "project(\"",
+            "project('",
+            "AppFunctionSdk.create",
+            "ApplicationProvider",
+            "privileged Android runtime",
+        )
+        forbidden.forEach { token ->
+            check(token !in source) {
+                "Release workflow fake must remain a deterministic test-local public-contract fixture; found $token"
+            }
+        }
+        listOf(
+            "ReleasedPublicWorkflowFixture",
+            "Deterministic test-local REL-01 fake",
+            "AppFunctionSdkClient",
+            "DiscoverySession",
+            "ChosenFunction",
+            "PreparedInvocation",
+            "DiagnosticHistoryResult.Page",
+            "AtomicInteger",
+            "PREPARED_CALL_UNAVAILABLE",
+        ).forEach { token ->
+            check(token in source) { "Release workflow fixture is missing required staged public contract: $token" }
+        }
+    }
+}
+
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
-    dependsOn("assertArtifactOnlyResolution", "assertReleaseRuntimeUsesPublicSdkOnly")
+    dependsOn(
+        "assertArtifactOnlyResolution",
+        "assertReleaseRuntimeUsesPublicSdkOnly",
+        "assertReleaseWorkflowUsesPublicSdkOnly",
+    )
 }
