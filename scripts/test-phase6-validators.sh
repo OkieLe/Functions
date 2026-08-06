@@ -267,6 +267,13 @@ replace_argument_value bundle-root "$MISSING_POLICY_BUNDLE"
 run_installed_case missing_bundle_policy ready 42 ARTIFACT \
     "AOSP bundle validation failed" "${REPLACED_ARGUMENTS[@]}"
 
+MUTATED_POLICY_BUNDLE="$(make_bundle_fixture mutated-policy)"
+printf '%s\n' '# io.github.ole.todo invalidates this generic bundle' \
+    >>"$MUTATED_POLICY_BUNDLE/funcexplorer-product.mk"
+replace_argument_value bundle-root "$MUTATED_POLICY_BUNDLE"
+run_installed_case mutated_bundle_policy ready 42 ARTIFACT \
+    "AOSP bundle validation failed" "${REPLACED_ARGUMENTS[@]}"
+
 invalid_apk_args=("${common_installed_args[@]}")
 for index in "${!invalid_apk_args[@]}"; do
     [[ "${invalid_apk_args[$index]}" == "--todo-apk" ]] \

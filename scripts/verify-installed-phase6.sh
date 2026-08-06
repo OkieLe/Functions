@@ -24,11 +24,14 @@ validate_supplied_apk() {
 }
 
 capture_provenance() {
-    local explorer_hash provider_hash todo_hash
+    local explorer_hash provider_hash todo_hash bp_hash product_hash allowlist_hash
     explorer_hash="$(sha256 "$explorer_apk")"
     provider_hash="$(sha256 "$provider_apk")"
     todo_hash="$(sha256 "$todo_apk")"
-    provenance_rows="$(printf '| Explorer APK path | `%s` |\n| Explorer APK SHA-256 | `%s` |\n| Smoke provider APK path | `%s` |\n| Smoke provider APK SHA-256 | `%s` |\n| Todo APK path | `%s` |\n| Todo APK SHA-256 | `%s` |' "$explorer_apk" "$explorer_hash" "$provider_apk" "$provider_hash" "$todo_apk" "$todo_hash")"
+    bp_hash="$(sha256 "$bundle_root/Android.bp")"
+    product_hash="$(sha256 "$bundle_root/funcexplorer-product.mk")"
+    allowlist_hash="$(sha256 "$bundle_root/permissions/privapp-permissions-funcexplorer.xml")"
+    provenance_rows="$(printf '| Explorer APK path | `%s` |\n| Explorer APK SHA-256 | `%s` |\n| Smoke provider APK path | `%s` |\n| Smoke provider APK SHA-256 | `%s` |\n| Todo APK path | `%s` |\n| Todo APK SHA-256 | `%s` |\n| Android.bp SHA-256 | `%s` |\n| Product fragment SHA-256 | `%s` |\n| Explorer permission XML SHA-256 | `%s` |' "$explorer_apk" "$explorer_hash" "$provider_apk" "$provider_hash" "$todo_apk" "$todo_hash" "$bp_hash" "$product_hash" "$allowlist_hash")"
 }
 
 publish_blocked() {
@@ -58,6 +61,8 @@ readonly AAPT_BIN="$(command -v aapt || true)"
 validate_supplied_apk 'Explorer APK' "$explorer_apk" "$EXPLORER_PACKAGE"
 validate_supplied_apk 'Smoke provider APK' "$provider_apk" "$SMOKE_PACKAGE"
 validate_supplied_apk 'Todo APK' "$todo_apk" "$TODO_PACKAGE"
+"$(dirname "$0")/validate-phase6-aosp-bundle.sh" "$bundle_root" >/dev/null 2>&1 \
+    || fail 42 ARTIFACT 'AOSP bundle validation failed'
 capture_provenance
 devices="$($ADB_BIN devices | awk 'NR>1 && NF>=2 {print $1" "$2}')"; count="$(printf '%s\n' "$devices" | awk 'NF {c++} END {print c+0}')"; [[ "$count" == 1 ]] || fail 30 DEVICE_COUNT "Expected exactly one connected target, found $count"; read -r serial state <<<"$devices"; [[ "$state" == device ]] || fail 30 DEVICE_STATE "Target $serial is not authorized and ready (state: $state)"
 shell() { "$ADB_BIN" -s "$serial" shell "$@"; }

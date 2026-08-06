@@ -92,11 +92,17 @@ fixture phrase, inspect the immutable approval snapshot, authorize exactly one
 and relaunch Explorer to match the terminal SDK history correlation.
 
 The Todo package, its metadata, the human review file, and the one-dispatch
-journey belong to final acceptance evidence. Copy the Phase 26 review-evidence
-template, complete every field, and run `scripts/verify-installed-phase6.sh` on
-the selected image. The machine report retains only that file path and its
-SHA-256; it must never contain the fixture phrase or opaque Todo ID. They never
-change the reusable bundle's product contents or authorization policy.
+journey belong to final acceptance evidence. First run the host bundle validator,
+then copy the Phase 26 review-evidence template to
+`26-04-AOSP-REVIEW-EVIDENCE.md`, complete every field, and run the hardened
+installed verifier with the actual staged Explorer and smoke APKs, shipped Todo
+APK, matching `--bundle-root`, `--review-evidence` path, and
+`--report .planning/phases/26-release-privileged-acceptance/26-04-AOSP-ACCEPTANCE.md`.
+The machine report retains only the review file path/SHA-256 and role/policy
+paths and SHA-256 values; it must never contain the fixture phrase or opaque Todo
+ID. `26-AOSP-ACCEPTANCE.md` and `26-AOSP-REVIEW-EVIDENCE.md` are immutable
+historical records and must not be overwritten. These records never change the
+reusable bundle's product contents or authorization policy.
 
 ## Evidence boundaries
 

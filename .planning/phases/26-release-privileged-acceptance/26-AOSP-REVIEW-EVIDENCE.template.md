@@ -1,5 +1,14 @@
 # Phase 26 Authorized Todo Review Evidence
 
+For the hardened rerun, copy this template to
+`26-04-AOSP-REVIEW-EVIDENCE.md` and pass it to
+`verify-installed-phase6.sh --review-evidence` together with the actual staged
+Explorer/smoke APKs, shipped Todo APK, matching `--bundle-root`, and
+`--report .../26-04-AOSP-ACCEPTANCE.md`. Run
+`validate-phase6-aosp-bundle.sh` on that bundle first. The historical
+`26-AOSP-ACCEPTANCE.md` and `26-AOSP-REVIEW-EVIDENCE.md` are immutable and must
+not be replaced.
+
 This reviewer-controlled file contains the fixture phrase and opaque Todo ID. Do not copy it into the machine report or SDK diagnostics. An interrupted review is invalid: prepare a new flow and create a new record; do not retry or replay.
 
 ```text
