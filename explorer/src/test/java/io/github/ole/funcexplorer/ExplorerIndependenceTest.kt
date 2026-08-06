@@ -110,25 +110,25 @@ class ExplorerIndependenceTest {
     }
 
     @Test
-    fun catalogSourcesRemainProviderNeutralAndInspectionOnly() {
-        catalogSurfaceFiles().forEach { sourceFile ->
-            assertCatalogSurface(sourceFile.readText(), sourceFile)
+    fun publicWorkflowSourcesRemainProviderNeutralAndPresentationOnly() {
+        publicSurfaceFiles().forEach { sourceFile ->
+            assertPublicSurface(sourceFile.readText(), sourceFile)
         }
 
         assertThrows(AssertionError::class.java) {
-            assertCatalogSurface(
+            assertPublicSurface(
                 """
-                    package $EXPLORER_PACKAGE.catalog
+                    package $EXPLORER_PACKAGE.workflow
                     const val TARGET = "io.github.ole.todo"
                 """.trimIndent(),
                 Path.of("provider-specific-fixture.kt"),
             )
         }
         assertThrows(AssertionError::class.java) {
-            assertCatalogSurface(
+            assertPublicSurface(
                 """
-                    package $EXPLORER_PACKAGE.catalog
-                    fun CatalogFixture(onExecute: () -> Unit) = onExecute()
+                    package $EXPLORER_PACKAGE.workflow
+                    fun WorkflowFixture(onExecute: () -> Unit) = onExecute()
                 """.trimIndent(),
                 Path.of("execution-callback-fixture.kt"),
             )
@@ -177,7 +177,7 @@ class ExplorerIndependenceTest {
         )
     }
 
-    private fun assertCatalogSurface(sourceText: String, source: Path) {
+    private fun assertPublicSurface(sourceText: String, source: Path) {
         PROVIDER_SPECIFIC_PATTERNS.forEach { pattern ->
             assertForbidden(sourceText, pattern, source)
         }
@@ -186,12 +186,12 @@ class ExplorerIndependenceTest {
         }
     }
 
-    private fun catalogSurfaceFiles(): List<Path> {
+    private fun publicSurfaceFiles(): List<Path> {
         val sourceRoot = root.resolve("explorer/src/main/java/io/github/ole/funcexplorer")
         return listOf(
             sourceRoot.resolve("MainActivity.kt"),
-            sourceRoot.resolve("catalog/CatalogScreen.kt"),
-            sourceRoot.resolve("catalog/FunctionDetailScreen.kt"),
+            sourceRoot.resolve("workflow/ExplorerWorkflowScreen.kt"),
+            sourceRoot.resolve("history/SdkDiagnosticHistoryScreen.kt"),
         )
     }
 
