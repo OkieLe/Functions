@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 status: Awaiting next milestone
-stopped_at: Completed quick 260807-ic8
+stopped_at: Completed quick 260807-iqb
 last_updated: "2026-08-07T05:22:31.067Z"
 last_activity: 2026-08-06
 last_activity_desc: Milestone v2.4 completed and archived
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-08-06)
 Phase: Milestone v2.4 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-08-07 — Completed quick 260807-ic8: Finish the approved agent-sdk-api model package refactor
+Last activity: 2026-08-07 — Completed quick 260807-iqb: Remove unused Android SDK factories while preserving private staged-client test coverage
 
 ## Performance Metrics
 
@@ -147,6 +147,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 | 3 | Improve Explorer UI and add dark mode-safe colors | 2026-08-07 | 14f50ba | — |
 | 4 | Stop tracking Explorer AOSP prebuilt APK while preserving local bytes | 2026-08-07 | d8220cb | — |
 | 5 | Finish the approved agent-sdk-api model package refactor | 2026-08-07 | e028542 | — |
+| 260807-iqb | Remove unused Android SDK factories while preserving private staged-client test coverage | 2026-08-07 | b7fab71 | [260807-iqb-remove-unused-androidsdkclientcompositio](./quick/260807-iqb-remove-unused-androidsdkclientcompositio/) |
 
 ## Deferred Items
 
@@ -162,7 +163,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 ## Session Continuity
 
 Last session: 2026-08-07T05:22:31.064Z
-Stopped at: Completed quick 260807-ic8
+Stopped at: Completed quick 260807-iqb
 Resume file: None
 
 ## Operator Next Steps
