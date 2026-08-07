@@ -7,7 +7,7 @@ import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
 import io.github.ole.agentsdk.api.discovery.FunctionScope
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
 import io.github.ole.agentsdk.api.discovery.PackageSnapshot
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparedInvocation
 import io.github.ole.agentsdk.api.preparation.PreparationOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcome

@@ -2,7 +2,7 @@ package io.github.ole.funcexplorer.invocation
 
 import io.github.ole.agentsdk.api.invocation.InvocationCode
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.invocation.ResultEnvelope
 import io.github.ole.agentsdk.api.invocation.ResultValue
 import org.junit.Assert.assertEquals

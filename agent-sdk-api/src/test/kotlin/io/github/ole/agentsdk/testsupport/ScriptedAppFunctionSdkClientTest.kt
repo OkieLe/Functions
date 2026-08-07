@@ -7,10 +7,9 @@ import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
 import io.github.ole.agentsdk.api.discovery.FunctionScope
 import io.github.ole.agentsdk.api.invocation.InvocationCode
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparationOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcome
-import io.github.ole.agentsdk.api.selection.SelectionOutcomeCode
 import kotlinx.coroutines.test.runTest
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors

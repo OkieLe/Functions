@@ -1,10 +1,10 @@
 package io.github.ole.funcexplorer.forms
 
-import io.github.ole.agentsdk.api.schema.CallableMetadata
-import io.github.ole.agentsdk.api.schema.MetadataNode
-import io.github.ole.agentsdk.api.schema.ParameterNode
-import io.github.ole.agentsdk.api.value.PortableValue
-import io.github.ole.agentsdk.api.schema.ScalarKind
+import io.github.ole.agentsdk.api.model.CallableMetadata
+import io.github.ole.agentsdk.api.model.MetadataNode
+import io.github.ole.agentsdk.api.model.ParameterNode
+import io.github.ole.agentsdk.api.model.PortableValue
+import io.github.ole.agentsdk.api.model.ScalarKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -8,15 +8,14 @@ import androidx.appfunctions.metadata.AppFunctionMetadata
 import androidx.appfunctions.metadata.AppFunctionResponseMetadata
 import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.schema.CallableContract
-import io.github.ole.agentsdk.api.schema.CallableMetadata
+import io.github.ole.agentsdk.api.model.CallableContract
+import io.github.ole.agentsdk.api.model.CallableMetadata
 import io.github.ole.agentsdk.api.discovery.DiscoveryResult
 import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
 import io.github.ole.agentsdk.api.discovery.FunctionScope
 import io.github.ole.agentsdk.api.invocation.InvocationCode
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
 import io.github.ole.agentsdk.api.discovery.PackageSnapshot
-import io.github.ole.agentsdk.api.value.PortableValue
 import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticStore
 import java.lang.reflect.InvocationHandler

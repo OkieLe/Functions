@@ -8,7 +8,7 @@ import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparationOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import kotlinx.coroutines.async

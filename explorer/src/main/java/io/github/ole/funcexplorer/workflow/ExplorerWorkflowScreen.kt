@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.invocation.ResultEnvelope
 import io.github.ole.agentsdk.api.invocation.ResultValue
 import io.github.ole.funcexplorer.invocation.PublicInvocationOutcome

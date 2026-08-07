@@ -1,13 +1,12 @@
 package io.github.ole.agentsdk.api
 
-import io.github.ole.agentsdk.api.contract.*
-import io.github.ole.agentsdk.api.diagnostics.*
 import io.github.ole.agentsdk.api.discovery.*
 import io.github.ole.agentsdk.api.invocation.*
+import io.github.ole.agentsdk.api.model.CallableContract
+import io.github.ole.agentsdk.api.model.CallableMetadata
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.*
-import io.github.ole.agentsdk.api.schema.*
 import io.github.ole.agentsdk.api.selection.*
-import io.github.ole.agentsdk.api.value.*
 
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.runBlocking
@@ -19,7 +18,13 @@ import org.junit.Test
 
 class StagedWorkflowTest {
     private val descriptor = FunctionDescriptor.fromContract(
-        CallableContract("com.example.target", "create", FunctionScope.GLOBAL, true, CallableMetadata()),
+        CallableContract(
+            "com.example.target",
+            "create",
+            FunctionScope.GLOBAL,
+            true,
+            CallableMetadata()
+        ),
     )
 
     @Test

@@ -13,7 +13,11 @@ import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
 import io.github.ole.agentsdk.api.discovery.FunctionScope
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
 import io.github.ole.agentsdk.api.discovery.PackageSnapshot
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.CallableMetadata
+import io.github.ole.agentsdk.api.model.MetadataNode
+import io.github.ole.agentsdk.api.model.ParameterNode
+import io.github.ole.agentsdk.api.model.ScalarKind
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparedInvocation
 import io.github.ole.agentsdk.api.preparation.PreparationOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcome
@@ -162,10 +166,12 @@ class ExplorerWorkflowViewModelTest {
         scope = FunctionScope.GLOBAL,
         enabledAtDiscovery = true,
         fingerprint = "a".repeat(64),
-        metadata = io.github.ole.agentsdk.api.schema.CallableMetadata(
-            parameters = listOf(io.github.ole.agentsdk.api.schema.ParameterNode(
-                "title", true, io.github.ole.agentsdk.api.schema.MetadataNode.Scalar(io.github.ole.agentsdk.api.schema.ScalarKind.STRING),
-            )),
+        metadata = CallableMetadata(
+            parameters = listOf(
+                ParameterNode(
+                    "title", true, MetadataNode.Scalar(ScalarKind.STRING),
+                )
+            ),
         ),
     )
 }

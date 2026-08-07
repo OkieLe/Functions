@@ -7,7 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
 import io.github.ole.agentsdk.api.invocation.InvocationCode
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparationOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import io.github.ole.agentsdk.android.internal.authority.IssuedSelection
@@ -19,7 +19,6 @@ import kotlinx.coroutines.yield
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith

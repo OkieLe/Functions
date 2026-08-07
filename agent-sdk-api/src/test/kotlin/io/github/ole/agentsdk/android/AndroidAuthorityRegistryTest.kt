@@ -1,8 +1,8 @@
 package io.github.ole.agentsdk.android
 
 import io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistry
-import io.github.ole.agentsdk.api.schema.CallableContract
-import io.github.ole.agentsdk.api.schema.CallableMetadata
+import io.github.ole.agentsdk.api.model.CallableContract
+import io.github.ole.agentsdk.api.model.CallableMetadata
 import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
 import io.github.ole.agentsdk.api.discovery.FunctionScope
 import io.github.ole.agentsdk.api.discovery.PackageSnapshot

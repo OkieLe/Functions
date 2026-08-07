@@ -9,8 +9,6 @@ import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
 import io.github.ole.agentsdk.api.discovery.DiscoveryOutcomeCode
 import io.github.ole.agentsdk.api.discovery.DiscoverySession
 import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
-import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.value.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparedInvocation
 import io.github.ole.agentsdk.api.preparation.PreparationOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcome

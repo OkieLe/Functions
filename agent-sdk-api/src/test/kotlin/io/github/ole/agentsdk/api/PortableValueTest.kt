@@ -1,13 +1,16 @@
 package io.github.ole.agentsdk.api
 
-import io.github.ole.agentsdk.api.contract.*
-import io.github.ole.agentsdk.api.diagnostics.*
-import io.github.ole.agentsdk.api.discovery.*
 import io.github.ole.agentsdk.api.invocation.*
-import io.github.ole.agentsdk.api.preparation.*
-import io.github.ole.agentsdk.api.schema.*
-import io.github.ole.agentsdk.api.selection.*
-import io.github.ole.agentsdk.api.value.*
+import io.github.ole.agentsdk.api.model.ConversionDiagnostic
+import io.github.ole.agentsdk.api.model.ConversionLimitKind
+import io.github.ole.agentsdk.api.model.ConversionLimits
+import io.github.ole.agentsdk.api.model.ConversionReason
+import io.github.ole.agentsdk.api.model.JsonPointer
+import io.github.ole.agentsdk.api.model.PortableValue
+import io.github.ole.agentsdk.api.model.StructuralType
+import io.github.ole.agentsdk.api.model.conversionNodeCount
+import io.github.ole.agentsdk.api.model.conversionPayloadByteCount
+import io.github.ole.agentsdk.api.model.utf8ByteCount
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

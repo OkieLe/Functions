@@ -1,13 +1,16 @@
 package io.github.ole.agentsdk.api
 
-import io.github.ole.agentsdk.api.contract.*
-import io.github.ole.agentsdk.api.diagnostics.*
 import io.github.ole.agentsdk.api.discovery.*
-import io.github.ole.agentsdk.api.invocation.*
-import io.github.ole.agentsdk.api.preparation.*
-import io.github.ole.agentsdk.api.schema.*
-import io.github.ole.agentsdk.api.selection.*
-import io.github.ole.agentsdk.api.value.*
+import io.github.ole.agentsdk.api.model.CallableContract
+import io.github.ole.agentsdk.api.model.CallableMetadata
+import io.github.ole.agentsdk.api.model.CanonicalFingerprint
+import io.github.ole.agentsdk.api.model.EnumValue
+import io.github.ole.agentsdk.api.model.MetadataNode
+import io.github.ole.agentsdk.api.model.ParameterNode
+import io.github.ole.agentsdk.api.model.ProviderText
+import io.github.ole.agentsdk.api.model.ResponseNode
+import io.github.ole.agentsdk.api.model.ScalarKind
+import io.github.ole.agentsdk.api.model.TruncationKind
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -31,7 +34,10 @@ class CanonicalFingerprintTest {
                                 element = MetadataNode.Scalar(
                                     kind = ScalarKind.STRING,
                                     nullable = false,
-                                    enumValues = listOf(EnumValue.Complete("home"), EnumValue.Complete("work")),
+                                    enumValues = listOf(
+                                        EnumValue.Complete("home"),
+                                        EnumValue.Complete("work")
+                                    ),
                                     minLength = 1,
                                     maxLength = 20,
                                 ),
@@ -107,7 +113,9 @@ class CanonicalFingerprintTest {
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(enabledAtDiscovery = false)))
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(description = ProviderText.Truncated(40, "truncated")))))
         assertNotEquals(CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(description = ProviderText.Truncated(40, "retained-left")))), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(description = ProviderText.Truncated(40, "retained-right")))))
-        assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(referenceChild = MetadataNode.Scalar(ScalarKind.INTEGER)))))
+        assertNotEquals(
+            CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(referenceChild = MetadataNode.Scalar(
+            ScalarKind.INTEGER)))))
         assertNotEquals(CanonicalFingerprint.forContract(baseline), CanonicalFingerprint.forContract(baseline.copy(metadata = metadata(responseNode = MetadataNode.Cycle("response")))))
     }
 

@@ -1,13 +1,16 @@
 package io.github.ole.agentsdk.api
 
-import io.github.ole.agentsdk.api.contract.*
-import io.github.ole.agentsdk.api.diagnostics.*
-import io.github.ole.agentsdk.api.discovery.*
-import io.github.ole.agentsdk.api.invocation.*
-import io.github.ole.agentsdk.api.preparation.*
-import io.github.ole.agentsdk.api.schema.*
-import io.github.ole.agentsdk.api.selection.*
-import io.github.ole.agentsdk.api.value.*
+import io.github.ole.agentsdk.api.model.ArgumentPreflightResult
+import io.github.ole.agentsdk.api.model.CallableMetadata
+import io.github.ole.agentsdk.api.model.CollectionBudgetKind
+import io.github.ole.agentsdk.api.model.CollectionTruncation
+import io.github.ole.agentsdk.api.model.ConversionLimitKind
+import io.github.ole.agentsdk.api.model.ConversionReason
+import io.github.ole.agentsdk.api.model.MetadataNode
+import io.github.ole.agentsdk.api.model.ParameterNode
+import io.github.ole.agentsdk.api.model.PortableValue
+import io.github.ole.agentsdk.api.model.ScalarKind
+import io.github.ole.agentsdk.api.model.ValueSchemaValidator
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -89,7 +92,15 @@ class ValueSchemaValidatorTest {
 
     @Test
     fun rejectsNonFiniteNumbersAndMalformedUnsupportedOrRecursiveSchemasWithoutPayloadDisclosure() {
-        val floatMetadata = CallableMetadata(parameters = listOf(ParameterNode("value", true, MetadataNode.Scalar(ScalarKind.FLOAT))))
+        val floatMetadata = CallableMetadata(
+            parameters = listOf(
+                ParameterNode(
+                    "value",
+                    true,
+                    MetadataNode.Scalar(ScalarKind.FLOAT)
+                )
+            )
+        )
         assertRejected(floatMetadata, PortableValue.Object(mapOf("value" to PortableValue.FloatValue(Float.NaN))), "/value", ConversionReason.NON_FINITE_NUMBER)
 
         val recursive = CallableMetadata(
@@ -101,27 +112,68 @@ class ValueSchemaValidatorTest {
         assertEquals(ConversionReason.UNSUPPORTED_VALUE, diagnostic.reason)
         assertFalse(diagnostic.toString().contains("secret-value"))
 
-        val truncated = CallableMetadata(parametersTruncation = CollectionTruncation("parameters", CollectionBudgetKind.PARAMETERS, 1))
+        val truncated = CallableMetadata(
+            parametersTruncation = CollectionTruncation(
+                "parameters",
+                CollectionBudgetKind.PARAMETERS,
+                1
+            )
+        )
         assertRejected(truncated, PortableValue.Object(emptyMap()), "", ConversionReason.UNSUPPORTED_VALUE)
     }
 
     @Test
     fun rejectsConstraintsAndEveryFixedLimitBeforeAcceptingAnyPartialTree() {
         val constrained = CallableMetadata(
-            parameters = listOf(ParameterNode("value", true, MetadataNode.Scalar(ScalarKind.STRING, minLength = 2, maxLength = 3, pattern = "[a-z]+"))),
+            parameters = listOf(
+                ParameterNode(
+                    "value",
+                    true,
+                    MetadataNode.Scalar(
+                        ScalarKind.STRING,
+                        minLength = 2,
+                        maxLength = 3,
+                        pattern = "[a-z]+"
+                    )
+                )
+            ),
         )
         assertRejected(constrained, PortableValue.Object(mapOf("value" to PortableValue.StringValue("A"))), "/value", ConversionReason.SCHEMA_MISMATCH)
 
-        val stringSchema = CallableMetadata(parameters = listOf(ParameterNode("value", true, MetadataNode.Scalar(ScalarKind.STRING))))
+        val stringSchema = CallableMetadata(
+            parameters = listOf(
+                ParameterNode(
+                    "value",
+                    true,
+                    MetadataNode.Scalar(ScalarKind.STRING)
+                )
+            )
+        )
         assertRejected(stringSchema, PortableValue.Object(mapOf("value" to PortableValue.StringValue("é".repeat(8_193)))), "/value", ConversionReason.LIMIT_EXCEEDED, ConversionLimitKind.STRING_UTF8_BYTES)
 
-        val objectSchema = CallableMetadata(parameters = listOf(ParameterNode("value", true, MetadataNode.Object(emptyMap()))))
+        val objectSchema = CallableMetadata(
+            parameters = listOf(
+                ParameterNode(
+                    "value",
+                    true,
+                    MetadataNode.Object(emptyMap())
+                )
+            )
+        )
         assertRejected(objectSchema, PortableValue.Object(mapOf("value" to PortableValue.Object(mapOf("x".repeat(257) to PortableValue.StringValue("secret-value"))))), "/value/${"x".repeat(257)}", ConversionReason.LIMIT_EXCEEDED, ConversionLimitKind.KEY_UTF8_BYTES)
     }
 
     @Test
     fun reportsListIndexesAndSchemaCompositionFailuresDeterministically() {
-        val arrayMetadata = CallableMetadata(parameters = listOf(ParameterNode("values", true, MetadataNode.Array(MetadataNode.Scalar(ScalarKind.INTEGER)))))
+        val arrayMetadata = CallableMetadata(
+            parameters = listOf(
+                ParameterNode(
+                    "values",
+                    true,
+                    MetadataNode.Array(MetadataNode.Scalar(ScalarKind.INTEGER))
+                )
+            )
+        )
         assertRejected(
             arrayMetadata,
             PortableValue.Object(mapOf("values" to PortableValue.ListValue(listOf(PortableValue.IntValue(1), PortableValue.LongValue(2))))),
@@ -129,7 +181,20 @@ class ValueSchemaValidatorTest {
             ConversionReason.SCHEMA_MISMATCH,
         )
 
-        val composition = CallableMetadata(parameters = listOf(ParameterNode("value", true, MetadataNode.AllOf(children = listOf(MetadataNode.Scalar(ScalarKind.STRING), MetadataNode.Scalar(ScalarKind.INTEGER))))))
+        val composition = CallableMetadata(
+            parameters = listOf(
+                ParameterNode(
+                    "value",
+                    true,
+                    MetadataNode.AllOf(
+                        children = listOf(
+                            MetadataNode.Scalar(ScalarKind.STRING),
+                            MetadataNode.Scalar(ScalarKind.INTEGER)
+                        )
+                    )
+                )
+            )
+        )
         assertRejected(composition, PortableValue.Object(mapOf("value" to PortableValue.StringValue("secret-value"))), "/value", ConversionReason.UNSUPPORTED_VALUE)
     }
 
