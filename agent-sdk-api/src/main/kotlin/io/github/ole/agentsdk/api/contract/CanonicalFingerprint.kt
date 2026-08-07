@@ -1,5 +1,14 @@
-package io.github.ole.agentsdk.api
+package io.github.ole.agentsdk.api.contract
 
+import io.github.ole.agentsdk.api.schema.CallableContract
+import io.github.ole.agentsdk.api.schema.CallableMetadata
+import io.github.ole.agentsdk.api.schema.CollectionTruncation
+import io.github.ole.agentsdk.api.schema.EnumValue
+import io.github.ole.agentsdk.api.schema.MetadataNode
+import io.github.ole.agentsdk.api.schema.ParameterNode
+import io.github.ole.agentsdk.api.schema.ProviderText
+import io.github.ole.agentsdk.api.schema.ResponseNode
+import io.github.ole.agentsdk.api.discovery.FunctionScope
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest

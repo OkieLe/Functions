@@ -1,5 +1,12 @@
 package io.github.ole.agentsdk.api
 
+import io.github.ole.agentsdk.api.diagnostics.DEFAULT_DIAGNOSTIC_HISTORY_LIMIT
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryViewport
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
+
 /**
  * The Android-free host facade. Discovery issues an in-memory capability; diagnostic settings and
  * history deliberately remain on this same configured client.

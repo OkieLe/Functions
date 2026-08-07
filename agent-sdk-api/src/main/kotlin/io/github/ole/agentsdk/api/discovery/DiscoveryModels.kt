@@ -1,5 +1,9 @@
-package io.github.ole.agentsdk.api
+package io.github.ole.agentsdk.api.discovery
 
+import io.github.ole.agentsdk.api.contract.CanonicalFingerprint
+import io.github.ole.agentsdk.api.schema.CallableContract
+import io.github.ole.agentsdk.api.schema.CallableMetadata
+import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import kotlinx.serialization.Serializable
 
 private val packageNamePattern = Regex("""[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+""")

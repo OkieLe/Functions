@@ -1,5 +1,6 @@
-package io.github.ole.agentsdk.api
+package io.github.ole.agentsdk.api.diagnostics
 
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
 import kotlinx.serialization.Serializable
 
 const val DEFAULT_DIAGNOSTIC_HISTORY_LIMIT = 20

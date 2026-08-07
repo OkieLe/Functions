@@ -1,5 +1,7 @@
-package io.github.ole.agentsdk.api
+package io.github.ole.agentsdk.api.schema
 
+import io.github.ole.agentsdk.api.discovery.FunctionIdentity
+import io.github.ole.agentsdk.api.discovery.FunctionScope
 import kotlinx.serialization.Serializable
 
 /** Bounded provider-facing text; adapters never expose unbounded provider strings. */
