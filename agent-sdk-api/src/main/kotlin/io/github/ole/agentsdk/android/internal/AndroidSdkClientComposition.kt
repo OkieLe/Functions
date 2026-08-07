@@ -249,10 +249,3 @@ private class StagedWorkflowClientAdapter(private val backend: AndroidWorkflowBa
     private fun discoveryProblem(code: DiscoveryOutcomeCode, summary: String): DiscoveryOutcome =
         DiscoveryOutcome.Problem(code, summary)
 }
-
-
-/** Test-only discovery witness used by the internal factory overload; raw metadata remains internal. */
-/**
- * Android transport discovery support. The supported factory retains the raw metadata witnesses
- * that this object transfers after a successful discovery.
- */

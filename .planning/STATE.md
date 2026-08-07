@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 status: Awaiting next milestone
-stopped_at: Completed quick 260807-iqb
-last_updated: "2026-08-07T05:22:31.067Z"
-last_activity: 2026-08-06
-last_activity_desc: Milestone v2.4 completed and archived
+stopped_at: Completed quick 260807-iw3
+last_updated: "2026-08-07T05:43:21.654Z"
+last_activity: 2026-08-07
+last_activity_desc: "Completed quick 260807-iw3: Rename private Android workflow internals while preserving released SDK factories and AAR privacy checks"
 progress:
   total_phases: 0
   completed_phases: 0
@@ -129,6 +129,7 @@ Last activity: 2026-08-07 — Completed quick 260807-iqb: Remove unused Android 
 - [Phase ?]: 26-05 does not consume, create, or revalidate 26-04/26-05 acceptance material under the explicit user override.
 - [Phase ?]: Quick 260807-fzq: public SDK contracts are purpose-packaged; only AppFunctionSdkClient remains at the root.
 - [Phase ?]: Quick 260807-ic8: moved six shared SDK transport/schema/value declarations to api.model with no compatibility aliases.
+- [Phase ?]: Quick 260807-iw3: private Android workflow types use backend, selection resolution, engine, and staged-client adapter terminology without changing the released factories.
 
 ### Pending Todos
 
@@ -148,6 +149,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 | 4 | Stop tracking Explorer AOSP prebuilt APK while preserving local bytes | 2026-08-07 | d8220cb | — |
 | 5 | Finish the approved agent-sdk-api model package refactor | 2026-08-07 | e028542 | — |
 | 260807-iqb | Remove unused Android SDK factories while preserving private staged-client test coverage | 2026-08-07 | b7fab71 | [260807-iqb-remove-unused-androidsdkclientcompositio](./quick/260807-iqb-remove-unused-androidsdkclientcompositio/) |
+| 7 | Rename misleading private Android workflow internals while preserving released SDK factories and AAR privacy checks | 2026-08-07 | aa77fe8 | [260807-iw3-rename-legacyandroidclient-and-related-a](./quick/260807-iw3-rename-legacyandroidclient-and-related-a/) |
 
 ## Deferred Items
 
@@ -162,8 +164,8 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 
 ## Session Continuity
 
-Last session: 2026-08-07T05:22:31.064Z
-Stopped at: Completed quick 260807-iqb
+Last session: 2026-08-07T05:43:21.599Z
+Stopped at: Completed quick 260807-iw3
 Resume file: None
 
 ## Operator Next Steps
