@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 status: Awaiting next milestone
-stopped_at: Completed quick 260807-iw3
-last_updated: "2026-08-07T05:43:21.654Z"
+stopped_at: Completed quick 260807-jkd
+last_updated: "2026-08-07T06:17:26.448Z"
 last_activity: 2026-08-07
-last_activity_desc: "Completed quick 260807-iw3: Rename private Android workflow internals while preserving released SDK factories and AAR privacy checks"
+last_activity_desc: "Completed quick 260807-iqb: Remove unused Android SDK factories while preserving private staged-client test coverage"
 progress:
   total_phases: 0
   completed_phases: 0
@@ -150,6 +150,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 | 5 | Finish the approved agent-sdk-api model package refactor | 2026-08-07 | e028542 | — |
 | 260807-iqb | Remove unused Android SDK factories while preserving private staged-client test coverage | 2026-08-07 | b7fab71 | [260807-iqb-remove-unused-androidsdkclientcompositio](./quick/260807-iqb-remove-unused-androidsdkclientcompositio/) |
 | 7 | Rename misleading private Android workflow internals while preserving released SDK factories and AAR privacy checks | 2026-08-07 | aa77fe8 | [260807-iw3-rename-legacyandroidclient-and-related-a](./quick/260807-iw3-rename-legacyandroidclient-and-related-a/) |
+| 8 | Rename canonical persisted SDK diagnostics Room database file to diagnostic-history.db | 2026-08-07 | 361887b | — |
 
 ## Deferred Items
 
@@ -164,8 +165,8 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 
 ## Session Continuity
 
-Last session: 2026-08-07T05:43:21.599Z
-Stopped at: Completed quick 260807-iw3
+Last session: 2026-08-07T06:17:26.444Z
+Stopped at: Completed quick 260807-jkd
 Resume file: None
 
 ## Operator Next Steps
