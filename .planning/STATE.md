@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 status: Awaiting next milestone
-stopped_at: Completed 26-05-PLAN.md
-last_updated: "2026-08-07T02:56:54.984Z"
+stopped_at: Completed quick 260807-fh3
+last_updated: "2026-08-07T03:13:21.041Z"
 last_activity: 2026-08-06
 last_activity_desc: Milestone v2.4 completed and archived
 progress:
@@ -143,6 +143,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 | 260806-djh | Stage current unsigned AOSP prebuilts for emulator verification | 2026-08-06 | c2be2cc | [260806-djh-stage-current-unsigned-aosp-prebuilts-fo](./quick/260806-djh-stage-current-unsigned-aosp-prebuilts-fo/) |
 | 260806-nkw | Merge agent-sdk-android into agent-sdk-api | 2026-08-06 | a70dffb | [260806-nkw-merge-agent-sdk-android-into-agent-sdk-a](./quick/260806-nkw-merge-agent-sdk-android-into-agent-sdk-a/) |
 | 3 | Improve Explorer UI and add dark mode-safe colors | 2026-08-07 | 14f50ba | — |
+| 4 | Stop tracking Explorer AOSP prebuilt APK while preserving local bytes | 2026-08-07 | d8220cb | — |
 
 ## Deferred Items
 
@@ -157,8 +158,8 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 
 ## Session Continuity
 
-Last session: 2026-08-06T08:33:12.366Z
-Stopped at: Completed 26-05-PLAN.md
+Last session: 2026-08-07T03:13:21.038Z
+Stopped at: Completed quick 260807-fh3
 Resume file: None
 
 ## Operator Next Steps
