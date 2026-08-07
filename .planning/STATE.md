@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 status: Awaiting next milestone
-stopped_at: Completed quick 260807-fzq
-last_updated: "2026-08-07T03:46:45.601Z"
+stopped_at: Completed quick 260807-ic8
+last_updated: "2026-08-07T05:22:31.067Z"
 last_activity: 2026-08-06
 last_activity_desc: Milestone v2.4 completed and archived
 progress:
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-08-06)
 Phase: Milestone v2.4 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-08-06 — Milestone v2.4 completed and archived
+Last activity: 2026-08-07 — Completed quick 260807-ic8: Finish the approved agent-sdk-api model package refactor
 
 ## Performance Metrics
 
@@ -128,6 +128,7 @@ Last activity: 2026-08-06 — Milestone v2.4 completed and archived
 - [Phase ?]: 26-05 is a host-only AOSP-01 closeout: static bundle validation establishes neither target acceptance nor runtime dispatch.
 - [Phase ?]: 26-05 does not consume, create, or revalidate 26-04/26-05 acceptance material under the explicit user override.
 - [Phase ?]: Quick 260807-fzq: public SDK contracts are purpose-packaged; only AppFunctionSdkClient remains at the root.
+- [Phase ?]: Quick 260807-ic8: moved six shared SDK transport/schema/value declarations to api.model with no compatibility aliases.
 
 ### Pending Todos
 
@@ -145,6 +146,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 | 260806-nkw | Merge agent-sdk-android into agent-sdk-api | 2026-08-06 | a70dffb | [260806-nkw-merge-agent-sdk-android-into-agent-sdk-a](./quick/260806-nkw-merge-agent-sdk-android-into-agent-sdk-a/) |
 | 3 | Improve Explorer UI and add dark mode-safe colors | 2026-08-07 | 14f50ba | — |
 | 4 | Stop tracking Explorer AOSP prebuilt APK while preserving local bytes | 2026-08-07 | d8220cb | — |
+| 5 | Finish the approved agent-sdk-api model package refactor | 2026-08-07 | e028542 | — |
 
 ## Deferred Items
 
@@ -159,8 +161,8 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 
 ## Session Continuity
 
-Last session: 2026-08-07T03:46:45.598Z
-Stopped at: Completed quick 260807-fzq
+Last session: 2026-08-07T05:22:31.064Z
+Stopped at: Completed quick 260807-ic8
 Resume file: None
 
 ## Operator Next Steps
