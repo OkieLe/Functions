@@ -26,24 +26,25 @@ internal class AndroidDiscoveryAuthority(
 ) {
     private val registry = AndroidAuthorityRegistry()
     private val selectionObservers = IdentityHashMap<PackageSnapshot, () -> Unit>()
+    private val lock = Any()
 
     suspend fun discover(packageName: String): DiscoveryResult {
         val test = testDiscovery?.invoke(packageName)
-        if (test != null) return test.result.also { result ->
+        if (test != null) return test.result.also { result -> synchronized(lock) {
             (result as? DiscoveryResult.Success)?.let { selectionObservers[it.snapshot] = test.onSelectionAttempt }
             record(result, test.rawMetadata)
-        }
-        return platformDiscovery(context, packageName).also(::record)
+        } }
+        return platformDiscovery(context, packageName).also { result -> synchronized(lock) { record(result) } }
     }
 
-    fun issue(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): IssuedSelection? {
+    fun issue(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): IssuedSelection? = synchronized(lock) {
         selectionObservers[snapshot.snapshot]?.invoke()
-        return registry.issue(snapshot.snapshot, descriptor)
+        registry.issue(snapshot.snapshot, descriptor)
     }
 
-    fun descriptorFor(selection: IssuedSelection): FunctionDescriptor? = registry.descriptorFor(selection)
+    fun descriptorFor(selection: IssuedSelection): FunctionDescriptor? = synchronized(lock) { registry.descriptorFor(selection) }
 
-    fun rawMetadataFor(selection: IssuedSelection): AppFunctionMetadata? = registry.rawMetadataFor(selection)
+    fun rawMetadataFor(selection: IssuedSelection): AppFunctionMetadata? = synchronized(lock) { registry.rawMetadataFor(selection) }
 
     private fun record(result: DiscoveryResult, suppliedMetadata: Map<FunctionDescriptor, AppFunctionMetadata>? = null) {
         val snapshot = (result as? DiscoveryResult.Success)?.snapshot ?: return

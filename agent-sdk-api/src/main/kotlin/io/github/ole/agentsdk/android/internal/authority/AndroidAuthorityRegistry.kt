@@ -21,6 +21,7 @@ internal class AndroidAuthorityRegistry(private val maxSnapshots: Int = DEFAULT_
     private val selections = IdentityHashMap<IssuedSelection, SelectionWitness>()
     private val order = ArrayDeque<PackageSnapshot>()
 
+    @Synchronized
     fun record(snapshot: PackageSnapshot, rawMetadata: Map<FunctionDescriptor, AppFunctionMetadata>) {
         if (order.size >= maxSnapshots) {
             snapshots.remove(order.removeFirst())?.selections?.forEach(selections::remove)
@@ -31,6 +32,7 @@ internal class AndroidAuthorityRegistry(private val maxSnapshots: Int = DEFAULT_
         order.addLast(snapshot)
     }
 
+    @Synchronized
     fun issue(snapshot: PackageSnapshot, descriptor: FunctionDescriptor): IssuedSelection? {
         val witness = snapshots[snapshot] ?: return null
         val rawMetadata = witness.metadata[descriptor] ?: return null
@@ -40,7 +42,10 @@ internal class AndroidAuthorityRegistry(private val maxSnapshots: Int = DEFAULT_
         return selection
     }
 
+    @Synchronized
     fun descriptorFor(selection: IssuedSelection): FunctionDescriptor? = selections[selection]?.descriptor
+
+    @Synchronized
     fun rawMetadataFor(selection: IssuedSelection): AppFunctionMetadata? = selections[selection]?.rawMetadata
 
     private class SnapshotWitness(
