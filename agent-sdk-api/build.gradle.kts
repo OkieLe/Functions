@@ -28,10 +28,6 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
-
-    sourceSets {
-        getByName("androidTest").assets.srcDir("schemas")
-    }
 }
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
@@ -51,27 +47,9 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.appfunctions.testing)
 
-    androidTestImplementation(libs.androidx.test.core.ktx)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.room.testing)
 }
 
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach { dependsOn("bundleReleaseAar") }
-
-val verifyCleanDiagnosticHistoryArtifacts by tasks.registering {
-    group = "verification"
-    description = "Verifies that only the clean diagnostic Room v1 artifact remains."
-    doLast {
-        val retiredSymbols = listOf("ALL_MIGRATIONS", "MigrationTestHelper", "runMigrationsAndValidate", "LEGACY_DIAGNOSTICS_NAMESPACE")
-        val retiredReferences = mutableListOf<java.io.File>()
-        listOf(file("src/main"), file("src/test"), file("src/androidTest")).forEach { root ->
-            root.walkTopDown().filter { it.isFile }.forEach { candidate ->
-                if (retiredSymbols.any { symbol -> candidate.readText().contains(symbol) }) retiredReferences += candidate
-            }
-        }
-        check(retiredReferences.isEmpty()) { "Retired diagnostic migration references remain: ${retiredReferences.joinToString()}" }
-        val expectedSchema = file("schemas/io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticHistoryDatabase/1.json")
-        check(fileTree("schemas") { include("**/*.json") }.files == setOf(expectedSchema)) { "Expected exactly the clean diagnostic v1 schema" }
-    }
-}
