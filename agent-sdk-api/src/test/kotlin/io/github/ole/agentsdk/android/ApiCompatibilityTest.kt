@@ -74,4 +74,17 @@ class ApiCompatibilityTest {
         listOf("IssuedSelection", "AndroidAuthorityRegistry", "AndroidDiscoveryAuthority", "AndroidTestDiscovery", "AndroidInvocationDependencies", "TestInvocationPlatform")
             .forEach { helper -> assertFalse("Unsupported helper leaked into public SDK docs/API: $helper", publicDocs.contains(helper)) }
     }
+
+    @Test fun checkedAbiBaselineLeavesOnlyTheClientInTheRootPackage() {
+        val baseline = Files.readString(
+            Path.of("").toAbsolutePath().parent.resolve("agent-sdk-api/api/agent-sdk-api.api"),
+        )
+        val rootTypes = Regex(
+            "(?m)^public (?:abstract |final )?(?:interface |class )io/github/ole/agentsdk/api/([A-Za-z_][A-Za-z0-9_]*)(?:\\$|\\s)",
+        ).findAll(baseline).map { it.groupValues[1] }.toSet()
+
+        assertEquals(setOf("AppFunctionSdkClient"), rootTypes)
+        listOf("discovery/DiscoveryOutcome", "selection/SelectionOutcome", "preparation/PreparationOutcome", "invocation/InvocationOutcome", "diagnostics/DiagnosticsConfiguration", "schema/CallableMetadata", "value/PortableValue", "contract/CanonicalFingerprint")
+            .forEach { relocated -> assertTrue("ABI baseline is missing $relocated", baseline.contains("io/github/ole/agentsdk/api/$relocated")) }
+    }
 }

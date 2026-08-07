@@ -6,8 +6,8 @@ This version-controlled record distinguishes executed proof from required privil
 
 | Environment | Status | Reason | Command/evidence | Prerequisite | Owner/disposition |
 | --- | --- | --- | --- | --- | --- |
-| Local JVM | passed | Android-free public ABI matches the reviewed v2.4 staged workflow boundary. | `./gradlew :agent-sdk-api:checkLegacyAbi` | Checked `agent-sdk-api/api/agent-sdk-api.api` baseline | SDK release maintainer |
-| Robolectric | not applicable | ABI comparison is JVM bytecode validation, not an Android runtime claim. | `agent-sdk-api/api/agent-sdk-api.api` | Kotlin 2.2.10 ABI validator | SDK release maintainer |
+| Local JVM | passed | Android-free public package layout and the documented facade signatures are compiled and inspected from the release AAR. | `./gradlew :agent-sdk-api:testDebugUnitTest` | Checked `agent-sdk-api/api/agent-sdk-api.api` baseline and release-AAR facade inspection | SDK release maintainer |
+| Robolectric | not applicable | The checked ABI baseline and release-AAR reflection checks are JVM bytecode/package-layout validation, not an Android runtime claim. | `agent-sdk-api/api/agent-sdk-api.api`; `AndroidSdkAbiTest` | Compiled release AAR | SDK release maintainer |
 | API-36 device/emulator | unrun | Device execution does not prove the Android-free ABI baseline. | `docs/sdk-release-evidence.md` deferred runtime row | Qualifying API-36 device/emulator release run | Deferred device validation |
 | Privileged AOSP | passed | The authorized Phase 26 Todo journey is recorded separately; ABI proof remains supporting evidence only. | [`26-AOSP-ACCEPTANCE.md`](../.planning/phases/26-release-privileged-acceptance/26-AOSP-ACCEPTANCE.md), bound to review-evidence SHA-256 `f89eb453a3c02c9bb3afe65057174ee26b147a997b3d5f71326a339c718e84eb` | authorized Android 16+/AOSP product image, installed Explorer and Todo provider | Historical AOSP-02 acceptance; see hardened-verifier note below |
 
