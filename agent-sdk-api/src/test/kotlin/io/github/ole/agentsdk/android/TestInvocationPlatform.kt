@@ -131,6 +131,7 @@ internal class TestInvocationPlatform {
         val capturePlanType = bridge.declaredClasses.single { it.simpleName == "CapturePlan" }
         val executor = Proxy.newProxyInstance(executorType.classLoader, arrayOf(executorType), InvocationHandler { _, method, values ->
             if (method.name == "execute") {
+                @Suppress("UNCHECKED_CAST") (values!![3] as Function0<Unit>).invoke()
                 val request = values!![0] as android.app.appfunctions.ExecuteAppFunctionRequest
                 calls++; packageName = request.targetPackageName; functionId = request.functionIdentifier
                 signal = values[1] as CancellationSignal

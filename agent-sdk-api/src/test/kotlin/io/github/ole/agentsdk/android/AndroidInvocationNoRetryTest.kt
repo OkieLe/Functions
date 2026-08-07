@@ -10,9 +10,14 @@ import io.github.ole.agentsdk.api.InvocationOutcome
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.PreparationOutcome
 import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.android.internal.authority.IssuedSelection
+import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge
 import kotlinx.coroutines.async
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -63,6 +68,46 @@ class AndroidInvocationNoRetryTest {
         assertTrue(checkNotNull(platform.signal).isCanceled)
         assertEquals(InvocationCode.CANCELLED_AFTER_DISPATCH, platform.terminalObservations.single().outcomeCode)
         assertTrue(platform.terminalObservations.single().recordId.isNotBlank())
+    }
+
+    @Test fun cancellationBeforeExecutorPlatformHandoffIsRecordedAsBeforeDispatch() = runTest {
+        val terminalCodes = mutableListOf<InvocationCode>()
+        lateinit var invocation: Deferred<InvocationOutcome>
+        val executor = object : AndroidInvocationBridge.Executor {
+            override fun execute(
+                request: android.app.appfunctions.ExecuteAppFunctionRequest,
+                cancellationSignal: android.os.CancellationSignal,
+                receiver: android.os.OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>,
+                onDispatchStarted: () -> Unit,
+            ) {
+                val cancelled = CountDownLatch(1)
+                Thread {
+                    invocation.cancel()
+                    cancelled.countDown()
+                }.start()
+                assertTrue(cancelled.await(2, TimeUnit.SECONDS))
+            }
+        }
+        val scheduler = object : AndroidInvocationBridge.TerminalScheduler {
+            override fun schedule(delayMillis: Long, runnable: Runnable) = Unit
+            override fun cancel(runnable: Runnable) = Unit
+        }
+
+        invocation = async {
+            AndroidInvocationBridge.invoke(
+                selection = IssuedSelection("com.example.target", "create", io.github.ole.agentsdk.api.FunctionScope.GLOBAL, true, "a".repeat(64)),
+                rawMetadata = TestInvocationPlatform.metadata(),
+                descriptor = TestInvocationPlatform.defaultDescriptor(),
+                arguments = PortableValue.Object(emptyMap()),
+                executor = executor,
+                scheduler = scheduler,
+                terminalObserver = AndroidInvocationBridge.TerminalObserver { terminalCodes += it.outcomeCode },
+            )
+        }
+        yield()
+
+        assertTrue(invocation.isCancelled)
+        assertEquals(listOf(InvocationCode.CANCELLED_BEFORE_DISPATCH), terminalCodes)
     }
 
     @Test fun callbacksAndDecodeFailureChooseOneTerminalAndNeverReplay() = runTest {

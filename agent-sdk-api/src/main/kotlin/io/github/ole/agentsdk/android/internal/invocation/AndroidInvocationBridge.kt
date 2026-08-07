@@ -266,7 +266,6 @@ internal object AndroidInvocationBridge {
             }
             try {
                 if (!continuation.isActive) return@suspendCancellableCoroutine
-                dispatchStarted.set(true)
                 if (completed.get()) return@suspendCancellableCoroutine
                 executor.execute(
                     request,
@@ -284,6 +283,7 @@ internal object AndroidInvocationBridge {
                             providerFailureForCode(error.errorCode)
                         }
                     },
+                    { dispatchStarted.set(true) },
                 )
                 // A synchronous callback may already have won the terminal gate.  In that
                 // case there is no live invocation to watch (or stale task to retain).
@@ -302,6 +302,7 @@ internal object AndroidInvocationBridge {
             request: android.app.appfunctions.ExecuteAppFunctionRequest,
             cancellationSignal: CancellationSignal,
             receiver: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>,
+            onDispatchStarted: () -> Unit,
         )
     }
 
@@ -737,7 +738,9 @@ internal class AndroidInvocationPlatformBridge(
         request: android.app.appfunctions.ExecuteAppFunctionRequest,
         cancellationSignal: CancellationSignal,
         receiver: OutcomeReceiver<ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException>,
+        onDispatchStarted: () -> Unit,
     ) {
+        onDispatchStarted()
         manager.executeAppFunction(request, Runnable::run, cancellationSignal, receiver)
     }
 }
