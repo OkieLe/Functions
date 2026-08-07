@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 12
+open_count: 13
 waived_count: 0
 fixed_count: 1
-total_count: 13
-last_updated: 2026-08-06T01:16:40.404Z
+total_count: 14
+last_updated: 2026-08-07T02:57:36.085Z
 ---
 
 # Broken Windows Ledger
@@ -28,6 +28,7 @@ last_updated: 2026-08-06T01:16:40.404Z
 | 11 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Plan compileTestKotlin alias was ambiguous; used compileDebugUnitTestKotlin. | open |  | 2026-08-05T08:15:49.231Z |  |
 | 12 | 23 | deviation | agent-sdk-android/src/test/kotlin/io/github/ole/agentsdk/android/AndroidAarConsumerCompileTest.kt |  | Avoided assigning a following function body to a bodyless escaped owner during private source inventory. | open |  | 2026-08-05T08:35:13.476Z |  |
 | 13 | 25 | stub | explorer/src/main/java/io/github/ole/funcexplorer/workflow/ExplorerWorkflowScreen.kt |  | Intentional single tracer argument until Plan 25-02 adds the supported metadata form projection | open |  | 2026-08-06T01:16:40.404Z |  |
+| 14 | quick | unrun-verify | explorer/src/main/java/io/github/ole/funcexplorer/MainActivity.kt |  | API-36 emulator/device visual navigation and light/dark acceptance remains pending | open |  | 2026-08-07T02:57:36.085Z |  |
 
 ````json
 [
@@ -185,6 +186,18 @@ last_updated: 2026-08-06T01:16:40.404Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-06T01:16:40.404Z",
+    "resolved_at": null
+  },
+  {
+    "id": 14,
+    "kind": "unrun-verify",
+    "phase": "quick",
+    "file": "explorer/src/main/java/io/github/ole/funcexplorer/MainActivity.kt",
+    "line": null,
+    "description": "API-36 emulator/device visual navigation and light/dark acceptance remains pending",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-07T02:57:36.085Z",
     "resolved_at": null
   }
 ]

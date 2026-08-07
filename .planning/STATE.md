@@ -4,14 +4,14 @@ milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 status: Awaiting next milestone
 stopped_at: Completed 26-05-PLAN.md
-last_updated: "2026-08-06T08:48:43.660Z"
+last_updated: "2026-08-07T02:56:54.984Z"
 last_activity: 2026-08-06
 last_activity_desc: Milestone v2.4 completed and archived
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 27
-  completed_plans: 27
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 current_phase: 26
 current_phase_name: Release & Privileged Acceptance
 ---
@@ -142,6 +142,7 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 |---|-------------|------|--------|-----------|
 | 260806-djh | Stage current unsigned AOSP prebuilts for emulator verification | 2026-08-06 | c2be2cc | [260806-djh-stage-current-unsigned-aosp-prebuilts-fo](./quick/260806-djh-stage-current-unsigned-aosp-prebuilts-fo/) |
 | 260806-nkw | Merge agent-sdk-android into agent-sdk-api | 2026-08-06 | a70dffb | [260806-nkw-merge-agent-sdk-android-into-agent-sdk-a](./quick/260806-nkw-merge-agent-sdk-android-into-agent-sdk-a/) |
+| 3 | Improve Explorer UI and add dark mode-safe colors | 2026-08-07 | 14f50ba | — |
 
 ## Deferred Items
 
