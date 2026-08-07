@@ -1,6 +1,5 @@
-package io.github.ole.agentsdk.api.value
+package io.github.ole.agentsdk.api.model
 
-import io.github.ole.agentsdk.api.schema.JsonPointer
 import kotlinx.serialization.Serializable
 
 /** Immutable, versioned limits governing portable conversion. */

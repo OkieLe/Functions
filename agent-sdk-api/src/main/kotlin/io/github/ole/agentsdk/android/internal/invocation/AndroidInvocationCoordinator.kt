@@ -8,7 +8,7 @@ import io.github.ole.agentsdk.api.preparation.ConfirmationSnapshot
 import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
 import io.github.ole.agentsdk.api.invocation.InvocationCode
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparedInvocation
 import java.util.concurrent.atomic.AtomicBoolean
 

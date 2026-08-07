@@ -1,12 +1,5 @@
-package io.github.ole.agentsdk.api.schema
+package io.github.ole.agentsdk.api.model
 
-import io.github.ole.agentsdk.api.value.ConversionDiagnostic
-import io.github.ole.agentsdk.api.value.ConversionLimitKind
-import io.github.ole.agentsdk.api.value.ConversionLimits
-import io.github.ole.agentsdk.api.value.ConversionReason
-import io.github.ole.agentsdk.api.value.PortableValue
-import io.github.ole.agentsdk.api.value.StructuralType
-import io.github.ole.agentsdk.api.value.utf8ByteCount
 import kotlinx.serialization.Serializable
 
 /** Closed, transport-free outcome of validating canonical arguments against callable metadata. */

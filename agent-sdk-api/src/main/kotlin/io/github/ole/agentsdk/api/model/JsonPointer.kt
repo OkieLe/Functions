@@ -1,4 +1,4 @@
-package io.github.ole.agentsdk.api.schema
+package io.github.ole.agentsdk.api.model
 
 import kotlinx.serialization.Serializable
 

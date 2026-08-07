@@ -1,10 +1,10 @@
 package io.github.ole.agentsdk.api.invocation
 
-import io.github.ole.agentsdk.api.value.ConversionDiagnostic
-import io.github.ole.agentsdk.api.schema.JsonPointer
-import io.github.ole.agentsdk.api.value.ConversionLimitKind
-import io.github.ole.agentsdk.api.value.ConversionReason
-import io.github.ole.agentsdk.api.value.StructuralType
+import io.github.ole.agentsdk.api.model.ConversionDiagnostic
+import io.github.ole.agentsdk.api.model.JsonPointer
+import io.github.ole.agentsdk.api.model.ConversionLimitKind
+import io.github.ole.agentsdk.api.model.ConversionReason
+import io.github.ole.agentsdk.api.model.StructuralType
 import kotlinx.serialization.Serializable
 import java.util.UUID
 

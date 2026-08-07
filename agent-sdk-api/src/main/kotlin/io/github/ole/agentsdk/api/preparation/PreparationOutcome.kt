@@ -1,6 +1,6 @@
 package io.github.ole.agentsdk.api.preparation
 
-import io.github.ole.agentsdk.api.value.ConversionDiagnostic
+import io.github.ole.agentsdk.api.model.ConversionDiagnostic
 import kotlinx.serialization.Serializable
 
 private const val MAX_WORKFLOW_SUMMARY_LENGTH = 160

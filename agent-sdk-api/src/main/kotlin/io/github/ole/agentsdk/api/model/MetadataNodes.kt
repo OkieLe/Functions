@@ -1,4 +1,4 @@
-package io.github.ole.agentsdk.api.schema
+package io.github.ole.agentsdk.api.model
 
 import io.github.ole.agentsdk.api.discovery.FunctionIdentity
 import io.github.ole.agentsdk.api.discovery.FunctionScope

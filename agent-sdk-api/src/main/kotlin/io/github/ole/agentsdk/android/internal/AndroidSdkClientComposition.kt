@@ -1,7 +1,6 @@
 package io.github.ole.agentsdk.android.internal
 
 import android.content.Context
-import androidx.appfunctions.metadata.AppFunctionMetadata
 import io.github.ole.agentsdk.android.internal.authority.AndroidDiscoveryAuthority
 import io.github.ole.agentsdk.android.internal.authority.AndroidDiscoverySupport
 import io.github.ole.agentsdk.android.internal.authority.AndroidTestDiscovery
@@ -14,10 +13,10 @@ import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationCoord
 import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationDependencies
 import io.github.ole.agentsdk.android.internal.invocation.ProductionAndroidInvocationDependencies
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.schema.ArgumentPreflightResult
+import io.github.ole.agentsdk.api.model.ArgumentPreflightResult
 import io.github.ole.agentsdk.api.selection.ChosenFunction
-import io.github.ole.agentsdk.api.value.ConversionDiagnostic
-import io.github.ole.agentsdk.api.value.ConversionLimits
+import io.github.ole.agentsdk.api.model.ConversionDiagnostic
+import io.github.ole.agentsdk.api.model.ConversionLimits
 import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
 import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
 import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryViewport
@@ -30,13 +29,13 @@ import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
 import io.github.ole.agentsdk.api.discovery.FunctionScope
 import io.github.ole.agentsdk.api.invocation.InvocationCode
 import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import io.github.ole.agentsdk.api.preparation.PreparationOutcome
 import io.github.ole.agentsdk.api.preparation.PreparationOutcomeCode
 import io.github.ole.agentsdk.api.preparation.PreparedInvocation
 import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcomeCode
-import io.github.ole.agentsdk.api.schema.ValueSchemaValidator
+import io.github.ole.agentsdk.api.model.ValueSchemaValidator
 
 private sealed interface LegacySelection {
     data class Selected(val selection: IssuedSelection) : LegacySelection

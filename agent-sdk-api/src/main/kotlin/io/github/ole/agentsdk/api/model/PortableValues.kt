@@ -1,4 +1,4 @@
-package io.github.ole.agentsdk.api.value
+package io.github.ole.agentsdk.api.model
 
 import java.nio.charset.StandardCharsets
 import kotlinx.serialization.Serializable

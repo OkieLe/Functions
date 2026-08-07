@@ -1,7 +1,7 @@
 package io.github.ole.agentsdk.api.preparation
 
 import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
-import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.model.PortableValue
 import kotlinx.serialization.Serializable
 
 /** Immutable, portable data rendered by the host before it chooses to invoke. */
