@@ -12,138 +12,138 @@ public final class io/github/ole/agentsdk/api/AppFunctionSdkClient$DefaultImpls 
 	public static synthetic fun diagnosticHistory$default (Lio/github/ole/agentsdk/api/AppFunctionSdkClient;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
-public abstract interface class io/github/ole/agentsdk/api/schema/ArgumentPreflightResult {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Companion;
+public abstract interface class io/github/ole/agentsdk/api/model/ArgumentPreflightResult {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Companion;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Accepted : io/github/ole/agentsdk/api/schema/ArgumentPreflightResult {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Accepted;
+public final class io/github/ole/agentsdk/api/model/ArgumentPreflightResult$Accepted : io/github/ole/agentsdk/api/model/ArgumentPreflightResult {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Accepted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Companion {
+public final class io/github/ole/agentsdk/api/model/ArgumentPreflightResult$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected : io/github/ole/agentsdk/api/schema/ArgumentPreflightResult {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;)V
-	public final fun component1 ()Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
-	public final fun copy (Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;)Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected;
+public final class io/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected : io/github/ole/agentsdk/api/model/ArgumentPreflightResult {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected$Companion;
+	public fun <init> (Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;)V
+	public final fun component1 ()Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
+	public final fun copy (Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;)Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getDiagnostic ()Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
+	public final fun getDiagnostic ()Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Rejected$Companion {
+public final class io/github/ole/agentsdk/api/model/ArgumentPreflightResult$Rejected$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Unavailable : io/github/ole/agentsdk/api/schema/ArgumentPreflightResult {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult$Unavailable;
+public final class io/github/ole/agentsdk/api/model/ArgumentPreflightResult$Unavailable : io/github/ole/agentsdk/api/model/ArgumentPreflightResult {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult$Unavailable;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CallableContract {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/CallableContract$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLio/github/ole/agentsdk/api/schema/CallableMetadata;)V
+public final class io/github/ole/agentsdk/api/model/CallableContract {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/CallableContract$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLio/github/ole/agentsdk/api/model/CallableMetadata;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lio/github/ole/agentsdk/api/discovery/FunctionScope;
 	public final fun component4 ()Z
-	public final fun component5 ()Lio/github/ole/agentsdk/api/schema/CallableMetadata;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLio/github/ole/agentsdk/api/schema/CallableMetadata;)Lio/github/ole/agentsdk/api/schema/CallableContract;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/CallableContract;Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLio/github/ole/agentsdk/api/schema/CallableMetadata;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/CallableContract;
+	public final fun component5 ()Lio/github/ole/agentsdk/api/model/CallableMetadata;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLio/github/ole/agentsdk/api/model/CallableMetadata;)Lio/github/ole/agentsdk/api/model/CallableContract;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/CallableContract;Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLio/github/ole/agentsdk/api/model/CallableMetadata;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/CallableContract;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEnabledAtDiscovery ()Z
 	public final fun getFunctionId ()Ljava/lang/String;
-	public final fun getMetadata ()Lio/github/ole/agentsdk/api/schema/CallableMetadata;
+	public final fun getMetadata ()Lio/github/ole/agentsdk/api/model/CallableMetadata;
 	public final fun getPackageName ()Ljava/lang/String;
 	public final fun getScope ()Lio/github/ole/agentsdk/api/discovery/FunctionScope;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/CallableContract$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/CallableContract$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/CallableContract$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/CallableContract$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/CallableContract;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/CallableContract;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/CallableContract;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/CallableContract;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CallableContract$Companion {
+public final class io/github/ole/agentsdk/api/model/CallableContract$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CallableMetadata {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/CallableMetadata$Companion;
+public final class io/github/ole/agentsdk/api/model/CallableMetadata {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/CallableMetadata$Companion;
 	public fun <init> ()V
-	public fun <init> (Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;Lio/github/ole/agentsdk/api/schema/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)V
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;Lio/github/ole/agentsdk/api/schema/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/schema/ProviderText;
+	public fun <init> (Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;Lio/github/ole/agentsdk/api/model/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;Lio/github/ole/agentsdk/api/model/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/ProviderText;
 	public final fun component3 ()Z
 	public final fun component4 ()Ljava/util/List;
-	public final fun component5 ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public final fun component6 ()Lio/github/ole/agentsdk/api/schema/ResponseNode;
+	public final fun component5 ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public final fun component6 ()Lio/github/ole/agentsdk/api/model/ResponseNode;
 	public final fun component7 ()Ljava/util/Map;
-	public final fun component8 ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public final fun copy (Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;Lio/github/ole/agentsdk/api/schema/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)Lio/github/ole/agentsdk/api/schema/CallableMetadata;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/CallableMetadata;Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;Lio/github/ole/agentsdk/api/schema/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/CallableMetadata;
+	public final fun component8 ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public final fun copy (Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;Lio/github/ole/agentsdk/api/model/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)Lio/github/ole/agentsdk/api/model/CallableMetadata;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/CallableMetadata;Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/ProviderText;ZLjava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;Lio/github/ole/agentsdk/api/model/ResponseNode;Ljava/util/Map;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/CallableMetadata;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getComponents ()Ljava/util/Map;
-	public final fun getComponentsTruncation ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
+	public final fun getComponentsTruncation ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
 	public final fun getDeprecated ()Z
-	public final fun getDescription ()Lio/github/ole/agentsdk/api/schema/ProviderText;
+	public final fun getDescription ()Lio/github/ole/agentsdk/api/model/ProviderText;
 	public final fun getParameters ()Ljava/util/List;
-	public final fun getParametersTruncation ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public final fun getResponse ()Lio/github/ole/agentsdk/api/schema/ResponseNode;
-	public final fun getSchema ()Lio/github/ole/agentsdk/api/schema/ProviderText;
+	public final fun getParametersTruncation ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public final fun getResponse ()Lio/github/ole/agentsdk/api/model/ResponseNode;
+	public final fun getSchema ()Lio/github/ole/agentsdk/api/model/ProviderText;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/CallableMetadata$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/CallableMetadata$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/CallableMetadata$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/CallableMetadata$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/CallableMetadata;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/CallableMetadata;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/CallableMetadata;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/CallableMetadata;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CallableMetadata$Companion {
+public final class io/github/ole/agentsdk/api/model/CallableMetadata$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/contract/CanonicalFingerprint {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/contract/CanonicalFingerprint;
-	public final fun forContract (Lio/github/ole/agentsdk/api/schema/CallableContract;)Ljava/lang/String;
+public final class io/github/ole/agentsdk/api/model/CanonicalFingerprint {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/CanonicalFingerprint;
+	public final fun forContract (Lio/github/ole/agentsdk/api/model/CallableContract;)Ljava/lang/String;
 }
 
 public final class io/github/ole/agentsdk/api/diagnostics/CaptureProvenance : java/lang/Enum {
@@ -162,66 +162,66 @@ public final class io/github/ole/agentsdk/api/diagnostics/CaptureProvenance$Comp
 
 public abstract interface class io/github/ole/agentsdk/api/selection/ChosenFunction {
 	public abstract fun getDescriptor ()Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
-	public abstract fun prepare (Lio/github/ole/agentsdk/api/value/PortableValue$Object;)Lio/github/ole/agentsdk/api/preparation/PreparationOutcome;
+	public abstract fun prepare (Lio/github/ole/agentsdk/api/model/PortableValue$Object;)Lio/github/ole/agentsdk/api/preparation/PreparationOutcome;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CollectionBudgetKind : java/lang/Enum {
-	public static final field ALL_OF_CHILDREN Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
-	public static final field COMPONENTS Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind$Companion;
-	public static final field ENUM_VALUES Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
-	public static final field OBJECT_PROPERTIES Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
-	public static final field ONE_OF_CHILDREN Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
-	public static final field PARAMETERS Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
+public final class io/github/ole/agentsdk/api/model/CollectionBudgetKind : java/lang/Enum {
+	public static final field ALL_OF_CHILDREN Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
+	public static final field COMPONENTS Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
+	public static final field Companion Lio/github/ole/agentsdk/api/model/CollectionBudgetKind$Companion;
+	public static final field ENUM_VALUES Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
+	public static final field OBJECT_PROPERTIES Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
+	public static final field ONE_OF_CHILDREN Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
+	public static final field PARAMETERS Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
-	public static fun values ()[Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
+	public static fun values ()[Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CollectionBudgetKind$Companion {
+public final class io/github/ole/agentsdk/api/model/CollectionBudgetKind$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CollectionTruncation {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/CollectionTruncation$Companion;
-	public fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;I)V
+public final class io/github/ole/agentsdk/api/model/CollectionTruncation {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/CollectionTruncation$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;I)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
 	public final fun component3 ()I
-	public final fun copy (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;I)Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/CollectionTruncation;Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;IILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
+	public final fun copy (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;I)Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/CollectionTruncation;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;IILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/CollectionTruncation;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getKind ()Lio/github/ole/agentsdk/api/schema/CollectionBudgetKind;
+	public final fun getKind ()Lio/github/ole/agentsdk/api/model/CollectionBudgetKind;
 	public final fun getOmittedCount ()I
 	public final fun getPath ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/CollectionTruncation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/CollectionTruncation$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/CollectionTruncation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/CollectionTruncation$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/CollectionTruncation;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/CollectionTruncation$Companion {
+public final class io/github/ole/agentsdk/api/model/CollectionTruncation$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class io/github/ole/agentsdk/api/preparation/ConfirmationSnapshot {
 	public static final field Companion Lio/github/ole/agentsdk/api/preparation/ConfirmationSnapshot$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Lio/github/ole/agentsdk/api/value/PortableValue$Object;)V
+	public fun <init> (Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Lio/github/ole/agentsdk/api/model/PortableValue$Object;)V
 	public final fun component1 ()Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/value/PortableValue$Object;
-	public final fun copy (Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Lio/github/ole/agentsdk/api/value/PortableValue$Object;)Lio/github/ole/agentsdk/api/preparation/ConfirmationSnapshot;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/preparation/ConfirmationSnapshot;Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Lio/github/ole/agentsdk/api/value/PortableValue$Object;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/preparation/ConfirmationSnapshot;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/PortableValue$Object;
+	public final fun copy (Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Lio/github/ole/agentsdk/api/model/PortableValue$Object;)Lio/github/ole/agentsdk/api/preparation/ConfirmationSnapshot;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/preparation/ConfirmationSnapshot;Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Lio/github/ole/agentsdk/api/model/PortableValue$Object;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/preparation/ConfirmationSnapshot;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getArguments ()Lio/github/ole/agentsdk/api/value/PortableValue$Object;
+	public final fun getArguments ()Lio/github/ole/agentsdk/api/model/PortableValue$Object;
 	public final fun getDescriptor ()Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -242,60 +242,60 @@ public final class io/github/ole/agentsdk/api/preparation/ConfirmationSnapshot$C
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionDiagnostic {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/ConversionDiagnostic$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/ole/agentsdk/api/model/ConversionDiagnostic {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ConversionDiagnostic$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-8VPv6j4 ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public final fun component3 ()Lio/github/ole/agentsdk/api/value/StructuralType;
-	public final fun component4 ()Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public final fun copy-Nr2xVpE (Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;)Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
-	public static synthetic fun copy-Nr2xVpE$default (Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public final fun component3 ()Lio/github/ole/agentsdk/api/model/StructuralType;
+	public final fun component4 ()Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public final fun copy-Nr2xVpE (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;)Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
+	public static synthetic fun copy-Nr2xVpE$default (Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getLimit ()Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
+	public final fun getLimit ()Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
 	public final fun getPointer-8VPv6j4 ()Ljava/lang/String;
-	public final fun getReason ()Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public final fun getStructuralType ()Lio/github/ole/agentsdk/api/value/StructuralType;
+	public final fun getReason ()Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public final fun getStructuralType ()Lio/github/ole/agentsdk/api/model/StructuralType;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/ConversionDiagnostic$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/ConversionDiagnostic$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ConversionDiagnostic$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ConversionDiagnostic$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionDiagnostic$Companion {
+public final class io/github/ole/agentsdk/api/model/ConversionDiagnostic$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionLimitKind : java/lang/Enum {
-	public static final field BYTE_ARRAY_BYTES Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public static final field Companion Lio/github/ole/agentsdk/api/value/ConversionLimitKind$Companion;
-	public static final field DEPTH Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public static final field ENTRIES Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public static final field KEY_UTF8_BYTES Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public static final field NODES Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public static final field PAYLOAD_BYTES Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public static final field STRING_UTF8_BYTES Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
+public final class io/github/ole/agentsdk/api/model/ConversionLimitKind : java/lang/Enum {
+	public static final field BYTE_ARRAY_BYTES Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ConversionLimitKind$Companion;
+	public static final field DEPTH Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public static final field ENTRIES Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public static final field KEY_UTF8_BYTES Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public static final field NODES Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public static final field PAYLOAD_BYTES Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public static final field STRING_UTF8_BYTES Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public static fun values ()[Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public static fun values ()[Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionLimitKind$Companion {
+public final class io/github/ole/agentsdk/api/model/ConversionLimitKind$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionLimits {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/ConversionLimits$Companion;
+public final class io/github/ole/agentsdk/api/model/ConversionLimits {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ConversionLimits$Companion;
 	public final fun getMaxByteArrayBytes ()I
 	public final fun getMaxDepth ()I
 	public final fun getMaxEntries ()I
@@ -305,36 +305,36 @@ public final class io/github/ole/agentsdk/api/value/ConversionLimits {
 	public final fun getMaxStringUtf8Bytes ()I
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/ConversionLimits$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/ConversionLimits$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ConversionLimits$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ConversionLimits$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/ConversionLimits;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ConversionLimits;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/ConversionLimits;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ConversionLimits;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionLimits$Companion {
-	public final fun getV1 ()Lio/github/ole/agentsdk/api/value/ConversionLimits;
+public final class io/github/ole/agentsdk/api/model/ConversionLimits$Companion {
+	public final fun getV1 ()Lio/github/ole/agentsdk/api/model/ConversionLimits;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionReason : java/lang/Enum {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/ConversionReason$Companion;
-	public static final field LIMIT_EXCEEDED Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public static final field NON_FINITE_NUMBER Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public static final field PLATFORM_NULL_UNREPRESENTABLE Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public static final field ROOT_NOT_OBJECT Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public static final field SCHEMA_MISMATCH Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public static final field UNSUPPORTED_VALUE Lio/github/ole/agentsdk/api/value/ConversionReason;
+public final class io/github/ole/agentsdk/api/model/ConversionReason : java/lang/Enum {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ConversionReason$Companion;
+	public static final field LIMIT_EXCEEDED Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public static final field NON_FINITE_NUMBER Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public static final field PLATFORM_NULL_UNREPRESENTABLE Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public static final field ROOT_NOT_OBJECT Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public static final field SCHEMA_MISMATCH Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public static final field UNSUPPORTED_VALUE Lio/github/ole/agentsdk/api/model/ConversionReason;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public static fun values ()[Lio/github/ole/agentsdk/api/value/ConversionReason;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public static fun values ()[Lio/github/ole/agentsdk/api/model/ConversionReason;
 }
 
-public final class io/github/ole/agentsdk/api/value/ConversionReason$Companion {
+public final class io/github/ole/agentsdk/api/model/ConversionReason$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -860,49 +860,49 @@ public abstract interface class io/github/ole/agentsdk/api/discovery/DiscoverySe
 	public abstract fun getSnapshot ()Lio/github/ole/agentsdk/api/discovery/PackageSnapshot;
 }
 
-public abstract interface class io/github/ole/agentsdk/api/schema/EnumValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/EnumValue$Companion;
+public abstract interface class io/github/ole/agentsdk/api/model/EnumValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/EnumValue$Companion;
 }
 
-public final class io/github/ole/agentsdk/api/schema/EnumValue$Companion {
+public final class io/github/ole/agentsdk/api/model/EnumValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/EnumValue$Complete : io/github/ole/agentsdk/api/schema/EnumValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/EnumValue$Complete$Companion;
+public final class io/github/ole/agentsdk/api/model/EnumValue$Complete : io/github/ole/agentsdk/api/model/EnumValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/EnumValue$Complete$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/EnumValue$Complete;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/EnumValue$Complete;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/EnumValue$Complete;
+	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/EnumValue$Complete;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/EnumValue$Complete;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/EnumValue$Complete;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/EnumValue$Complete$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/EnumValue$Complete$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/EnumValue$Complete$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/EnumValue$Complete$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/EnumValue$Complete;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/EnumValue$Complete;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/EnumValue$Complete;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/EnumValue$Complete;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/EnumValue$Complete$Companion {
+public final class io/github/ole/agentsdk/api/model/EnumValue$Complete$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/EnumValue$Truncated : io/github/ole/agentsdk/api/schema/EnumValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/EnumValue$Truncated$Companion;
+public final class io/github/ole/agentsdk/api/model/EnumValue$Truncated : io/github/ole/agentsdk/api/model/EnumValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/EnumValue$Truncated$Companion;
 	public fun <init> (Ljava/lang/String;ILjava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()I
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;ILjava/lang/String;)Lio/github/ole/agentsdk/api/schema/EnumValue$Truncated;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/EnumValue$Truncated;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/EnumValue$Truncated;
+	public final fun copy (Ljava/lang/String;ILjava/lang/String;)Lio/github/ole/agentsdk/api/model/EnumValue$Truncated;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/EnumValue$Truncated;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/EnumValue$Truncated;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getOriginalLength ()I
 	public final fun getRetainedPrefix ()Ljava/lang/String;
@@ -911,39 +911,39 @@ public final class io/github/ole/agentsdk/api/schema/EnumValue$Truncated : io/gi
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/EnumValue$Truncated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/EnumValue$Truncated$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/EnumValue$Truncated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/EnumValue$Truncated$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/EnumValue$Truncated;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/EnumValue$Truncated;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/EnumValue$Truncated;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/EnumValue$Truncated;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/EnumValue$Truncated$Companion {
+public final class io/github/ole/agentsdk/api/model/EnumValue$Truncated$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class io/github/ole/agentsdk/api/discovery/FunctionDescriptor {
 	public static final field Companion Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/schema/CallableMetadata;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/schema/CallableMetadata;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/model/CallableMetadata;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/model/CallableMetadata;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lio/github/ole/agentsdk/api/discovery/FunctionScope;
 	public final fun component4 ()Z
 	public final fun component5 ()Ljava/lang/String;
-	public final fun component6 ()Lio/github/ole/agentsdk/api/schema/CallableMetadata;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/schema/CallableMetadata;)Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/schema/CallableMetadata;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
+	public final fun component6 ()Lio/github/ole/agentsdk/api/model/CallableMetadata;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/model/CallableMetadata;)Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;Ljava/lang/String;Ljava/lang/String;Lio/github/ole/agentsdk/api/discovery/FunctionScope;ZLjava/lang/String;Lio/github/ole/agentsdk/api/model/CallableMetadata;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEnabledAtDiscovery ()Z
 	public final fun getFingerprint ()Ljava/lang/String;
 	public final fun getFunctionId ()Ljava/lang/String;
 	public final fun getIdentity ()Lio/github/ole/agentsdk/api/discovery/FunctionIdentity;
-	public final fun getMetadata ()Lio/github/ole/agentsdk/api/schema/CallableMetadata;
+	public final fun getMetadata ()Lio/github/ole/agentsdk/api/model/CallableMetadata;
 	public final fun getPackageName ()Ljava/lang/String;
 	public final fun getScope ()Lio/github/ole/agentsdk/api/discovery/FunctionScope;
 	public fun hashCode ()I
@@ -962,7 +962,7 @@ public final synthetic class io/github/ole/agentsdk/api/discovery/FunctionDescri
 }
 
 public final class io/github/ole/agentsdk/api/discovery/FunctionDescriptor$Companion {
-	public final fun fromContract (Lio/github/ole/agentsdk/api/schema/CallableContract;)Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
+	public final fun fromContract (Lio/github/ole/agentsdk/api/model/CallableContract;)Lio/github/ole/agentsdk/api/discovery/FunctionDescriptor;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -1145,15 +1145,15 @@ public final class io/github/ole/agentsdk/api/invocation/InvocationOutcome$Compa
 
 public final class io/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection : io/github/ole/agentsdk/api/invocation/InvocationOutcome {
 	public static final field Companion Lio/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;)V
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/ole/agentsdk/api/invocation/InvocationCode;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
-	public final fun copy (Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;)Lio/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection;Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
+	public final fun copy (Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;)Lio/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection;Lio/github/ole/agentsdk/api/invocation/InvocationCode;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/invocation/InvocationOutcome$LocalRejection;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCode ()Lio/github/ole/agentsdk/api/invocation/InvocationCode;
-	public final fun getDiagnostic ()Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
+	public final fun getDiagnostic ()Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1301,9 +1301,9 @@ public final class io/github/ole/agentsdk/api/invocation/InvocationOutcome$Uncer
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/JsonPointer {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/JsonPointer$Companion;
-	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/JsonPointer;
+public final class io/github/ole/agentsdk/api/model/JsonPointer {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/JsonPointer$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/JsonPointer;
 	public static final fun child-eOrTfD0 (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
 	public fun equals (Ljava/lang/Object;)Z
@@ -1318,8 +1318,8 @@ public final class io/github/ole/agentsdk/api/schema/JsonPointer {
 	public final synthetic fun unbox-impl ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/JsonPointer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/JsonPointer$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/JsonPointer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/JsonPointer$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun deserialize-eOrTfD0 (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
@@ -1329,61 +1329,61 @@ public final synthetic class io/github/ole/agentsdk/api/schema/JsonPointer$$seri
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/JsonPointer$Companion {
+public final class io/github/ole/agentsdk/api/model/JsonPointer$Companion {
 	public final fun getRoot-8VPv6j4 ()Ljava/lang/String;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public abstract interface class io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Companion;
+public abstract interface class io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Companion;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$AllOf : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$AllOf$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/ole/agentsdk/api/model/MetadataNode$AllOf : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$AllOf$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/util/List;
-	public final fun component3 ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public final fun copy (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)Lio/github/ole/agentsdk/api/schema/MetadataNode$AllOf;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$AllOf;Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$AllOf;
+	public final fun component3 ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)Lio/github/ole/agentsdk/api/model/MetadataNode$AllOf;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$AllOf;Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$AllOf;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getChildren ()Ljava/util/List;
-	public final fun getChildrenTruncation ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
+	public final fun getChildrenTruncation ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
 	public final fun getIdentity ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$AllOf$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$AllOf$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$AllOf$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$AllOf$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$AllOf;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$AllOf;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$AllOf;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$AllOf;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$AllOf$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$AllOf$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Array : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Array$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/schema/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/schema/ProviderText;)V
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/schema/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/schema/ProviderText;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Array : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Array$Companion;
+	public fun <init> (Lio/github/ole/agentsdk/api/model/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/model/ProviderText;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/model/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/model/ProviderText;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/ole/agentsdk/api/model/MetadataNode;
 	public final fun component2 ()Z
 	public final fun component3 ()Ljava/lang/Integer;
 	public final fun component4 ()Ljava/lang/Integer;
-	public final fun component5 ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun copy (Lio/github/ole/agentsdk/api/schema/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/schema/ProviderText;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Array;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Array;Lio/github/ole/agentsdk/api/schema/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/schema/ProviderText;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Array;
+	public final fun component5 ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun copy (Lio/github/ole/agentsdk/api/model/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/model/ProviderText;)Lio/github/ole/agentsdk/api/model/MetadataNode$Array;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Array;Lio/github/ole/agentsdk/api/model/MetadataNode;ZLjava/lang/Integer;Ljava/lang/Integer;Lio/github/ole/agentsdk/api/model/ProviderText;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Array;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getDescription ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun getElement ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
+	public final fun getDescription ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun getElement ()Lio/github/ole/agentsdk/api/model/MetadataNode;
 	public final fun getMaxItems ()Ljava/lang/Integer;
 	public final fun getMinItems ()Ljava/lang/Integer;
 	public final fun getNullable ()Z
@@ -1391,185 +1391,185 @@ public final class io/github/ole/agentsdk/api/schema/MetadataNode$Array : io/git
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Array$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Array$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Array$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Array$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Array;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Array;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Array;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Array;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Array$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Array$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Cycle : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Cycle$Companion;
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Cycle : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Cycle$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Cycle;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Cycle;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Cycle;
+	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/MetadataNode$Cycle;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Cycle;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Cycle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getPath ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Cycle$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Cycle$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Cycle$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Cycle$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Cycle;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Cycle;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Cycle;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Cycle;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Cycle$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Cycle$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Object : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Object$Companion;
-	public fun <init> (Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)V
-	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Object : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Object$Companion;
+	public fun <init> (Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/Map;
 	public final fun component2 ()Ljava/util/Set;
 	public final fun component3 ()Z
-	public final fun component4 ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun component5 ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public final fun copy (Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Object;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Object;Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Object;
+	public final fun component4 ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun component5 ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public final fun copy (Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)Lio/github/ole/agentsdk/api/model/MetadataNode$Object;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Object;Ljava/util/Map;Ljava/util/Set;ZLio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Object;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getDescription ()Lio/github/ole/agentsdk/api/schema/ProviderText;
+	public final fun getDescription ()Lio/github/ole/agentsdk/api/model/ProviderText;
 	public final fun getNullable ()Z
 	public final fun getProperties ()Ljava/util/Map;
-	public final fun getPropertiesTruncation ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
+	public final fun getPropertiesTruncation ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
 	public final fun getRequiredNames ()Ljava/util/Set;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Object$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Object$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Object$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Object$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Object;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Object;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Object$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Object$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$OneOf : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$OneOf$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/ole/agentsdk/api/model/MetadataNode$OneOf : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$OneOf$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/util/List;
-	public final fun component3 ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public final fun copy (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)Lio/github/ole/agentsdk/api/schema/MetadataNode$OneOf;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$OneOf;Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$OneOf;
+	public final fun component3 ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)Lio/github/ole/agentsdk/api/model/MetadataNode$OneOf;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$OneOf;Ljava/lang/String;Ljava/util/List;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$OneOf;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getChildren ()Ljava/util/List;
-	public final fun getChildrenTruncation ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
+	public final fun getChildrenTruncation ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
 	public final fun getIdentity ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$OneOf$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$OneOf$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$OneOf$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$OneOf$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$OneOf;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$OneOf;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$OneOf;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$OneOf;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$OneOf$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$OneOf$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Parcelable : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Parcelable$Companion;
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Parcelable : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Parcelable$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Parcelable;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Parcelable;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Parcelable;
+	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/MetadataNode$Parcelable;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Parcelable;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Parcelable;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getClassName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Parcelable$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Parcelable$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Parcelable$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Parcelable$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Parcelable;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Parcelable;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Parcelable;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Parcelable;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Parcelable$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Parcelable$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Reference : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Reference$Companion;
-	public fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/MetadataNode;Z)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/MetadataNode;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Reference : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Reference$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/MetadataNode;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/MetadataNode;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/MetadataNode;
 	public final fun component3 ()Z
-	public final fun copy (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/MetadataNode;Z)Lio/github/ole/agentsdk/api/schema/MetadataNode$Reference;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Reference;Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/MetadataNode;ZILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Reference;
+	public final fun copy (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/MetadataNode;Z)Lio/github/ole/agentsdk/api/model/MetadataNode$Reference;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Reference;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/MetadataNode;ZILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Reference;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getName ()Ljava/lang/String;
 	public final fun getNullable ()Z
-	public final fun getResolved ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
+	public final fun getResolved ()Lio/github/ole/agentsdk/api/model/MetadataNode;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Reference$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Reference$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Reference$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Reference$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Reference;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Reference;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Reference;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Reference;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Reference$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Reference$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Scalar : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Scalar$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/schema/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)V
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/schema/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public final fun component10 ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Scalar : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Scalar$Companion;
+	public fun <init> (Lio/github/ole/agentsdk/api/model/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/model/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public final fun component10 ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
 	public final fun component2 ()Z
 	public final fun component3 ()Ljava/util/List;
 	public final fun component4 ()Ljava/lang/String;
@@ -1577,14 +1577,14 @@ public final class io/github/ole/agentsdk/api/schema/MetadataNode$Scalar : io/gi
 	public final fun component6 ()Ljava/lang/Integer;
 	public final fun component7 ()Ljava/lang/Integer;
 	public final fun component8 ()Ljava/lang/String;
-	public final fun component9 ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun copy (Lio/github/ole/agentsdk/api/schema/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Scalar;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Scalar;Lio/github/ole/agentsdk/api/schema/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/ProviderText;Lio/github/ole/agentsdk/api/schema/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Scalar;
+	public final fun component9 ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun copy (Lio/github/ole/agentsdk/api/model/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;)Lio/github/ole/agentsdk/api/model/MetadataNode$Scalar;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Scalar;Lio/github/ole/agentsdk/api/model/ScalarKind;ZLjava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ProviderText;Lio/github/ole/agentsdk/api/model/CollectionTruncation;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Scalar;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getDescription ()Lio/github/ole/agentsdk/api/schema/ProviderText;
+	public final fun getDescription ()Lio/github/ole/agentsdk/api/model/ProviderText;
 	public final fun getEnumValues ()Ljava/util/List;
-	public final fun getEnumValuesTruncation ()Lio/github/ole/agentsdk/api/schema/CollectionTruncation;
-	public final fun getKind ()Lio/github/ole/agentsdk/api/schema/ScalarKind;
+	public final fun getEnumValuesTruncation ()Lio/github/ole/agentsdk/api/model/CollectionTruncation;
+	public final fun getKind ()Lio/github/ole/agentsdk/api/model/ScalarKind;
 	public final fun getMaxLength ()Ljava/lang/Integer;
 	public final fun getMaximum ()Ljava/lang/String;
 	public final fun getMinLength ()Ljava/lang/Integer;
@@ -1595,68 +1595,68 @@ public final class io/github/ole/agentsdk/api/schema/MetadataNode$Scalar : io/gi
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Scalar$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Scalar$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Scalar$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Scalar$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Scalar;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Scalar;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Scalar;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Scalar;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Scalar$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Scalar$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Truncated : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Truncated$Companion;
-	public fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/TruncationKind;I)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/TruncationKind;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Truncated : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Truncated$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/TruncationKind;I)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/TruncationKind;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/schema/TruncationKind;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/TruncationKind;
 	public final fun component3 ()I
-	public final fun copy (Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/TruncationKind;I)Lio/github/ole/agentsdk/api/schema/MetadataNode$Truncated;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Truncated;Ljava/lang/String;Lio/github/ole/agentsdk/api/schema/TruncationKind;IILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Truncated;
+	public final fun copy (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/TruncationKind;I)Lio/github/ole/agentsdk/api/model/MetadataNode$Truncated;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Truncated;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/TruncationKind;IILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Truncated;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getKind ()Lio/github/ole/agentsdk/api/schema/TruncationKind;
+	public final fun getKind ()Lio/github/ole/agentsdk/api/model/TruncationKind;
 	public final fun getOmittedCount ()I
 	public final fun getPath ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Truncated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Truncated$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Truncated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Truncated$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Truncated;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Truncated;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Truncated;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Truncated;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Truncated$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Truncated$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Unit : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Unit;
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Unit : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Unit;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Unsupported : io/github/ole/agentsdk/api/schema/MetadataNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/MetadataNode$Unsupported$Companion;
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Unsupported : io/github/ole/agentsdk/api/model/MetadataNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/MetadataNode$Unsupported$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Unsupported;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/MetadataNode$Unsupported;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Unsupported;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/MetadataNode$Unsupported;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/MetadataNode$Unsupported;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/MetadataNode$Unsupported;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCategory ()Ljava/lang/String;
 	public final fun getPath ()Ljava/lang/String;
@@ -1664,18 +1664,18 @@ public final class io/github/ole/agentsdk/api/schema/MetadataNode$Unsupported : 
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/MetadataNode$Unsupported$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/MetadataNode$Unsupported$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/MetadataNode$Unsupported$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/MetadataNode$Unsupported$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/MetadataNode$Unsupported;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/MetadataNode$Unsupported;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/MetadataNode$Unsupported;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/MetadataNode$Unsupported;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/MetadataNode$Unsupported$Companion {
+public final class io/github/ole/agentsdk/api/model/MetadataNode$Unsupported$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -1744,73 +1744,73 @@ public final class io/github/ole/agentsdk/api/discovery/PackageSnapshot$Companio
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ParameterNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ParameterNode$Companion;
-	public fun <init> (Ljava/lang/String;ZLio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;)V
-	public synthetic fun <init> (Ljava/lang/String;ZLio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/ole/agentsdk/api/model/ParameterNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ParameterNode$Companion;
+	public fun <init> (Ljava/lang/String;ZLio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Z
-	public final fun component3 ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
-	public final fun component4 ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun copy (Ljava/lang/String;ZLio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;)Lio/github/ole/agentsdk/api/schema/ParameterNode;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/ParameterNode;Ljava/lang/String;ZLio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/ParameterNode;
+	public final fun component3 ()Lio/github/ole/agentsdk/api/model/MetadataNode;
+	public final fun component4 ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun copy (Ljava/lang/String;ZLio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;)Lio/github/ole/agentsdk/api/model/ParameterNode;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/ParameterNode;Ljava/lang/String;ZLio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ParameterNode;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getDescription ()Lio/github/ole/agentsdk/api/schema/ProviderText;
+	public final fun getDescription ()Lio/github/ole/agentsdk/api/model/ProviderText;
 	public final fun getName ()Ljava/lang/String;
-	public final fun getNode ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
+	public final fun getNode ()Lio/github/ole/agentsdk/api/model/MetadataNode;
 	public final fun getRequired ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/ParameterNode$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ParameterNode$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ParameterNode$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ParameterNode$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/ParameterNode;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ParameterNode;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/ParameterNode;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ParameterNode;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ParameterNode$Companion {
+public final class io/github/ole/agentsdk/api/model/ParameterNode$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public abstract interface class io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$Companion;
+public abstract interface class io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$Companion;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$BooleanValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$BooleanValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$BooleanValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$BooleanValue$Companion;
 	public fun <init> (Z)V
 	public final fun component1 ()Z
-	public final fun copy (Z)Lio/github/ole/agentsdk/api/value/PortableValue$BooleanValue;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/value/PortableValue$BooleanValue;ZILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/PortableValue$BooleanValue;
+	public final fun copy (Z)Lio/github/ole/agentsdk/api/model/PortableValue$BooleanValue;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/PortableValue$BooleanValue;ZILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/PortableValue$BooleanValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$BooleanValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$BooleanValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$BooleanValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$BooleanValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$BooleanValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$BooleanValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$BooleanValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$BooleanValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$BooleanValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$BooleanValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$BytesValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$BytesValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$BytesValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$BytesValue$Companion;
 	public synthetic fun <init> ([BLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()[B
@@ -1818,171 +1818,171 @@ public final class io/github/ole/agentsdk/api/value/PortableValue$BytesValue : i
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$BytesValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$BytesValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$BytesValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$BytesValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$BytesValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$BytesValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$BytesValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$BytesValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$BytesValue$Companion {
-	public final fun invoke ([B)Lio/github/ole/agentsdk/api/value/PortableValue$BytesValue;
+public final class io/github/ole/agentsdk/api/model/PortableValue$BytesValue$Companion {
+	public final fun invoke ([B)Lio/github/ole/agentsdk/api/model/PortableValue$BytesValue;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$DoubleValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$DoubleValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$DoubleValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$DoubleValue$Companion;
 	public fun <init> (D)V
 	public final fun component1 ()D
-	public final fun copy (D)Lio/github/ole/agentsdk/api/value/PortableValue$DoubleValue;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/value/PortableValue$DoubleValue;DILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/PortableValue$DoubleValue;
+	public final fun copy (D)Lio/github/ole/agentsdk/api/model/PortableValue$DoubleValue;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/PortableValue$DoubleValue;DILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/PortableValue$DoubleValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$DoubleValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$DoubleValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$DoubleValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$DoubleValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$DoubleValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$DoubleValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$DoubleValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$DoubleValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$DoubleValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$DoubleValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$FloatValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$FloatValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$FloatValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$FloatValue$Companion;
 	public fun <init> (F)V
 	public final fun component1 ()F
-	public final fun copy (F)Lio/github/ole/agentsdk/api/value/PortableValue$FloatValue;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/value/PortableValue$FloatValue;FILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/PortableValue$FloatValue;
+	public final fun copy (F)Lio/github/ole/agentsdk/api/model/PortableValue$FloatValue;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/PortableValue$FloatValue;FILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/PortableValue$FloatValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$FloatValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$FloatValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$FloatValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$FloatValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$FloatValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$FloatValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$FloatValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$FloatValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$FloatValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$FloatValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$IntValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$IntValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$IntValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$IntValue$Companion;
 	public fun <init> (I)V
 	public final fun component1 ()I
-	public final fun copy (I)Lio/github/ole/agentsdk/api/value/PortableValue$IntValue;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/value/PortableValue$IntValue;IILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/PortableValue$IntValue;
+	public final fun copy (I)Lio/github/ole/agentsdk/api/model/PortableValue$IntValue;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/PortableValue$IntValue;IILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/PortableValue$IntValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$IntValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$IntValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$IntValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$IntValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$IntValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$IntValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$IntValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$IntValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$IntValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$IntValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$ListValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$ListValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$ListValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$ListValue$Companion;
 	public fun <init> (Ljava/util/List;)V
 	public final fun component1 ()Ljava/util/List;
-	public final fun copy (Ljava/util/List;)Lio/github/ole/agentsdk/api/value/PortableValue$ListValue;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/value/PortableValue$ListValue;Ljava/util/List;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/PortableValue$ListValue;
+	public final fun copy (Ljava/util/List;)Lio/github/ole/agentsdk/api/model/PortableValue$ListValue;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/PortableValue$ListValue;Ljava/util/List;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/PortableValue$ListValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValues ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$ListValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$ListValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$ListValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$ListValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$ListValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$ListValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$ListValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$ListValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$ListValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$ListValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$LongValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$LongValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$LongValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$LongValue$Companion;
 	public fun <init> (J)V
 	public final fun component1 ()J
-	public final fun copy (J)Lio/github/ole/agentsdk/api/value/PortableValue$LongValue;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/value/PortableValue$LongValue;JILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/PortableValue$LongValue;
+	public final fun copy (J)Lio/github/ole/agentsdk/api/model/PortableValue$LongValue;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/PortableValue$LongValue;JILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/PortableValue$LongValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$LongValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$LongValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$LongValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$LongValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$LongValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$LongValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$LongValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$LongValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$LongValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$LongValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$Null : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$Null;
+public final class io/github/ole/agentsdk/api/model/PortableValue$Null : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$Null;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$Object : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$Object$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$Object : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$Object$Companion;
 	public synthetic fun <init> (Ljava/util/Map;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFields ()Ljava/util/Map;
@@ -1990,52 +1990,52 @@ public final class io/github/ole/agentsdk/api/value/PortableValue$Object : io/gi
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$Object$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$Object$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$Object$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$Object$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$Object;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$Object;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$Object$Companion {
-	public final fun invoke (Ljava/util/Map;)Lio/github/ole/agentsdk/api/value/PortableValue$Object;
+public final class io/github/ole/agentsdk/api/model/PortableValue$Object$Companion {
+	public final fun invoke (Ljava/util/Map;)Lio/github/ole/agentsdk/api/model/PortableValue$Object;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$StringValue : io/github/ole/agentsdk/api/value/PortableValue {
-	public static final field Companion Lio/github/ole/agentsdk/api/value/PortableValue$StringValue$Companion;
+public final class io/github/ole/agentsdk/api/model/PortableValue$StringValue : io/github/ole/agentsdk/api/model/PortableValue {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/PortableValue$StringValue$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/value/PortableValue$StringValue;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/value/PortableValue$StringValue;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/value/PortableValue$StringValue;
+	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/PortableValue$StringValue;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/PortableValue$StringValue;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/PortableValue$StringValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/value/PortableValue$StringValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/value/PortableValue$StringValue$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/PortableValue$StringValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/PortableValue$StringValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/value/PortableValue$StringValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/PortableValue$StringValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/value/PortableValue$StringValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/PortableValue$StringValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValue$StringValue$Companion {
+public final class io/github/ole/agentsdk/api/model/PortableValue$StringValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/PortableValuesKt {
-	public static final fun conversionNodeCount (Lio/github/ole/agentsdk/api/value/PortableValue;)I
-	public static final fun conversionPayloadByteCount (Lio/github/ole/agentsdk/api/value/PortableValue;)I
+public final class io/github/ole/agentsdk/api/model/PortableValuesKt {
+	public static final fun conversionNodeCount (Lio/github/ole/agentsdk/api/model/PortableValue;)I
+	public static final fun conversionPayloadByteCount (Lio/github/ole/agentsdk/api/model/PortableValue;)I
 	public static final fun utf8ByteCount (Ljava/lang/String;)I
 }
 
@@ -2055,16 +2055,16 @@ public final class io/github/ole/agentsdk/api/preparation/PreparationOutcome$Pre
 
 public final class io/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem : io/github/ole/agentsdk/api/preparation/PreparationOutcome {
 	public static final field Companion Lio/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;)V
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
-	public final fun copy (Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;)Lio/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem;Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem;
+	public final fun component3 ()Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
+	public final fun copy (Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;)Lio/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem;Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/preparation/PreparationOutcome$Problem;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCode ()Lio/github/ole/agentsdk/api/preparation/PreparationOutcomeCode;
-	public final fun getDiagnostic ()Lio/github/ole/agentsdk/api/value/ConversionDiagnostic;
+	public final fun getDiagnostic ()Lio/github/ole/agentsdk/api/model/ConversionDiagnostic;
 	public final fun getSummary ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -2104,21 +2104,21 @@ public abstract interface class io/github/ole/agentsdk/api/preparation/PreparedI
 	public abstract fun invoke (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public abstract interface class io/github/ole/agentsdk/api/schema/ProviderText {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ProviderText$Companion;
+public abstract interface class io/github/ole/agentsdk/api/model/ProviderText {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ProviderText$Companion;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$Companion {
+public final class io/github/ole/agentsdk/api/model/ProviderText$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$Exhausted : io/github/ole/agentsdk/api/schema/ProviderText {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ProviderText$Exhausted$Companion;
+public final class io/github/ole/agentsdk/api/model/ProviderText$Exhausted : io/github/ole/agentsdk/api/model/ProviderText {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ProviderText$Exhausted$Companion;
 	public fun <init> (ILjava/lang/String;)V
 	public final fun component1 ()I
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (ILjava/lang/String;)Lio/github/ole/agentsdk/api/schema/ProviderText$Exhausted;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/ProviderText$Exhausted;ILjava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/ProviderText$Exhausted;
+	public final fun copy (ILjava/lang/String;)Lio/github/ole/agentsdk/api/model/ProviderText$Exhausted;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/ProviderText$Exhausted;ILjava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ProviderText$Exhausted;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getOriginalLength ()I
 	public final fun getSha256 ()Ljava/lang/String;
@@ -2126,36 +2126,36 @@ public final class io/github/ole/agentsdk/api/schema/ProviderText$Exhausted : io
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/ProviderText$Exhausted$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ProviderText$Exhausted$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ProviderText$Exhausted$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ProviderText$Exhausted$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/ProviderText$Exhausted;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ProviderText$Exhausted;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/ProviderText$Exhausted;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ProviderText$Exhausted;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$Exhausted$Companion {
+public final class io/github/ole/agentsdk/api/model/ProviderText$Exhausted$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$NotAdvertised : io/github/ole/agentsdk/api/schema/ProviderText {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ProviderText$NotAdvertised;
+public final class io/github/ole/agentsdk/api/model/ProviderText$NotAdvertised : io/github/ole/agentsdk/api/model/ProviderText {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ProviderText$NotAdvertised;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$Truncated : io/github/ole/agentsdk/api/schema/ProviderText {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ProviderText$Truncated$Companion;
+public final class io/github/ole/agentsdk/api/model/ProviderText$Truncated : io/github/ole/agentsdk/api/model/ProviderText {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ProviderText$Truncated$Companion;
 	public fun <init> (ILjava/lang/String;)V
 	public final fun component1 ()I
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (ILjava/lang/String;)Lio/github/ole/agentsdk/api/schema/ProviderText$Truncated;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/ProviderText$Truncated;ILjava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/ProviderText$Truncated;
+	public final fun copy (ILjava/lang/String;)Lio/github/ole/agentsdk/api/model/ProviderText$Truncated;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/ProviderText$Truncated;ILjava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ProviderText$Truncated;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getOriginalLength ()I
 	public final fun getRetainedText ()Ljava/lang/String;
@@ -2163,45 +2163,45 @@ public final class io/github/ole/agentsdk/api/schema/ProviderText$Truncated : io
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/ProviderText$Truncated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ProviderText$Truncated$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ProviderText$Truncated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ProviderText$Truncated$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/ProviderText$Truncated;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ProviderText$Truncated;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/ProviderText$Truncated;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ProviderText$Truncated;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$Truncated$Companion {
+public final class io/github/ole/agentsdk/api/model/ProviderText$Truncated$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$Value : io/github/ole/agentsdk/api/schema/ProviderText {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ProviderText$Value$Companion;
+public final class io/github/ole/agentsdk/api/model/ProviderText$Value : io/github/ole/agentsdk/api/model/ProviderText {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ProviderText$Value$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/ProviderText$Value;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/ProviderText$Value;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/ProviderText$Value;
+	public final fun copy (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/ProviderText$Value;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/ProviderText$Value;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ProviderText$Value;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getText ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/ProviderText$Value$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ProviderText$Value$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ProviderText$Value$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ProviderText$Value$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/ProviderText$Value;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ProviderText$Value;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/ProviderText$Value;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ProviderText$Value;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ProviderText$Value$Companion {
+public final class io/github/ole/agentsdk/api/model/ProviderText$Value$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2252,33 +2252,33 @@ public final class io/github/ole/agentsdk/api/discovery/RejectionCategory$Compan
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ResponseNode {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ResponseNode$Companion;
-	public fun <init> (Lio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;)V
-	public synthetic fun <init> (Lio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun copy (Lio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;)Lio/github/ole/agentsdk/api/schema/ResponseNode;
-	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/schema/ResponseNode;Lio/github/ole/agentsdk/api/schema/MetadataNode;Lio/github/ole/agentsdk/api/schema/ProviderText;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/ResponseNode;
+public final class io/github/ole/agentsdk/api/model/ResponseNode {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ResponseNode$Companion;
+	public fun <init> (Lio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;)V
+	public synthetic fun <init> (Lio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/ole/agentsdk/api/model/MetadataNode;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun copy (Lio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;)Lio/github/ole/agentsdk/api/model/ResponseNode;
+	public static synthetic fun copy$default (Lio/github/ole/agentsdk/api/model/ResponseNode;Lio/github/ole/agentsdk/api/model/MetadataNode;Lio/github/ole/agentsdk/api/model/ProviderText;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ResponseNode;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getDescription ()Lio/github/ole/agentsdk/api/schema/ProviderText;
-	public final fun getNode ()Lio/github/ole/agentsdk/api/schema/MetadataNode;
+	public final fun getDescription ()Lio/github/ole/agentsdk/api/model/ProviderText;
+	public final fun getNode ()Lio/github/ole/agentsdk/api/model/MetadataNode;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/github/ole/agentsdk/api/schema/ResponseNode$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ResponseNode$$serializer;
+public final synthetic class io/github/ole/agentsdk/api/model/ResponseNode$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ResponseNode$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/schema/ResponseNode;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/ole/agentsdk/api/model/ResponseNode;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/schema/ResponseNode;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/ole/agentsdk/api/model/ResponseNode;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ResponseNode$Companion {
+public final class io/github/ole/agentsdk/api/model/ResponseNode$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2510,19 +2510,19 @@ public final class io/github/ole/agentsdk/api/invocation/ResultValue$LongValue$C
 
 public final class io/github/ole/agentsdk/api/invocation/ResultValue$Loss : io/github/ole/agentsdk/api/invocation/ResultValue {
 	public static final field Companion Lio/github/ole/agentsdk/api/invocation/ResultValue$Loss$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-8VPv6j4 ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public final fun component3 ()Lio/github/ole/agentsdk/api/value/StructuralType;
-	public final fun component4 ()Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
-	public final fun copy-Nr2xVpE (Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;)Lio/github/ole/agentsdk/api/invocation/ResultValue$Loss;
-	public static synthetic fun copy-Nr2xVpE$default (Lio/github/ole/agentsdk/api/invocation/ResultValue$Loss;Ljava/lang/String;Lio/github/ole/agentsdk/api/value/ConversionReason;Lio/github/ole/agentsdk/api/value/StructuralType;Lio/github/ole/agentsdk/api/value/ConversionLimitKind;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/invocation/ResultValue$Loss;
+	public final fun component2 ()Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public final fun component3 ()Lio/github/ole/agentsdk/api/model/StructuralType;
+	public final fun component4 ()Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
+	public final fun copy-Nr2xVpE (Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;)Lio/github/ole/agentsdk/api/invocation/ResultValue$Loss;
+	public static synthetic fun copy-Nr2xVpE$default (Lio/github/ole/agentsdk/api/invocation/ResultValue$Loss;Ljava/lang/String;Lio/github/ole/agentsdk/api/model/ConversionReason;Lio/github/ole/agentsdk/api/model/StructuralType;Lio/github/ole/agentsdk/api/model/ConversionLimitKind;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/invocation/ResultValue$Loss;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getLimit ()Lio/github/ole/agentsdk/api/value/ConversionLimitKind;
+	public final fun getLimit ()Lio/github/ole/agentsdk/api/model/ConversionLimitKind;
 	public final fun getPointer-8VPv6j4 ()Ljava/lang/String;
-	public final fun getReason ()Lio/github/ole/agentsdk/api/value/ConversionReason;
-	public final fun getStructuralType ()Lio/github/ole/agentsdk/api/value/StructuralType;
+	public final fun getReason ()Lio/github/ole/agentsdk/api/model/ConversionReason;
+	public final fun getStructuralType ()Lio/github/ole/agentsdk/api/model/StructuralType;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -2602,22 +2602,22 @@ public final class io/github/ole/agentsdk/api/invocation/ResultValue$StringValue
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ScalarKind : java/lang/Enum {
-	public static final field BOOLEAN Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static final field BYTES Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/ScalarKind$Companion;
-	public static final field DOUBLE Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static final field FLOAT Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static final field INTEGER Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static final field LONG Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static final field STRING Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static final field UNKNOWN Lio/github/ole/agentsdk/api/schema/ScalarKind;
+public final class io/github/ole/agentsdk/api/model/ScalarKind : java/lang/Enum {
+	public static final field BOOLEAN Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static final field BYTES Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static final field Companion Lio/github/ole/agentsdk/api/model/ScalarKind$Companion;
+	public static final field DOUBLE Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static final field FLOAT Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static final field INTEGER Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static final field LONG Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static final field STRING Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static final field UNKNOWN Lio/github/ole/agentsdk/api/model/ScalarKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/ScalarKind;
-	public static fun values ()[Lio/github/ole/agentsdk/api/schema/ScalarKind;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/ScalarKind;
+	public static fun values ()[Lio/github/ole/agentsdk/api/model/ScalarKind;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ScalarKind$Companion {
+public final class io/github/ole/agentsdk/api/model/ScalarKind$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2685,43 +2685,43 @@ public final class io/github/ole/agentsdk/api/selection/SelectionOutcomeCode$Com
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/value/StructuralType : java/lang/Enum {
-	public static final field BOOLEAN Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field BYTES Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field Companion Lio/github/ole/agentsdk/api/value/StructuralType$Companion;
-	public static final field DOUBLE Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field FLOAT Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field INT Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field LIST Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field LONG Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field NULL Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field OBJECT Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static final field STRING Lio/github/ole/agentsdk/api/value/StructuralType;
+public final class io/github/ole/agentsdk/api/model/StructuralType : java/lang/Enum {
+	public static final field BOOLEAN Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field BYTES Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field Companion Lio/github/ole/agentsdk/api/model/StructuralType$Companion;
+	public static final field DOUBLE Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field FLOAT Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field INT Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field LIST Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field LONG Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field NULL Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field OBJECT Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static final field STRING Lio/github/ole/agentsdk/api/model/StructuralType;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/value/StructuralType;
-	public static fun values ()[Lio/github/ole/agentsdk/api/value/StructuralType;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/StructuralType;
+	public static fun values ()[Lio/github/ole/agentsdk/api/model/StructuralType;
 }
 
-public final class io/github/ole/agentsdk/api/value/StructuralType$Companion {
+public final class io/github/ole/agentsdk/api/model/StructuralType$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/TruncationKind : java/lang/Enum {
-	public static final field Companion Lio/github/ole/agentsdk/api/schema/TruncationKind$Companion;
-	public static final field DEPTH_BUDGET Lio/github/ole/agentsdk/api/schema/TruncationKind;
-	public static final field NODE_BUDGET Lio/github/ole/agentsdk/api/schema/TruncationKind;
-	public static final field TEXT_BUDGET Lio/github/ole/agentsdk/api/schema/TruncationKind;
+public final class io/github/ole/agentsdk/api/model/TruncationKind : java/lang/Enum {
+	public static final field Companion Lio/github/ole/agentsdk/api/model/TruncationKind$Companion;
+	public static final field DEPTH_BUDGET Lio/github/ole/agentsdk/api/model/TruncationKind;
+	public static final field NODE_BUDGET Lio/github/ole/agentsdk/api/model/TruncationKind;
+	public static final field TEXT_BUDGET Lio/github/ole/agentsdk/api/model/TruncationKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/schema/TruncationKind;
-	public static fun values ()[Lio/github/ole/agentsdk/api/schema/TruncationKind;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ole/agentsdk/api/model/TruncationKind;
+	public static fun values ()[Lio/github/ole/agentsdk/api/model/TruncationKind;
 }
 
-public final class io/github/ole/agentsdk/api/schema/TruncationKind$Companion {
+public final class io/github/ole/agentsdk/api/model/TruncationKind$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/ole/agentsdk/api/schema/ValueSchemaValidator {
-	public static final field INSTANCE Lio/github/ole/agentsdk/api/schema/ValueSchemaValidator;
-	public final fun validate (Lio/github/ole/agentsdk/api/schema/CallableMetadata;Lio/github/ole/agentsdk/api/value/PortableValue$Object;Lio/github/ole/agentsdk/api/value/ConversionLimits;)Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult;
-	public static synthetic fun validate$default (Lio/github/ole/agentsdk/api/schema/ValueSchemaValidator;Lio/github/ole/agentsdk/api/schema/CallableMetadata;Lio/github/ole/agentsdk/api/value/PortableValue$Object;Lio/github/ole/agentsdk/api/value/ConversionLimits;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/schema/ArgumentPreflightResult;
+public final class io/github/ole/agentsdk/api/model/ValueSchemaValidator {
+	public static final field INSTANCE Lio/github/ole/agentsdk/api/model/ValueSchemaValidator;
+	public final fun validate (Lio/github/ole/agentsdk/api/model/CallableMetadata;Lio/github/ole/agentsdk/api/model/PortableValue$Object;Lio/github/ole/agentsdk/api/model/ConversionLimits;)Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult;
+	public static synthetic fun validate$default (Lio/github/ole/agentsdk/api/model/ValueSchemaValidator;Lio/github/ole/agentsdk/api/model/CallableMetadata;Lio/github/ole/agentsdk/api/model/PortableValue$Object;Lio/github/ole/agentsdk/api/model/ConversionLimits;ILjava/lang/Object;)Lio/github/ole/agentsdk/api/model/ArgumentPreflightResult;
 }

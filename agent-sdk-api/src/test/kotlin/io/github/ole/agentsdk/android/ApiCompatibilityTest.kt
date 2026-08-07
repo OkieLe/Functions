@@ -84,7 +84,9 @@ class ApiCompatibilityTest {
         ).findAll(baseline).map { it.groupValues[1] }.toSet()
 
         assertEquals(setOf("AppFunctionSdkClient"), rootTypes)
-        listOf("discovery/DiscoveryOutcome", "selection/SelectionOutcome", "preparation/PreparationOutcome", "invocation/InvocationOutcome", "diagnostics/DiagnosticsConfiguration", "schema/CallableMetadata", "value/PortableValue", "contract/CanonicalFingerprint")
+        listOf("discovery/DiscoveryOutcome", "selection/SelectionOutcome", "preparation/PreparationOutcome", "invocation/InvocationOutcome", "diagnostics/DiagnosticsConfiguration", "model/CallableMetadata", "model/PortableValue", "model/CanonicalFingerprint")
             .forEach { relocated -> assertTrue("ABI baseline is missing $relocated", baseline.contains("io/github/ole/agentsdk/api/$relocated")) }
+        listOf("contract/", "schema/", "value/")
+            .forEach { retired -> assertFalse("ABI baseline retains retired owner $retired", baseline.contains("io/github/ole/agentsdk/api/$retired")) }
     }
 }
