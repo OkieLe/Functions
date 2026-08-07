@@ -44,7 +44,7 @@ internal class DiagnosticStore private constructor(
     internal suspend fun retainedCountForTest(namespaceDigest: String): Int = database.records().count(namespaceDigest)
 
     companion object {
-        const val DATABASE_NAME = "agent-sdk-diagnostic-history-v1.db"
+        const val DATABASE_NAME = "diagnostic-history.db"
         internal const val RECORD_CAP = 500
 
         fun open(context: Context, databaseName: String = DATABASE_NAME): DiagnosticStore = DiagnosticStore(

@@ -101,8 +101,8 @@ class DiagnosticHistoryStorageTest {
         store.close()
     }
 
-    @Test fun cleanV1StoreReopensWithRetainedRedactedHistory() = runTest {
-        assertEquals("agent-sdk-diagnostic-history-v1.db", DiagnosticStore.DATABASE_NAME)
+    @Test fun cleanStoreReopensWithRetainedRedactedHistory() = runTest {
+        assertEquals("diagnostic-history.db", DiagnosticStore.DATABASE_NAME)
         val store = DiagnosticStore.open(context, databaseName)
         try {
             store.append("scope", terminal("retained", 42))

@@ -20,7 +20,7 @@ class TodoDiagnosticStoreIsolationTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val todoDatabaseName = "todo-diagnostic-isolation-${UUID.randomUUID()}.db"
     private val obsoleteDiagnosticFiles = listOf(
-        "agent-sdk-diagnostic-history.db",
+        "agent-sdk-diagnostic-history-v1.db",
         "explorer-history.db",
     )
 

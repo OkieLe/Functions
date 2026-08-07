@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Public SDK clients use only the clean v1 store and ignore obsolete local database names. */
+/** Public SDK clients use only the clean canonical store and ignore obsolete local database names. */
 @RunWith(AndroidJUnit4::class)
 class DiagnosticHistoryPersistenceTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -26,7 +26,7 @@ class DiagnosticHistoryPersistenceTest {
     }
 
     @Test fun obsoleteSdkAndExplorerFilesAreIgnoredAcrossCleanPublicReopen() = runBlocking {
-        assertEquals("agent-sdk-diagnostic-history-v1.db", CLEAN_DATABASE_NAME)
+        assertEquals("diagnostic-history.db", CLEAN_DATABASE_NAME)
         seedIgnoredFile(OBSOLETE_SDK_DATABASE_NAME, "obsolete_sdk_records")
         seedIgnoredFile(OBSOLETE_EXPLORER_DATABASE_NAME, "obsolete_explorer_records")
 
@@ -55,8 +55,8 @@ class DiagnosticHistoryPersistenceTest {
     }
 
     private companion object {
-        const val CLEAN_DATABASE_NAME = "agent-sdk-diagnostic-history-v1.db"
-        const val OBSOLETE_SDK_DATABASE_NAME = "agent-sdk-diagnostic-history.db"
+        const val CLEAN_DATABASE_NAME = "diagnostic-history.db"
+        const val OBSOLETE_SDK_DATABASE_NAME = "agent-sdk-diagnostic-history-v1.db"
         const val OBSOLETE_EXPLORER_DATABASE_NAME = "explorer-history.db"
     }
 }
