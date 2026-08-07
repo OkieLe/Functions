@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: SDK Cleanup & Explorer Migration
 status: Awaiting next milestone
-stopped_at: Completed quick 260807-fh3
-last_updated: "2026-08-07T03:13:21.041Z"
+stopped_at: Completed quick 260807-fzq
+last_updated: "2026-08-07T03:46:45.601Z"
 last_activity: 2026-08-06
 last_activity_desc: Milestone v2.4 completed and archived
 progress:
@@ -127,6 +127,7 @@ Last activity: 2026-08-06 — Milestone v2.4 completed and archived
 - [Phase ?]: 26-04 report links completed one-dispatch human evidence only by path and SHA-256.
 - [Phase ?]: 26-05 is a host-only AOSP-01 closeout: static bundle validation establishes neither target acceptance nor runtime dispatch.
 - [Phase ?]: 26-05 does not consume, create, or revalidate 26-04/26-05 acceptance material under the explicit user override.
+- [Phase ?]: Quick 260807-fzq: public SDK contracts are purpose-packaged; only AppFunctionSdkClient remains at the root.
 
 ### Pending Todos
 
@@ -158,8 +159,8 @@ None. The v2.4 audit’s DIA-02 and EXP-04 coverage follow-ups and the AOSP-02 w
 
 ## Session Continuity
 
-Last session: 2026-08-07T03:13:21.038Z
-Stopped at: Completed quick 260807-fh3
+Last session: 2026-08-07T03:46:45.598Z
+Stopped at: Completed quick 260807-fzq
 Resume file: None
 
 ## Operator Next Steps
