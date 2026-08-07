@@ -714,16 +714,16 @@ class AndroidAarConsumerCompileTest {
             io.github.ole.agentsdk.android.internal.invocation.AndroidResultDecoder
             io.github.ole.agentsdk.android.internal.invocation.AndroidResultDecoderDOLLARDecoder
             io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationPlatformBridge
-            io.github.ole.agentsdk.android.internal.LegacySelection
-            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARSelected
-            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARNotIssued
-            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARDisabled
-            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARUnsupportedScope
-            io.github.ole.agentsdk.android.internal.LegacySelectionDOLLARCompanion
-            io.github.ole.agentsdk.android.internal.LegacyAndroidClient
+            io.github.ole.agentsdk.android.internal.SelectionResolution
+            io.github.ole.agentsdk.android.internal.SelectionResolutionDOLLARSelected
+            io.github.ole.agentsdk.android.internal.SelectionResolutionDOLLARNotIssued
+            io.github.ole.agentsdk.android.internal.SelectionResolutionDOLLARDisabled
+            io.github.ole.agentsdk.android.internal.SelectionResolutionDOLLARUnsupportedScope
+            io.github.ole.agentsdk.android.internal.SelectionResolutionDOLLARCompanion
+            io.github.ole.agentsdk.android.internal.AndroidWorkflowBackend
             io.github.ole.agentsdk.android.internal.AndroidSdkClientComposition
-            io.github.ole.agentsdk.android.internal.AndroidSdkClientCompositionDOLLARAndroidDiscoveryClient
-            io.github.ole.agentsdk.android.internal.StagedAndroidClient
+            io.github.ole.agentsdk.android.internal.AndroidSdkClientCompositionDOLLARAndroidWorkflowEngine
+            io.github.ole.agentsdk.android.internal.StagedWorkflowClientAdapter
             io.github.ole.agentsdk.android.internal.diagnostics.TerminalDiagnostic
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticController
             io.github.ole.agentsdk.android.internal.diagnostics.DiagnosticControllerDOLLARTestHooks

@@ -133,10 +133,10 @@ val phase22VerifyUnauthorizedAndroidMinterAccess by tasks.registering(JavaExec::
     }
     doLast {
         check(executionResult.get().exitValue != 0) {
-            "Unauthorized Android minter consumer unexpectedly accessed StagedAndroidClient from staged artifacts"
+            "Unauthorized Android minter consumer unexpectedly accessed StagedWorkflowClientAdapter from staged artifacts"
         }
-        check(diagnostics.toString().contains("StagedAndroidClient")) {
-            "Unauthorized Android minter diagnostics did not name StagedAndroidClient: ${diagnostics}"
+        check(diagnostics.toString().contains("StagedWorkflowClientAdapter")) {
+            "Unauthorized Android minter diagnostics did not name StagedWorkflowClientAdapter: ${diagnostics}"
         }
     }
 }
