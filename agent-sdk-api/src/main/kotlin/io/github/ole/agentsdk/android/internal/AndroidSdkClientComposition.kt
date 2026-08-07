@@ -37,22 +37,22 @@ import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import io.github.ole.agentsdk.api.selection.SelectionOutcomeCode
 import io.github.ole.agentsdk.api.model.ValueSchemaValidator
 
-private sealed interface LegacySelection {
-    data class Selected(val selection: IssuedSelection) : LegacySelection
-    data object NotIssued : LegacySelection
-    data object Disabled : LegacySelection
-    data class UnsupportedScope(val scope: FunctionScope) : LegacySelection
+private sealed interface SelectionResolution {
+    data class Selected(val selection: IssuedSelection) : SelectionResolution
+    data object NotIssued : SelectionResolution
+    data object Disabled : SelectionResolution
+    data class UnsupportedScope(val scope: FunctionScope) : SelectionResolution
 
     companion object {
-        val NotInSnapshot: LegacySelection = NotIssued
-        val ProvenanceUnavailable: LegacySelection = NotIssued
+        val NotInSnapshot: SelectionResolution = NotIssued
+        val ProvenanceUnavailable: SelectionResolution = NotIssued
     }
 }
 
-/** Internal adapter seam; never exported from the Android factory. */
-private interface LegacyAndroidClient {
+/** Private Android workflow backend; never exported from the supported factory. */
+private interface AndroidWorkflowBackend {
     suspend fun discover(packageName: String): DiscoveryResult
-    fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection
+    fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResolution
     fun validateArguments(selection: IssuedSelection, arguments: PortableValue.Object): ArgumentPreflightResult = ArgumentPreflightResult.Unavailable
     fun prepareInvocation(selection: IssuedSelection, arguments: PortableValue.Object): PreparedInvocation? = null
     suspend fun invoke(selection: IssuedSelection, arguments: PortableValue.Object): InvocationOutcome = InvocationOutcome.SystemFailure()
@@ -71,22 +71,22 @@ internal object AndroidSdkClientComposition {
     /** Creates a portable client with a privacy-safe, prospective diagnostics configuration. */
     @JvmStatic
     fun create(context: Context, configuration: DiagnosticsConfiguration): AppFunctionSdkClient =
-        StagedAndroidClient(
-            AndroidDiscoveryClient(context.applicationContext, ProductionAndroidInvocationDependencies, configuration = configuration),
+        StagedWorkflowClientAdapter(
+            AndroidWorkflowEngine(context.applicationContext, ProductionAndroidInvocationDependencies, configuration = configuration),
         )
 
     /**
-     * The issuing client retains identity-only discovery and selection witnesses. Public
-     * descriptors stay portable, while raw Android metadata never leaves this registry.
+     * The engine retains Android-only discovery and selection witnesses. Public descriptors stay
+     * portable, while raw Android metadata never leaves this private workflow backend.
      */
-    private class AndroidDiscoveryClient(
+    private class AndroidWorkflowEngine(
         private val context: Context,
         private val invocationDependencies: AndroidInvocationDependencies,
         testDiscovery: (suspend (String) -> AndroidTestDiscovery)? = null,
         configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
         diagnosticStoreFactory: (Context) -> DiagnosticStore = { storeContext -> DiagnosticStore.open(storeContext) },
         diagnosticTerminalDrained: (() -> Unit)? = null,
-    ) : LegacyAndroidClient {
+    ) : AndroidWorkflowBackend {
         private val authority = AndroidDiscoveryAuthority(
             context = context,
             testDiscovery = testDiscovery,
@@ -110,12 +110,12 @@ internal object AndroidSdkClientComposition {
 
         override suspend fun close() = diagnostics.close()
 
-        override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): LegacySelection {
-            if (!descriptor.enabledAtDiscovery) return LegacySelection.Disabled
-            if (descriptor.scope != FunctionScope.GLOBAL) return LegacySelection.UnsupportedScope(descriptor.scope)
+        override fun select(snapshot: DiscoveryResult.Success, descriptor: FunctionDescriptor): SelectionResolution {
+            if (!descriptor.enabledAtDiscovery) return SelectionResolution.Disabled
+            if (descriptor.scope != FunctionScope.GLOBAL) return SelectionResolution.UnsupportedScope(descriptor.scope)
             return authority.issue(snapshot, descriptor)
-                ?.let(LegacySelection::Selected)
-                ?: LegacySelection.NotIssued
+                ?.let(SelectionResolution::Selected)
+                ?: SelectionResolution.NotIssued
         }
 
         override fun validateArguments(selection: IssuedSelection, arguments: PortableValue.Object): ArgumentPreflightResult {
@@ -185,11 +185,12 @@ internal object AndroidSdkClientComposition {
 }
 
 /**
- * Adapts the private, identity-witnessed Android client to the released staged contract. The
- * retired method bag never leaves this file; prepared calls are the only route to dispatch.
+ * Adapts the private, identity-witnessed Android workflow backend to the released staged client
+ * contract. This unsupported private helper never becomes a host API; prepared calls are the
+ * only route to dispatch.
  */
-private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : AppFunctionSdkClient {
-    override suspend fun discover(packageName: String): DiscoveryOutcome = when (val result = legacy.discover(packageName)) {
+private class StagedWorkflowClientAdapter(private val backend: AndroidWorkflowBackend) : AppFunctionSdkClient {
+    override suspend fun discover(packageName: String): DiscoveryOutcome = when (val result = backend.discover(packageName)) {
         is DiscoveryResult.Success -> DiscoveryOutcome.Discovered(issuedSession(result))
         is DiscoveryResult.InvalidPackage -> discoveryProblem(DiscoveryOutcomeCode.INVALID_PACKAGE, result.message)
         is DiscoveryResult.PackageUnavailable -> discoveryProblem(DiscoveryOutcomeCode.PACKAGE_UNAVAILABLE, result.message)
@@ -200,12 +201,12 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
     }
 
     override fun updateDiagnosticsConfiguration(configuration: DiagnosticsConfiguration) =
-        legacy.updateDiagnosticsConfiguration(configuration)
+        backend.updateDiagnosticsConfiguration(configuration)
 
     override suspend fun diagnosticHistory(query: DiagnosticHistoryQuery): DiagnosticHistoryResult =
-        legacy.diagnosticHistory(query)
+        backend.diagnosticHistory(query)
 
-    override suspend fun close() = legacy.close()
+    override suspend fun close() = backend.close()
 
     private fun issuedSession(issued: DiscoveryResult.Success): DiscoverySession =
         object : DiscoverySession {
@@ -214,11 +215,11 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
             override fun choose(descriptor: FunctionDescriptor): SelectionOutcome =
             if (snapshot.functions.none { it === descriptor }) {
                 SelectionOutcome.NotIssued
-            } else when (val selected = legacy.select(issued, descriptor)) {
-                is LegacySelection.Selected -> SelectionOutcome.Chosen(issuedChoice(descriptor, selected.selection))
-                LegacySelection.NotIssued -> SelectionOutcome.NotIssued
-                LegacySelection.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
-                is LegacySelection.UnsupportedScope -> SelectionOutcome.Problem(SelectionOutcomeCode.UNSUPPORTED_SCOPE, "The selected function scope is unsupported")
+            } else when (val selected = backend.select(issued, descriptor)) {
+                is SelectionResolution.Selected -> SelectionOutcome.Chosen(issuedChoice(descriptor, selected.selection))
+                SelectionResolution.NotIssued -> SelectionOutcome.NotIssued
+                SelectionResolution.Disabled -> SelectionOutcome.Problem(SelectionOutcomeCode.DISABLED, "The selected function is disabled")
+                is SelectionResolution.UnsupportedScope -> SelectionOutcome.Problem(SelectionOutcomeCode.UNSUPPORTED_SCOPE, "The selected function scope is unsupported")
             }
         }
 
@@ -227,8 +228,8 @@ private class StagedAndroidClient(private val legacy: LegacyAndroidClient) : App
             override val descriptor = descriptor
 
             override fun prepare(arguments: PortableValue.Object): PreparationOutcome =
-            when (val preflight = legacy.validateArguments(selection, arguments)) {
-                ArgumentPreflightResult.Accepted -> legacy.prepareInvocation(selection, arguments)?.let(PreparationOutcome::Prepared)
+            when (val preflight = backend.validateArguments(selection, arguments)) {
+                ArgumentPreflightResult.Accepted -> backend.prepareInvocation(selection, arguments)?.let(PreparationOutcome::Prepared)
                     ?: PreparationOutcome.Problem(
                         PreparationOutcomeCode.CHOICE_UNAVAILABLE,
                         "The selected function is no longer available",

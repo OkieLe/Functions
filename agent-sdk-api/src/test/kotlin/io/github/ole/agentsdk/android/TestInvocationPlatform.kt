@@ -89,7 +89,7 @@ internal class TestInvocationPlatform {
             }
             else -> null
         }
-        val discoveryClient = privateClass("internal.AndroidSdkClientComposition\$AndroidDiscoveryClient")
+        val workflowEngine = privateClass("internal.AndroidSdkClientComposition\$AndroidWorkflowEngine")
             .declaredConstructors.single { it.parameterCount == 6 }
             .apply { isAccessible = true }
             .newInstance(
@@ -100,10 +100,10 @@ internal class TestInvocationPlatform {
             { storeContext: Context -> storeFactory?.invoke(storeContext) ?: DiagnosticStore.open(storeContext) },
             { diagnosticTerminalIdle.complete(Unit) },
         )
-        return privateClass("internal.StagedAndroidClient")
+        return privateClass("internal.StagedWorkflowClientAdapter")
             .declaredConstructors.single { it.parameterCount == 1 }
             .apply { isAccessible = true }
-            .newInstance(discoveryClient) as AppFunctionSdkClient
+            .newInstance(workflowEngine) as AppFunctionSdkClient
     }
 
     suspend fun awaitDiagnosticsIdle() = diagnosticTerminalIdle.await()

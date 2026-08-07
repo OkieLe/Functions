@@ -54,7 +54,7 @@ class StagedWorkflowTracerTest {
         assertEquals(null, platform.functionId)
     }
 
-    @Test fun copiedSnapshotDescriptorIsRejectedBeforeLegacySelectionOrDispatch() = runTest {
+    @Test fun copiedSnapshotDescriptorIsRejectedBeforeSelectionResolutionOrDispatch() = runTest {
         val platform = TestInvocationPlatform()
         val client = platform.client(ApplicationProvider.getApplicationContext())
         val session = (client.discover("com.example.target") as DiscoveryOutcome.Discovered).session

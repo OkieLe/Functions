@@ -44,6 +44,6 @@ AOSP-02 is **passed** by the checked-in authorized-image [`26-AOSP-ACCEPTANCE.md
 
 ## Verified public host workflow
 
-The supported host route uses one configured `AppFunctionSdkClient`: discover a package, choose an issued descriptor, prepare portable arguments, present the immutable `ConfirmationSnapshot`, invoke exactly that prepared call after explicit approval, then query diagnostics on that same client. The client exposes no direct selection, validation, or invocation method bag. Android-private helpers are unsupported implementation details and are not host contracts.
+The supported host route uses one configured `AppFunctionSdkClient`: discover a package, choose an issued descriptor, prepare portable arguments, present the immutable `ConfirmationSnapshot`, invoke exactly that prepared call after explicit approval, then query diagnostics on that same client. The client exposes no direct selection, validation, or invocation method bag. Its private Android workflow engine retains Android-only discovery witnesses, while the private staged-workflow adapter exposes only the released client contract; neither is a supported host extension point.
 
 The artifact fixture's `ReleasedPublicWorkflowFixture` is a permitted deterministic test-local REL-01 seam, not an Android-AAR runtime implementation. Explorer migration is outside this phase; Phase 25 owns the package-scoped Explorer journey. This matrix does not claim privileged AOSP execution.
