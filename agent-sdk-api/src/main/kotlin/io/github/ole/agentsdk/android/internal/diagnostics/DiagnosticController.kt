@@ -36,7 +36,7 @@ internal class DiagnosticController(private val context: Context, initialConfigu
     private var configuration = initialConfiguration
     private var configurationGeneration = if (initialConfiguration.namespace == null) 0L else 1L
     private var currentRoute = initialConfiguration.namespace?.let { RouteGeneration(digest(it), configurationGeneration) }
-    private val queue = Channel<QueueItem>(capacity = 64)
+    private val queue = Channel<QueueItem>(capacity = Channel.UNLIMITED)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var store: DiagnosticStore? = null
     private var unavailableGeneration: Long? = null

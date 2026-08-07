@@ -146,4 +146,33 @@ class DiagnosticControllerTest {
         assertTrue(!record.diagnosticMessage.contains("sensitive", ignoreCase = true))
         controller.close()
     }
+
+    @Test fun acceptedTerminalsAreNotLostWhenTheWriterQueueIsSaturated() = runTest {
+        val appendStarted = CompletableDeferred<Unit>()
+        val releaseAppend = CompletableDeferred<Unit>()
+        val controller = DiagnosticController(
+            ApplicationProvider.getApplicationContext(),
+            DiagnosticsConfiguration("test/queue-saturation"),
+            testHooks = DiagnosticController.TestHooks(
+                beforeAppend = {
+                    appendStarted.complete(Unit)
+                    releaseAppend.await()
+                },
+            ),
+        )
+
+        val route = checkNotNull(controller.routeSnapshot())
+        controller.observeTerminal(route, TerminalDiagnostic("held", "pkg", "create", InvocationCode.SUCCESS, 0L))
+        appendStarted.await()
+        (1..65).forEach { index ->
+            controller.observeTerminal(route, TerminalDiagnostic("queued-$index", "pkg", "create", InvocationCode.SUCCESS, index.toLong()))
+        }
+        releaseAppend.complete(Unit)
+        controller.awaitIdleForTest()
+
+        val records = (controller.history(DiagnosticHistoryQuery(limit = 100)) as DiagnosticHistoryResult.Page).records
+        assertEquals(66, records.size)
+        assertEquals((setOf("held") + (1..65).map { "queued-$it" }), records.map { it.correlationId }.toSet())
+        controller.close()
+    }
 }
