@@ -1,4 +1,5 @@
 package io.github.ole.agentsdk.android.internal.authority
+
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -49,7 +50,6 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
-
 
 internal object AndroidDiscoverySupport {
     private enum class PackageEvidence { ConfirmedPresent, ConfirmedAbsent, ConfirmedVisibilityRestricted, AmbiguousUnavailable }

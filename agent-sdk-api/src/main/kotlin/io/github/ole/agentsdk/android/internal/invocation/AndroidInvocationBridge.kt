@@ -65,7 +65,12 @@ internal object ProductionAndroidInvocationDependencies : AndroidInvocationDepen
     override suspend fun recheckExact(context: Context, selection: IssuedSelection): ExactRecheck =
         AndroidDiscoverySupport.recheckExact(context, selection)
 
-    override suspend fun dispatch(context: Context, selection: IssuedSelection, rawMetadata: AppFunctionMetadata, descriptor: FunctionDescriptor, arguments: PortableValue.Object, terminalObserver: AndroidInvocationBridge.TerminalObserver?, capturePlan: AndroidInvocationBridge.CapturePlan): InvocationOutcome =
+    override suspend fun dispatch(
+        context: Context, selection: IssuedSelection, rawMetadata: AppFunctionMetadata,
+        descriptor: FunctionDescriptor, arguments: PortableValue.Object,
+        terminalObserver: AndroidInvocationBridge.TerminalObserver?,
+        capturePlan: AndroidInvocationBridge.CapturePlan
+    ): InvocationOutcome =
         AndroidInvocationBridge.invoke(context, selection, rawMetadata, descriptor, arguments, terminalObserver, capturePlan)
 }
 
