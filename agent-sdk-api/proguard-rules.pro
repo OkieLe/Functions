@@ -3,7 +3,7 @@
 # public code is still public code, so access widening cannot be an authority boundary.
 -keep,allowoptimization class io.github.ole.agentsdk.android.AppFunctionSdk {
     public static io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context);
-    public static io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration);
+    public static io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context, io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration);
 }
 
 # The portable contracts now ship in this same AAR. Their binary names are part of the one
