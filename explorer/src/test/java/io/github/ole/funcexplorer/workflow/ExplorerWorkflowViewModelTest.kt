@@ -88,6 +88,54 @@ class ExplorerWorkflowViewModelTest {
         assertFalse(viewModel.canPrepare)
     }
 
+    @Test
+    fun navigateUpReturnsReviewToEditableFormAndClearsWitnessesAtEntry() = runTest(dispatcher) {
+        val descriptor = descriptor()
+        val client = ScriptedClient(descriptor, ScriptedPrepared(descriptor))
+        val viewModel = ExplorerWorkflowViewModel(client, dispatcher)
+
+        viewModel.updatePackageName("io.github.ole.todo")
+        viewModel.discover()
+        advanceUntilIdle()
+        viewModel.select((viewModel.state.value as ExplorerWorkflowState.Discovered).functions.single())
+        viewModel.updateField("title", "value")
+        viewModel.prepare()
+
+        viewModel.navigateUp()
+        assertTrue(viewModel.state.value is ExplorerWorkflowState.Editing)
+
+        viewModel.navigateUp()
+        assertTrue(viewModel.state.value is ExplorerWorkflowState.Discovered)
+        viewModel.navigateUp()
+        assertEquals(ExplorerWorkflowState.Entry(), viewModel.state.value)
+        assertFalse(viewModel.canPrepare)
+    }
+
+    @Test
+    fun navigateUpFromTerminalStyleStatesReturnsToCleanEntry() = runTest(dispatcher) {
+        val descriptor = descriptor()
+        val client = ScriptedClient(descriptor, ScriptedPrepared(descriptor))
+        val viewModel = ExplorerWorkflowViewModel(client, dispatcher)
+
+        viewModel.updatePackageName("io.github.ole.todo")
+        viewModel.discover()
+        advanceUntilIdle()
+        viewModel.navigateUp()
+        assertEquals(ExplorerWorkflowState.Entry(), viewModel.state.value)
+
+        viewModel.updatePackageName("io.github.ole.todo")
+        viewModel.discover()
+        advanceUntilIdle()
+        viewModel.select((viewModel.state.value as ExplorerWorkflowState.Discovered).functions.single())
+        viewModel.updateField("title", "value")
+        viewModel.prepare()
+        viewModel.confirm()
+        advanceUntilIdle()
+        viewModel.navigateUp()
+        assertEquals(ExplorerWorkflowState.Entry(), viewModel.state.value)
+        assertFalse(viewModel.canPrepare)
+    }
+
     @Test fun `typed discovery problem is distinct and retry stays on its exact package`() = runTest(dispatcher) {
         val client = object : AppFunctionSdkClient {
             var packageName: String? = null

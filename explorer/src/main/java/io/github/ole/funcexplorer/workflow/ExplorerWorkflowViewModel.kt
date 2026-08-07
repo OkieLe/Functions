@@ -136,6 +136,21 @@ class ExplorerWorkflowViewModel(
         }
     }
 
+    /** Returns through the current public workflow without retaining issued SDK witnesses. */
+    fun navigateUp() {
+        when (val current = state.value) {
+            is ExplorerWorkflowState.Entry -> Unit
+            is ExplorerWorkflowState.Review -> backFromReview()
+            is ExplorerWorkflowState.Editing,
+            is ExplorerWorkflowState.UnavailableForm -> returnToDiscovered()
+            is ExplorerWorkflowState.Discovering,
+            is ExplorerWorkflowState.Discovered,
+            is ExplorerWorkflowState.Empty,
+            is ExplorerWorkflowState.Terminal,
+            is ExplorerWorkflowState.Failure -> returnToEntry()
+        }
+    }
+
     fun confirm() {
         val review = state.value as? ExplorerWorkflowState.Review ?: return
         if (review.confirming) return
@@ -158,6 +173,18 @@ class ExplorerWorkflowViewModel(
     }
 
     fun returnToEntry() = updatePackageName("")
+
+    private fun returnToDiscovered() {
+        val activeSession = session
+        val functions = activeSession?.snapshot?.functions
+        if (activeSession == null || functions == null) {
+            returnToEntry()
+        } else {
+            chosen = null
+            prepared = null
+            mutableState.value = ExplorerWorkflowState.Discovered(activeSession.snapshot.packageName, functions)
+        }
+    }
 
     fun retryDiscovery() {
         val failed = state.value as? ExplorerWorkflowState.Failure ?: return

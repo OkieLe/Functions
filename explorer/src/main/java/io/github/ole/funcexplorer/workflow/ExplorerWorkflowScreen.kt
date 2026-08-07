@@ -8,28 +8,53 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.github.ole.agentsdk.api.PortableValue
 import io.github.ole.agentsdk.api.ResultEnvelope
 import io.github.ole.agentsdk.api.ResultValue
 import io.github.ole.funcexplorer.invocation.PublicInvocationOutcome
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun ExplorerWorkflowScreen(
     viewModel: ExplorerWorkflowViewModel,
     onOpenHistory: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (state is ExplorerWorkflowState.Entry) "App Functions Explorer" else "Explorer workflow") },
+                navigationIcon = {
+                    if (state !is ExplorerWorkflowState.Entry) {
+                        IconButton(
+                            onClick = viewModel::navigateUp,
+                            enabled = (state as? ExplorerWorkflowState.Review)?.confirming != true,
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Navigate up")
+                        }
+                    }
+                },
+            )
+        },
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(contentPadding).padding(24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         when (val current = state) {
             is ExplorerWorkflowState.Entry -> {
                 Text("Discover a package")
@@ -42,6 +67,7 @@ fun ExplorerWorkflowScreen(
                 )
                 current.error?.let { Text(it) }
                 Button(onClick = viewModel::discover) { Text("Discover") }
+                Button(onClick = onOpenHistory) { Text("SDK diagnostic history") }
             }
             is ExplorerWorkflowState.Discovering -> Text("Discovering ${current.packageName}")
             is ExplorerWorkflowState.Discovered -> {
@@ -52,7 +78,6 @@ fun ExplorerWorkflowScreen(
             }
             is ExplorerWorkflowState.Empty -> {
                 Text("No discoverable functions in ${current.packageName}")
-                Button(onClick = viewModel::returnToEntry) { Text("Edit package") }
             }
             is ExplorerWorkflowState.Editing -> {
                 Text("Prepare ${current.descriptor.functionId}")
@@ -71,7 +96,6 @@ fun ExplorerWorkflowScreen(
             is ExplorerWorkflowState.UnavailableForm -> {
                 Text("Arguments unavailable")
                 Text(current.reason)
-                Button(onClick = viewModel::returnToEntry) { Text("Start a fresh flow") }
             }
             is ExplorerWorkflowState.Review -> {
                 Text("Review ${current.confirmation.descriptor.packageName}")
@@ -80,7 +104,6 @@ fun ExplorerWorkflowScreen(
                 Button(onClick = viewModel::confirm, enabled = !current.confirming) {
                     Text(if (current.confirming) "Invoking" else "Approve once")
                 }
-                Button(onClick = viewModel::backFromReview, enabled = !current.confirming) { Text("Back") }
             }
             is ExplorerWorkflowState.Terminal -> {
                 Text(current.presentation.heading)
@@ -97,9 +120,6 @@ fun ExplorerWorkflowScreen(
                 if (current.presentation.recovery == PublicInvocationOutcome.Recovery.EDIT_ARGUMENTS) {
                     Button(onClick = viewModel::editArguments) { Text("Edit arguments") }
                 }
-                Button(onClick = viewModel::returnToEntry) {
-                    Text(if (current.presentation.recovery == PublicInvocationOutcome.Recovery.HISTORY_OR_ENTRY) "Package entry" else "Start a fresh flow")
-                }
                 if (current.presentation.recovery == PublicInvocationOutcome.Recovery.HISTORY_OR_ENTRY) {
                     Button(onClick = onOpenHistory) { Text("SDK diagnostic history") }
                 }
@@ -108,9 +128,9 @@ fun ExplorerWorkflowScreen(
                 Text("Discovery ${current.code.name.lowercase().replace('_', ' ')} for ${current.packageName}")
                 Text(current.message)
                 Button(onClick = viewModel::retryDiscovery) { Text("Retry ${current.packageName}") }
-                Button(onClick = viewModel::returnToEntry) { Text("Edit package") }
             }
         }
+    }
     }
 }
 

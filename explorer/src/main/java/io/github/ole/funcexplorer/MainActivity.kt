@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
                 val history: SdkDiagnosticHistoryViewModel = viewModel(factory = ExplorerHistoryFactory(client))
                 var showingHistory by remember { mutableStateOf(false) }
                 if (showingHistory) {
-                    SdkDiagnosticHistoryScreen(history, onPackageEntry = { showingHistory = false })
+                    SdkDiagnosticHistoryScreen(history, onNavigateUp = { showingHistory = false })
                 } else {
                     ExplorerWorkflowScreen(workflow, onOpenHistory = {
                         showingHistory = true
