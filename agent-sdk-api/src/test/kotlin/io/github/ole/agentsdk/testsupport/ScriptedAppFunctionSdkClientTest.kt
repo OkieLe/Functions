@@ -1,16 +1,16 @@
 package io.github.ole.agentsdk.testsupport
 
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiscoveryOutcome
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.InvocationCode
-import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.PreparationOutcome
-import io.github.ole.agentsdk.api.SelectionOutcome
-import io.github.ole.agentsdk.api.SelectionOutcomeCode
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
+import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
+import io.github.ole.agentsdk.api.discovery.FunctionScope
+import io.github.ole.agentsdk.api.invocation.InvocationCode
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.preparation.PreparationOutcome
+import io.github.ole.agentsdk.api.selection.SelectionOutcome
+import io.github.ole.agentsdk.api.selection.SelectionOutcomeCode
 import kotlinx.coroutines.test.runTest
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors

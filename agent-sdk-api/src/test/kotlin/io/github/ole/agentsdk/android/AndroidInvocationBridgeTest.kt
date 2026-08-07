@@ -3,20 +3,20 @@ package io.github.ole.agentsdk.android
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import androidx.test.core.app.ApplicationProvider
-import io.github.ole.agentsdk.api.DiscoveryOutcome
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
-import io.github.ole.agentsdk.api.CallableMetadata
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.InvocationCode
-import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.MetadataNode
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.PreparationOutcome
-import io.github.ole.agentsdk.api.ResponseNode
-import io.github.ole.agentsdk.api.ResultValue
-import io.github.ole.agentsdk.api.ScalarKind
-import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.schema.CallableMetadata
+import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
+import io.github.ole.agentsdk.api.discovery.FunctionScope
+import io.github.ole.agentsdk.api.invocation.InvocationCode
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
+import io.github.ole.agentsdk.api.schema.MetadataNode
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.preparation.PreparationOutcome
+import io.github.ole.agentsdk.api.schema.ResponseNode
+import io.github.ole.agentsdk.api.invocation.ResultValue
+import io.github.ole.agentsdk.api.schema.ScalarKind
+import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -65,7 +65,7 @@ class AndroidInvocationBridgeTest {
 
     @Test fun hostFacadeDeclaresOnlyDocumentedCreateOverloads() {
         val exported = AppFunctionSdk::class.java.declaredMethods.filter { java.lang.reflect.Modifier.isPublic(it.modifiers) || java.lang.reflect.Modifier.isProtected(it.modifiers) }.map { "${it.name}(${it.parameterTypes.joinToString { p -> p.name }}): ${it.returnType.name}" }.sorted()
-        assertEquals(listOf("create(android.content.Context): io.github.ole.agentsdk.api.AppFunctionSdkClient", "create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration): io.github.ole.agentsdk.api.AppFunctionSdkClient"), exported)
+        assertEquals(listOf("create(android.content.Context): io.github.ole.agentsdk.api.AppFunctionSdkClient", "create(android.content.Context, io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration): io.github.ole.agentsdk.api.AppFunctionSdkClient"), exported)
     }
 
     @Test fun factoryIssuedSelectionDispatchesItsOriginalTargetAndReturnsSuccess() = runTest {

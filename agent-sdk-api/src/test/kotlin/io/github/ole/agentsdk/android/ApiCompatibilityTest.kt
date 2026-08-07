@@ -2,7 +2,7 @@ package io.github.ole.agentsdk.android
 
 import android.content.Context
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import java.lang.reflect.Modifier
 import java.nio.file.Files
 import java.nio.file.Path

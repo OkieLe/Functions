@@ -3,12 +3,12 @@ package io.github.ole.agentsdk.android
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import androidx.test.core.app.ApplicationProvider
-import io.github.ole.agentsdk.api.DiscoveryOutcome
-import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.InvocationCode
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.PreparationOutcome
-import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
+import io.github.ole.agentsdk.api.invocation.InvocationCode
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.preparation.PreparationOutcome
+import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -47,7 +47,7 @@ class StagedWorkflowTracerTest {
 
         val outcome = prepared.invoke()
 
-        assertEquals(InvocationCode.STALE_SELECTION, (outcome as io.github.ole.agentsdk.api.InvocationOutcome.LocalRejection).code)
+        assertEquals(InvocationCode.STALE_SELECTION, (outcome as io.github.ole.agentsdk.api.invocation.InvocationOutcome.LocalRejection).code)
         assertEquals(1, platform.rechecks)
         assertEquals(0, platform.calls)
         assertEquals(null, platform.packageName)

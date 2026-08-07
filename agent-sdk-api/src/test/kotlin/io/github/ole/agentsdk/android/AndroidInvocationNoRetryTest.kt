@@ -4,12 +4,12 @@ import android.app.appfunctions.AppFunctionException
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
 import androidx.test.core.app.ApplicationProvider
-import io.github.ole.agentsdk.api.DiscoveryOutcome
-import io.github.ole.agentsdk.api.InvocationCode
-import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.PreparationOutcome
-import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
+import io.github.ole.agentsdk.api.invocation.InvocationCode
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.preparation.PreparationOutcome
+import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import io.github.ole.agentsdk.android.internal.authority.IssuedSelection
 import io.github.ole.agentsdk.android.internal.invocation.AndroidInvocationBridge
 import kotlinx.coroutines.async
@@ -95,7 +95,7 @@ class AndroidInvocationNoRetryTest {
 
         invocation = async {
             AndroidInvocationBridge.invoke(
-                selection = IssuedSelection("com.example.target", "create", io.github.ole.agentsdk.api.FunctionScope.GLOBAL, true, "a".repeat(64)),
+                selection = IssuedSelection("com.example.target", "create", io.github.ole.agentsdk.api.discovery.FunctionScope.GLOBAL, true, "a".repeat(64)),
                 rawMetadata = TestInvocationPlatform.metadata(),
                 descriptor = TestInvocationPlatform.defaultDescriptor(),
                 arguments = PortableValue.Object(emptyMap()),

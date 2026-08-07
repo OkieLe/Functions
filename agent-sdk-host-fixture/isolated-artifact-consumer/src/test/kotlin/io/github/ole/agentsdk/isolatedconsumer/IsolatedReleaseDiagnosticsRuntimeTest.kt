@@ -2,9 +2,9 @@ package io.github.ole.agentsdk.isolatedconsumer
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.android.AppFunctionSdk
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

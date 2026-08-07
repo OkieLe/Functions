@@ -2,12 +2,12 @@ package io.github.ole.agentsdk.android
 
 import android.app.appsearch.GenericDocument
 import io.github.ole.agentsdk.android.internal.AndroidResultDecoder
-import io.github.ole.agentsdk.api.ConversionLimitKind
-import io.github.ole.agentsdk.api.ConversionReason
-import io.github.ole.agentsdk.api.MetadataNode
-import io.github.ole.agentsdk.api.ResultEnvelope
-import io.github.ole.agentsdk.api.ResultValue
-import io.github.ole.agentsdk.api.ScalarKind
+import io.github.ole.agentsdk.api.value.ConversionLimitKind
+import io.github.ole.agentsdk.api.value.ConversionReason
+import io.github.ole.agentsdk.api.schema.MetadataNode
+import io.github.ole.agentsdk.api.invocation.ResultEnvelope
+import io.github.ole.agentsdk.api.invocation.ResultValue
+import io.github.ole.agentsdk.api.schema.ScalarKind
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -2,7 +2,7 @@ package io.github.ole.agentsdk.android.internal.diagnostics
 
 import android.content.Context
 import android.util.Base64
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream

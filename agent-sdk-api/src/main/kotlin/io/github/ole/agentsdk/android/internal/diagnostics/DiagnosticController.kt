@@ -2,11 +2,11 @@ package io.github.ole.agentsdk.android.internal.diagnostics
 
 import android.content.Context
 import android.util.Log
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
-import io.github.ole.agentsdk.api.InvocationCode
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticOutcomeCategory
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.invocation.InvocationCode
 import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CompletableDeferred

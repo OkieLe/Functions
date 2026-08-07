@@ -4,9 +4,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

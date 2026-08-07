@@ -3,11 +3,11 @@ package io.github.ole.funcexplorer.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.DEFAULT_DIAGNOSTIC_HISTORY_LIMIT
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticRecord
-import io.github.ole.agentsdk.api.normalizeDiagnosticHistoryLimit
+import io.github.ole.agentsdk.api.diagnostics.DEFAULT_DIAGNOSTIC_HISTORY_LIMIT
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticRecord
+import io.github.ole.agentsdk.api.diagnostics.normalizeDiagnosticHistoryLimit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

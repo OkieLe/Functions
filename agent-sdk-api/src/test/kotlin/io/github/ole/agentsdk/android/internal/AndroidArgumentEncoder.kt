@@ -13,11 +13,11 @@ import androidx.appfunctions.metadata.AppFunctionMetadata
 import androidx.appfunctions.metadata.AppFunctionObjectTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionReferenceTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionStringTypeMetadata
-import io.github.ole.agentsdk.api.ConversionDiagnostic
-import io.github.ole.agentsdk.api.ConversionReason
-import io.github.ole.agentsdk.api.JsonPointer
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.StructuralType
+import io.github.ole.agentsdk.api.value.ConversionDiagnostic
+import io.github.ole.agentsdk.api.value.ConversionReason
+import io.github.ole.agentsdk.api.schema.JsonPointer
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.value.StructuralType
 
 /** Private alpha10 conversion seam. It never retains or publishes encoded transport data. */
 internal object AndroidArgumentEncoder {

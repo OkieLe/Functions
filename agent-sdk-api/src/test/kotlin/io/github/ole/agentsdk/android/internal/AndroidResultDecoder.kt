@@ -1,16 +1,16 @@
 package io.github.ole.agentsdk.android.internal
 
 import android.app.appsearch.GenericDocument
-import io.github.ole.agentsdk.api.ConversionLimitKind
-import io.github.ole.agentsdk.api.ConversionLimits
-import io.github.ole.agentsdk.api.ConversionReason
-import io.github.ole.agentsdk.api.JsonPointer
-import io.github.ole.agentsdk.api.MetadataNode
-import io.github.ole.agentsdk.api.ResultEnvelope
-import io.github.ole.agentsdk.api.ResultValue
-import io.github.ole.agentsdk.api.ScalarKind
-import io.github.ole.agentsdk.api.StructuralType
-import io.github.ole.agentsdk.api.utf8ByteCount
+import io.github.ole.agentsdk.api.value.ConversionLimitKind
+import io.github.ole.agentsdk.api.value.ConversionLimits
+import io.github.ole.agentsdk.api.value.ConversionReason
+import io.github.ole.agentsdk.api.schema.JsonPointer
+import io.github.ole.agentsdk.api.schema.MetadataNode
+import io.github.ole.agentsdk.api.invocation.ResultEnvelope
+import io.github.ole.agentsdk.api.invocation.ResultValue
+import io.github.ole.agentsdk.api.schema.ScalarKind
+import io.github.ole.agentsdk.api.value.StructuralType
+import io.github.ole.agentsdk.api.value.utf8ByteCount
 
 /** Converts alpha10's physical AppSearch response storage into the portable, bounded result tree. */
 internal object AndroidResultDecoder {

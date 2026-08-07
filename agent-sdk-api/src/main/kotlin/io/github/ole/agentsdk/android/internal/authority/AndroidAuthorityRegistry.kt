@@ -1,9 +1,9 @@
 package io.github.ole.agentsdk.android.internal.authority
 
 import androidx.appfunctions.metadata.AppFunctionMetadata
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.PackageSnapshot
+import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
+import io.github.ole.agentsdk.api.discovery.FunctionScope
+import io.github.ole.agentsdk.api.discovery.PackageSnapshot
 import java.util.IdentityHashMap
 
 /** Android-only identity witnesses; public descriptors cannot mint recognized selections. */

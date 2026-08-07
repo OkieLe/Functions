@@ -2,9 +2,9 @@ package io.github.ole.agentsdk.android.internal.authority
 
 import android.content.Context
 import androidx.appfunctions.metadata.AppFunctionMetadata
-import io.github.ole.agentsdk.api.DiscoveryResult
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.PackageSnapshot
+import io.github.ole.agentsdk.api.discovery.DiscoveryResult
+import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
+import io.github.ole.agentsdk.api.discovery.PackageSnapshot
 import java.util.IdentityHashMap
 
 /** Test-only input shape consumed reflectively from the Android test source set. */

@@ -2,8 +2,8 @@ package io.github.ole.agentsdk.isolatedconsumer
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.android.AppFunctionSdk
-import io.github.ole.agentsdk.api.DiscoveryOutcome
-import io.github.ole.agentsdk.api.DiscoveryOutcomeCode
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcomeCode
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

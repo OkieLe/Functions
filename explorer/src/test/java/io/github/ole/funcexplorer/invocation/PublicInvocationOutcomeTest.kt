@@ -1,10 +1,10 @@
 package io.github.ole.funcexplorer.invocation
 
-import io.github.ole.agentsdk.api.InvocationCode
-import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.ResultEnvelope
-import io.github.ole.agentsdk.api.ResultValue
+import io.github.ole.agentsdk.api.invocation.InvocationCode
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.invocation.ResultEnvelope
+import io.github.ole.agentsdk.api.invocation.ResultValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

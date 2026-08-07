@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.annotation.RequiresApi
 import io.github.ole.agentsdk.android.AppFunctionSdk
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 
 /** The one production seam that gives Explorer a configured, supported public SDK client. */
 object ExplorerSdkComposition {

@@ -2,7 +2,7 @@ package io.github.ole.agentsdk.android
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import kotlin.Metadata
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

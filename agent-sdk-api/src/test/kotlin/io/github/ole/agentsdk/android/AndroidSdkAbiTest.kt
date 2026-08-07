@@ -85,6 +85,6 @@ class AndroidSdkAbiTest {
     private companion object {
         const val FACADE = "io.github.ole.agentsdk.android.AppFunctionSdk"
         const val CREATE_CONTEXT = "public static final io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context);"
-        const val CREATE_CONFIGURED = "public static final io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context, io.github.ole.agentsdk.api.DiagnosticsConfiguration);"
+        const val CREATE_CONFIGURED = "public static final io.github.ole.agentsdk.api.AppFunctionSdkClient create(android.content.Context, io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration);"
     }
 }

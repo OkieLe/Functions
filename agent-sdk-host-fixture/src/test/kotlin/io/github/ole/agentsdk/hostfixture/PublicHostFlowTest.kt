@@ -1,12 +1,12 @@
 package io.github.ole.agentsdk.hostfixture
 
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
-import io.github.ole.agentsdk.api.DiscoveryOutcome
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
 import androidx.test.core.app.ApplicationProvider
 import io.github.ole.agentsdk.android.AppFunctionSdk
-import io.github.ole.agentsdk.api.DiscoveryOutcomeCode
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcomeCode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

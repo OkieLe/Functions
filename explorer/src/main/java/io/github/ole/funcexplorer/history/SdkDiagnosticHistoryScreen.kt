@@ -22,7 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.ole.agentsdk.api.DiagnosticRecord
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticRecord
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

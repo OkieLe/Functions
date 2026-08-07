@@ -1,12 +1,12 @@
 package io.github.ole.funcexplorer.history
 
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
-import io.github.ole.agentsdk.api.DiagnosticRecord
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
-import io.github.ole.agentsdk.api.DiscoveryOutcome
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticOutcomeCategory
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticRecord
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

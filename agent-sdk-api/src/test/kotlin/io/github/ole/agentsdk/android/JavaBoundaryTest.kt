@@ -1,7 +1,7 @@
 package io.github.ole.agentsdk.android
 
 import androidx.test.core.app.ApplicationProvider
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import java.lang.reflect.Modifier
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse

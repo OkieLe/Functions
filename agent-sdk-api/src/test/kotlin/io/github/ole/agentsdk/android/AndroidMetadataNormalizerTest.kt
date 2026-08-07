@@ -9,11 +9,11 @@ import androidx.appfunctions.metadata.AppFunctionResponseMetadata
 import androidx.appfunctions.metadata.AppFunctionStringTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
 import io.github.ole.agentsdk.android.internal.AndroidMetadataNormalizer
-import io.github.ole.agentsdk.api.MetadataNode
-import io.github.ole.agentsdk.api.ProviderText
-import io.github.ole.agentsdk.api.CollectionBudgetKind
-import io.github.ole.agentsdk.api.EnumValue
-import io.github.ole.agentsdk.api.TruncationKind
+import io.github.ole.agentsdk.api.schema.MetadataNode
+import io.github.ole.agentsdk.api.schema.ProviderText
+import io.github.ole.agentsdk.api.schema.CollectionBudgetKind
+import io.github.ole.agentsdk.api.schema.EnumValue
+import io.github.ole.agentsdk.api.schema.TruncationKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -64,7 +64,7 @@ class AndroidMetadataNormalizerTest {
         val outer = normalized as MetadataNode.Array
         val middle = outer.element as MetadataNode.Array
         assertTrue(middle.element is MetadataNode.Truncated)
-        assertEquals(io.github.ole.agentsdk.api.TruncationKind.NODE_BUDGET, (middle.element as MetadataNode.Truncated).kind)
+        assertEquals(io.github.ole.agentsdk.api.schema.TruncationKind.NODE_BUDGET, (middle.element as MetadataNode.Truncated).kind)
     }
 
     @Test fun oversizedEnumValuesCarryDistinctDigests() {
@@ -205,7 +205,7 @@ class AndroidMetadataNormalizerTest {
     }
 
     private fun terminalMarkers(node: MetadataNode): Int = (node as? MetadataNode.Truncated)
-        ?.takeIf { it.kind == io.github.ole.agentsdk.api.TruncationKind.NODE_BUDGET }
+        ?.takeIf { it.kind == io.github.ole.agentsdk.api.schema.TruncationKind.NODE_BUDGET }
         ?.let { 1 }
         ?: when (node) {
             is MetadataNode.Array -> terminalMarkers(node.element)

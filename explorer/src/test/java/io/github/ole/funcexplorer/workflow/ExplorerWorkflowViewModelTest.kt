@@ -1,22 +1,22 @@
 package io.github.ole.funcexplorer.workflow
 
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.ChosenFunction
-import io.github.ole.agentsdk.api.ConfirmationSnapshot
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
-import io.github.ole.agentsdk.api.DiscoveryOutcome
-import io.github.ole.agentsdk.api.DiscoveryOutcomeCode
-import io.github.ole.agentsdk.api.DiscoverySession
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.PackageSnapshot
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.PreparedInvocation
-import io.github.ole.agentsdk.api.PreparationOutcome
-import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.api.selection.ChosenFunction
+import io.github.ole.agentsdk.api.preparation.ConfirmationSnapshot
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcome
+import io.github.ole.agentsdk.api.discovery.DiscoveryOutcomeCode
+import io.github.ole.agentsdk.api.discovery.DiscoverySession
+import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
+import io.github.ole.agentsdk.api.discovery.FunctionScope
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
+import io.github.ole.agentsdk.api.discovery.PackageSnapshot
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.preparation.PreparedInvocation
+import io.github.ole.agentsdk.api.preparation.PreparationOutcome
+import io.github.ole.agentsdk.api.selection.SelectionOutcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -162,9 +162,9 @@ class ExplorerWorkflowViewModelTest {
         scope = FunctionScope.GLOBAL,
         enabledAtDiscovery = true,
         fingerprint = "a".repeat(64),
-        metadata = io.github.ole.agentsdk.api.CallableMetadata(
-            parameters = listOf(io.github.ole.agentsdk.api.ParameterNode(
-                "title", true, io.github.ole.agentsdk.api.MetadataNode.Scalar(io.github.ole.agentsdk.api.ScalarKind.STRING),
+        metadata = io.github.ole.agentsdk.api.schema.CallableMetadata(
+            parameters = listOf(io.github.ole.agentsdk.api.schema.ParameterNode(
+                "title", true, io.github.ole.agentsdk.api.schema.MetadataNode.Scalar(io.github.ole.agentsdk.api.schema.ScalarKind.STRING),
             )),
         ),
     )
@@ -205,6 +205,6 @@ private class ScriptedPrepared(descriptor: FunctionDescriptor) : PreparedInvocat
     override val confirmation = ConfirmationSnapshot(descriptor, PortableValue.Object(mapOf("title" to PortableValue.StringValue("Buy milk"))))
     override suspend fun invoke(): InvocationOutcome {
         invokeCalls++
-        return InvocationOutcome.Success(io.github.ole.agentsdk.api.ResultEnvelope())
+        return InvocationOutcome.Success(io.github.ole.agentsdk.api.invocation.ResultEnvelope())
     }
 }

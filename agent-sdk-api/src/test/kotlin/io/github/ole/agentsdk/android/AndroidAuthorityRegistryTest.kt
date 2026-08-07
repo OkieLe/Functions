@@ -1,11 +1,11 @@
 package io.github.ole.agentsdk.android
 
 import io.github.ole.agentsdk.android.internal.authority.AndroidAuthorityRegistry
-import io.github.ole.agentsdk.api.CallableContract
-import io.github.ole.agentsdk.api.CallableMetadata
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.PackageSnapshot
+import io.github.ole.agentsdk.api.schema.CallableContract
+import io.github.ole.agentsdk.api.schema.CallableMetadata
+import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
+import io.github.ole.agentsdk.api.discovery.FunctionScope
+import io.github.ole.agentsdk.api.discovery.PackageSnapshot
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

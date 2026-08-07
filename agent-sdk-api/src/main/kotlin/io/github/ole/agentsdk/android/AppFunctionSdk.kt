@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.annotation.RequiresApi
 import io.github.ole.agentsdk.android.internal.AndroidSdkClientComposition
 import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 
 /** Supported Android entry point for the portable staged SDK workflow. */
 @RequiresApi(36)

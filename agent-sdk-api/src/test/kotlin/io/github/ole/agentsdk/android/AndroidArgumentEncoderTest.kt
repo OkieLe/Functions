@@ -15,8 +15,8 @@ import androidx.appfunctions.metadata.AppFunctionResponseMetadata
 import androidx.appfunctions.metadata.AppFunctionStringTypeMetadata
 import androidx.appfunctions.metadata.AppFunctionUnitTypeMetadata
 import io.github.ole.agentsdk.android.internal.AndroidArgumentEncoder
-import io.github.ole.agentsdk.api.ConversionReason
-import io.github.ole.agentsdk.api.PortableValue
+import io.github.ole.agentsdk.api.value.ConversionReason
+import io.github.ole.agentsdk.api.value.PortableValue
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -19,10 +19,10 @@ class ReleasedArtifactSmokeTest {
         val client = AppFunctionSdk.create(ApplicationProvider.getApplicationContext())
 
         val outcome = client.discover("not a package")
-        assertTrue(outcome is io.github.ole.agentsdk.api.DiscoveryOutcome.Problem)
+        assertTrue(outcome is io.github.ole.agentsdk.api.discovery.DiscoveryOutcome.Problem)
         assertEquals(
-            io.github.ole.agentsdk.api.DiscoveryOutcomeCode.INVALID_PACKAGE,
-            (outcome as io.github.ole.agentsdk.api.DiscoveryOutcome.Problem).code,
+            io.github.ole.agentsdk.api.discovery.DiscoveryOutcomeCode.INVALID_PACKAGE,
+            (outcome as io.github.ole.agentsdk.api.discovery.DiscoveryOutcome.Problem).code,
         )
         client.close()
     }

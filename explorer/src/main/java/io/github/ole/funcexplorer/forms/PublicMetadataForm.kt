@@ -1,11 +1,11 @@
 package io.github.ole.funcexplorer.forms
 
-import io.github.ole.agentsdk.api.CallableMetadata
-import io.github.ole.agentsdk.api.EnumValue
-import io.github.ole.agentsdk.api.MetadataNode
-import io.github.ole.agentsdk.api.ParameterNode
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.ScalarKind
+import io.github.ole.agentsdk.api.schema.CallableMetadata
+import io.github.ole.agentsdk.api.schema.EnumValue
+import io.github.ole.agentsdk.api.schema.MetadataNode
+import io.github.ole.agentsdk.api.schema.ParameterNode
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.schema.ScalarKind
 
 /** A bounded, public-SDK-only projection of callable input metadata. */
 sealed interface PublicMetadataForm {

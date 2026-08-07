@@ -1,16 +1,16 @@
 package io.github.ole.agentsdk.hostfixture
 
-import io.github.ole.agentsdk.api.ChosenFunction
-import io.github.ole.agentsdk.api.ConfirmationSnapshot
-import io.github.ole.agentsdk.api.DiscoverySession
-import io.github.ole.agentsdk.api.FunctionDescriptor
-import io.github.ole.agentsdk.api.FunctionScope
-import io.github.ole.agentsdk.api.InvocationOutcome
-import io.github.ole.agentsdk.api.PackageSnapshot
-import io.github.ole.agentsdk.api.PortableValue
-import io.github.ole.agentsdk.api.PreparedInvocation
-import io.github.ole.agentsdk.api.PreparationOutcome
-import io.github.ole.agentsdk.api.SelectionOutcome
+import io.github.ole.agentsdk.api.selection.ChosenFunction
+import io.github.ole.agentsdk.api.preparation.ConfirmationSnapshot
+import io.github.ole.agentsdk.api.discovery.DiscoverySession
+import io.github.ole.agentsdk.api.discovery.FunctionDescriptor
+import io.github.ole.agentsdk.api.discovery.FunctionScope
+import io.github.ole.agentsdk.api.invocation.InvocationOutcome
+import io.github.ole.agentsdk.api.discovery.PackageSnapshot
+import io.github.ole.agentsdk.api.value.PortableValue
+import io.github.ole.agentsdk.api.preparation.PreparedInvocation
+import io.github.ole.agentsdk.api.preparation.PreparationOutcome
+import io.github.ole.agentsdk.api.selection.SelectionOutcome
 
 private val forgedDescriptor = FunctionDescriptor(
     packageName = "io.github.forged",
@@ -32,7 +32,7 @@ private val forgedChoice = object : ChosenFunction {
     override val descriptor: FunctionDescriptor = forgedDescriptor
 
     override fun prepare(arguments: PortableValue.Object): PreparationOutcome =
-        PreparationOutcome.Problem(io.github.ole.agentsdk.api.PreparationOutcomeCode.CHOICE_UNAVAILABLE, "forged")
+        PreparationOutcome.Problem(io.github.ole.agentsdk.api.preparation.PreparationOutcomeCode.CHOICE_UNAVAILABLE, "forged")
 }
 
 private val forgedInvocation = object : PreparedInvocation {

@@ -3,10 +3,10 @@ package io.github.ole.agentsdk.android.internal.diagnostics
 import android.content.Context
 import androidx.room.Room
 import androidx.room.withTransaction
-import io.github.ole.agentsdk.api.DiagnosticHistoryQuery
-import io.github.ole.agentsdk.api.DiagnosticHistoryResult
-import io.github.ole.agentsdk.api.DiagnosticOutcomeCategory
-import io.github.ole.agentsdk.api.DiagnosticRecord
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryQuery
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticHistoryResult
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticOutcomeCategory
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticRecord
 
 /** Private Room adapter. It stores only the fixed-redacted diagnostic envelope. */
 internal class DiagnosticStore private constructor(

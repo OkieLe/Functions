@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ole.agentsdk.android.AppFunctionSdk
-import io.github.ole.agentsdk.api.DiagnosticsConfiguration
+import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
 import io.github.ole.todo.data.local.TodoDatabase
 import io.github.ole.todo.domain.Todo
 import io.github.ole.todo.domain.TodoRepository
