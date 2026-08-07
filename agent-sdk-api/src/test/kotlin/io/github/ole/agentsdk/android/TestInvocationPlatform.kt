@@ -76,15 +76,6 @@ internal class TestInvocationPlatform {
             override fun invoke(packageName: String, continuation: Continuation<Any?>): Any? =
                 testDiscovery(packageName, descriptor)
         }
-        val factory = privateClass("internal.AndroidSdkClientComposition").getDeclaredMethod(
-            "createStaged",
-            Context::class.java,
-            dependencyType,
-            Function2::class.java,
-            DiagnosticsConfiguration::class.java,
-            Function1::class.java,
-            Function0::class.java,
-        ).apply { isAccessible = true }
         diagnosticTerminalIdle = CompletableDeferred()
         val storeFactory: ((Context) -> DiagnosticStore)? = when {
             failDiagnosticStoreOpen -> ({ _: Context -> error("test diagnostic store open failure") })
@@ -98,15 +89,21 @@ internal class TestInvocationPlatform {
             }
             else -> null
         }
-        return factory.invoke(
-            privateClass("internal.AndroidSdkClientComposition").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null),
+        val discoveryClient = privateClass("internal.AndroidSdkClientComposition\$AndroidDiscoveryClient")
+            .declaredConstructors.single { it.parameterCount == 6 }
+            .apply { isAccessible = true }
+            .newInstance(
             context,
             dependencies,
             discovery,
             diagnosticsConfiguration,
-            storeFactory,
+            { storeContext: Context -> storeFactory?.invoke(storeContext) ?: DiagnosticStore.open(storeContext) },
             { diagnosticTerminalIdle.complete(Unit) },
-        ) as AppFunctionSdkClient
+        )
+        return privateClass("internal.StagedAndroidClient")
+            .declaredConstructors.single { it.parameterCount == 1 }
+            .apply { isAccessible = true }
+            .newInstance(discoveryClient) as AppFunctionSdkClient
     }
 
     suspend fun awaitDiagnosticsIdle() = diagnosticTerminalIdle.await()

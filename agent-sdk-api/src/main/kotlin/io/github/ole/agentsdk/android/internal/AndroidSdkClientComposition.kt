@@ -75,32 +75,6 @@ internal object AndroidSdkClientComposition {
             AndroidDiscoveryClient(context.applicationContext, ProductionAndroidInvocationDependencies, configuration = configuration),
         )
 
-    /** Internal test factory: it is not part of the host-facing Android SDK contract. */
-    private fun create(
-        context: Context,
-        dependencies: AndroidInvocationDependencies,
-        testDiscovery: suspend (String) -> AndroidTestDiscovery,
-    ): LegacyAndroidClient = AndroidDiscoveryClient(context.applicationContext, dependencies, testDiscovery)
-
-    /** Internal tracer factory; it exercises the exact released staged path with scripted Android dispatch. */
-    private fun createStaged(
-        context: Context,
-        dependencies: AndroidInvocationDependencies,
-        testDiscovery: suspend (String) -> AndroidTestDiscovery,
-        configuration: DiagnosticsConfiguration = DiagnosticsConfiguration(),
-        diagnosticStoreFactory: ((Context) -> DiagnosticStore)? = null,
-        diagnosticTerminalDrained: (() -> Unit)? = null,
-    ): AppFunctionSdkClient = StagedAndroidClient(
-        AndroidDiscoveryClient(
-            context.applicationContext,
-            dependencies,
-            testDiscovery,
-            configuration,
-            diagnosticStoreFactory ?: { storeContext -> DiagnosticStore.open(storeContext) },
-            diagnosticTerminalDrained,
-        ),
-    )
-
     /**
      * The issuing client retains identity-only discovery and selection witnesses. Public
      * descriptors stay portable, while raw Android metadata never leaves this registry.
