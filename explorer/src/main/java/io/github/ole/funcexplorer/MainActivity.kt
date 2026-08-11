@@ -8,12 +8,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.funcexplorer.history.SdkDiagnosticHistoryScreen
-import io.github.ole.funcexplorer.history.SdkDiagnosticHistoryViewModel
+import io.github.ole.functions.api.AppFunctionSdkClient
+import io.github.ole.funcexplorer.history.HistoryScreen
+import io.github.ole.funcexplorer.history.HistoryViewModel
 import io.github.ole.funcexplorer.ui.ExplorerTheme
-import io.github.ole.funcexplorer.workflow.ExplorerWorkflowScreen
-import io.github.ole.funcexplorer.workflow.ExplorerWorkflowViewModel
+import io.github.ole.funcexplorer.workflow.WorkflowScreen
+import io.github.ole.funcexplorer.workflow.WorkflowViewModel
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,13 +29,13 @@ class MainActivity : ComponentActivity() {
         client = ExplorerSdkComposition.create(applicationContext)
         setContent {
             ExplorerTheme {
-                val workflow: ExplorerWorkflowViewModel = viewModel(factory = ExplorerWorkflowFactory(client))
-                val history: SdkDiagnosticHistoryViewModel = viewModel(factory = ExplorerHistoryFactory(client))
+                val workflow: WorkflowViewModel = viewModel(factory = ExplorerWorkflowFactory(client))
+                val history: HistoryViewModel = viewModel(factory = ExplorerHistoryFactory(client))
                 var showingHistory by remember { mutableStateOf(false) }
                 if (showingHistory) {
-                    SdkDiagnosticHistoryScreen(history, onNavigateUp = { showingHistory = false })
+                    HistoryScreen(history, onNavigateUp = { showingHistory = false })
                 } else {
-                    ExplorerWorkflowScreen(workflow, onOpenHistory = {
+                    WorkflowScreen(workflow, onOpenHistory = {
                         showingHistory = true
                         history.refresh()
                     })
@@ -55,8 +55,8 @@ private class ExplorerHistoryFactory(
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        require(modelClass.isAssignableFrom(SdkDiagnosticHistoryViewModel::class.java))
-        return SdkDiagnosticHistoryViewModel(client) as T
+        require(modelClass.isAssignableFrom(HistoryViewModel::class.java))
+        return HistoryViewModel(client) as T
     }
 }
 
@@ -65,7 +65,7 @@ private class ExplorerWorkflowFactory(
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        require(modelClass.isAssignableFrom(ExplorerWorkflowViewModel::class.java))
-        return ExplorerWorkflowViewModel(client) as T
+        require(modelClass.isAssignableFrom(WorkflowViewModel::class.java))
+        return WorkflowViewModel(client) as T
     }
 }

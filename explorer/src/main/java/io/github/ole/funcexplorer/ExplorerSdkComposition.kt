@@ -2,13 +2,13 @@ package io.github.ole.funcexplorer
 
 import android.content.Context
 import androidx.annotation.RequiresApi
-import io.github.ole.agentsdk.android.AppFunctionSdk
-import io.github.ole.agentsdk.api.AppFunctionSdkClient
-import io.github.ole.agentsdk.api.diagnostics.DiagnosticsConfiguration
+import io.github.ole.functions.android.AppFunctionSdk
+import io.github.ole.functions.api.AppFunctionSdkClient
+import io.github.ole.functions.api.diagnostics.DiagnosticsConfiguration
 
 /** The one production seam that gives Explorer a configured, supported public SDK client. */
 object ExplorerSdkComposition {
-    const val DIAGNOSTICS_NAMESPACE = "io.github.ole.funcexplorer.sdk-history.v1"
+    const val DIAGNOSTICS_NAMESPACE = "io.github.ole.funcexplorer"
 
     @RequiresApi(36)
     fun create(context: Context): AppFunctionSdkClient = configured { configuration ->

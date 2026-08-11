@@ -1,9 +1,9 @@
 package io.github.ole.funcexplorer.invocation
 
-import io.github.ole.agentsdk.api.invocation.InvocationCode
-import io.github.ole.agentsdk.api.invocation.InvocationOutcome
-import io.github.ole.agentsdk.api.model.PortableValue
-import io.github.ole.agentsdk.api.invocation.ResultEnvelope
+import io.github.ole.functions.api.invocation.InvocationCode
+import io.github.ole.functions.api.invocation.InvocationOutcome
+import io.github.ole.functions.api.value.PortableValue
+import io.github.ole.functions.api.invocation.ResultEnvelope
 
 /** Presentation-only terminal outcome mapping. It intentionally carries no staged SDK handle. */
 data class PublicInvocationOutcome(

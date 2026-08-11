@@ -1,11 +1,11 @@
 package io.github.ole.funcexplorer.forms
 
-import io.github.ole.agentsdk.api.model.CallableMetadata
-import io.github.ole.agentsdk.api.model.EnumValue
-import io.github.ole.agentsdk.api.model.MetadataNode
-import io.github.ole.agentsdk.api.model.ParameterNode
-import io.github.ole.agentsdk.api.model.PortableValue
-import io.github.ole.agentsdk.api.model.ScalarKind
+import io.github.ole.functions.api.contract.CallableMetadata
+import io.github.ole.functions.api.contract.EnumValue
+import io.github.ole.functions.api.contract.MetadataNode
+import io.github.ole.functions.api.contract.ParameterNode
+import io.github.ole.functions.api.value.PortableValue
+import io.github.ole.functions.api.contract.ScalarKind
 
 /** A bounded, public-SDK-only projection of callable input metadata. */
 sealed interface PublicMetadataForm {
@@ -42,25 +42,25 @@ sealed interface PublicMetadataForm {
 
         private fun shapeFor(node: MetadataNode, required: Boolean, path: String, fields: MutableList<Available.Field>): Shape? {
             return when (node) {
-            is MetadataNode.Scalar -> scalarShape(node, required, path, fields)
-            is MetadataNode.Object -> {
-                if (node.propertiesTruncation != null) return null
-                val properties = linkedMapOf<String, Shape>()
-                node.properties.toSortedMap().forEach { (name, child) ->
-                    val childPath = "$path.$name"
-                    properties[name] = shapeFor(child, name in node.requiredNames, childPath, fields) ?: return null
+                is MetadataNode.Scalar -> scalarShape(node, required, path, fields)
+                is MetadataNode.Object -> {
+                    if (node.propertiesTruncation != null) return null
+                    val properties = linkedMapOf<String, Shape>()
+                    node.properties.toSortedMap().forEach { (name, child) ->
+                        val childPath = "$path.$name"
+                        properties[name] = shapeFor(child, name in node.requiredNames, childPath, fields) ?: return null
+                    }
+                    ObjectShape(properties, node.requiredNames)
                 }
-                ObjectShape(properties, node.requiredNames)
-            }
-            is MetadataNode.Array,
-            is MetadataNode.Reference,
-            is MetadataNode.AllOf,
-            is MetadataNode.OneOf,
-            is MetadataNode.Parcelable,
-            MetadataNode.Unit,
-            is MetadataNode.Cycle,
-            is MetadataNode.Truncated,
-            is MetadataNode.Unsupported -> null
+                is MetadataNode.Array,
+                is MetadataNode.Reference,
+                is MetadataNode.AllOf,
+                is MetadataNode.OneOf,
+                is MetadataNode.Parcelable,
+                MetadataNode.Unit,
+                is MetadataNode.Cycle,
+                is MetadataNode.Truncated,
+                is MetadataNode.Unsupported -> null
             }
         }
 
