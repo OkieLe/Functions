@@ -1,0 +1,92 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "505e2c24dda3695b9f646397b02c4783",
+    "entities": [
+      {
+        "tableName": "diagnostic_records",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`recordSequence` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `correlationId` TEXT NOT NULL, `namespaceDigest` TEXT NOT NULL, `packageName` TEXT NOT NULL, `functionId` TEXT NOT NULL, `outcomeCategory` TEXT NOT NULL, `terminalCompletedAtEpochMillis` INTEGER NOT NULL, `diagnosticCode` TEXT NOT NULL, `diagnosticMessage` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "recordSequence",
+            "columnName": "recordSequence",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "correlationId",
+            "columnName": "correlationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "namespaceDigest",
+            "columnName": "namespaceDigest",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "packageName",
+            "columnName": "packageName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "functionId",
+            "columnName": "functionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "outcomeCategory",
+            "columnName": "outcomeCategory",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "terminalCompletedAtEpochMillis",
+            "columnName": "terminalCompletedAtEpochMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diagnosticCode",
+            "columnName": "diagnosticCode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diagnosticMessage",
+            "columnName": "diagnosticMessage",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "recordSequence"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_diagnostic_records_namespaceDigest_terminalCompletedAtEpochMillis_correlationId",
+            "unique": false,
+            "columnNames": [
+              "namespaceDigest",
+              "terminalCompletedAtEpochMillis",
+              "correlationId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_diagnostic_records_namespaceDigest_terminalCompletedAtEpochMillis_correlationId` ON `${TABLE_NAME}` (`namespaceDigest`, `terminalCompletedAtEpochMillis`, `correlationId`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '505e2c24dda3695b9f646397b02c4783')"
+    ]
+  }
+}
