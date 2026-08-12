@@ -26,11 +26,6 @@ internal sealed interface SelectionResolution {
     data object NotIssued : SelectionResolution
     data object Disabled : SelectionResolution
     data class UnsupportedScope(val scope: FunctionScope) : SelectionResolution
-
-    companion object {
-        val NotInSnapshot: SelectionResolution = NotIssued
-        val ProvenanceUnavailable: SelectionResolution = NotIssued
-    }
 }
 
 internal sealed interface InvocationPreparation {

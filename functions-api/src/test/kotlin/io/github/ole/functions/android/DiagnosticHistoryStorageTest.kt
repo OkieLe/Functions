@@ -135,8 +135,8 @@ class DiagnosticHistoryStorageTest {
     private fun rewriteCursor(cursor: String, mutate: (ByteArray) -> Unit): String {
         val payload = Base64.decode(cursor.substringBefore('.'), Base64.URL_SAFE or Base64.NO_WRAP)
         mutate(payload)
-        val encodedKey = requireNotNull(context.getSharedPreferences("agent-sdk-diagnostics-v1", Context.MODE_PRIVATE)
-            .getString("diagnostic.cursor.hmac.key.v1", null))
+        val encodedKey = requireNotNull(context.getSharedPreferences("functions-diagnostics", Context.MODE_PRIVATE)
+            .getString("diagnostic.cursor.hmac.key", null))
         val key = Base64.decode(encodedKey, Base64.NO_WRAP)
         val signature = Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(key, "HmacSHA256")); doFinal(payload) }
         return Base64.encodeToString(payload, Base64.URL_SAFE or Base64.NO_WRAP) + "." +
