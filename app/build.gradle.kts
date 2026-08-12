@@ -61,7 +61,7 @@ dependencies {
     implementation(libs.coroutines.android)
 
     // Room's migration bundle serializers require the matching 1.8 runtime on device.
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
+    implementation(libs.kotlinx.serialization.core)
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
@@ -76,14 +76,11 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.appfunctions.testing)
-    kspTest(libs.appfunctions.compiler)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.room.testing)
-    androidTestImplementation(libs.compose.ui.test.junit4)
-    androidTestImplementation(project(":agent-sdk-api"))
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
