@@ -1,8 +1,0 @@
-android_app_import {
-    name: "AppFunctionsExplorer",
-    apk: "prebuilt/AppFunctionsExplorer-unsigned.apk",
-    certificate: "platform",
-    privileged: true,
-    product_specific: true,
-}
-

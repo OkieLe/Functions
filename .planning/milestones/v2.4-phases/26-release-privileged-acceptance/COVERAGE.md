@@ -1,1 +1,0 @@
-No external API integration: Phase 26 validates first-party staged SDK artifacts and an authorized Android/AOSP product using repository-owned tooling; it adds no third-party service, endpoint, or external SDK integration.
