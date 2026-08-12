@@ -85,10 +85,7 @@ data class FunctionDescriptor(
 @Serializable
 enum class RejectionCategory {
     DUPLICATE_IDENTITY,
-    UNSUPPORTED_METADATA,
-    MALFORMED_METADATA,
     PLATFORM_MISMATCH,
-    UNKNOWN,
 }
 
 @Serializable

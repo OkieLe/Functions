@@ -38,7 +38,7 @@ class DiscoveryModelsTest {
                     FunctionIdentity(
                         "com.example.provider",
                         "rejected"
-                    ), RejectionCategory.UNSUPPORTED_METADATA, "Unsupported metadata node"
+                    ), RejectionCategory.PLATFORM_MISMATCH, "Platform scope counterpart is missing"
                 )
             ),
         )
