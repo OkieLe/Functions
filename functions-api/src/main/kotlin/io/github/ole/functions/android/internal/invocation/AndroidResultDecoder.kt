@@ -29,15 +29,9 @@ internal object AndroidResultDecoder {
         private var terminal = false
 
         fun decodeRoot(value: Any?, response: MetadataNode): ResultEnvelope {
-            val rootSchema = resolve(response) as? MetadataNode.Object
-            if (!isObject(value) || rootSchema == null) {
-                return ResultEnvelope(rootLoss = loss(JsonPointer.root, ConversionReason.ROOT_NOT_OBJECT, typeOf(value)))
-            }
-            if (!reserveNode(JsonPointer.root)) {
-                return ResultEnvelope(rootLoss = loss(JsonPointer.root, ConversionReason.LIMIT_EXCEEDED, StructuralType.OBJECT, ConversionLimitKind.NODES))
-            }
-            return ResultEnvelope(payload = decodeObject(requireNotNull(value), rootSchema, JsonPointer.root, depth = 0) as? ResultValue.Object
-                ?: ResultValue.Object(emptyMap()))
+            val decoded = decode(value, response, JsonPointer.root, depth = 0)
+            return if (decoded is ResultValue.Loss) ResultEnvelope(rootLoss = decoded)
+            else ResultEnvelope(payload = decoded)
         }
 
         private fun decode(value: Any?, expected: MetadataNode?, pointer: JsonPointer, depth: Int): ResultValue {

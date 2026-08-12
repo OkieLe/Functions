@@ -1,12 +1,19 @@
 package io.github.ole.functions.android
 
+import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
+import io.github.ole.functions.android.internal.invocation.AndroidInvocationBridge
 import io.github.ole.functions.android.internal.invocation.AndroidResultDecoder
+import io.github.ole.functions.api.contract.CallableContract
+import io.github.ole.functions.api.contract.CallableMetadata
 import io.github.ole.functions.api.validation.ConversionLimitKind
 import io.github.ole.functions.api.validation.ConversionReason
 import io.github.ole.functions.api.contract.MetadataNode
+import io.github.ole.functions.api.contract.ResponseNode
 import io.github.ole.functions.api.invocation.ResultValue
 import io.github.ole.functions.api.contract.ScalarKind
+import io.github.ole.functions.api.discovery.FunctionDescriptor
+import io.github.ole.functions.api.discovery.FunctionScope
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,13 +41,14 @@ class AndroidResultDecoderTest {
             "boolean" to scalar(ScalarKind.BOOLEAN),
         ))
 
-        assertEquals(ResultValue.IntValue(7), decoded.payload.fields["int"])
-        assertEquals(ResultValue.LongValue(8L), decoded.payload.fields["long"])
-        assertEquals(ResultValue.FloatValue(1.5f), decoded.payload.fields["float"])
-        assertEquals(ResultValue.DoubleValue(2.5), decoded.payload.fields["double"])
-        assertEquals(ResultValue.StringValue("text"), decoded.payload.fields["string"])
-        assertEquals(ResultValue.BooleanValue(true), decoded.payload.fields["boolean"])
-        assertArrayEquals(byteArrayOf(1, 2), (decoded.payload.fields["bytes"] as ResultValue.BytesValue).value)
+        val payload = decoded.payload as ResultValue.Object
+        assertEquals(ResultValue.IntValue(7), payload.fields["int"])
+        assertEquals(ResultValue.LongValue(8L), payload.fields["long"])
+        assertEquals(ResultValue.FloatValue(1.5f), payload.fields["float"])
+        assertEquals(ResultValue.DoubleValue(2.5), payload.fields["double"])
+        assertEquals(ResultValue.StringValue("text"), payload.fields["string"])
+        assertEquals(ResultValue.BooleanValue(true), payload.fields["boolean"])
+        assertArrayEquals(byteArrayOf(1, 2), (payload.fields["bytes"] as ResultValue.BytesValue).value)
         assertNull(decoded.rootLoss)
     }
 
@@ -54,9 +62,10 @@ class AndroidResultDecoderTest {
             "items" to MetadataNode.Array(scalar(ScalarKind.INTEGER)),
         ))
 
-        assertFalse(decoded.payload.fields.containsKey("missing"))
-        assertEquals(ResultValue.Object(mapOf("label" to ResultValue.Null)), decoded.payload.fields["child"])
-        assertEquals(ResultValue.ListValue(listOf(ResultValue.IntValue(1), ResultValue.Null)), decoded.payload.fields["items"])
+        val payload = decoded.payload as ResultValue.Object
+        assertFalse(payload.fields.containsKey("missing"))
+        assertEquals(ResultValue.Object(mapOf("label" to ResultValue.Null)), payload.fields["child"])
+        assertEquals(ResultValue.ListValue(listOf(ResultValue.IntValue(1), ResultValue.Null)), payload.fields["items"])
     }
 
     @Test fun decodesNestedGenericDocumentsAndDocumentLists() {
@@ -66,8 +75,9 @@ class AndroidResultDecoderTest {
             "children" to MetadataNode.Array(MetadataNode.Object(mapOf("name" to scalar(ScalarKind.STRING)))),
         ))
 
-        assertEquals(ResultValue.Object(mapOf("name" to ResultValue.StringValue("nested"))), decoded.payload.fields["child"])
-        assertEquals(ResultValue.ListValue(listOf(ResultValue.Object(mapOf("name" to ResultValue.StringValue("nested"))))), decoded.payload.fields["children"])
+        val payload = decoded.payload as ResultValue.Object
+        assertEquals(ResultValue.Object(mapOf("name" to ResultValue.StringValue("nested"))), payload.fields["child"])
+        assertEquals(ResultValue.ListValue(listOf(ResultValue.Object(mapOf("name" to ResultValue.StringValue("nested"))))), payload.fields["children"])
     }
 
     @Test fun retainsSiblingsAndMakesMalformedUnsupportedAndMismatchedBranchesLocalLosses() {
@@ -80,10 +90,11 @@ class AndroidResultDecoderTest {
             "secret/value" to MetadataNode.Parcelable("example.Secret"),
         ))
 
-        assertEquals(ResultValue.StringValue("safe"), decoded.payload.fields["good"])
-        assertLoss(decoded.payload.fields.getValue("wrong"), "/wrong", ConversionReason.SCHEMA_MISMATCH)
-        assertLoss(decoded.payload.fields.getValue("secret/value"), "/secret~1value", ConversionReason.UNSUPPORTED_VALUE)
-        assertLoss(decoded.payload.fields.getValue("unsupported"), "/unsupported", ConversionReason.SCHEMA_MISMATCH)
+        val payload = decoded.payload as ResultValue.Object
+        assertEquals(ResultValue.StringValue("safe"), payload.fields["good"])
+        assertLoss(payload.fields.getValue("wrong"), "/wrong", ConversionReason.SCHEMA_MISMATCH)
+        assertLoss(payload.fields.getValue("secret/value"), "/secret~1value", ConversionReason.UNSUPPORTED_VALUE)
+        assertLoss(payload.fields.getValue("unsupported"), "/unsupported", ConversionReason.SCHEMA_MISMATCH)
     }
 
     @Test fun rejectsInvalidNumericKindsAndNonFiniteValuesWithoutLeakingValues() {
@@ -96,18 +107,39 @@ class AndroidResultDecoderTest {
             "nonFinite" to scalar(ScalarKind.DOUBLE),
         ))
 
-        assertLoss(decoded.payload.fields.getValue("intOverflow"), "/intOverflow", ConversionReason.SCHEMA_MISMATCH)
-        assertLoss(decoded.payload.fields.getValue("floatOverflow"), "/floatOverflow", ConversionReason.SCHEMA_MISMATCH)
-        val nonFinite = decoded.payload.fields.getValue("nonFinite") as ResultValue.Loss
+        val payload = decoded.payload as ResultValue.Object
+        assertLoss(payload.fields.getValue("intOverflow"), "/intOverflow", ConversionReason.SCHEMA_MISMATCH)
+        assertLoss(payload.fields.getValue("floatOverflow"), "/floatOverflow", ConversionReason.SCHEMA_MISMATCH)
+        val nonFinite = payload.fields.getValue("nonFinite") as ResultValue.Loss
         assertEquals(ConversionReason.NON_FINITE_NUMBER, nonFinite.reason)
         assertFalse(nonFinite.toString().contains("NaN"))
     }
 
-    @Test fun rootNotObjectUsesEmptyObjectPayloadAndRootLoss() {
+    @Test fun decodesScalarRoot() {
         val decoded = AndroidResultDecoder.decodeRaw(longArrayOf(1), scalar(ScalarKind.LONG))
 
-        assertEquals(ResultValue.Object(emptyMap()), decoded.payload)
-        assertLoss(requireNotNull(decoded.rootLoss), "", ConversionReason.ROOT_NOT_OBJECT)
+        assertEquals(ResultValue.LongValue(1), decoded.payload)
+        assertNull(decoded.rootLoss)
+    }
+
+    @Test fun decodeSuccessUnwrapsScalarPlatformReturnValue() {
+        val resultDocument = GenericDocument.Builder<GenericDocument.Builder<*>>("namespace", "id", "schema")
+            .setPropertyBoolean(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE, true)
+            .build()
+        val descriptor = FunctionDescriptor.fromContract(
+            CallableContract(
+                packageName = "com.example.smokeprovider",
+                functionId = "proveCrossPackageExecution",
+                scope = FunctionScope.GLOBAL,
+                enabledAtDiscovery = true,
+                metadata = CallableMetadata(response = ResponseNode(scalar(ScalarKind.BOOLEAN))),
+            ),
+        )
+
+        val outcome = AndroidInvocationBridge.decodeSuccess(ExecuteAppFunctionResponse(resultDocument), descriptor)
+
+        assertEquals(ResultValue.BooleanValue(true), outcome.result.payload)
+        assertNull(outcome.result.rootLoss)
     }
 
     @Test fun referenceAndCompositionFailuresAreLocalAndRedacted() {
@@ -116,8 +148,9 @@ class AndroidResultDecoderTest {
             "composition" to MetadataNode.OneOf(children = listOf(scalar(ScalarKind.STRING))),
         ))
 
-        assertLoss(decoded.payload.fields.getValue("reference"), "/reference", ConversionReason.UNSUPPORTED_VALUE)
-        assertLoss(decoded.payload.fields.getValue("composition"), "/composition", ConversionReason.UNSUPPORTED_VALUE)
+        val payload = decoded.payload as ResultValue.Object
+        assertLoss(payload.fields.getValue("reference"), "/reference", ConversionReason.UNSUPPORTED_VALUE)
+        assertLoss(payload.fields.getValue("composition"), "/composition", ConversionReason.UNSUPPORTED_VALUE)
     }
 
     @Test fun emitsOneBudgetLossAtOffendingSubtreeWhileRetainingEarlierSibling() {
@@ -125,9 +158,10 @@ class AndroidResultDecoderTest {
             strings = arrayOf("a" to arrayOf("safe"), "b" to arrayOf("x".repeat(16 * 1024 + 1)), "c" to arrayOf("also-safe")),
         ), response("a" to scalar(ScalarKind.STRING), "b" to scalar(ScalarKind.STRING), "c" to scalar(ScalarKind.STRING)))
 
-        assertEquals(ResultValue.StringValue("safe"), decoded.payload.fields["a"])
-        assertLoss(decoded.payload.fields.getValue("b"), "/b", ConversionReason.LIMIT_EXCEEDED, ConversionLimitKind.STRING_UTF8_BYTES)
-        assertEquals(ResultValue.StringValue("also-safe"), decoded.payload.fields["c"])
+        val payload = decoded.payload as ResultValue.Object
+        assertEquals(ResultValue.StringValue("safe"), payload.fields["a"])
+        assertLoss(payload.fields.getValue("b"), "/b", ConversionReason.LIMIT_EXCEEDED, ConversionLimitKind.STRING_UTF8_BYTES)
+        assertEquals(ResultValue.StringValue("also-safe"), payload.fields["c"])
     }
 
     private fun response(vararg fields: Pair<String, MetadataNode>) = MetadataNode.Object(fields.toMap())

@@ -142,7 +142,7 @@ class PortableValueTest {
     }
 
     @Test
-    fun resultEnvelopeKeepsObjectPayloadAndSeparatesRootLoss() {
+    fun resultEnvelopeSupportsAnyPayloadAndSeparatesRootLoss() {
         val rootLoss = ResultValue.Loss(
             pointer = JsonPointer.root,
             reason = ConversionReason.ROOT_NOT_OBJECT,
@@ -158,11 +158,15 @@ class PortableValueTest {
             payload = ResultValue.Object(mapOf("item" to local, "nullable" to ResultValue.Null)),
         )
 
-        assertTrue(envelope.payload.fields.isEmpty())
+        val scalarEnvelope = ResultEnvelope(payload = ResultValue.BooleanValue(true))
+
+        assertTrue((envelope.payload as ResultValue.Object).fields.isEmpty())
         assertEquals(rootLoss, envelope.rootLoss)
         assertNull(localEnvelope.rootLoss)
-        assertEquals(local, localEnvelope.payload.fields.getValue("item"))
-        assertEquals(ResultValue.Null, localEnvelope.payload.fields.getValue("nullable"))
+        val localPayload = localEnvelope.payload as ResultValue.Object
+        assertEquals(local, localPayload.fields.getValue("item"))
+        assertEquals(ResultValue.Null, localPayload.fields.getValue("nullable"))
+        assertEquals(ResultValue.BooleanValue(true), scalarEnvelope.payload)
         assertTrue(
             runCatching {
                 ResultEnvelope(

@@ -49,16 +49,16 @@ sealed interface ResultValue {
     ) : ResultValue
 }
 
-/** A result always retains an object-shaped payload; a root failure is stored separately. */
+/** A decoded result value; a failure that prevents decoding the root is stored separately. */
 @Serializable
 data class ResultEnvelope(
-    val payload: ResultValue.Object = ResultValue.Object(emptyMap()),
+    val payload: ResultValue = ResultValue.Object(emptyMap()),
     val rootLoss: ResultValue.Loss? = null,
 ) {
     init {
         if (rootLoss != null) {
             require(rootLoss.pointer == JsonPointer.root) { "Root loss must use the JSON Pointer root" }
-            require(payload.fields.isEmpty()) { "Root loss requires an empty payload object" }
+            require(payload == ResultValue.Object(emptyMap())) { "Root loss requires an empty payload object" }
         }
     }
 }

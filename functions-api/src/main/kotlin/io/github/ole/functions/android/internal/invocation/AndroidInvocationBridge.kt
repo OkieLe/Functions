@@ -228,13 +228,10 @@ internal object AndroidInvocationBridge {
         descriptor: FunctionDescriptor,
     ): InvocationOutcome.Success {
         val response = descriptor.metadata.response?.node ?: MetadataNode.Unsupported("response", "not-advertised")
-        val value = result.resultDocument.getProperty(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE)
-        val document = when (value) {
-            is GenericDocument -> value
-            is Array<*> -> value.singleOrNull() as? GenericDocument
-            else -> null
-        } ?: result.resultDocument
-        return InvocationOutcome.Success(AndroidResultDecoder.decode(document, response))
+        val returnValue = result.resultDocument
+            .getProperty(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE)
+            ?: result.resultDocument
+        return InvocationOutcome.Success(AndroidResultDecoder.decodeRaw(returnValue, response))
     }
 }
 

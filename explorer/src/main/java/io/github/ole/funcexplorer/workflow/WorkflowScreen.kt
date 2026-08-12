@@ -179,8 +179,11 @@ private fun renderPortableValue(path: String, value: PortableValue): List<String
 
 private fun renderResult(envelope: ResultEnvelope): String = envelope.rootLoss?.let { loss ->
     "Result unavailable: ${loss.reason} at ${loss.pointer.value}"
-} ?: envelope.payload.fields.entries.flatMap { (name, field) ->
-    renderResultValue(name, field)
+} ?: when (val payload = envelope.payload) {
+    is ResultValue.Object -> payload.fields.entries.flatMap { (name, field) ->
+        renderResultValue(name, field)
+    }
+    else -> renderResultValue("result", payload)
 }.joinToString("\n").ifBlank { "No result fields returned" }
 
 private fun renderResultValue(path: String, value: ResultValue): List<String> = when (value) {
